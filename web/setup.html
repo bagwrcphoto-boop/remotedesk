@@ -80,8 +80,8 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
       <ul class="steps2" id="steps"></ul>
     </div>
     <div id="okBox" hidden style="display:flex;flex-direction:column;gap:12px;flex:1">
-      <h2>เมื่อคอมมีปัญหา</h2>
-      <div class="su-tip"><span class="ico">🛟</span><div><b id="tipHow">ดับเบิลคลิก “แจ้งปัญหาคอม” บนเดสก์ท็อป</b><br><span>พิมพ์อาการ แล้วกดส่ง — ช่างได้รับทันที หรือกดปุ่มแก้เอง (ปริ้นเตอร์ เน็ต เสียง เครื่องช้า)</span></div></div>
+      <h2>ติดตั้งเรียบร้อย</h2>
+      <div class="su-tip"><span class="ico">✅</span><div><b>ไม่ต้องทำอะไรเพิ่ม</b><br><span>เปิดเครื่องและต่อเน็ตไว้ตามปกติ ช่างจะรีโมทเข้ามาช่วยได้ทุกเมื่อ</span></div></div>
       <div class="su-box"><div class="kv2">
         <span>ชื่อเครื่อง</span><code id="rName">—</code><button class="ic" data-c="rName" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span>IP VPN</span><code id="rIp">—</code><button class="ic" data-c="rIp" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
@@ -107,7 +107,6 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     rd_pw: "ตั้งรหัสผ่านสำหรับรีโมท",
     rd_direct: "เปิดรีโมทผ่าน VPN + สิทธิ์ Full",
     inv: "ส่งข้อมูลเครื่องให้ผู้ดูแล",
-    help: "ปุ่มแจ้งปัญหา + ปุ่มแก้เองสำหรับผู้ใช้",
   };
   const ICON = {
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
@@ -149,7 +148,6 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     $("#detailBtn").textContent = showDetail ? "ซ่อนรายละเอียด" : "ดูรายละเอียด";
     if (s.done) { $("#okFine").textContent = `ขั้นตอนครบ ${doneN}/${steps.length}` + (steps.some((x) => x.status === "warn") ? " · มีหมายเหตุบางขั้น" : ""); }
     if (s.done && s.summary) { $("#rName").textContent = s.summary.name || "—"; $("#rIp").textContent = s.summary.ip || "—"; $("#rId").textContent = s.summary.id || "—"; }
-    if (s.done) { const h = steps.find((x) => x.key === "help"); $("#tipHow").textContent = h && h.status === "warn" ? "เปิด “แจ้งปัญหาคอม” จากเมนู Start" : "ดับเบิลคลิก “แจ้งปัญหาคอม” บนเดสก์ท็อป"; }
     if (s.failed) { const f = steps.find((x) => x.status === "fail"); $("#badMsg").textContent = f ? `หยุดที่ขั้น “${TITLES[f.key]}” — แก้ตามข้อความสีแดงด้านบน แล้วกดลองอีกครั้ง` : ""; }
   }
   $("#detailBtn").addEventListener("click", () => { showDetail = !showDetail; $("#runView").hidden = !showDetail; $("#detailBtn").textContent = showDetail ? "ซ่อนรายละเอียด" : "ดูรายละเอียด"; });

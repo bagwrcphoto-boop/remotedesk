@@ -108,6 +108,25 @@ func newReqID() string {
 
 // ---------- ติดตั้ง (ตัวติดตั้งเรียก ด้วยสิทธิ์ผู้ดูแล) ----------
 
+// removeHelpAgent ลบไอคอน "แจ้งปัญหาคอม" + งานเบื้องหลัง ที่ตัวติดตั้งรุ่นก่อนเคยวางไว้ (เงียบ ๆ ไม่สำเร็จก็ไม่เป็นไร)
+func removeHelpAgent() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	ps(60*time.Second, fmt.Sprintf(`$ErrorActionPreference='SilentlyContinue'
+$name = %s
+foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs")) {
+  Remove-Item -LiteralPath (Join-Path $d ($name + '.lnk')) -Force
+  Remove-Item -LiteralPath (Join-Path $d 'RemoteDesk-Help.lnk') -Force
+}
+Unregister-ScheduledTask -TaskName 'RemoteDesk Agent' -Confirm:$false
+'ok'`, psStr(helpName)))
+	os.RemoveAll(progDir)
+	os.RemoveAll(outboxDir)
+	os.RemoveAll(queueDir)
+	os.Remove(filepath.Join(invDir, "agent.json"))
+}
+
 func stepHelpAgent(admin string) {
 	if runtime.GOOS != "windows" {
 		ss.set("help", "skip", "ใช้ได้เฉพาะ Windows")

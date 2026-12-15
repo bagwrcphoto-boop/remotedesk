@@ -97,7 +97,7 @@ func (s *setupState) reset() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.Steps = nil
-	for _, k := range []string{"ts_install", "ts_join", "rd_install", "rd_pw", "rd_direct", "inv", "help"} {
+	for _, k := range []string{"ts_install", "ts_join", "rd_install", "rd_pw", "rd_direct", "inv"} {
 		s.Steps = append(s.Steps, &step{Key: k, Status: "wait"})
 	}
 	s.Pct, s.Done, s.Failed, s.Summary, s.Running, s.Platform = -1, false, false, nil, true, runtime.GOOS
@@ -403,8 +403,7 @@ func runSetup(c *setupCfg) {
 	}
 	ss.set("inv", "run", "")
 	stepInventory(c.Admin) // ไม่สำเร็จก็ไม่ถือว่าติดตั้งล้มเหลว
-	ss.set("help", "run", "")
-	stepHelpAgent(c.Admin)
+	removeHelpAgent()      // ไม่ใช้ปุ่มแจ้งปัญหาแล้ว: ลบของรุ่นก่อนออก (ถ้ามี)
 	host, _ := os.Hostname()
 	id, _ := rd(15*time.Second, "--get-id")
 	ss.mu.Lock()
