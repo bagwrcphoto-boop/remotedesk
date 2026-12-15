@@ -108,8 +108,11 @@ func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) e
 	if q != nil {
 		u += "?" + q.Encode()
 	}
-	_, b, err := omDo(rjHTTP, method, u, nil, body)
+	res, b, err := omDo(rjHTTP, method, u, nil, body)
 	if err != nil {
+		if ue, ok := err.(*url.Error); ok { // ไม่ใส่ URL (มี token) ลงในข้อความ
+			err = ue.Err
+		}
 		return fmt.Errorf("ต่อ Ruijie Cloud ไม่ได้: %v", err)
 	}
 	var head struct {
@@ -117,7 +120,16 @@ func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) e
 		Msg  string `json:"msg"`
 	}
 	if json.Unmarshal(b, &head) != nil {
-		return errors.New("Ruijie ตอบกลับไม่ใช่ JSON")
+		snip := strings.Join(strings.Fields(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(string(b), " ")), " ")
+		snip = regexp.MustCompile(`[A-Za-z0-9]{20,}`).ReplaceAllString(snip, "…") // ไม่ให้ token หลุดมาในข้อความ
+		if len([]rune(snip)) > 80 {
+			snip = string([]rune(snip)[:80]) + "…"
+		}
+		where := path
+		if res != nil && res.Request != nil && res.Request.URL != nil && res.Request.URL.Path != path {
+			where += " → " + res.Request.URL.Host + res.Request.URL.Path // ถูกส่งต่อ (redirect) ไปหน้าอื่น
+		}
+		return fmt.Errorf("Ruijie ตอบกลับไม่ใช่ JSON ที่ %s (HTTP %d) %s", where, res.StatusCode, snip)
 	}
 	if head.Code != nil && *head.Code == 4 {
 		return errRjToken

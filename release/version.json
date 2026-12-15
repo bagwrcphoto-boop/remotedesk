@@ -1,6 +1,6 @@
 {
-  "version": "1.18.0",
-  "sha256": "41a03e71e257453cc621cffe55feb62545006fc3a433af31a426237e49dc0ced",
-  "size": 8690688,
-  "notes": "เพิ่ม Ruijie Cloud (Open API): ตั้งค่า App ID/Secret ในแท็บ Ruijie, หน้าเครือข่ายสลับ Omada/Ruijie, ดูอุปกรณ์ AP/Switch/Gateway, เครื่องที่ต่อ, ต้องดูแล"
+  "version": "1.18.1",
+  "sha256": "503ece05c08fa690fb73cc0209f1931f834f1cce394bc4bd7bd5e151ef0eeadb",
+  "size": 8692224,
+  "notes": "Ruijie: บอกจุดที่ผิดพลาดชัดขึ้น (API ไหน, HTTP status, ข้อความที่ได้กลับมา)"
 }
