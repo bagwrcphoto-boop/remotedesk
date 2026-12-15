@@ -1986,3 +1986,15 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 .dvempty{text-align:center;color:var(--t3);padding:22px!important}
 @media (max-width:760px){.dvt .dvq{width:100%;order:9}}
 :root:not([data-theme=dark]) .dvst{color:#166534}:root:not([data-theme=dark]) .dvst.warn{color:#8a3a06}:root:not([data-theme=dark]) .dvst.off{color:#a61b1b}
+/* v1.25: แผงขวาไม่ดันการ์ดผังให้สูงเกิน — สูงเท่าผังแล้วเลื่อนข้างใน */
+@media (min-width:1151px){
+  .nrow2>#npan{contain:size;display:flex;flex-direction:column;min-height:0;max-height:none!important}
+  .nrow2>#npan .npb{flex:1;min-height:0;max-height:none!important;overflow:auto}
+}
+.tuh{padding:12px 16px 6px;font-weight:700;font-size:13px;color:var(--t2)}.tuh .fine{font-weight:500;margin-left:6px}
+.tu{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.tu.clk{cursor:pointer}.tu.clk:hover{background:var(--s2)}.tu:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.tur{width:28px;height:28px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font:600 12px var(--mono);color:var(--t2)}.tur svg{width:15px;height:15px}
+.tun{min-width:0}.tun b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.tun small{display:block;color:var(--t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tub{display:block;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:5px}.tub i{display:block;height:100%;background:var(--acc);border-radius:3px}.tub.d i{background:#0d9488}
+.tuv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tuv b{display:block;font-size:13px}.tuv small{display:block;font-size:11.5px;color:var(--t3)}
