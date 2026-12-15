@@ -803,7 +803,7 @@ $("#omSave").addEventListener("click", async () => {
 });
 $("#omClear").addEventListener("click", async () => { try { await api("/api/omada", { clear: true }); toast(t("om_cleared")); loadOmada(); } catch (e) { toast(e.message, true); } });
 $("#netReload").addEventListener("click", async () => { const b = $("#netReload"); b.disabled = true; if (netBrand === "rj" && rj.appid) { try { rj = await api("/api/ruijie", { refresh: true }); netBadge(); renderNet(); } catch (e) { toast(e.message, true); } b.disabled = false; return; } try { om = await api("/api/omada", { refresh: true }); await loadOmada(); } catch (e) { toast(e.message, true); } b.disabled = false; });
-$("#netOpen").addEventListener("click", () => api("/api/open", { what: "omada" }).catch((e) => toast(e.message, true)));
+$("#netOpen").addEventListener("click", () => api("/api/open", { what: netBrand === "rj" && rj && rj.appid ? "ruijie" : "omada" }).catch((e) => toast(e.message, true)));
 const fmtRate = (bps) => { const b = (bps || 0) * 8; return b >= 1e6 ? (b / 1e6).toFixed(1) + " Mbps" : b >= 1e3 ? Math.round(b / 1e3) + " kbps" : b + " bps"; };
 const fmtBytes = (n) => { n = n || 0; return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e6 ? Math.round(n / 1e6) + " MB" : n >= 1e3 ? Math.round(n / 1e3) + " KB" : n + " B"; };
 const spdTxt = (m) => (m >= 1000 ? m / 1000 + "G" : m ? m + "M" : "");
@@ -913,7 +913,8 @@ function renderNet() {
   if (!omOn && rjOn) netBrand = "rj"; else if (!rjOn) netBrand = "om";
   const nbr = $("#netBrand"); nbr.hidden = !(omOn && rjOn);
   if (omOn && rjOn) { const dOm = omDown().length, dRj = rjDown().length; nbr.innerHTML = [["om", "Omada", dOm], ["rj", "Ruijie", dRj]].map(([k, l, d]) => `<button type="button" data-netbrand="${k}" class="${netBrand === k ? "on" : ""}" aria-pressed="${netBrand === k}">${l}${d ? ` <b>${d}</b>` : ""}</button>`).join(""); }
-  $("#netOpen").hidden = $("#netReport").hidden = netBrand === "rj" && rjOn;
+  const isRj = netBrand === "rj" && rjOn, nop = $("#netOpen");
+  nop.querySelector("span").textContent = isRj ? "เปิด Ruijie" : t("net_open"); nop.title = isRj ? "เปิดเว็บ Ruijie Cloud" : "เปิดเว็บ Omada";
   if (netBrand === "rj") return renderRj();
   if ($("#rjBody")) $("#netBody").innerHTML = "";
   const sites = omSites(), body = $("#netBody"), snap = om.snap || {};
@@ -1452,7 +1453,22 @@ document.addEventListener("click", (e) => { if (!e.target.closest(".nfind") && $
 $("#netBody").addEventListener("input", (e) => { if (e.target.id === "netQ") { lsSet("rd.netq", e.target.value); const pos = e.target.selectionStart; renderNet(); const q = $("#netQ"); q.focus(); q.setSelectionRange(pos, pos); } });
 $("#netBody").addEventListener("change", async (e) => { const n = e.target.closest("[data-nn]"); if (!n) return; const v = Object.fromEntries($$("#netBody [data-nn]").map((x) => [x.dataset.nn, x.checked])); try { om = await api("/api/omada", { notify: v }); } catch (x) { toast(x.message, true); } });
 $("#netSites").addEventListener("click", async (e) => { const b = e.target.closest("[data-netsite]"); if (!b) return; netAnimated = false; netSite = b.dataset.netsite; lsSet("rd.netsite", netSite); netDev = ""; await loadOmHist(); renderNet(); });
+function rjReport() {
+  const s = rjSites().find((x) => String(x.id) === rjSite); if (!s) return;
+  const ds = s.devices, iss = rjIssues(s), w = window.open("", "_blank"); if (!w) return toast("เปิดหน้าต่างรายงานไม่ได้", true);
+  const cnt = {}; s.clients.forEach((c) => { cnt[c.devSn] = (cnt[c.devSn] || 0) + 1; });
+  w.document.write(`<!doctype html><html lang="th"><meta charset="utf-8"><title>รายงานเครือข่าย ${esc(s.name.trim())}</title><style>body{font:14px system-ui,sans-serif;margin:32px;color:#0f172a}h1{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #e4e9f1;padding:6px 10px;text-align:left}th{background:#f5f7fb}.f{color:#64748b;font-size:12px}.bad{color:#b91c1c}</style>
+    <h1>รายงานเครือข่าย · ${esc(s.name.trim())}</h1><div class="f">Ruijie Cloud · สร้างจาก RemoteDesk ${new Date().toLocaleString("th-TH")}</div>
+    <h3>สรุป</h3><p>อุปกรณ์ ${ds.length} ตัว (ออนไลน์ ${ds.filter((d) => d.online).length}) · เครื่องที่ต่ออยู่ตอนนี้ ${s.clients.length} (Wi-Fi ${s.clients.filter((c) => c.wifi).length}) · ${WAN_T(ds)}</p>
+    <h3>ต้องดูแล</h3><table><tr><th>เรื่อง</th><th>รายละเอียด</th></tr>${iss.map((i) => `<tr><td>${esc(i.t)}</td><td>${esc(i.h)}</td></tr>`).join("") || `<tr><td colspan="2">ไม่มี</td></tr>`}</table>
+    <h3>อุปกรณ์</h3><table><tr><th>ชื่อ</th><th>ประเภท</th><th>รุ่น</th><th>IP</th><th>SN</th><th>เฟิร์มแวร์</th><th>เครื่องที่ต่อ</th><th>สถานะ</th></tr>${ds.map((d) => `<tr><td>${esc(d.name)}</td><td>${rjTypeL[d.type] || esc(d.type)}</td><td>${esc(d.model)}</td><td>${esc(d.ip || "")}</td><td>${esc(d.sn)}</td><td>${esc(d.fw || "")}</td><td>${d.online ? cnt[d.sn] || 0 : "—"}</td><td class="${d.online ? "" : "bad"}">${d.online ? "ออนไลน์" : "หลุด" + (d.lastSeen ? " ตั้งแต่ " + new Date(d.lastSeen).toLocaleString("th-TH") : "")}</td></tr>`).join("")}</table>
+    <h3>เครื่องที่ต่ออยู่</h3><table><tr><th>เครื่อง</th><th>IP</th><th>MAC</th><th>ต่อกับ</th><th>สัญญาณ</th></tr>${s.clients.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.ip || "")}</td><td>${esc(c.mac)}</td><td>${esc(c.devName || c.devSn || "")}</td><td>${c.wifi ? (c.rssi ? c.rssi + " dBm" : "—") : "สาย"}</td></tr>`).join("") || `<tr><td colspan="5">ไม่มี</td></tr>`}</table>
+    <script>setTimeout(()=>print(),300)<\/script>`);
+  w.document.close();
+}
+const WAN_T = (ds) => { const w = (ds.find((d) => d.wanIp) || {}).wanIp; return w ? "WAN " + esc(w) : ""; };
 $("#netReport").addEventListener("click", () => {
+  if (netBrand === "rj" && rj && rj.appid) return rjReport();
   const s = omSites().find((x) => x.id === netSite); if (!s) return;
   const mon = new Date().toLocaleDateString("th-TH", { month: "long", year: "numeric" });
   const up = (d) => { let on = 0, all = 0; Object.entries(omHist.days || {}).forEach(([k, v]) => { if (k.endsWith("|" + d.mac)) { on += v[0]; all += v[1]; } }); return all ? ((on / all) * 100).toFixed(2) + "%" : "—"; };

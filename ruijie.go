@@ -250,8 +250,15 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 			if err == errRjToken {
 				return s, err
 			}
-			bad, lastErr = append(bad, ct), err
-			continue
+			// บางบัญชี (ISP) ไม่รับ common_type แต่รับรหัสรุ่นแบบเก่า
+			alt := map[string]string{"Switch": "ESW", "Gateway": "EGW", "AP": "AP"}[ct]
+			q.Del("common_type")
+			q.Set("product_type", alt)
+			r.DeviceList = nil
+			if err2 := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err2 != nil {
+				bad, lastErr = append(bad, ct), err
+				continue
+			}
 		}
 		for _, d := range r.DeviceList {
 			sn, model, lip, cip := rjStr(d["serialNumber"]), rjStr(d["productClass"]), rjStr(d["localIp"]), rjStr(d["cpeIp"])
@@ -469,6 +476,7 @@ func rjProbeSwitch(sites []rjSite) []string {
 		tok = t
 	}
 	var out []string
+	swSN := ""
 	if len(sites) > 0 {
 		var ok, bad []string
 		for _, pt := range []string{"ESW", "NBS", "Switch", "EGW", "EG", "Gateway"} {
@@ -494,6 +502,9 @@ func rjProbeSwitch(sites []rjSite) []string {
 			}
 			sort.Strings(ks)
 			ok = append(ok, fmt.Sprintf("%s ✓ %d ตัว %s", pt, len(r.DeviceList), strings.Join(ks, ",")))
+			if pt == "ESW" && len(r.DeviceList) > 0 && len(swSN) == 0 {
+				swSN = rjStr(r.DeviceList[0]["serialNumber"])
+			}
 		}
 		out = append(out, "ทาง 1 (รหัสรุ่น): "+strings.Join(append(ok, bad...), " · "))
 	}
@@ -513,11 +524,14 @@ func rjProbeSwitch(sites []rjSite) []string {
 			}
 		}
 	}
+	if swSN != "" && !seen[swSN] {
+		sns = append([]string{swSN}, sns...)
+	}
 	if len(sns) == 0 {
 		return append(out, "ทาง 2 (จากเครื่องที่เสียบสาย): ไม่พบเลข Switch/Gateway ในรายชื่อเครื่องที่ต่อ")
 	}
 	for _, sn := range sns {
-		line := "ทาง 2 เลข " + sn + ": "
+		line := "ลองเลข " + sn + ": "
 		var d map[string]any
 		if err := rjCall(c, http.MethodGet, "/service/api/device/"+url.PathEscape(sn), url.Values{"access_token": {tok}}, nil, &d); err != nil {
 			line += "สถานะ ✗(" + err.Error() + ")"

@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.19.2"
+const appVersion = "1.19.3"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -640,6 +640,12 @@ func apiOpen(w http.ResponseWriter, r *http.Request) {
 		openURL(d)
 	case "omada":
 		openURL("https://omada.tplinkcloud.com/")
+	case "ruijie":
+		if u := rjCfg().URL; rjURLRe.MatchString(u) {
+			openURL(u + "/")
+		} else {
+			openURL("https://cloud-as.ruijienetworks.com/")
+		}
 	case "ts-admin":
 		openURL("https://login.tailscale.com/admin/machines")
 	case "ts-keys":

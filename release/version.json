@@ -1,6 +1,6 @@
 {
-  "version": "1.19.2",
-  "sha256": "c7db05f6f0c903c381d11d8b67f5eca31982f5403e1454c833a430155b71b07c",
-  "size": 8726016,
-  "notes": "Ruijie: ปุ่มทดสอบเพิ่มการหา Switch/Gateway 2 ทาง"
+  "version": "1.19.3",
+  "sha256": "d84f0f384f29d9da041bf551b9e2c0076941a8182ad92162ec85416fa95f23e9",
+  "size": 8732160,
+  "notes": "Ruijie: ปุ่มรายงาน + เปิด Ruijie เหมือนหน้า Omada · ดึง Switch ได้ (ใช้รหัสรุ่น ESW) · ทดสอบพอร์ต Switch"
 }
