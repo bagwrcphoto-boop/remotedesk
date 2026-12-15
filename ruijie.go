@@ -239,13 +239,19 @@ func rjMAC(m string) string { // 5869.6ce9.100e → 58-69-6C-E9-10-0E
 
 func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error) {
 	s := rjSite{ID: id, Name: name, Devices: []rjDev{}, Clients: []rjClient{}}
+	var bad []string // ประเภทที่ดึงไม่ได้ (เช่น บัญชีนี้ไม่รองรับ) — ข้ามไป ไม่ให้ทั้งโครงการพัง
+	var lastErr error
 	for _, ct := range []string{"AP", "Switch", "Gateway"} {
 		var r struct {
 			DeviceList []map[string]any `json:"deviceList"`
 		}
 		q := url.Values{"access_token": {tok}, "common_type": {ct}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
 		if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
-			return s, err
+			if err == errRjToken {
+				return s, err
+			}
+			bad, lastErr = append(bad, ct), err
+			continue
 		}
 		for _, d := range r.DeviceList {
 			sn, model, lip, cip := rjStr(d["serialNumber"]), rjStr(d["productClass"]), rjStr(d["localIp"]), rjStr(d["cpeIp"])
@@ -264,12 +270,21 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 				IP: lip, WanIP: wan, MAC: rjMAC(rjStr(d["mac"])), FW: rjStr(d["softwareVersion"]), LastSeen: rjNum(d["lastOnline"])})
 		}
 	}
+	if len(bad) == 3 {
+		return s, fmt.Errorf("ดึงรายการอุปกรณ์ไม่ได้ทุกประเภท: %v", lastErr)
+	}
+	if len(bad) > 0 {
+		s.Err = "ดึงอุปกรณ์ประเภท " + strings.Join(bad, ", ") + " ไม่ได้: " + lastErr.Error()
+	}
 	var cr struct {
 		List []map[string]any `json:"list"`
 	}
 	q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(id)}, "page_index": {"1"}, "page_size": {"500"}}
 	if err := rjCall(c, http.MethodGet, "/service/api/open/v1/dev/user/current-user", q, nil, &cr); err != nil {
-		s.Err = "ดึงรายชื่อเครื่องที่ต่อไม่ได้: " + err.Error()
+		if s.Err != "" {
+			s.Err += " · "
+		}
+		s.Err += "ดึงรายชื่อเครื่องที่ต่อไม่ได้: " + err.Error()
 		if err == errRjToken {
 			return s, err
 		}
