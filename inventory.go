@@ -101,6 +101,19 @@ try {
   $lic = @(Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' OR ApplicationID='0ff1ce15-a989-479d-af46-f275c6370663')" | ForEach-Object { [ordered]@{ app = $(if ("$($_.ApplicationID)" -like '55c9*') { 'win' } else { 'office' }); name = "$($_.Name)"; desc = "$($_.Description)"; st = [int]$_.LicenseStatus; grace = [int]$_.GracePeriodRemaining } })
 } catch {}
 $c2r = "$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration').ProductReleaseIds)"
+$rdid = ''
+foreach ($rdt in @("$env:WINDIR\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk.toml", "$env:WINDIR\System32\config\systemprofile\AppData\Roaming\RustDesk\config\RustDesk.toml")) {
+  if (-not $rdid -and (Test-Path $rdt)) { $rdm = Select-String -Path $rdt -Pattern "^id\s*=\s*'(\d{6,12})'" | Select-Object -First 1; if ($rdm) { $rdid = $rdm.Matches[0].Groups[1].Value } }
+}
+$rdx = 'C:\Program Files\RustDesk\rustdesk.exe'
+if (-not $rdid -and (Test-Path $rdx)) {
+  $rdtmp = Join-Path $env:TEMP 'rdid.txt'
+  $rp = Start-Process -FilePath $rdx -ArgumentList '--get-id' -NoNewWindow -RedirectStandardOutput $rdtmp -PassThru
+  if (-not $rp.WaitForExit(15000)) { $rp.Kill() }
+  $rdv = (Get-Content $rdtmp -Raw) -replace '\s', ''
+  if ($rdv -match '^\d{6,12}$') { $rdid = $rdv }
+  Remove-Item $rdtmp -Force
+}
 $o = [ordered]@{
   v = 1; host = $env:COMPUTERNAME; tsip = "$tsip"
   manufacturer = $cs.Manufacturer; model = $cs.Model; serial = $bios.SerialNumber
@@ -112,7 +125,7 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
-  dev = $dev; lic = $lic; officeIds = $c2r
+  dev = $dev; lic = $lic; officeIds = $c2r; rdid = $rdid
   apps = $apps; appsx = $appsx; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })

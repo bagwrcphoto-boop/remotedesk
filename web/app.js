@@ -42,6 +42,9 @@ const T = {
     line_help: "ใช้บอท LINE Official Account (Messaging API) ใส่ Channel access token และ ID ผู้รับ แล้วกดกระดิ่งบนการ์ดเครื่องที่ต้องการเฝ้า",
     line_to: "ID ผู้รับ (userId หรือ groupId)", line_test: "ส่งข้อความทดสอบ", line_ok: "ส่งข้อความทดสอบแล้ว เช็กใน LINE",
     line_bg: "เมื่อเปิดแจ้งเตือนอย่างน้อย 1 เครื่อง โปรแกรมจะทำงานต่อเบื้องหลังแม้ปิดหน้าต่าง (เช็กทุก 1 นาที)",
+    go_more: "เมนูลัด", go_screen: "รีโมท (ควบคุมหน้าจอ)", go_file: "ส่ง/รับไฟล์ (RustDesk)", go_cp_ip: "คัดลอก IP VPN", go_cp_id: "คัดลอก RustDesk ID", go_noid: "ยังไม่มี ID — ลงตัวติดตั้งใหม่ที่เครื่องนี้", go_ping: "เช็กเครื่อง (ping)",
+    go_cp_ip_ok: (v) => `คัดลอก IP ${v} แล้ว`, go_cp_id_ok: (v) => `คัดลอก RustDesk ID ${v} แล้ว`, go_pinging: (n) => `กำลังเช็ก ${n}…`, go_ping_ok: (n, ms) => `${n} ตอบกลับ ${ms} ms`, go_ping_bad: (n) => `${n} ไม่ตอบ`,
+    go_file_open: "เปิดหน้าโอนไฟล์ ", go_last: "ต่อเครื่องล่าสุด", go_last_tip: "รีโมทเครื่องที่ต่อล่าสุด (Ctrl+R)",
     inst_title: "ตัวติดตั้งสำหรับเครื่องลูกค้า",
     inst_help: "สร้างไฟล์ RemoteDesk-Setup.exe ไฟล์เดียว: ลง Tailscale + เข้าเครือข่ายของคุณ, ลง RustDesk, ตั้งรหัส และเปิด Direct IP ใช้ไฟล์เดิมได้ทุกเครื่อง แค่ดับเบิลคลิกแล้วกด Yes",
     inst_pw: "รหัสผ่าน RustDesk ของเครื่องลูกค้า (อย่างน้อย 8 ตัว)", inst_getkey: "สร้าง Auth key", inst_make: "สร้างไฟล์ติดตั้ง",
@@ -193,6 +196,9 @@ const T = {
     line_help: "Uses a LINE Official Account bot (Messaging API). Enter its Channel access token and the recipient ID, then press the bell on devices to watch",
     line_to: "Recipient ID (userId or groupId)", line_test: "Send test", line_ok: "Test message sent — check LINE",
     line_bg: "With at least one device watched, the app keeps running in the background after the window closes (checks every minute)",
+    go_more: "Shortcuts", go_screen: "Remote (control screen)", go_file: "Send/receive files (RustDesk)", go_cp_ip: "Copy VPN IP", go_cp_id: "Copy RustDesk ID", go_noid: "No ID yet — reinstall the setup on this PC", go_ping: "Check (ping)",
+    go_cp_ip_ok: (v) => `Copied IP ${v}`, go_cp_id_ok: (v) => `Copied RustDesk ID ${v}`, go_pinging: (n) => `Checking ${n}…`, go_ping_ok: (n, ms) => `${n} replied in ${ms} ms`, go_ping_bad: (n) => `${n} did not reply`,
+    go_file_open: "Opening file transfer: ", go_last: "Last remote", go_last_tip: "Remote the last PC again (Ctrl+R)",
     inst_title: "Customer installer",
     inst_help: "Builds one RemoteDesk-Setup.exe: installs Tailscale and joins your network, installs RustDesk, sets the password and turns on Direct IP. Reuse it on every PC — double-click and approve UAC",
     inst_pw: "RustDesk password for the customer PC (8+ characters)", inst_getkey: "Create auth key", inst_make: "Build installer",
@@ -490,7 +496,7 @@ function peerTable(list) {
       <td class="cut" title="${esc(gp(p))}">${gp(p) ? `<span class="gdot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${esc(gColor(grpOf(p)) || "var(--t4)")}"></span>${esc(gp(p))}` : `<span class="fine">${esc(t("ungrouped"))}</span>`}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
       <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
-      <td class="tact"><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`; }).join("")}
+      <td class="tact">${goSplit(p, "primary")}</td></tr>`; }).join("")}
   </tbody></table></div>`;
 }
 
@@ -716,10 +722,70 @@ $("#sumBar").addEventListener("click", (e) => { const b = e.target.closest("[dat
 $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; lsSet("rd.view", view); renderPeers(); drawTopo(); });
 
 
-async function connect(target, label) {
-  try { const r = await api("/api/connect", { target }); toast(t("opening") + (label || target)); }
+const goSplit = (p, cls) => { if (!p.online) cls = "ghost"; return `<span class="gosplit"><button class="${cls} sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="${cls} sm gocar" type="button" data-gomenu="${esc(p.ip)}" aria-label="${t("go_more")}" title="${t("go_more")}">${ic("chev")}</button></span>`; };
+async function connect(target, label, mode) {
+  try { await api("/api/connect", { target, mode: mode || "" }); toast((mode === "file" ? t("go_file_open") : t("opening")) + (label || target)); loadLast(); }
   catch (e) { toast(e.message, true); }
 }
+
+// ---------- ปุ่มลัดตอนรีโมท ----------
+const goMenu = document.createElement("div");
+goMenu.className = "menu gomenu"; goMenu.hidden = true; goMenu.setAttribute("role", "menu"); document.body.appendChild(goMenu);
+let goIp = "";
+function openGoMenu(btn) {
+  goIp = btn.dataset.gomenu; const p = peerBy(goIp); if (!p) return;
+  const d = inv[goIp] || {}, on = p.online;
+  goMenu.innerHTML = `<div class="gm-h"><b>${esc(disp(p))}</b><small>${esc(goIp)}</small></div>
+    <button type="button" role="menuitem" data-gm="go" ${on ? "" : "disabled"}>${ic("monitor")}<span>${t("go_screen")}</span></button>
+    <button type="button" role="menuitem" data-gm="file" ${on ? "" : "disabled"}>${ic("upload")}<span>${t("go_file")}</span></button><hr>
+    <button type="button" role="menuitem" data-gm="ip">${ic("copy")}<span>${t("go_cp_ip")}</span></button>
+    <button type="button" role="menuitem" data-gm="id" ${d.rdid ? "" : "disabled"} title="${d.rdid ? "" : esc(t("go_noid"))}">${ic("copy")}<span>${t("go_cp_id")}</span>${d.rdid ? `<small class="gm-v">${esc(d.rdid)}</small>` : ""}</button><hr>
+    <button type="button" role="menuitem" data-gm="ping">${ic("pulse")}<span>${t("go_ping")}</span></button>`;
+  goMenu.hidden = false;
+  const r = btn.getBoundingClientRect(), w = goMenu.offsetWidth, h = goMenu.offsetHeight;
+  goMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";
+  goMenu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-gomenu]");
+  if (c) { e.stopPropagation(); e.preventDefault(); if (!goMenu.hidden && goIp === c.dataset.gomenu) { goMenu.hidden = true; return; } openGoMenu(c); return; }
+  if (!goMenu.hidden && !goMenu.contains(e.target)) goMenu.hidden = true;
+}, true);
+goMenu.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-gm]"); if (!b || b.disabled) return;
+  const p = peerBy(goIp), d = inv[goIp] || {}; goMenu.hidden = true; if (!p) return;
+  const cp = (v, k) => navigator.clipboard.writeText(v).then(() => toast(t(k, v))).catch(() => toast(v));
+  switch (b.dataset.gm) {
+    case "go": return connect(p.ip, disp(p));
+    case "file": return connect(p.ip, disp(p), "file");
+    case "ip": return cp(p.ip, "go_cp_ip_ok");
+    case "id": return cp(d.rdid, "go_cp_id_ok");
+    case "ping": {
+      toast(t("go_pinging", disp(p)));
+      try { const r = await api("/api/pingpeer", { ip: p.ip }); toast(r.ok ? t("go_ping_ok", disp(p), r.ms != null ? r.ms : "?") : t("go_ping_bad", disp(p)), !r.ok); }
+      catch (x) { toast(x.message, true); }
+    }
+  }
+});
+addEventListener("resize", () => (goMenu.hidden = true)); addEventListener("scroll", () => (goMenu.hidden = true), true);
+
+// ต่อเครื่องล่าสุด (จากประวัติรีโมท ซึ่งซิงก์ทุกเครื่อง)
+let lastGo = null;
+async function loadLast() {
+  try {
+    const h = await api("/api/history"); const e = (h || []).find((x) => x.via === "vpn" && x.target);
+    const b = $("#lastBtn"); lastGo = e || null; b.hidden = !e; if (!e) return;
+    const p = peerBy(e.target);
+    $("#lastName").textContent = p ? disp(p) : (e.name || e.target); $("#lastAgo").textContent = ago(e.at);
+    b.title = t("go_last_tip"); b.disabled = !!(p && !p.online);
+  } catch {}
+}
+$("#lastBtn").addEventListener("click", () => { if (lastGo) { const p = peerBy(lastGo.target); connect(lastGo.target, p ? disp(p) : lastGo.name); } });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "r" && lastGo && !$("#authGate").offsetParent) {
+    e.preventDefault(); $("#lastBtn").click();
+  }
+});
 
 // ---------- events ----------
 $$("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); api("/api/lang", { lang }).catch(() => {}); }));
@@ -1506,7 +1572,7 @@ function ovRow(p) {
   return `<tr class="${p.online ? "" : "off"}" data-info="${esc(p.ip)}"><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}"></span><div><b>${esc(disp(p))}</b><small class="mono">${esc(p.ip)}</small></div></div></td>
     <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}<small>${esc(d ? modelOf(d) : "")}</small></td><td>${stc}</td>
     <td class="nowrap ${offCls(p)}">${p.online ? `<span class="fine">${t("online")}</span>` : p.lastSeen ? ago(p.lastSeen) : "—"}</td>
-    <td class="tact"><button class="${p.online ? "primary" : "ghost"} sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`;
+    <td class="tact">${goSplit(p, p.online ? "primary" : "ghost")}</td></tr>`;
 }
 function renderOvTable() {
   const q = ($("#ovSearch").value || "").toLowerCase();
@@ -1562,7 +1628,7 @@ function openDrill(key) {
     rows = peers.filter((p) => arr(((inv[p.ip] || {}).dev || {}).printers).some((x) => !isVirtualPr(x))).map((p) => ({ p, d: arr(inv[p.ip].dev.printers).filter((x) => !isVirtualPr(x)).map((x) => `${x.name}: ${prState(x)[1]}${x.jobs > 0 ? ` · ${t("dv_jobs", x.jobs)}` : ""}`), tab: "dev" }));
   }
   $("#drillTitle").textContent = `${title} · ${t("n_pc", rows.length)}`;
-  $("#drillList").innerHTML = rows.length ? rows.map((r) => `<div class="drow" data-dopen="${esc(r.p.ip)}" data-dtab="${r.tab}"><span class="sdot ${r.p.online ? "on" : ""}"></span><div class="dmain"><b>${esc(disp(r.p))}</b><small>${esc([pathOf(grpOf(r.p)).map((g) => g.name).join(" / ") || t("ungrouped"), r.p.ip].join(" · "))}</small>${r.d.map((x) => `<span class="dd">${esc(x)}</span>`).join("")}</div><button class="${r.p.online ? "primary" : "ghost"} sm" type="button" data-go="${esc(r.p.ip)}" data-name="${esc(disp(r.p))}" ${r.p.online ? "" : "disabled"}>${t("remote")}</button></div>`).join("") : `<p class="fine">${t("no_match")}</p>`;
+  $("#drillList").innerHTML = rows.length ? rows.map((r) => `<div class="drow" data-dopen="${esc(r.p.ip)}" data-dtab="${r.tab}"><span class="sdot ${r.p.online ? "on" : ""}"></span><div class="dmain"><b>${esc(disp(r.p))}</b><small>${esc([pathOf(grpOf(r.p)).map((g) => g.name).join(" / ") || t("ungrouped"), r.p.ip].join(" · "))}</small>${r.d.map((x) => `<span class="dd">${esc(x)}</span>`).join("")}</div>${goSplit(r.p, r.p.online ? "primary" : "ghost")}</div>`).join("") : `<p class="fine">${t("no_match")}</p>`;
   $("#drillDlg").showModal();
 }
 $("#drillList").addEventListener("click", (e) => {
@@ -1780,7 +1846,7 @@ $("#mLogout").addEventListener("click", async () => { try { await api("/api/auth
 authGate().then(() => {
   setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
   api("/api/ping", {}).catch(() => {});
-  applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); loadAI(); setView(curView); loadSync();
+  applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets).then(loadLast); checkUpdate(); loadAI(); setView(curView); loadSync();
   setInterval(loadTickets, 30000);
-  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000);
+  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000);
 });

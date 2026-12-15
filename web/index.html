@@ -31,6 +31,7 @@
   </div>
   <div class="bar-mid"><button class="upd" id="updBtn" type="button" hidden></button></div>
   <div class="bar-right">
+    <button class="lastbtn" id="lastBtn" type="button" hidden><i data-i="refresh"></i><span data-t="go_last"></span><small id="lastName"></small><small class="lago" id="lastAgo"></small></button>
     <span class="syncchip" id="syncChip" hidden><span class="vdot"></span><span id="syncTxt"></span></span>
     <label class="tog vpn" id="vpnLbl" title="VPN"><span class="vdot" id="vpnDot"></span><span data-t="vpn"></span><input type="checkbox" id="vpnSw"><i></i></label>
     <button class="ghost" id="histBtn" aria-label="history"><i data-i="clock"></i><span data-t="history"></span></button>
@@ -96,9 +97,6 @@
         <h1 id="fleetTitle"></h1>
         <div class="count" id="fleetCount">—</div>
       </div>
-      <div class="tools">
-        <button class="ghost" id="peerReload" aria-label="refresh"><i data-i="refresh"></i></button>
-      </div>
     </div>
 
     <div class="ginfo" id="grpInfo" hidden></div>
@@ -107,8 +105,7 @@
       <input id="peerSearch" data-tp="search" type="search">
       <label class="gfilter"><span data-t="f_group"></span><select id="gFilter"></select></label>
       <div class="fchips" id="sumBar"></div>
-      <span class="sp"></span>
-      <div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div>
+      <div class="fright"><button class="ghost sm reload" id="peerReload" type="button" aria-label="รีเฟรช" title="รีเฟรชรายการเครื่อง"><i data-i="refresh"></i></button><div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div></div>
     </div>
     <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><label><select id="bulkGroup"></select></label><button class="ghost sm" type="button" id="bulkMove" data-t="bulk_move"></button><button class="ghost sm" type="button" id="bulkCancel" data-t="cancel"></button></div>
 

@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.5.0"
+const appVersion = "1.5.1"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -443,7 +443,7 @@ func apiVPN(w http.ResponseWriter, r *http.Request) {
 var targetRe = regexp.MustCompile(`^[A-Za-z0-9.\-:_ ]{1,80}$`)
 
 func apiConnect(w http.ResponseWriter, r *http.Request) {
-	var b struct{ Target string }
+	var b struct{ Target, Mode string }
 	if readBody(r, &b) != nil || !targetRe.MatchString(b.Target) {
 		fail(w, "ใส่ IP, ชื่อเครื่อง หรือ ID ให้ถูกต้อง")
 		return
@@ -454,7 +454,11 @@ func apiConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	target := strings.ReplaceAll(strings.TrimSpace(b.Target), " ", "")
-	if err := startDetached(c[0], append(c[1:], "--connect", target)...); err != nil {
+	flag := "--connect"
+	if b.Mode == "file" { // เปิดหน้าต่างโอนไฟล์ของ RustDesk ตรงๆ
+		flag = "--file-transfer"
+	}
+	if err := startDetached(c[0], append(c[1:], flag, target)...); err != nil {
 		fail(w, err.Error())
 		return
 	}
