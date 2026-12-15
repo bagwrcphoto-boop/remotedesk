@@ -1049,6 +1049,14 @@ func linkPorts(site *omadaSite, up map[string]*omadaNode) {
 			if ch == nil {
 				continue
 			}
+			// AP (ไม่มีพอร์ตให้ดู): upperPort คือเลขพอร์ตบน Switch ตัวบนโดยตรง
+			if len(ch.Ports) == 0 {
+				if pp := portN(par, k.Port); pp != nil && pp.Up && pp.Peer == "" {
+					pp.Peer = ch.Name
+					ch.UpPort = k.Port
+					continue
+				}
+			}
 			// ทราฟฟิกฝั่งลูก (มองจากลูก): ส่ง/รับ
 			var ctx, crx int64 = k.Tx, k.Rx
 			if cp := portN(ch, k.Port); cp != nil && cp.Up {
