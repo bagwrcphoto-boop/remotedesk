@@ -2580,3 +2580,14 @@ addEventListener("keydown", (e) => {
 });
 
 $("#omSect") && $("#omSect").addEventListener("change", async (e) => { if (!e.target.closest("[data-nns]")) return; const v = Object.fromEntries($$("#omSect [data-nns]").map((x) => [x.dataset.nns, x.checked])); try { om = await api("/api/omada", { notify: v }); toast("บันทึกการแจ้งเตือนแล้ว"); } catch (x) { toast(x.message, true); } });
+
+// เข้าถึงด้วยคีย์บอร์ด: ทุกอย่างที่คลิกได้ในหน้าเครือข่าย กด Tab ไปถึง และกด Enter/Space ได้
+function netA11y() {
+  $$("#vNet .clk:not(button):not(a), #vNet [data-netdev]:not(button), #vNet [data-ndev]:not(button):not(a), #vNet [data-ncl]:not(button):not(a), #vNet [data-nport]:not(button)").forEach((el) => {
+    if (el.tabIndex < 0 || !el.hasAttribute("tabindex")) { el.setAttribute("tabindex", "0"); el.setAttribute("role", "button"); }
+    if (!el.getAttribute("aria-label")) { const t = (el.querySelector("b") || el).textContent.trim().slice(0, 80); if (t) el.setAttribute("aria-label", t); }
+  });
+  $$("#vNet .npb").forEach((el) => el.setAttribute("tabindex", "0"));
+}
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.matches("#vNet [role=button][tabindex]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+new MutationObserver(() => { if (curView === "net") netA11y(); }).observe(document.body, { childList: true, subtree: true });

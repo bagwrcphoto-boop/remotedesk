@@ -1245,3 +1245,8 @@ body.npg-open #netDrawer{display:none}
 
 .dtbl{max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important}.dtbl .ptbl th{position:static}
 .linkbtn{border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;padding:6px 0;cursor:pointer}.linkbtn:hover{text-decoration:underline}
+
+/* a11y: ความต่างสี + โฟกัสคีย์บอร์ด */
+#vNet [role=button][tabindex]:focus{outline:none}#vNet [role=button][tabindex]:focus-visible,#vNet .npb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
+#vNet .sel small,#vNet .sel .fine,#vNet tr.sel .fine{color:#4b5563}
+#vNet .wchip.ok{color:#166534}.linkbtn{color:#2f55d4}
