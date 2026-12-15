@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.7.1"
+const appVersion = "1.8.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
