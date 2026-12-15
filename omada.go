@@ -274,6 +274,24 @@ type rawTopo struct {
 	Successors []*rawTopo `json:"successors"`
 }
 
+// upperPort อาจเป็นเลข หรือ {port:{port:9}, linkSpeed:…} → คืนเฉพาะเลขพอร์ต
+func portOf(v any) string {
+	for i := 0; i < 4; i++ {
+		m, ok := v.(map[string]any)
+		if !ok {
+			break
+		}
+		v = m["port"]
+	}
+	switch x := v.(type) {
+	case float64:
+		return fmt.Sprint(int(x))
+	case string:
+		return x
+	}
+	return ""
+}
+
 func convTopo(in []*rawTopo, depth int) []*omadaNode {
 	var out []*omadaNode
 	for _, r := range in {
@@ -281,9 +299,7 @@ func convTopo(in []*rawTopo, depth int) []*omadaNode {
 			continue
 		}
 		n := &omadaNode{MAC: r.MAC, Children: convTopo(r.Successors, depth+1)}
-		if r.UpperPort != nil {
-			n.Port = fmt.Sprint(r.UpperPort)
-		}
+		n.Port = portOf(r.UpperPort)
 		out = append(out, n)
 	}
 	return out
