@@ -71,6 +71,24 @@ const T = {
     rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
     rp_auto: "ระบบตรวจพบ", rp_add: (a) => `ติดตั้งโปรแกรมใหม่: ${a}`, rp_rem: (a) => `ลบ: ${a}`, rp_hw: (w, a, b) => `${w} เปลี่ยน ${a} → ${b}`, rp_hw_ask: "ยังไม่มีบันทึกงานคู่กัน —",
     rp_none: "ยังไม่มีประวัติซ่อมของเครื่องนี้", rp_none_h: "กด “บันทึกงานซ่อม” เพื่อใส่งานหน้างาน หรือจดตอนรีโมท ระบบจะรวมไว้ที่นี่", rp_c_type: "ประเภท",
+    tab_dev: "อุปกรณ์", dv_find: "ค้นหาอุปกรณ์", dv_find_ph: "ชื่อ รุ่น SN IP หรือ MAC", dv_csv: "ส่งออก CSV ทะเบียนอุปกรณ์", dv_find_h: "ค้นจากอุปกรณ์ของทุกเครื่อง · กดแถวเพื่อเปิดข้อมูลเครื่อง",
+    dv_find_empty: "ยังไม่มีเครื่องไหนส่งข้อมูลอุปกรณ์มา (ต้องลงตัวติดตั้งรุ่น 1.4.2 ขึ้นไป)", dv_find_n: (n) => `มีอุปกรณ์ทั้งหมด ${n} รายการ — พิมพ์เพื่อค้นหา`, dv_find_no: "ไม่พบอุปกรณ์ที่ตรงกัน",
+    dv_h_dev: "อุปกรณ์", dv_h_type: "ประเภท", dv_h_pc: "เครื่อง", dv_h_site: "ไซต์", dv_h_st: "สถานะ", dv_h_detail: "รายละเอียด", dv_h_id: "IP / SN / รหัส",
+    dv_ready: "อุปกรณ์ใช้งานได้", dv_checked: "ตรวจล่าสุด", dv_t_pr: "ปริ้นเตอร์ใช้ได้", dv_t_mon: "จอภาพ", dv_t_bat: "สุขภาพแบต",
+    dv_c_printers: "ปริ้นเตอร์", dv_c_nets: "การ์ดเครือข่าย", dv_c_drives: "ไดรฟ์แชร์ที่แมปไว้", dv_c_battery: "แบตเตอรี่", dv_c_monitors: "จอภาพ", dv_c_audio: "เสียง และ Bluetooth", dv_c_usb: "อุปกรณ์ USB", dv_c_lan: "อุปกรณ์ในวง LAN",
+    dv_lan_h: "เครื่องที่เครื่องนี้เคยติดต่อในวงเดียวกัน", dv_drv_h: "ของผู้ใช้ที่ล็อกอินอยู่", dv_nbad: (n) => `${n} ตัวต้องดู`, dv_more: (n) => `+ อีก ${n} รายการ · ดูทั้งหมด`,
+    dv_none: "ยังไม่มีข้อมูลอุปกรณ์ของเครื่องนี้", dv_none_h: "ติดตั้งตัวติดตั้งบนเครื่องนี้ แล้วข้อมูลจะมาเองทุก 30 นาที", dv_none_old: "เครื่องนี้ใช้ตัวติดตั้งรุ่นเก่า — กด “ติดตั้งซ้ำ / อัปเดต” เพื่อให้ส่งข้อมูลอุปกรณ์",
+    dv_foot: "ในแต่ละหมวด ตัวที่ต้องดูขึ้นก่อน · สถานะตามที่ Windows ของเครื่องลูกรายงาน ณ เวลาตรวจล่าสุด (ทุก 30 นาที และตอนลูกค้ากดแจ้งปัญหา)",
+    dv_default: "ตัวหลัก", dv_inuse: "ใช้งานอยู่", dv_soft: "ซอฟต์แวร์", dv_virtual: "ปริ้นเตอร์เสมือน", dv_prlan: "ต่อ LAN · พอร์ต IP", dv_usb_c: "ต่อ USB", dv_prshare: "แชร์จากเครื่องอื่น", dv_port: "พอร์ต",
+    dv_jobs: (n) => `งานค้าง ${n} งาน`, dv_nojobs: "ไม่มีงานค้าง", dv_disabled: "ปิดอยู่", dv_wifioff: "ไม่ได้เชื่อมต่อ", dv_unplug: "ไม่ได้เสียบสาย", dv_weak: "สัญญาณอ่อน", dv_weak_h: "ต่ำกว่า 50%", dv_conn: "เชื่อมต่ออยู่", dv_sig: "สัญญาณ", dv_link: "ลิงก์",
+    dv_reach: "เข้าถึงได้", dv_noreach: "เข้าไม่ได้", dv_noreach_h: "เครื่องปลายทางไม่ตอบ", dv_battery: "แบตเตอรี่", bt_good: "ดี", bt_wear: "เริ่มเสื่อม", bt_replace: "ควรเปลี่ยน", bt_health: "สุขภาพ (เทียบตอนใหม่)", bt_cap: "จุได้ตอนนี้ / ตอนใหม่", bt_cycles: "รอบชาร์จ",
+    dv_monitor: "จอภาพ", dv_mon_off: "ไม่ได้ใช้งาน", dv_internal: "จอในตัว", dv_inch: (n) => `${n} นิ้ว`, dv_year: (y) => `ผลิต ${y}`, dv_drvbad: "ไดรเวอร์มีปัญหา", dv_notconn: "ไม่ได้เชื่อมต่อ", dv_paired: "จับคู่แล้ว",
+    dv_working: "ทำงานปกติ", dv_removed: "ถอดออกแล้ว", dv_lastseen: (d) => `เห็นล่าสุด ${d}`, dv_resp: "ตอบสนอง", dv_stale: "ไม่ได้ติดต่อเมื่อเร็ว ๆ นี้", dv_gw: "เกตเวย์",
+    dv_err_1: (c) => `Device Manager รหัส ${c} — ตั้งค่าไม่ถูกต้อง`, dv_err_10: (c) => `Device Manager รหัส ${c} — เริ่มทำงานไม่ได้`, dv_err_22: (c) => `Device Manager รหัส ${c} — ถูกปิดไว้`, dv_err_28: (c) => `Device Manager รหัส ${c} — ไม่ได้ลงไดรเวอร์`, dv_err_31: (c) => `Device Manager รหัส ${c} — ไดรเวอร์โหลดไม่ขึ้น`, dv_err_43: (c) => `Device Manager รหัส ${c} — อุปกรณ์แจ้งว่ามีปัญหา`, dv_err_x: (c) => `Device Manager รหัส ${c}`,
+    pr_ready: "พร้อม", pr_PowerSave: "พร้อม (ประหยัดไฟ)", pr_Offline: "ออฟไลน์", pr_Error: "ผิดพลาด", pr_PaperJam: "กระดาษติด", pr_PaperOut: "กระดาษหมด", pr_NoToner: "หมึกหมด", pr_DoorOpen: "ฝาเปิดอยู่", pr_NotAvailable: "ใช้งานไม่ได้", pr_OutOfMemory: "หน่วยความจำเต็ม", pr_UserIntervention: "ต้องมีคนไปดูที่เครื่อง", pr_PaperProblem: "ปัญหากระดาษ", pr_ServerUnknown: "เครื่องที่แชร์ไม่ตอบ", pr_Paused: "หยุดชั่วคราว", pr_TonerLow: "หมึกใกล้หมด", pr_OutputBinFull: "ถาดรับกระดาษเต็ม", pr_ManualFeed: "รอป้อนกระดาษเอง",
+    cls_Mouse: "เมาส์", cls_Keyboard: "คีย์บอร์ด", cls_HIDClass: "อุปกรณ์ HID", cls_DiskDrive: "แฟลชไดรฟ์ / ดิสก์", cls_WPD: "อุปกรณ์พกพา", cls_Image: "สแกนเนอร์ / กล้อง", cls_Camera: "กล้อง", cls_SmartCardReader: "เครื่องอ่านบัตร", cls_Printer: "ปริ้นเตอร์", cls_MEDIA: "อุปกรณ์เสียง", cls_Net: "การ์ดเครือข่าย", cls_Bluetooth: "Bluetooth", cls_Biometric: "สแกนลายนิ้วมือ", cls_Ports: "พอร์ตอนุกรม",
+    dl_add_printer: (a) => `ปริ้นเตอร์ใหม่: ${a}`, dl_rem_printer: (a) => `ถอดปริ้นเตอร์: ${a}`, dl_add_monitor: (a) => `ต่อจอเพิ่ม: ${a}`, dl_rem_monitor: (a) => `ถอดจอ: ${a}`, dl_chg_monitor: (a, b) => `จอเปลี่ยน: ${a} → ${b}`, dl_bat: (a, b) => `สุขภาพแบตลดลง ${a}% → ${b}%`, dl_t_dev: "อุปกรณ์", dl_t_bat: "แบต",
+    tk_devs: "อุปกรณ์ ณ ตอนแจ้ง",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -101,9 +119,9 @@ const T = {
     w_w10: "Windows 10 หมดอัปเดตแล้ว (ต่อได้ถ้าลง ESU)", w_eos: (v) => `Windows ${v} หมดอัปเดตแล้ว`, w_eos_soon: (v, n) => `Windows ${v} หมดอัปเดตใน ${n} วัน`,
     i_device: "เครื่อง", i_status: "สถานะ", i_os: "ระบบ", i_link: "การเชื่อมต่อ", i_site: "ไซต์งาน", i_hist: "รีโมทล่าสุด",
     i_hist_n: (n) => `รีโมทเครื่องนี้ทั้งหมด ${n} ครั้ง`, i_hist_none: "ยังไม่เคยรีโมทเครื่องนี้", i_sys: "ข้อมูลระบบ",
-    i_sys_none: "กดปุ่ม \"ติดตั้งตัวใหม่บนเครื่องนี้\" ด้านล่าง แล้วข้อมูลจะส่งมาเองและอัปเดตทุกวัน",
+    i_sys_none: "กดปุ่ม \"ติดตั้งตัวใหม่บนเครื่องนี้\" ด้านล่าง แล้วข้อมูลจะส่งมาเองและอัปเดตทุก 30 นาที",
     s_model: "ยี่ห้อ / รุ่น", s_user: "ผู้ใช้ที่ล็อกอิน", s_nouser: "ไม่มีคนล็อกอิน", s_disk: "ไดรฟ์ C:", s_disk_v: (f, a) => `ว่าง ${f} / ${a} GB`, s_boot: "เปิดเครื่องล่าสุด", s_host: "ชื่อคอมพิวเตอร์",
-    s_upd: (d) => `ข้อมูล ณ ${d} · อัปเดตเองทุกวัน 09:00 และตอนมีคนล็อกอิน`, recv_auto: (n, d) => `ได้รับไฟล์ ${n} ไฟล์ → ${d}`,
+    s_upd: (d) => `ข้อมูล ณ ${d} · อัปเดตเองทุก 30 นาที และตอนมีคนล็อกอิน`, recv_auto: (n, d) => `ได้รับไฟล์ ${n} ไฟล์ → ${d}`,
     copied: "คัดลอกแล้ว", pw_ask: "ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัว):", pw_set: "ตั้งรหัสผ่านแล้ว",
   },
   en: {
@@ -173,6 +191,24 @@ const T = {
     rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
     rp_auto: "Detected", rp_add: (a) => `Installed: ${a}`, rp_rem: (a) => `Removed: ${a}`, rp_hw: (w, a, b) => `${w} changed ${a} → ${b}`, rp_hw_ask: "No repair logged for this —",
     rp_none: "No repair history for this device yet", rp_none_h: "Use “Log a repair” for on-site work, or write a work log while remoting — it all shows here", rp_c_type: "Type",
+    tab_dev: "Devices", dv_find: "Find a device", dv_find_ph: "Name, model, SN, IP or MAC", dv_csv: "Export device register (CSV)", dv_find_h: "Searches peripherals on every PC · click a row to open that PC",
+    dv_find_empty: "No PC has sent device data yet (needs installer 1.4.2+)", dv_find_n: (n) => `${n} devices in total — type to search`, dv_find_no: "No matching device",
+    dv_h_dev: "Device", dv_h_type: "Type", dv_h_pc: "PC", dv_h_site: "Site", dv_h_st: "Status", dv_h_detail: "Details", dv_h_id: "IP / SN / ID",
+    dv_ready: "devices ready", dv_checked: "Last checked", dv_t_pr: "Printers ready", dv_t_mon: "Monitors", dv_t_bat: "Battery health",
+    dv_c_printers: "Printers", dv_c_nets: "Network adapters", dv_c_drives: "Mapped drives", dv_c_battery: "Battery", dv_c_monitors: "Monitors", dv_c_audio: "Audio & Bluetooth", dv_c_usb: "USB devices", dv_c_lan: "Devices on the LAN",
+    dv_lan_h: "Hosts this PC has talked to on its subnet", dv_drv_h: "For the signed-in user", dv_nbad: (n) => `${n} need attention`, dv_more: (n) => `+ ${n} more · show all`,
+    dv_none: "No device data for this PC yet", dv_none_h: "Install the setup on this PC and data will arrive every 30 minutes", dv_none_old: "This PC runs an older installer — use “Reinstall / update” to send device data",
+    dv_foot: "Items needing attention are listed first · status as reported by the PC's Windows at the last check (every 30 min and when the customer asks for help)",
+    dv_default: "Default", dv_inuse: "In use", dv_soft: "Software", dv_virtual: "Virtual printer", dv_prlan: "Network · IP port", dv_usb_c: "USB", dv_prshare: "Shared from another PC", dv_port: "Port",
+    dv_jobs: (n) => `${n} jobs queued`, dv_nojobs: "No jobs queued", dv_disabled: "Disabled", dv_wifioff: "Not connected", dv_unplug: "Cable unplugged", dv_weak: "Weak signal", dv_weak_h: "Below 50%", dv_conn: "Connected", dv_sig: "Signal", dv_link: "Link",
+    dv_reach: "Reachable", dv_noreach: "Unreachable", dv_noreach_h: "Target host not responding", dv_battery: "Battery", bt_good: "Good", bt_wear: "Wearing", bt_replace: "Replace", bt_health: "Health (vs new)", bt_cap: "Capacity now / new", bt_cycles: "Cycles",
+    dv_monitor: "Monitor", dv_mon_off: "Inactive", dv_internal: "Built-in", dv_inch: (n) => `${n}"`, dv_year: (y) => `Made ${y}`, dv_drvbad: "Driver problem", dv_notconn: "Not connected", dv_paired: "Paired",
+    dv_working: "Working", dv_removed: "Unplugged", dv_lastseen: (d) => `Last seen ${d}`, dv_resp: "Responding", dv_stale: "Not seen recently", dv_gw: "Gateway",
+    dv_err_1: (c) => `Device Manager code ${c} — misconfigured`, dv_err_10: (c) => `Device Manager code ${c} — cannot start`, dv_err_22: (c) => `Device Manager code ${c} — disabled`, dv_err_28: (c) => `Device Manager code ${c} — no driver`, dv_err_31: (c) => `Device Manager code ${c} — driver failed to load`, dv_err_43: (c) => `Device Manager code ${c} — device reported a problem`, dv_err_x: (c) => `Device Manager code ${c}`,
+    pr_ready: "Ready", pr_PowerSave: "Ready (power save)", pr_Offline: "Offline", pr_Error: "Error", pr_PaperJam: "Paper jam", pr_PaperOut: "Out of paper", pr_NoToner: "Out of toner/ink", pr_DoorOpen: "Door open", pr_NotAvailable: "Not available", pr_OutOfMemory: "Out of memory", pr_UserIntervention: "Needs attention", pr_PaperProblem: "Paper problem", pr_ServerUnknown: "Sharing PC not responding", pr_Paused: "Paused", pr_TonerLow: "Toner/ink low", pr_OutputBinFull: "Output tray full", pr_ManualFeed: "Waiting for manual feed",
+    cls_Mouse: "Mouse", cls_Keyboard: "Keyboard", cls_HIDClass: "HID device", cls_DiskDrive: "Flash drive / disk", cls_WPD: "Portable device", cls_Image: "Scanner / camera", cls_Camera: "Camera", cls_SmartCardReader: "Card reader", cls_Printer: "Printer", cls_MEDIA: "Audio device", cls_Net: "Network adapter", cls_Bluetooth: "Bluetooth", cls_Biometric: "Fingerprint reader", cls_Ports: "Serial port",
+    dl_add_printer: (a) => `New printer: ${a}`, dl_rem_printer: (a) => `Printer removed: ${a}`, dl_add_monitor: (a) => `Monitor added: ${a}`, dl_rem_monitor: (a) => `Monitor removed: ${a}`, dl_chg_monitor: (a, b) => `Monitor changed: ${a} → ${b}`, dl_bat: (a, b) => `Battery health dropped ${a}% → ${b}%`, dl_t_dev: "Device", dl_t_bat: "Battery",
+    tk_devs: "Devices at time of request",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -203,9 +239,9 @@ const T = {
     w_w10: "Windows 10 out of updates (OK only with ESU)", w_eos: (v) => `Windows ${v} out of updates`, w_eos_soon: (v, n) => `Windows ${v} updates end in ${n} days`,
     i_device: "Device", i_status: "Status", i_os: "System", i_link: "Connection", i_site: "Site", i_hist: "Recent sessions",
     i_hist_n: (n) => `${n} sessions to this device`, i_hist_none: "No sessions to this device yet", i_sys: "System info",
-    i_sys_none: "No data from this device yet — run the new setup file on it; data then arrives and refreshes daily",
+    i_sys_none: "No data from this device yet — run the new setup file on it; data then arrives and refreshes every 30 min",
     s_model: "Make / model", s_user: "Signed-in user", s_nouser: "Nobody signed in", s_disk: "Drive C:", s_disk_v: (f, a) => `${f} / ${a} GB free`, s_boot: "Last boot", s_host: "Computer name",
-    s_upd: (d) => `As of ${d} · refreshes daily 09:00 and at sign-in`, recv_auto: (n, d) => `Received ${n} file(s) → ${d}`,
+    s_upd: (d) => `As of ${d} · refreshes every 30 min and at sign-in`, recv_auto: (n, d) => `Received ${n} file(s) → ${d}`,
     copied: "Copied", pw_ask: "New password (at least 8 characters):", pw_set: "Password set",
   },
 };
@@ -228,6 +264,15 @@ const ICONS = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  usb: '<path d="M12 2v14M8 6l4-4 4 4M7 12v3a5 5 0 0 0 10 0v-3"/>',
+  wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01"/>',
+  lan: '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>',
+  drive: '<rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01M12 3v7M8 7l4 4 4-4"/>',
+  battery: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 11v2"/>',
+  audio: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  bt: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pulse: '<path d="M3 12h4l3 8 4-16 3 8h4"/>',
   ticket: '<path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"/>',
@@ -628,7 +673,8 @@ function renderInfo() {
   $("#ihFacts").innerHTML = fact(t("f_vpn"), p.ip, true) + fact(t("s_user"), d ? (d.user ? String(d.user).split("\\").pop() : t("s_nouser")) : "") + fact(t("s_model"), d ? modelOf(d) : "") + fact("Windows", winShort(d));
   $("#ihHistN").textContent = (infoHist.length + rpList.length) || "";
   $$("#ihTabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === infoTab));
-  $("#infoBody").innerHTML = infoTab === "sys" ? tabSys(p, d) : infoTab === "hist" ? tabHist() : tabOv(p, d, l, path);
+  $("#ihDevN").textContent = devTabN(d);
+  $("#infoBody").innerHTML = infoTab === "sys" ? tabSys(p, d) : infoTab === "dev" ? tabDev(p, d) : infoTab === "hist" ? tabHist() : tabOv(p, d, l, path);
   const pb = $("#pushGo");
   pb.hidden = p.os !== "windows"; pb.disabled = !p.online;
   pb.textContent = t(d ? "push_upd" : "push_new"); pb.className = d ? "ghost sm" : "primary sm";
@@ -681,6 +727,106 @@ function secHtml(d) {
     </div></section>
     ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
 }
+// ---------- อุปกรณ์ที่เชื่อมต่อ + สถานะความพร้อม ----------
+const arr = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
+const PNP = { DEL: "Dell", SAM: "Samsung", GSM: "LG", LGD: "LG", ACR: "Acer", AUS: "ASUS", HWP: "HP", LEN: "Lenovo", AOC: "AOC", PHL: "Philips", BNQ: "BenQ", VSC: "ViewSonic", AUO: "AU Optronics", BOE: "BOE", CMN: "Innolux", SHP: "Sharp", HPN: "HP", MSI: "MSI", GBT: "Gigabyte" };
+const PR_BAD = ["Offline", "Error", "PaperJam", "PaperOut", "NoToner", "DoorOpen", "NotAvailable", "OutOfMemory", "UserIntervention", "PaperProblem", "ServerUnknown"];
+const PR_WARN = ["Paused", "TonerLow", "OutputBinFull", "ManualFeed"];
+const isVirtualPr = (x) => /^(PORTPROMPT:|nul:|SHRFAX:|FILE:|XPSPort:|OneNote)/i.test(x.port || "") || /Microsoft (Print to PDF|XPS)|OneNote|Fax/i.test(x.name || "");
+function prState(x) {
+  const fl = String(x.status || "Normal").split(/,\s*/);
+  const b = PR_BAD.find((f) => fl.includes(f)), w = PR_WARN.find((f) => fl.includes(f));
+  if (b) return ["bad", t("pr_" + b)];
+  if (w) return ["warn", t("pr_" + w)];
+  if (fl.includes("PowerSave")) return ["ok", t("pr_PowerSave")];
+  return ["ok", t("pr_ready")];
+}
+const errTxt = (c) => t("dv_err_" + ([1, 10, 22, 28, 31, 43].includes(c) ? c : "x"), c);
+function devModel(d, ip) {
+  const v = (d && d.dev) || {}, out = [];
+  const push = (cat, icn, it) => out.push({ cat, icn, ...it });
+  for (const x of arr(v.printers)) {
+    const virt = isVirtualPr(x), [k, s] = virt ? ["ok", t("pr_ready")] : prState(x);
+    const conn = virt ? t("dv_soft") : x.host ? t("dv_prlan") : /^USB/i.test(x.port || "") ? t("dv_usb_c") : x.type === "Connection" ? t("dv_prshare") : t("dv_port");
+    push("printers", "printer", { k, s, sub2: x.jobs > 0 ? t("dv_jobs", x.jobs) : virt ? "" : t("dv_nojobs"), name: x.name, def: x.def, desc: virt ? t("dv_virtual") : [x.driver, x.ver && `v${x.ver}`, x.date && `(${x.date.slice(0, 4)})`].filter(Boolean).join(" · "), v1: x.host || x.port, v2: conn, skip: virt, find: [x.name, x.driver, x.host, x.port] });
+  }
+  for (const x of arr(v.nets)) {
+    const k = !x.up ? "off" : x.wifi && x.signal > 0 && x.signal < 50 ? "warn" : "ok";
+    const s = !x.up ? t(x.status === "Disabled" ? "dv_disabled" : x.wifi ? "dv_wifioff" : "dv_unplug") : x.wifi && x.signal > 0 && x.signal < 50 ? t("dv_weak") : t("dv_conn");
+    push("nets", x.wifi ? "wifi" : "lan", { k, s, sub2: k === "warn" ? t("dv_weak_h") : "", name: x.name, def: x.up, defTxt: t("dv_inuse"), desc: x.wifi ? (x.ssid ? `Wi-Fi “${x.ssid}”${x.signal ? ` · ${t("dv_sig")} ${x.signal}%` : ""}` : "Wi-Fi") : "LAN", v1: arr(x.ip).join(", ") || "—", v2: x.up ? [x.speed && `${t("dv_link")} ${x.speed}`, arr(x.dns).length && `DNS ${arr(x.dns).join(", ")}`].filter(Boolean).join(" · ") : "", find: [x.name, x.mac, ...arr(x.ip), x.ssid] });
+  }
+  for (const x of arr(v.drives)) push("drives", "drive", { k: x.ok ? "ok" : "bad", s: t(x.ok ? "dv_reach" : "dv_noreach"), sub2: x.ok ? "" : t("dv_noreach_h"), name: `${x.letter}:`, desc: x.path, v1: x.host, v2: String(x.user || "").split("\\").pop(), find: [x.letter, x.path, x.host] });
+  if (v.battery && v.battery.design > 0) {
+    const h = Math.min(100, Math.round((v.battery.full / v.battery.design) * 100));
+    push("battery", "battery", { k: h >= 80 ? "ok" : h >= 60 ? "warn" : "bad", s: t(h >= 80 ? "bt_good" : h >= 60 ? "bt_wear" : "bt_replace"), health: h, bat: v.battery, name: t("dv_battery"), find: [] });
+  }
+  for (const x of arr(v.monitors)) {
+    const brand = PNP[x.maker] || x.maker || "", nm = x.name ? (brand && !x.name.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${x.name}` : x.name) : brand || t("dv_monitor");
+    push("monitors", "monitor", { k: x.active === false ? "off" : "ok", s: t(x.active === false ? "dv_mon_off" : "dv_conn"), name: nm, desc: [x.internal ? t("dv_internal") : "", x.inch ? t("dv_inch", x.inch) : ""].filter(Boolean).join(" · "), v1: x.serial ? `SN ${x.serial}` : "—", v2: x.year ? t("dv_year", x.year) : "", find: [nm, x.serial] });
+  }
+  for (const x of arr(v.audio)) push("audio", "audio", { k: x.err ? "bad" : "ok", s: x.err ? t("dv_drvbad") : t("pr_ready"), sub2: x.err ? errTxt(x.err) : "", name: x.name, desc: x.maker, find: [x.name] });
+  for (const x of arr(v.bt)) push("audio", "bt", { k: x.err ? "bad" : x.conn === "yes" ? "ok" : "off", s: x.err ? t("dv_drvbad") : t(x.conn === "yes" ? "dv_conn" : x.conn === "no" ? "dv_notconn" : "dv_paired"), name: x.name, desc: "Bluetooth", v1: t("dv_paired"), find: [x.name] });
+  const now = new Set(arr(v.usb).map((x) => x.id));
+  for (const x of arr(v.usb)) push("usb", "usb", { k: x.err ? "bad" : "ok", s: x.err ? t("dv_drvbad") : t("dv_working"), sub2: x.err ? errTxt(x.err) : "", name: x.name, desc: t("cls_" + (x.cls || "x")) === "cls_" + (x.cls || "x") ? x.cls || "" : t("cls_" + x.cls), v1: x.id, v2: x.maker, find: [x.name, x.id, x.maker] });
+  for (const [id, x] of Object.entries((d && d.usbSeen) || {})) if (!now.has(id) && v.usb) push("usb", "usb", { k: "off", s: t("dv_removed"), sub2: t("dv_lastseen", fmtWhen(x.last).slice(0, 10)), name: x.name, desc: x.cls || "", v1: id, v2: x.maker, find: [x.name, id] });
+  for (const x of arr(v.lan)) {
+    const ok = x.state === "Reachable" || x.state === "Permanent";
+    push("lan", "lan", { k: ok ? "ok" : "off", s: t(ok ? "dv_resp" : "dv_stale"), name: x.ip, desc: [x.name, x.gw ? t("dv_gw") : ""].filter(Boolean).join(" · ") || "—", v1: x.mac, v2: "", find: [x.ip, x.mac, x.name] });
+  }
+  const rank = { bad: 0, warn: 1, ok: 2, off: 3 };
+  out.sort((a, b) => rank[a.k] - rank[b.k]);
+  return { has: !!(d && d.dev), items: out, at: d && d.collected };
+}
+const stPill = (k, s, sub) => `<div><span class="stt s-${k}">${esc(s)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+const DV_CATS = [["printers", "printer"], ["nets", "wifi"], ["drives", "drive"], ["battery", "battery"], ["monitors", "monitor"], ["audio", "audio"], ["usb", "usb"], ["lan", "lan"]];
+let dvMore = {};
+function devCount(m) { const c = m.items.filter((x) => !x.skip && x.k !== "off"); return [c.filter((x) => x.k !== "bad").length, c.length]; }
+function tabDev(p, d) {
+  const m = devModel(d, p.ip);
+  if (!m.has) return `<div class="empty-state"><b>${t("dv_none")}</b><p class="fine">${t(d ? "dv_none_old" : "dv_none_h")}</p></div>`;
+  const [ok, all] = devCount(m), c = (k) => m.items.filter((x) => !x.skip && x.k !== "off" && x.k === k).length;
+  const of = (cat) => m.items.filter((x) => x.cat === cat), rdy = (cat) => { const a = of(cat).filter((x) => !x.skip && x.k !== "off"); return [a.filter((x) => x.k !== "bad").length, a.length, a.some((x) => x.k === "bad") ? "bad" : a.some((x) => x.k === "warn") ? "warn" : ""]; };
+  const bat = of("battery")[0], tile = ([a, b, cl], lab) => `<div class="${cl}"><b>${a}/${b}</b><span>${lab}</span></div>`;
+  const pct = (n) => (all ? (n / all) * 100 : 0);
+  let html = `<div class="dv-ready"><div><b class="mono">${ok}/${all}</b><small>${t("dv_ready")}</small></div>
+    <div class="meter"><i style="width:${pct(c("ok"))}%;background:var(--ok)"></i><i style="width:${pct(c("warn"))}%;background:var(--warn)"></i><i style="width:${pct(c("bad"))}%;background:var(--bad)"></i></div>
+    <div class="r"><small>${t("dv_checked")}</small><span class="mono">${m.at ? fmtWhen(m.at) : "—"}</span></div></div>
+    <div class="dv-sum">${tile(rdy("printers"), t("dv_t_pr"))}${tile(rdy("monitors"), t("dv_t_mon"))}${tile(rdy("usb"), "USB")}${bat ? `<div class="${bat.k === "ok" ? "" : bat.k}"><b>${bat.health}%</b><span>${t("dv_t_bat")}</span></div>` : `<div><b>${of("lan").length}</b><span>${t("dv_c_lan")}</span></div>`}</div>`;
+  for (const [cat, icn] of DV_CATS) {
+    const it = of(cat); if (!it.length) continue;
+    const nb = it.filter((x) => x.k === "bad" || x.k === "warn").length, lim = cat === "usb" || cat === "lan" ? 5 : 99, more = it.length > lim && !dvMore[cat];
+    const hint = cat === "lan" ? t("dv_lan_h") : cat === "drives" ? t("dv_drv_h") : nb && cat !== "battery" ? t("dv_nbad", nb) : "";
+    html += `<div class="dv-sec"><h3>${ic(icn)} ${t("dv_c_" + cat)} <span class="n">${it.length}</span>${hint ? `<span class="dv-hint">${esc(hint)}</span>` : ""}</h3>`;
+    if (cat === "battery") {
+      const x = it[0], wh = (v) => (v / 1000).toFixed(1);
+      html += `<div class="dv-bat"><div><b>${x.health}%</b><span>${t("bt_health")}</span></div><div><b class="mono">${wh(x.bat.full)} / ${wh(x.bat.design)} Wh</b><span>${t("bt_cap")}</span></div><div><b>${x.bat.cycles || "—"}</b><span>${t("bt_cycles")}</span></div>${stPill(x.k, x.s)}<div class="gauge"><i class="g-${x.k}" style="width:${x.health}%"></i></div></div>`;
+    } else for (const x of more ? it.slice(0, lim) : it) html += `<div class="dv-row"><span class="dic">${ic(x.icn)}</span><div><b>${esc(x.name)}${x.def ? ` <span class="pill">${esc(x.defTxt || t(cat === "printers" ? "dv_default" : "dv_inuse"))}</span>` : ""}</b><small>${esc(x.desc || "")}</small></div><div><span class="v">${esc(x.v1 || "")}</span><small>${esc(x.v2 || "")}</small></div>${stPill(x.k, x.s, x.sub2)}</div>`;
+    if (more) html += `<button type="button" class="dv-more" data-dvmore="${cat}">${t("dv_more", it.length - lim)}</button>`;
+    html += `</div>`;
+  }
+  return html + `<p class="fine">${t("dv_foot")}</p>`;
+}
+function devTabN(d) { const m = devModel(d); if (!m.has) return ""; const [a, b] = devCount(m); return a < b ? `${a}/${b}` : String(m.items.length); }
+// ค้นหาอุปกรณ์ข้ามทุกเครื่อง
+function devAll() {
+  const rows = [];
+  for (const p of peers) { const d = inv[p.ip]; if (!d || !d.dev) continue; const g = pathOf(grpOf(p)).map((x) => x.name).join(" / ");
+    for (const x of devModel(d, p.ip).items) if (x.cat !== "battery") rows.push({ ...x, pc: disp(p), ip: p.ip, site: g || t("ungrouped") }); }
+  return rows;
+}
+function renderDevFind() {
+  const q = $("#devQ").value.trim().toLowerCase(), all = devAll();
+  const hit = q ? all.filter((x) => [x.name, x.pc, x.desc, x.v1, ...(x.find || [])].some((v) => String(v || "").toLowerCase().includes(q))) : [];
+  $("#devRes").innerHTML = !all.length ? `<p class="fine">${t("dv_find_empty")}</p>` : !q ? `<p class="fine">${t("dv_find_n", all.length)}</p>` : hit.length ? `<table class="dvt"><tr><th>${t("dv_h_dev")}</th><th>${t("dv_h_type")}</th><th>${t("dv_h_pc")}</th><th>${t("dv_h_site")}</th><th>${t("dv_h_st")}</th></tr>${hit.slice(0, 200).map((x) => `<tr data-info="${esc(x.ip)}"><td><b>${esc(x.name)}</b><small>${esc(x.v1 || "")}</small></td><td>${t("dv_c_" + x.cat)}</td><td>${esc(x.pc)}</td><td>${esc(x.site)}</td><td><span class="stt s-${x.k}">${esc(x.s)}</span></td></tr>`).join("")}</table>` : `<p class="fine">${t("dv_find_no")}</p>`;
+}
+$("#mDevs").addEventListener("click", () => { $("#toolMenu").hidden = true; $("#devQ").value = ""; renderDevFind(); $("#devDlg").showModal(); $("#devQ").focus(); });
+$("#devQ").addEventListener("input", renderDevFind);
+$("#devRes").addEventListener("click", (e) => { const r = e.target.closest("[data-info]"); if (r) { $("#devDlg").close(); openInfo(r.dataset.info); } });
+$("#devCsv").addEventListener("click", () => {
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [[t("dv_h_pc"), "VPN IP", t("dv_h_site"), t("dv_h_type"), t("dv_h_dev"), t("dv_h_detail"), t("dv_h_id"), t("dv_h_st")], ...devAll().map((x) => [x.pc, x.ip, x.site, t("dv_c_" + x.cat), x.name, x.desc, x.v1, x.s])];
+  saveFile(`RemoteDesk-devices-${stamp()}.csv`, "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+});
 // ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
 let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0;
 const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
@@ -694,6 +840,11 @@ function rpEvents(ip) {
   for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : [])], title: r.text, part: r.part, id: r.id, f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
   for (const k of tks.filter((x) => x.ip === ip && x.source === "fix")) ev.push({ at: k.created, type: "self", tags: [[t("src_fix"), "self"]], title: k.title.replace(/^[^:]+:\s*/, "") + (k.text ? " — " + k.text : ""), f: ["self"] });
   for (const c of d.applog || []) ev.push({ at: c.at, type: "auto", tags: [[t("rp_auto"), "auto"]], title: [(c.added || []).length ? t("rp_add", c.added.join(", ")) : "", (c.removed || []).length ? t("rp_rem", c.removed.join(", ")) : ""].filter(Boolean).join(" · "), f: ["sw"] });
+  for (const x of arr(d.devlog)) {
+    const title = x.kind === "battery" ? t("dl_bat", x.a, x.b) : x.act === "chg" ? t("dl_chg_" + x.kind, x.a, x.b) : t(`dl_${x.act}_${x.kind}`, x.a);
+    const day = new Date(x.at).toDateString(), has = rpList.some((r) => new Date(r.at).toDateString() === day);
+    ev.push({ at: x.at, type: "auto", tags: [[t("rp_auto"), "auto"], [t(x.kind === "battery" ? "dl_t_bat" : "dl_t_dev"), "hw"]], title, hwAsk: x.kind === "monitor" && x.act === "chg" && !has ? title : "", f: ["part"] });
+  }
   for (const h of d.hwlog || []) {
     const day = new Date(h.at).toDateString(), has = rpList.some((r) => r.kind === "part" && new Date(r.at).toDateString() === day);
     ev.push({ at: h.at, type: "auto", tags: [[t("rp_auto"), "auto"], [t("rk_part"), "hw"]], title: t("rp_hw", h.what, h.from, h.to), hwAsk: has ? "" : `${h.what}: ${h.from} → ${h.to}`, f: ["part"] });
@@ -729,6 +880,7 @@ function rpOpenForm(pre) { rpForm = { at: nowLocal(), where: "site", kind: "sw",
 function rpSync() { if (!rpForm) return; rpForm.at = $("#rpAt").value; rpForm.text = $("#rpText").value; rpForm.part = $("#rpPart").value; rpForm.ticket = $("#rpTk").value; }
 $("#infoBody").addEventListener("click", async (e) => {
   const el = (sel) => e.target.closest(sel);
+  if (el("[data-dvmore]")) { dvMore[el("[data-dvmore]").dataset.dvmore] = 1; return renderInfo(); }
   if (el("[data-rpf]")) { rpSync(); rpF = el("[data-rpf]").dataset.rpf; return renderInfo(); }
   if (el("#rpAdd")) return rpOpenForm();
   if (el("[data-rphw]")) return rpOpenForm({ kind: "part", where: "site", text: el("[data-rphw]").dataset.rphw });
@@ -1103,6 +1255,15 @@ function similar(k) {
   for (const x of past) { let s = 0; ((x.diag && x.diag.errors) || []).forEach((e) => srcs.has(e.src) && s++); words.forEach((w) => (x.title || "").toLowerCase().includes(w) && (s += 0.5)); if (s > score) { score = s; best = x; } }
   return score >= 1 ? best : null;
 }
+function tkDevs(d) {
+  const pr = arr(d.printers).filter((x) => !isVirtualPr(x)), bad = arr(d.badDevs);
+  if (!pr.length && !bad.length && !d.ssid) return "";
+  const row = (icn, name, sub, k, s, s2) => `<div class="dv-row"><span class="dic">${ic(icn)}</span><div><b>${esc(name)}</b><small>${esc(sub || "")}</small></div>${stPill(k, s, s2)}</div>`;
+  return `<div class="dv-sec tkdv"><h3>${ic("printer")} ${t("tk_devs")}</h3>
+    ${pr.map((x) => { const [k, s] = prState(x); return row("printer", x.name, x.def ? t("dv_default") : "", k, s, x.jobs > 0 ? t("dv_jobs", x.jobs) : ""); }).join("")}
+    ${d.ssid ? row("wifi", `Wi-Fi “${d.ssid}”`, d.signal ? `${t("dv_sig")} ${d.signal}%` : "", d.signal && d.signal < 50 ? "warn" : "ok", d.signal && d.signal < 50 ? t("dv_weak") : t("dv_conn")) : ""}
+    ${bad.map((x) => row("usb", x.name, t("cls_" + x.cls) === "cls_" + x.cls ? x.cls : t("cls_" + x.cls), "bad", t("dv_drvbad"), errTxt(x.err))).join("")}</div>`;
+}
 function renderTicket() {
   const k = tks.find((x) => x.id === tkSel), box = $("#tkDetail");
   if (!k) { box.innerHTML = `<div class="empty-q">${ic("ticket")}<b>${t("tk_pick")}</b></div>`; return; }
@@ -1115,7 +1276,7 @@ function renderTicket() {
       ${tile(d.net === false ? t("net_down") : d.dns === false ? t("dns_down") : t("net_ok"), t("net_t"), d.net === false || d.dns === false)}
       ${tile(t("n_times", d.crashes1h || 0), t("crash_1h"), d.crashes1h > 0)}</div>
       ${(d.errors || []).length ? `<div class="err">${d.errors.slice(0, 6).map((e) => `<div><span class="e">${fmtWhen(e.at).slice(-5)} ${esc(e.src)}</span> · ${esc(e.msg)}</div>`).join("")}</div>` : ""}
-      ${(d.printers || []).some((x) => x.jobs > 0) ? `<p class="fine">${t("pq_stuck", d.printers.filter((x) => x.jobs > 0).map((x) => `${x.name} (${x.jobs})`).join(", "))}</p>` : ""}</div>` : "";
+      ${tkDevs(d)}</div>` : "";
   const sim = similar(k);
   box.innerHTML = `<div><div class="fine">${esc(k.id)} · ${t("src_" + k.source)} · ${fmtWhen(k.created)}</div><h2>${esc(k.title)}</h2>
       <div class="fine">${esc([tkDev(k), g.map((x) => x.name).join(" / "), d.user || "", k.contact || [site.contact, site.phone].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></div>

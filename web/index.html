@@ -22,6 +22,7 @@
       <div class="menu" id="toolMenu" hidden role="menu">
         <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
         <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
+        <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
         <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
         <hr>
         <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
@@ -233,6 +234,16 @@
   </form>
 </dialog>
 
+<!-- ค้นหาอุปกรณ์ข้ามทุกเครื่อง -->
+<dialog id="devDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="dv_find"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="line"><input id="devQ" data-tp="dv_find_ph" autocomplete="off"><button class="ghost" type="button" id="devCsv" data-t="dv_csv"></button></div>
+    <div id="devRes" class="dvres"></div>
+    <p class="fine" data-t="dv_find_h"></p>
+  </form>
+</dialog>
+
 <!-- กล่องรับไฟล์ -->
 <dialog id="inboxDlg">
   <form method="dialog" class="dlg">
@@ -264,6 +275,7 @@
     <nav class="tabs" id="ihTabs">
       <button type="button" data-tab="ov" data-t="tab_ov"></button>
       <button type="button" data-tab="sys" data-t="tab_sys"></button>
+      <button type="button" data-tab="dev"><span data-t="tab_dev"></span> <span class="tn" id="ihDevN"></span></button>
       <button type="button" data-tab="hist"><span data-t="tab_hist"></span> <span class="tn" id="ihHistN"></span></button>
     </nav>
     <div class="tabp" id="infoBody"></div>

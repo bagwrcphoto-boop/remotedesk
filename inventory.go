@@ -1,7 +1,7 @@
 package main
 
 // ข้อมูลระบบของเครื่องลูก (รุ่น, SN, ผู้ใช้, Windows ฯลฯ)
-// เครื่องลูก: ตัวติดตั้งวางสคริปต์อ่านข้อมูล + งานตามเวลา (ทุกวัน 09:00 และตอนล็อกอิน)
+// เครื่องลูก: ตัวติดตั้งวางสคริปต์อ่านข้อมูล + งานตามเวลา (ทุก 30 นาที และตอนล็อกอิน)
 //            สคริปต์อ่านข้อมูลอย่างเดียว แล้วส่งไฟล์ rdinfo-*.json มาหาเครื่องผู้ดูแลผ่าน Taildrop
 // เครื่องผู้ดูแล: ดึงไฟล์จาก Taildrop แยก rdinfo-*.json เก็บไว้ ไฟล์อื่นย้ายไปโฟลเดอร์รับไฟล์ตามเดิม
 
@@ -51,6 +51,50 @@ if (Get-ScheduledTask | Where-Object { $_.TaskName -match 'KMS|AutoPico|KMSAuto'
 if (Get-Service | Where-Object { $_.Name -match 'KMSpico|KMSELDI|Service_KMS' }) { $crack += 'KMS activator' }
 $crack = @($crack | Sort-Object -Unique)
 $err24 = @(Get-WinEvent -FilterHashtable @{ LogName = 'System','Application'; Level = 1,2; StartTime = (Get-Date).AddHours(-24) } -MaxEvents 500).Count
+$dev = [ordered]@{}
+try {
+  $jobs = @{}; Get-CimInstance Win32_PrintJob | ForEach-Object { $k = ($_.Name -split ',')[0]; $jobs[$k] = 1 + [int]$jobs[$k] }
+  $drv = @{}; Get-PrinterDriver | ForEach-Object { $v = $_.DriverVersion; $ver = if ($v) { '{0}.{1}.{2}.{3}' -f (($v -shr 48) -band 0xffff), (($v -shr 32) -band 0xffff), (($v -shr 16) -band 0xffff), ($v -band 0xffff) } else { '' }; $drv[$_.Name] = @($ver, $(if ($_.DriverDate) { $_.DriverDate.ToString('yyyy-MM-dd') } else { '' })) }
+  $ports = @{}; Get-PrinterPort | ForEach-Object { $ports[$_.Name] = "$($_.PrinterHostAddress)" }
+  $dev.printers = @(Get-Printer | ForEach-Object { $d = $drv[$_.DriverName]; [ordered]@{ name = $_.Name; driver = $_.DriverName; ver = "$($d[0])"; date = "$($d[1])"; port = $_.PortName; host = "$($ports[$_.PortName])"; type = "$($_.Type)"; shared = [bool]$_.Shared; status = "$($_.PrinterStatus)"; jobs = [int]$jobs[$_.Name]; def = $false } })
+  $dp = Get-CimInstance Win32_Printer -Filter 'Default=True' | Select-Object -First 1
+  foreach ($x in $dev.printers) { if ($dp -and $x.name -eq $dp.Name) { $x.def = $true }; if ($dp -and $x.name -eq $dp.Name -and $dp.WorkOffline) { $x.status = 'Offline' } }
+} catch {}
+try {
+  $s2 = { param($a) if ($a) { -join ($a | Where-Object { $_ -gt 0 } | ForEach-Object { [char]$_ }) } else { '' } }
+  $bp = @{}; Get-CimInstance -Namespace root/wmi WmiMonitorBasicDisplayParams | ForEach-Object { $bp[$_.InstanceName] = $_ }
+  $dev.monitors = @(Get-CimInstance -Namespace root/wmi WmiMonitorID | ForEach-Object { $b = $bp[$_.InstanceName]; $in = if ($b -and $b.MaxHorizontalImageSize) { [math]::Round([math]::Sqrt([math]::Pow($b.MaxHorizontalImageSize, 2) + [math]::Pow($b.MaxVerticalImageSize, 2)) / 2.54) } else { 0 }; [ordered]@{ maker = (& $s2 $_.ManufacturerName); name = (& $s2 $_.UserFriendlyName); serial = (& $s2 $_.SerialNumberID); year = [int]$_.YearOfManufacture; inch = $in; active = [bool]$_.Active; internal = ($_.InstanceName -match 'DISPLAY\\(LGD|AUO|BOE|SDC|CMN|SHP|IVO|LEN)') } })
+} catch {}
+try {
+  $skip = 'USB Root Hub|Generic USB Hub|USB Composite Device|Host Controller|USB Root|Hub'
+  $seen = @{}
+  $dev.usb = @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.DeviceID -match '^USB\\VID_([0-9A-F]{4})&PID_([0-9A-F]{4})\\' -and $_.Name -notmatch $skip -and $_.PNPClass -ne 'USB' } | ForEach-Object { $null = $_.DeviceID -match 'VID_([0-9A-F]{4})&PID_([0-9A-F]{4})'; $id = "$($matches[1]):$($matches[2])"; if (-not $seen[$id]) { $seen[$id] = 1; [ordered]@{ id = $id; name = $_.Name; maker = $_.Manufacturer; cls = "$($_.PNPClass)"; err = [int]$_.ConfigManagerErrorCode } } })
+} catch {}
+try {
+  $dev.audio = @(Get-CimInstance Win32_SoundDevice | ForEach-Object { [ordered]@{ name = $_.Name; maker = $_.Manufacturer; err = [int]$_.ConfigManagerErrorCode } })
+  $dev.bt = @(Get-PnpDevice -Class Bluetooth | Where-Object { $_.InstanceId -match '^(BTHENUM\\DEV_|BTHLE\\DEV_)' } | ForEach-Object { $c = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName '{83DA6326-97A6-4088-9453-A1923F573B29} 15').Data; [ordered]@{ name = $_.FriendlyName; conn = $(if ($c -eq $null) { 'unknown' } elseif ($c) { 'yes' } else { 'no' }); err = $(if ($_.Status -eq 'Error') { 1 } else { 0 }) } })
+} catch {}
+try {
+  $wl = netsh wlan show interfaces
+  $ssid = ($wl | Where-Object { $_ -match '^\s*SSID\s*:' } | Select-Object -First 1) -replace '^\s*SSID\s*:\s*', ''
+  $sig = 0; foreach ($l in $wl) { if ($l -match '\s(\d{1,3})%\s*$') { $sig = [int]$matches[1]; break } }
+  $dev.nets = @(Get-NetAdapter -Physical | ForEach-Object { $ix = $_.ifIndex; $wifi = ($_.PhysicalMediaType -match '802\.11' -or $_.InterfaceDescription -match 'Wi-?Fi|Wireless|WLAN'); [ordered]@{ name = $_.InterfaceDescription; alias = $_.Name; wifi = $wifi; up = ($_.Status -eq 'Up'); status = "$($_.Status)"; speed = "$($_.LinkSpeed)"; mac = $_.MacAddress; ip = @(Get-NetIPAddress -InterfaceIndex $ix -AddressFamily IPv4 | ForEach-Object { $_.IPAddress }); dns = @((Get-DnsClientServerAddress -InterfaceIndex $ix -AddressFamily IPv4).ServerAddresses); gw = "$((Get-NetRoute -InterfaceIndex $ix -DestinationPrefix '0.0.0.0/0' | Select-Object -First 1).NextHop)"; ssid = $(if ($wifi -and $_.Status -eq 'Up') { "$ssid".Trim() } else { '' }); signal = $(if ($wifi -and $_.Status -eq 'Up') { $sig } else { 0 }) } })
+} catch {}
+try {
+  $tcp = { param($h) $c = New-Object Net.Sockets.TcpClient; try { $ok = $c.ConnectAsync($h, 445).Wait(1200) -and $c.Connected } catch { $ok = $false }; $c.Close(); $ok }
+  $dev.drives = @(Get-ChildItem 'Registry::HKEY_USERS' | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { $sid = $_.PSChildName; $u = try { (New-Object Security.Principal.SecurityIdentifier $sid).Translate([Security.Principal.NTAccount]).Value } catch { $sid }; Get-ChildItem "Registry::HKEY_USERS\$sid\Network" | ForEach-Object { $rp = (Get-ItemProperty $_.PSPath).RemotePath; $h = if ($rp -match '^\\\\([^\\]+)') { $matches[1] } else { '' }; [ordered]@{ letter = $_.PSChildName.ToUpper(); path = "$rp"; host = $h; user = $u; ok = $(if ($h) { [bool](& $tcp $h) } else { $false }) } } })
+} catch {}
+try {
+  $bs = Get-CimInstance -Namespace root/wmi BatteryStaticData | Select-Object -First 1
+  $bf = Get-CimInstance -Namespace root/wmi BatteryFullChargedCapacity | Select-Object -First 1
+  $bc = Get-CimInstance -Namespace root/wmi BatteryCycleCount | Select-Object -First 1
+  if ($bs -and $bs.DesignedCapacity -gt 0) { $dev.battery = [ordered]@{ design = [int]$bs.DesignedCapacity; full = [int]$bf.FullChargedCapacity; cycles = [int]$bc.CycleCount } }
+} catch {}
+try {
+  $gws = @($dev.nets | ForEach-Object { $_.gw } | Where-Object { $_ })
+  $pre = @($dev.nets | Where-Object { $_.up } | ForEach-Object { $_.ip } | ForEach-Object { ($_ -split '\.')[0..2] -join '.' })
+  $dev.lan = @(Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $_.State -in 'Reachable','Stale','Delay','Probe','Permanent' -and $_.LinkLayerAddress -and $_.LinkLayerAddress -notmatch '^(00-00-00-00-00-00|FF-FF-FF-FF-FF-FF|01-00-5E)' -and $pre -contains (($_.IPAddress -split '\.')[0..2] -join '.') -and $_.IPAddress -notmatch '\.255$' } | Select-Object -First 60 | ForEach-Object { $n = ''; if ($_.State -ne 'Permanent') { $n = (Resolve-DnsName $_.IPAddress -Type PTR -QuickTimeout -DnsOnly | Select-Object -First 1).NameHost }; [ordered]@{ ip = $_.IPAddress; mac = ($_.LinkLayerAddress -replace '-', ':'); name = "$n"; state = "$($_.State)"; gw = ($gws -contains $_.IPAddress) } })
+} catch {}
 $o = [ordered]@{
   v = 1; host = $env:COMPUTERNAME; tsip = "$tsip"
   manufacturer = $cs.Manufacturer; model = $cs.Model; serial = $bios.SerialNumber
@@ -62,6 +106,7 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
+  dev = $dev
   apps = $apps; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
@@ -69,17 +114,17 @@ $o = [ordered]@{
 $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null
 $f = Join-Path $d ('rdinfo-' + $env:COMPUTERNAME + '.json')
-[IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Depth 4 -Compress), (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Depth 6 -Compress), (New-Object Text.UTF8Encoding $false))
 & $ts file cp $f 'ADMIN_IP:'
 exit $LASTEXITCODE
 `
 
 const invTaskScript = `$ErrorActionPreference = 'Stop'
 $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\ProgramData\RemoteDesk\inventory.ps1"'
-$t1 = New-ScheduledTaskTrigger -Daily -At 9am
+$t1 = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddHours(9) -RepetitionInterval (New-TimeSpan -Minutes 30)
 $t2 = New-ScheduledTaskTrigger -AtLogOn
 $t2.Delay = 'PT2M'
-$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
 $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName 'RemoteDesk Inventory' -Action $a -Trigger @($t1, $t2) -Settings $s -Principal $p -Force | Out-Null
 `
@@ -114,7 +159,7 @@ func stepInventory(admin string) {
 		ss.set("inv", "warn", "ตั้งอัปเดตรายวันแล้ว แต่ส่งครั้งแรกไม่สำเร็จ (เครื่องผู้ดูแลอาจปิดอยู่) จะส่งใหม่เองพรุ่งนี้หรือตอนล็อกอิน · "+strings.TrimSpace(out))
 		return
 	}
-	ss.set("inv", "ok", "ส่งข้อมูลแล้ว · อัปเดตเองทุกวัน 09:00 และตอนล็อกอิน")
+	ss.set("inv", "ok", "ส่งข้อมูลแล้ว · อัปเดตเองทุก 30 นาที และตอนล็อกอิน")
 }
 
 // ---------- เครื่องผู้ดูแล ----------

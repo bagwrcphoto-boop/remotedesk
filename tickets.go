@@ -273,6 +273,7 @@ func invDiff(prev, cur invRecord) {
 		}
 		return m
 	}
+	devDiff(prev, cur)
 	if prev == nil {
 		return
 	}

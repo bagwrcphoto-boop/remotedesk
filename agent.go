@@ -166,12 +166,15 @@ $os=Get-CimInstance Win32_OperatingSystem; $cs=Get-CimInstance Win32_ComputerSys
 $d=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
 $ev=@(Get-WinEvent -FilterHashtable @{LogName='Application','System';Level=1,2;StartTime=(Get-Date).AddHours(-24)} -MaxEvents 12 | ForEach-Object { [ordered]@{at=$_.TimeCreated.ToString('o');src=$_.ProviderName;id=$_.Id;msg=(($_.Message -replace '\s+',' ').Substring(0,[math]::Min(220,($_.Message -replace '\s+',' ').Length)))} })
 $crash=@(Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=(Get-Date).AddHours(-1)}).Count
-$pr=@(Get-Printer | ForEach-Object { [ordered]@{name=$_.Name;status="$($_.PrinterStatus)";jobs=@(Get-PrintJob -PrinterName $_.Name).Count} })
+$dp=(Get-CimInstance Win32_Printer -Filter 'Default=True' | Select-Object -First 1)
+$pr=@(Get-Printer | ForEach-Object { $st="$($_.PrinterStatus)"; if ($dp -and $dp.Name -eq $_.Name -and $dp.WorkOffline) { $st='Offline' }; [ordered]@{name=$_.Name;status=$st;jobs=@(Get-PrintJob -PrinterName $_.Name).Count;def=($dp -and $dp.Name -eq $_.Name)} })
+$bad=@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.ConfigManagerErrorCode -ne 0 -and $_.Name } | Select-Object -First 8 | ForEach-Object { [ordered]@{name=$_.Name;cls="$($_.PNPClass)";err=[int]$_.ConfigManagerErrorCode} })
+$wl=netsh wlan show interfaces; $ssid=(($wl | Where-Object { $_ -match '^\s*SSID\s*:' } | Select-Object -First 1) -replace '^\s*SSID\s*:\s*','').Trim(); $sig=0; foreach ($l in $wl) { if ($l -match '\s(\d{1,3})%\s*$') { $sig=[int]$matches[1]; break } }
 [ordered]@{
  user=$cs.UserName; ramUsedGB=[math]::Round(($os.TotalVisibleMemorySize-$os.FreePhysicalMemory)/1MB,1); ramGB=[math]::Round($os.TotalVisibleMemorySize/1MB,1)
  diskFreeGB=[math]::Round($d.FreeSpace/1GB); diskGB=[math]::Round($d.Size/1GB); uptimeH=[math]::Round(((Get-Date)-$os.LastBootUpTime).TotalHours)
  net=[bool](Test-Connection 1.1.1.1 -Count 1 -Quiet); dns=[bool](Resolve-DnsName www.google.com -QuickTimeout -ErrorAction SilentlyContinue)
- crashes1h=$crash; errors=$ev; printers=$pr
+ crashes1h=$crash; errors=$ev; printers=$pr; badDevs=$bad; ssid=$ssid; signal=$sig
 } | ConvertTo-Json -Depth 4 -Compress`
 
 func agentMain() {
@@ -239,6 +242,8 @@ func agentMain() {
 			os.Remove(sp)
 			queueTicket(id, t)
 			writeRes(id, map[string]any{"queued": true})
+			// อัปเดตข้อมูลอุปกรณ์ทั้งชุดทันที (ไม่ต้องรอรอบ 30 นาที)
+			run(20*time.Second, "schtasks", "/run", "/tn", "RemoteDesk Inventory")
 		}
 	}
 	// ส่งทุกอย่างที่ค้างในคิว (เครื่องผู้ดูแลปิดอยู่ก็รอส่งรอบหน้า)

@@ -579,3 +579,44 @@ button.sm{height:32px;padding:0 12px;font-size:13px}
 .rp-del{margin-left:auto;border:0;background:none;color:var(--t4);font:inherit;font-size:12px;cursor:pointer}
 .rp-del:hover{color:var(--bad)}
 button.link{border:0;background:none;color:var(--acc);font:inherit;font-size:12px;cursor:pointer;padding:0}
+/* อุปกรณ์ */
+.stt{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.stt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-ok{color:var(--ok);background:var(--ok-d);border-color:var(--ok-b)}
+.s-warn{color:var(--warn);background:var(--warn-d);border-color:var(--warn-b)}
+.s-bad{color:var(--bad);background:var(--bad-d);border-color:var(--bad-b)}
+.s-off{color:var(--t3);background:var(--s2);border-color:var(--line2)}
+.dv-ready{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dv-ready b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.dv-ready small{display:block;font-size:12px;color:var(--t3)}
+.dv-ready .meter{flex:1;height:8px;border-radius:99px;background:var(--s3);overflow:hidden;display:flex}.dv-ready .meter i{display:block;height:100%}
+.dv-ready .r{text-align:right}.dv-ready .r .mono{font-size:12.5px}
+.dv-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dv-sum div{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.dv-sum b{display:block;font:600 17px var(--mono);font-variant-numeric:tabular-nums}.dv-sum span{font-size:12px;color:var(--t3)}
+.dv-sum .bad{border-color:var(--bad-b);background:var(--bad-d)}.dv-sum .bad span{color:var(--bad)}
+.dv-sum .warn{border-color:var(--warn-b);background:var(--warn-d)}.dv-sum .warn span{color:var(--warn)}
+.dv-sec{border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.dv-sec>h3{margin:0;display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;background:var(--s2);border-bottom:1px solid var(--line)}
+.dv-sec>h3 .n{font:12px var(--mono);color:var(--t4);font-weight:400}.dv-sec>h3 .hint{margin-left:auto;font-weight:400;font-size:12px;color:var(--t3)}
+.dv-sec .i{width:15px;height:15px}
+.dv-row{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.dv-sec>h3+.dv-row{border-top:0}
+.tkdv .dv-row{grid-template-columns:26px minmax(0,2fr) minmax(0,1.2fr)}
+.dv-row .dic{width:26px;height:26px;border-radius:8px;background:var(--s3);color:var(--t2);display:grid;place-items:center}
+.dv-row b{display:block;font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.dv-row small{display:block;color:var(--t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-row .v{font:12px var(--mono);color:var(--t2);overflow-wrap:anywhere}
+.dv-row .pill{font-size:11px;font-weight:500;padding:1px 7px;border-radius:99px;color:var(--acc);background:var(--acc-d);border:1px solid var(--acc-b);margin-left:4px}
+.dv-more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:7px;font:inherit;font-size:12px;color:var(--acc);cursor:pointer}
+.dv-bat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 12px;align-items:center}
+.dv-bat b{display:block;font:600 16px var(--mono)}.dv-bat span{font-size:12px;color:var(--t3)}
+.dv-bat .gauge{grid-column:1/-1;height:8px;border-radius:99px;background:var(--s3);overflow:hidden}
+.dv-bat .gauge i{display:block;height:100%}.g-ok{background:var(--ok)}.g-warn{background:var(--warn)}.g-bad{background:var(--bad)}
+dialog#devDlg{width:min(820px,96vw)}
+.dvres{max-height:56vh;overflow:auto}
+.dvt{width:100%;border-collapse:collapse;font-size:13px}
+.dvt th{text-align:left;font-weight:500;color:var(--t3);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--s1)}
+.dvt td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dvt td small{display:block;font:11.5px var(--mono);color:var(--t3)}
+.dvt tr[data-info]{cursor:pointer}.dvt tr[data-info]:hover td{background:var(--s2)}
+.dv-sec>h3 .dv-hint{margin-left:auto;font-weight:400;font-size:12px;color:var(--t3)}
