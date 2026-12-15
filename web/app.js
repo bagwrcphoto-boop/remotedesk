@@ -1485,7 +1485,7 @@ function renderDash() {
   });
   const expN = actP.filter(({ a }) => (a.win === "ok" && actLv(a.win, a.wDays)) || (a.office === "ok" && actLv(a.office, a.oDays))).length;
   const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad", "issue:actwin").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad", "issue:actoff").replace('class="hb z"', 'class="hb"')}`
-    + (probs.length ? `<div class="aprobs">${probs.map((x) => `<button type="button" class="mrow two" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="mv ${x.lv === "bad" ? "bad" : "warn"}">${esc(x.k)}</span></button>`).join("")}</div>` : `<p class="fine">${t("ds_act_ok")}</p>`)
+    + (probs.length ? "" : `<p class="fine">${t("ds_act_ok")}</p>`)
     + (expN ? `<button type="button" class="linkrow warn-t" data-drill="issue:actexp">${t("ds_act_exp", expN)} ›</button>` : "") : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   $("#dash2").innerHTML = card("Windows", win) + card(t("ds_act"), actB, t("ds_act_h")) + card(t("ds_pr"), prB) + card(t("ds_disk"), diskB, t("ds_disk_h")) + card(t("ds_up"), upB, t("ds_up_h"));
 }
