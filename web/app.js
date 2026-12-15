@@ -809,9 +809,9 @@ function netIssues(s) {
   Object.entries(downs).filter(([, n]) => n >= 2).forEach(([dev, n]) => out.push({ lv: "warn", t: `${dev} หลุด ${n} ครั้งวันนี้`, h: "หลุดบ่อย → เช็กปลั๊ก / UPS / สายต้นทาง" }));
   s.devices.filter((d) => d.online && (d.cpu >= 85 || d.mem >= 90)).forEach((d) => out.push({ lv: "warn", t: `${d.name} ทำงานหนัก`, h: `CPU ${d.cpu}% · RAM ${d.mem}%`, mac: d.mac }));
   const weak = (s.clients || []).filter((c) => c.wifi && c.rssi && c.rssi < -75 && c.rssi > -100);
-  if (weak.length) out.push({ lv: "info", t: `สัญญาณ Wi-Fi อ่อน ${weak.length} เครื่อง`, h: weak.slice(0, 3).map((c) => `${c.name} (${c.rssi} dBm)`).join(", ") + " · อยู่ไกล AP" });
+  if (weak.length) out.push({ lv: "info", t: `สัญญาณ Wi-Fi อ่อน ${weak.length} เครื่อง`, h: weak.slice(0, 3).map((c) => `${c.name} (${c.rssi} dBm)`).join(", ") + " · อยู่ไกล AP", cmac: weak.length === 1 ? weak[0].mac : "", tab: "clients" });
   const fresh = (omHist.events || []).filter((e) => e.kind === "new" && e.site === s.name && Date.now() - e.at < 86400000);
-  if (fresh.length) out.push({ lv: "info", t: `เครื่องใหม่เข้าวง ${fresh.length} เครื่องใน 24 ชม.`, h: fresh.slice(0, 3).map((e) => e.dev).join(", ") });
+  if (fresh.length) { const fc = fresh.length === 1 && (s.clients || []).find((c) => c.name === fresh[0].dev); out.push({ lv: "info", t: `เครื่องใหม่เข้าวง ${fresh.length} เครื่องใน 24 ชม.`, h: fresh.slice(0, 3).map((e) => e.dev).join(", "), cmac: fc ? fc.mac : "", tab: "hist" }); }
   s.devices.filter((d) => d.upgrade).forEach((d) => out.push({ lv: "info", t: `${d.name} มีเฟิร์มแวร์ใหม่`, h: `ตอนนี้ ${d.fw || "-"} · อัปเดตในเว็บ Omada`, mac: d.mac }));
   return out;
 }
@@ -851,7 +851,7 @@ function topoSvg(site) {
 const sigBars = (rssi) => { const n = rssi >= -55 ? 4 : rssi >= -65 ? 3 : rssi >= -75 ? 2 : 1; return `<span class="sig">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "on" : ""}" style="height:${4 + i * 2}px"></i>`).join("")}</span>`; };
 function portGrid(d) {
   return `<div class="ports">${(d.ports || []).map((p) => { const c = !p.up ? "" : p.speed >= 1000 ? "g" : "m"; const tip = [`พอร์ต ${p.port}${p.name ? " · " + p.name : ""}`, p.up ? `${p.speed} Mbps` : "ไม่ได้ต่อ", p.peer && `ต่อ: ${p.peer}`, p.poe && `PoE ${p.poe.toFixed(1)} W`, p.up && `ข้อมูล ↓${fmtBytes(p.tx)} ↑${fmtBytes(p.rx)}`].filter(Boolean).join("\n");
-    return `<div class="pt ${c}" title="${esc(tip)}"><b>${p.port}</b><small>${p.up ? spdTxt(p.speed) : "—"}</small>${p.poe ? `<span class="poe">${ic("bolt")}</span>` : ""}${p.peer ? `<em>${esc(p.peer)}</em>` : ""}</div>`; }).join("") || `<p class="fine">ยังไม่มีข้อมูลพอร์ต</p>`}</div>`;
+    return `<div class="pt ${c}" title="${esc(tip)}" data-nport="${esc(d.mac)}|${p.port}"><b>${p.port}</b><small>${p.up ? spdTxt(p.speed) : "—"}</small>${p.poe ? `<span class="poe">${ic("bolt")}</span>` : ""}${p.peer ? `<em>${esc(p.peer)}</em>` : ""}</div>`; }).join("") || `<p class="fine">ยังไม่มีข้อมูลพอร์ต</p>`}</div>`;
 }
 function netTabBody(s) {
   if (netTab === "ports") return s.devices.filter((d) => d.type === "switch").map((d) => `<div class="swb"><div class="swh"><span class="sdot ${d.online ? "on" : ""}"></span><b>${esc(d.name)}</b><span class="fine">${esc(d.model)} · ${esc(d.ip)}</span><span class="sp"></span><span class="fine">ใช้ ${(d.ports || []).filter((p) => p.up).length}/${(d.ports || []).length} พอร์ต${d.poeW ? ` · PoE ${d.poeW.toFixed(1)} W` : ""} · CPU ${d.cpu}% · RAM ${d.mem}%</span></div>${portGrid(d)}</div>`).join("") + `<div class="lg2"><span><i class="g"></i>1G+</span><span><i class="m"></i>ช้ากว่า 1G</span><span><i></i>ว่าง</span><span>${ic("bolt")} จ่ายไฟ PoE</span><span class="fine">ชี้ที่พอร์ตเพื่อดูรายละเอียด</span></div>`;
@@ -864,23 +864,23 @@ function netTabBody(s) {
     const rd = (c) => peers.find((p) => inv[p.ip] && (inv[p.ip].host || "").toLowerCase() === (c.name || "").toLowerCase());
     return `<div class="clbar"><div class="seg sm" id="netCf">${[["all", `ทั้งหมด ${(s.clients || []).length}`], ["wire", `สาย ${(s.clients || []).filter((c) => !c.wifi).length}`], ["wifi", `Wi-Fi ${(s.clients || []).filter((c) => c.wifi).length}`]].map(([k, l]) => `<button type="button" data-cf="${k}" class="${f === k ? "on" : ""}">${l}</button>`).join("")}</div><input id="netQ" type="search" placeholder="ค้นหา ชื่อ / IP / MAC" value="${esc(q)}"></div>
       <table class="ptable nct"><thead><tr><th>เครื่อง</th><th>ต่อผ่าน</th><th>สัญญาณ / ความเร็ว</th><th>ใช้ข้อมูล</th><th>ต่อมาแล้ว</th><th></th></tr></thead><tbody>${rows.map((c) => { const p = rd(c);
-      return `<tr><td><b>${esc(c.name)}</b><small class="mono">${esc([c.ip, c.mac].filter(Boolean).join(" · "))}</small></td><td>${c.wifi ? `${ic("wifi")} ${esc(c.via)}${c.ssid ? ` · ${esc(c.ssid)}` : ""}` : `${ic("lan")} ${esc(c.via)}${c.port ? ` · พอร์ต ${c.port}` : ""}`}</td>
+      return `<tr class="clk" data-ncl="${esc(c.mac)}"><td><b>${esc(c.name)}</b><small class="mono">${esc([c.ip, c.mac].filter(Boolean).join(" · "))}</small></td><td>${c.wifi ? `${ic("wifi")} ${esc(c.via)}${c.ssid ? ` · ${esc(c.ssid)}` : ""}` : `${ic("lan")} ${esc(c.via)}${c.port ? ` · พอร์ต ${c.port}` : ""}`}</td>
         <td>${c.wifi ? `${sigBars(c.rssi)} ${c.rssi} dBm${c.rate ? ` · ${c.rate} Mbps` : ""}${c.ch ? ` · ช่อง ${c.ch}` : ""}` : "สาย"}</td><td>↓${fmtBytes(c.down)} ↑${fmtBytes(c.up)}</td><td>${fmtSec(c.uptime)}</td><td>${p ? `<button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="6" class="fine">ไม่พบ</td></tr>`}</tbody></table>`; }
   if (netTab === "hist") { const ev = (omHist.events || []).filter((e) => e.site === s.name);
     const lab = { down: ["bad", "หลุด"], up: ["ok", "กลับมาออนไลน์"], slow: ["warn", "ลิงก์ช้าลง"], fast: ["ok", "ลิงก์เร็วขึ้น"], new: ["info", "เครื่องใหม่เข้าวง"] };
-    return `<div class="evs">${ev.map((e) => { const [c, l] = lab[e.kind] || ["info", e.kind]; return `<div class="ev"><span class="fine">${new Date(e.at).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span><i class="evd ${c}"></i><span><b>${esc(e.dev)}</b> ${l}${e.kind === "up" && e.note ? ` · หลุดไป ${fmtSec(+e.note)}` : ""}${(e.kind === "slow" || e.kind === "fast") && e.note ? ` · ${esc(e.note)} Mbps` : ""}${e.kind === "new" && e.note ? ` · ผ่าน ${esc(e.note)}` : ""}</span></div>`; }).join("") || `<p class="fine" style="padding:12px 0">ยังไม่มีเหตุการณ์ — แอปเริ่มบันทึกตั้งแต่เปิดใช้</p>`}</div>`; }
+    return `<div class="evs">${ev.map((e) => { const [c, l] = lab[e.kind] || ["info", e.kind]; const dv = s.devices.find((x) => x.name === e.dev), cc = (s.clients || []).find((x) => x.name === e.dev); return `<div class="ev ${dv || cc ? "clk" : ""}" ${dv ? `data-ndev="${esc(dv.mac)}"` : cc ? `data-ncl="${esc(cc.mac)}"` : ""}><span class="fine">${new Date(e.at).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span><i class="evd ${c}"></i><span><b>${esc(e.dev)}</b> ${l}${e.kind === "up" && e.note ? ` · หลุดไป ${fmtSec(+e.note)}` : ""}${(e.kind === "slow" || e.kind === "fast") && e.note ? ` · ${esc(e.note)} Mbps` : ""}${e.kind === "new" && e.note ? ` · ผ่าน ${esc(e.note)}` : ""}</span></div>`; }).join("") || `<p class="fine" style="padding:12px 0">ยังไม่มีเหตุการณ์ — แอปเริ่มบันทึกตั้งแต่เปิดใช้</p>`}</div>`; }
   if (netTab === "fw") return `<table class="ptable"><thead><tr><th>อุปกรณ์</th><th>รุ่น</th><th>เฟิร์มแวร์</th><th>สถานะ</th></tr></thead><tbody>${s.devices.map((d) => `<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.model)}</td><td class="mono">${esc(d.fw || "—")}</td><td>${d.upgrade ? `<span class="wchip mid">มีเวอร์ชันใหม่</span>` : `<span class="wchip ok">ล่าสุดแล้ว</span>`}</td></tr>`).join("")}</tbody></table>`;
   return "";
 }
 function uptimeCard(s) {
   const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
   const rows = s.devices.map((d) => { let on = 0, all = 0; const cells = days.map((day) => { const v = (omHist.days || {})[day + "|" + d.mac]; if (!v) return `<i class="na"></i>`; on += v[0]; all += v[1]; const r = v[0] / v[1]; return `<i class="${r >= 0.999 ? "" : r >= 0.95 ? "p" : "d"}" title="${day} · ${(r * 100).toFixed(1)}%"></i>`; }).join("");
-    return `<div class="upr"><b>${esc(d.name)}</b><div class="ubar">${cells}</div><span>${all ? ((on / all) * 100).toFixed(1) + "%" : "—"}</span></div>`; }).join("");
+    return `<div class="upr clk" data-ndev="${esc(d.mac)}"><b>${esc(d.name)}</b><div class="ubar">${cells}</div><span>${all ? ((on / all) * 100).toFixed(1) + "%" : "—"}</span></div>`; }).join("");
   return `<section class="pcard"><div class="pc-h"><h3>${ic("clock")} Uptime 30 วัน</h3><div class="lg2"><span><i class="g"></i>ปกติ</span><span><i class="m"></i>สะดุด</span><span><i class="b"></i>ดับนาน</span></div></div><div class="uprs">${rows}</div></section>`;
 }
 function topCard(s) {
   const top = (s.clients || []).slice().sort((a, b) => b.down + b.up - (a.down + a.up)).slice(0, 5), mx = top[0] ? top[0].down + top[0].up : 1;
-  return `<section class="pcard"><div class="pc-h"><h3>${ic("flame")} ใช้เน็ตมากสุด</h3><span class="fine">ตั้งแต่ต่อรอบนี้</span></div><div class="tops">${top.map((c) => `<div class="topr"><span>${esc(c.name)}</span><div class="kbar"><i style="width:${Math.max(2, ((c.down + c.up) / mx) * 100)}%"></i></div><span class="mono">${fmtBytes(c.down + c.up)}</span></div>`).join("") || `<p class="fine">ยังไม่มีเครื่องต่อ</p>`}</div></section>`;
+  return `<section class="pcard"><div class="pc-h"><h3>${ic("flame")} ใช้เน็ตมากสุด</h3><span class="fine">ตั้งแต่ต่อรอบนี้</span></div><div class="tops">${top.map((c) => `<div class="topr clk" data-ncl="${esc(c.mac)}"><span>${esc(c.name)}</span><div class="kbar"><i style="width:${Math.max(2, ((c.down + c.up) / mx) * 100)}%"></i></div><span class="mono">${fmtBytes(c.down + c.up)}</span></div>`).join("") || `<p class="fine">ยังไม่มีเครื่องต่อ</p>`}</div></section>`;
 }
 function heatCard() {
   const now = new Date(), cells = []; let mx = 1;
@@ -895,14 +895,14 @@ function renderNet() {
   $("#netSites").innerHTML = sites.map((s) => { const dn = s.devices.filter((d) => !d.online).length; return `<button type="button" class="fchip ${s.id === netSite ? "sel" : ""} ${dn ? "bad" : ""}" data-netsite="${esc(s.id)}"><i style="background:${dn ? "var(--bad)" : "#16a34a"}"></i>${esc(s.name)}${dn ? ` <b>${dn}</b>` : ""}</button>`; }).join("");
   const s = sites.find((x) => x.id === netSite), ds = s.devices, on = ds.filter((d) => d.online).length, iss = netIssues(s), hl = netHealth(s, iss), cl = s.clients || [];
   $("#netSub").innerHTML = `<span class="livedot"></span>สด · ทุก 30 วิ · ${snap.at ? ago(new Date(snap.at).toISOString()) : "—"}`;
-  const kpi = (icn, lab, val, sub, cls, bar) => `<div class="nkpi"><span class="nki">${ic(icn)}</span><span>${lab}</span><b class="${cls || ""}">${val}</b><small>${sub || ""}</small>${bar != null ? `<div class="kbar"><i style="width:${Math.min(100, bar)}%"></i></div>` : ""}</div>`;
+  const kpi = (icn, lab, val, sub, cls, bar, tab) => `<div class="nkpi clk" data-ntab="${tab || "ports"}"><span class="nki">${ic(icn)}</span><span>${lab}</span><b class="${cls || ""}">${val}</b><small>${sub || ""}</small>${bar != null ? `<div class="kbar"><i style="width:${Math.min(100, bar)}%"></i></div>` : ""}</div>`;
   const cnt = (ty) => { const a = ds.filter((d) => d.type === ty); return `${a.filter((d) => d.online).length}/${a.length}`; };
   const stale = snap.err && snap.errAt > snap.at ? `<div class="mgban netban">${ic("alert")}<span>${esc(t("net_err_old", snap.err))}</span></div>` : "";
   const ports = s.ports || [0, 0], nb = iss.filter((i) => i.lv === "bad").length, nw = iss.filter((i) => i.lv === "warn").length;
-  const issHtml = iss.length ? iss.map((i) => `<div class="iss ${i.mac ? "clk" : ""}" ${i.mac ? `data-netdev="${esc(i.mac)}"` : ""}><span class="isi ${i.lv}">${ic(i.lv === "info" ? "help" : "alert")}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span></div>`).join("") : `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`;
-  body.innerHTML = `${stale}<div class="nhero"><div class="nhealth">${ringSvg(hl.v, hl.col)}<b>สุขภาพเครือข่าย · ${hl.lab}</b><div class="hst"><span>${ic("alert")} ${nb} วิกฤต</span><span>${nw} เตือน</span></div></div>
-    <div class="nkpis">${kpi("wifi", "อุปกรณ์ออนไลน์", `${on}/${ds.length}`, `Switch ${cnt("switch")} · AP ${cnt("ap")}`, on < ds.length ? "bad-t" : "ok-t")}${kpi("user", "เครื่องที่ต่ออยู่", cl.length, `สาย ${cl.filter((c) => !c.wifi).length} · Wi-Fi ${cl.filter((c) => c.wifi).length}`)}${kpi("download", "ใช้เน็ตตอนนี้", s.wan && (s.wan[0] || s.wan[1]) ? fmtRate(s.wan[0]) : "—", s.wan && (s.wan[0] || s.wan[1]) ? `ขึ้น ${fmtRate(s.wan[1])} · ประมาณ` : "หาพอร์ตต่อเราเตอร์ไม่เจอ")}
-      ${kpi("lan", "พอร์ตที่ใช้", `${ports[0]}/${ports[1]}`, `ว่าง ${ports[1] - ports[0]}`, "", ports[1] ? (ports[0] / ports[1]) * 100 : 0)}${kpi("bolt", "ไฟ PoE", `${(s.poeW || 0).toFixed(1)} W`, "รวมทุก Switch")}${kpi("pulse", "Wi-Fi ใช้ช่องสัญญาณ", `${s.chUtil || 0}%`, s.chUtil >= 60 ? "หนาแน่น" : "ปกติ", s.chUtil >= 60 ? "warn-t" : "", s.chUtil || 0)}</div></div>
+  const issHtml = iss.length ? iss.map((i) => `<div class="iss clk" ${i.mac ? `data-ndev="${esc(i.mac)}"` : i.cmac ? `data-ncl="${esc(i.cmac)}"` : i.tab ? `data-ntab="${i.tab}"` : ""}><span class="isi ${i.lv}">${ic(i.lv === "info" ? "help" : "alert")}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span class="go">${ic("chevr")}</span></div>`).join("") : `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`;
+  body.innerHTML = `${stale}<div class="nhero"><div class="nhealth clk" data-nhealth title="คลิกดูว่าหักคะแนนจากอะไร">${ringSvg(hl.v, hl.col)}<b>สุขภาพเครือข่าย · ${hl.lab}</b><small class="hint">คลิกดูรายละเอียด ›</small><div class="hst"><span>${ic("alert")} ${nb} วิกฤต</span><span>${nw} เตือน</span></div></div>
+    <div class="nkpis">${kpi("wifi", "อุปกรณ์ออนไลน์", `${on}/${ds.length}`, `Switch ${cnt("switch")} · AP ${cnt("ap")}`, on < ds.length ? "bad-t" : "ok-t", null, "aps")}${kpi("user", "เครื่องที่ต่ออยู่", cl.length, `สาย ${cl.filter((c) => !c.wifi).length} · Wi-Fi ${cl.filter((c) => c.wifi).length}`, "", null, "clients")}${kpi("download", "ใช้เน็ตตอนนี้", s.wan && (s.wan[0] || s.wan[1]) ? fmtRate(s.wan[0]) : "—", s.wan && (s.wan[0] || s.wan[1]) ? `ขึ้น ${fmtRate(s.wan[1])} · ประมาณ` : "หาพอร์ตต่อเราเตอร์ไม่เจอ", "", null, "clients")}
+      ${kpi("lan", "พอร์ตที่ใช้", `${ports[0]}/${ports[1]}`, `ว่าง ${ports[1] - ports[0]}`, "", ports[1] ? (ports[0] / ports[1]) * 100 : 0)}${kpi("bolt", "ไฟ PoE", `${(s.poeW || 0).toFixed(1)} W`, "รวมทุก Switch")}${kpi("pulse", "Wi-Fi ใช้ช่องสัญญาณ", `${s.chUtil || 0}%`, s.chUtil >= 60 ? "หนาแน่น" : "ปกติ", s.chUtil >= 60 ? "warn-t" : "", s.chUtil || 0, "aps")}</div></div>
     <div class="ng2"><section class="pcard"><div class="pc-h"><h3>ผังเครือข่ายสด</h3><span class="fine">เส้นวิ่ง = มีข้อมูลไหล · คลิกอุปกรณ์ดูรายละเอียด</span><div class="lg2" style="margin-left:auto"><span><i class="g"></i>ปกติ</span><span><i class="m"></i>ช้ากว่า 1G</span><span><i class="b"></i>ขาด</span></div></div><div class="topowrap">${topoSvg(s)}</div></section>
       <div class="ncol"><section class="pcard"><div class="pc-h"><h3>${ic("wrench")} ต้องดูแล</h3><span class="fine">วิเคราะห์ให้อัตโนมัติ</span></div><div class="isss">${issHtml}</div></section>${heatCard()}</div></div>
     <section class="pcard"><div class="ntabs">${[["ports", "lan", "พอร์ต Switch"], ["aps", "wifi", "Access Point"], ["clients", "user", `เครื่องที่ต่อ ${cl.length}`], ["hist", "clock", "ประวัติ 7 วัน"], ["fw", "download", "เฟิร์มแวร์"]].map(([k, i, l]) => `<button type="button" data-ntab="${k}" class="${netTab === k ? "on" : ""}">${ic(i)}${l}</button>`).join("")}</div><div class="ntbody">${netTabBody(s)}</div></section>
@@ -913,24 +913,77 @@ function renderNet() {
       <p class="fine">ส่งผ่าน LINE ที่ตั้งไว้ในแอป · ส่งจากเครื่องผู้ดูแลเครื่องเดียว ไม่ซ้ำ</p></div></section></div>`;
   if (netDev) openNetDev(netDev, true);
 }
-function openNetDev(mac, keep) {
-  const s = omSites().find((x) => x.id === netSite); if (!s) return; const d = s.devices.find((x) => x.mac === mac); if (!d) return;
-  netDev = mac; let dr = $("#netDrawer"); if (!dr) { dr = document.createElement("aside"); dr.id = "netDrawer"; document.body.appendChild(dr); }
-  const cs = (s.clients || []).filter((c) => c.via === d.name);
-  const kv = (k, v) => (v ? `<span>${k}</span><b>${v}</b>` : "");
-  dr.innerHTML = `<div class="ndh"><span class="apic">${ic(d.type === "ap" ? "wifi" : "lan")}</span><div><b>${esc(d.name)}</b><small>${esc(d.model)}</small></div><span class="sp"></span><span class="wchip ${d.online ? "ok" : "bad"}">${d.online ? "ออนไลน์" : "หลุด"}</span><button class="ic" type="button" id="ndClose" aria-label="close">${ic("x")}</button></div>
-    <div class="ndkv">${kv("IP", esc(d.ip))}${kv("MAC", `<span class="mono">${esc(d.mac)}</span>`)}${kv("ต่อที่", d.upPort ? `พอร์ต ${esc(d.upPort)}${d.upSpeed ? ` · ${spdTxt(d.upSpeed)}${d.upSpeed < 1000 ? " (ควร 1G)" : ""}` : ""}` : "")}${kv(d.online ? "ออนไลน์" : "หลุดตั้งแต่", d.online ? esc(d.uptime || "") : d.lastSeen ? new Date(d.lastSeen).toLocaleString("th-TH") : "")}${kv("เฟิร์มแวร์", `${esc(d.fw || "—")}${d.upgrade ? " · มีเวอร์ชันใหม่" : " ✓"}`)}${d.online ? kv("CPU / RAM", `${d.cpu}% / ${d.mem}%`) : ""}${(d.radios || []).length ? kv("วิทยุ", d.radios.map((r) => `${r.band} ช่อง ${r.ch}${r.power ? ` (${r.power} dBm)` : ""}${r.on ? "" : " ปิด"}`).join(" · ")) : ""}${d.poeW ? kv("PoE ที่จ่าย", d.poeW.toFixed(1) + " W") : ""}</div>
-    ${d.type === "switch" ? `<h4>พอร์ต</h4>${portGrid(d)}` : ""}
-    <h4>เครื่องที่ต่อ ${cs.length}</h4><div class="ndcl">${cs.map((c) => `<div><b>${esc(c.name)}</b><small>${esc(c.ip || c.mac)}${c.wifi ? ` · ${c.rssi} dBm` : c.port ? ` · พอร์ต ${c.port}` : ""} · ↓${fmtBytes(c.down)}</small></div>`).join("") || `<p class="fine">ไม่มี</p>`}</div>
-    <p class="fine">สั่งรีสตาร์ท / ตัดไฟ PoE ยังไม่เปิดใช้ — ทำในเว็บ Omada ไปก่อน</p>`;
-  dr.classList.add("open"); $("#ndClose").onclick = () => { dr.classList.remove("open"); netDev = ""; };
+// ---------- แผงรายละเอียด (ใช้ร่วม: อุปกรณ์ / เครื่องที่ต่อ / พอร์ต / คะแนน) ----------
+function netDrawer(html) {
+  let dr = $("#netDrawer"); if (!dr) { dr = document.createElement("aside"); dr.id = "netDrawer"; document.body.appendChild(dr); }
+  dr.innerHTML = html; dr.classList.add("open");
+  dr.querySelectorAll("[data-ndclose]").forEach((b) => (b.onclick = () => { dr.classList.remove("open"); netDev = ""; }));
+  return dr;
 }
-$("#netBody").addEventListener("click", (e) => {
-  const nt = e.target.closest("[data-ntab]"); if (nt) { netTab = nt.dataset.ntab; lsSet("rd.nettab", netTab); renderNet(); return; }
+const curSite = () => omSites().find((x) => x.id === netSite);
+const pcOf = (c) => peers.find((p) => (inv[p.ip] && (String(inv[p.ip].host || "").toLowerCase() === String(c.name || "").toLowerCase() || arr(inv[p.ip].mac).some((m) => String(m).replace(/:/g, "-").toUpperCase() === c.mac)))) || peers.find((p) => p.name.toLowerCase() === String(c.name || "").toLowerCase());
+function openNetClient(mac) {
+  const s = curSite(); if (!s) return; const c = (s.clients || []).find((x) => x.mac === mac); if (!c) return toast("เครื่องนี้ไม่ได้ต่ออยู่ตอนนี้", true);
+  netDev = ""; const p = pcOf(c), fs = (omHist.firstSeen || {})[c.mac], dev = s.devices.find((d) => d.name === c.via);
+  const kv = (k, v) => (v ? `<span>${k}</span><b>${v}</b>` : "");
+  netDrawer(`<div class="ndh"><span class="apic">${ic(c.wifi ? "wifi" : "lan")}</span><div><b>${esc(c.name)}</b><small>${esc(c.kind || (c.wifi ? "Wi-Fi" : "สาย LAN"))}</small></div><span class="sp"></span><button class="ic" type="button" data-ndclose aria-label="close">${ic("x")}</button></div>
+    <div class="ndkv">${kv("IP", esc(c.ip || "—"))}${kv("MAC", `<span class="mono">${esc(c.mac)}</span>`)}${kv("ต่อผ่าน", `${dev ? `<a href="#" data-ndev="${esc(dev.mac)}">${esc(c.via)}</a>` : esc(c.via || "—")}${c.port ? ` · พอร์ต ${c.port}` : ""}${c.ssid ? ` · ${esc(c.ssid)}` : ""}`)}${c.wifi ? kv("สัญญาณ", `${sigBars(c.rssi)} ${c.rssi} dBm · ${c.rssi >= -65 ? "ดี" : c.rssi >= -75 ? "พอใช้" : "อ่อน — อยู่ไกล AP"}`) : ""}${c.wifi && c.ch ? kv("ช่อง / ความเร็ว", `ช่อง ${c.ch}${c.rate ? ` · ${c.rate} Mbps` : ""}`) : ""}${kv("ใช้ข้อมูล", `↓${fmtBytes(c.down)} ↑${fmtBytes(c.up)}`)}${kv("ต่อมาแล้ว", fmtSec(c.uptime))}${kv("เห็นครั้งแรก", fs ? new Date(fs).toLocaleString("th-TH") : "")}</div>
+    <label class="fld"><span>ตั้งชื่อเครื่องนี้ (เห็นทุกเครื่องของคุณ)</span><div class="line"><input id="ndAlias" value="${esc(c.name === c.mac ? "" : c.name)}" placeholder="เช่น ปริ้นเตอร์ห้องธุรการ" maxlength="60"><button class="primary sm" type="button" id="ndAliasSave">บันทึก</button></div></label>
+    ${p ? `<div class="ndpc"><span>${ic("monitor")} เครื่องนี้อยู่ใน RemoteDesk: <b>${esc(disp(p))}</b></span><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="ghost sm" type="button" data-ninfo="${esc(p.ip)}">ดูข้อมูลเครื่อง</button></div>` : ""}`);
+  $("#ndAliasSave").onclick = async () => { try { om = await api("/api/omada", { alias: { mac: c.mac, name: $("#ndAlias").value.trim() } }); toast("บันทึกชื่อแล้ว"); renderNet(); openNetClient(mac); } catch (x) { toast(x.message, true); } };
+}
+function openNetPort(swMac, port) {
+  const s = curSite(); if (!s) return; const d = s.devices.find((x) => x.mac === swMac); const p = d && (d.ports || []).find((x) => String(x.port) === String(port)); if (!p) return;
+  const c = (s.clients || []).find((x) => !x.wifi && x.via === d.name && String(x.port) === String(port)), od = s.devices.find((x) => x.name === p.peer);
+  const kv = (k, v) => (v ? `<span>${k}</span><b>${v}</b>` : "");
+  netDrawer(`<div class="ndh"><span class="apic">${ic("lan")}</span><div><b>${esc(d.name)} · พอร์ต ${p.port}</b><small>${esc(p.name || "")}</small></div><span class="sp"></span><span class="wchip ${p.up ? (p.speed >= 1000 ? "ok" : "mid") : ""}">${p.up ? spdTxt(p.speed) : "ว่าง"}</span><button class="ic" type="button" data-ndclose aria-label="close">${ic("x")}</button></div>
+    <div class="ndkv">${kv("สถานะ", p.up ? `ต่ออยู่ · ${p.speed} Mbps${p.speed && p.speed < 1000 ? " (ช้ากว่า 1G — เช็กสาย/หัว RJ45 หรืออุปกรณ์ปลายทางรองรับแค่ 100M)" : ""}` : "ไม่ได้เสียบสาย")}${kv("ต่อกับ", od ? `<a href="#" data-ndev="${esc(od.mac)}">${esc(od.name)}</a>` : c ? `<a href="#" data-ncl="${esc(c.mac)}">${esc(c.name)}</a>` : esc(p.peer || ""))}${p.poe ? kv("จ่ายไฟ PoE", p.poe.toFixed(1) + " W") : ""}${p.up ? kv("อัตราตอนนี้", `ส่ง ${fmtRate(p.txRate)} · รับ ${fmtRate(p.rxRate)}`) : ""}${kv("ข้อมูลสะสม", p.rx || p.tx ? `ส่ง ${fmtBytes(p.tx)} · รับ ${fmtBytes(p.rx)}` : "")}</div>
+    <h4>พอร์ตอื่นของ ${esc(d.name)}</h4>${portGrid(d)}`);
+}
+function openNetHealth() {
+  const s = curSite(); if (!s) return; const iss = netIssues(s), hl = netHealth(s, iss);
+  netDrawer(`<div class="ndh"><span class="apic">${ic("shield")}</span><div><b>คะแนนสุขภาพ ${hl.v}/100 · ${hl.lab}</b><small>${esc(s.name)}</small></div><span class="sp"></span><button class="ic" type="button" data-ndclose aria-label="close">${ic("x")}</button></div>
+    <p class="fine">เริ่มที่ 100 แล้วหักตามปัญหาที่พบตอนนี้: วิกฤต −25 · เตือน −8 · แจ้งให้ทราบ −2</p>
+    <div class="isss bordered">${iss.map((i) => `<div class="iss clk" ${i.mac ? `data-ndev="${esc(i.mac)}"` : i.cmac ? `data-ncl="${esc(i.cmac)}"` : i.tab ? `data-ntab="${i.tab}"` : ""}><span class="isi ${i.lv}">${ic(i.lv === "info" ? "help" : "alert")}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><b class="${i.lv === "bad" ? "bad-t" : i.lv === "warn" ? "warn-t" : "fine"}">−${i.lv === "bad" ? 25 : i.lv === "warn" ? 8 : 2}</b></div>`).join("") || `<div class="dempty">${ic("check")}<span>เต็ม 100 ไม่มีอะไรต้องแก้</span></div>`}</div>`);
+}
+function netGoTab(tab) { netTab = tab; lsSet("rd.nettab", netTab); renderNet(); const el = document.querySelector("#netBody .ntabs"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function openNetDev(mac, keep) {
+  const s = curSite(); if (!s) return; const d = s.devices.find((x) => x.mac === mac); if (!d) return;
+  netDev = mac; const cs = (s.clients || []).filter((c) => c.via === d.name);
+  const kv = (k, v) => (v ? `<span>${k}</span><b>${v}</b>` : "");
+  const up = (() => { let on = 0, all = 0; Object.entries(omHist.days || {}).forEach(([k, v]) => { if (k.endsWith("|" + d.mac)) { on += v[0]; all += v[1]; } }); return all ? ((on / all) * 100).toFixed(2) + "%" : ""; })();
+  const evs = (omHist.events || []).filter((e) => e.dev === d.name).slice(0, 6);
+  netDrawer(`<div class="ndh"><span class="apic">${ic(d.type === "ap" ? "wifi" : "lan")}</span><div><b>${esc(d.name)}</b><small>${esc(d.model)}</small></div><span class="sp"></span><span class="wchip ${d.online ? "ok" : "bad"}">${d.online ? "ออนไลน์" : "หลุด"}</span><button class="ic" type="button" data-ndclose aria-label="close">${ic("x")}</button></div>
+    <div class="ndkv">${kv("IP", esc(d.ip))}${kv("MAC", `<span class="mono">${esc(d.mac)}</span>`)}${kv("ต่อที่", d.upPort ? `พอร์ต ${esc(d.upPort)}${d.upSpeed ? ` · ${spdTxt(d.upSpeed)}${d.upSpeed < 1000 ? " (ควร 1G)" : ""}` : ""}` : "")}${kv(d.online ? "ออนไลน์" : "หลุดตั้งแต่", d.online ? esc(d.uptime || "") : d.lastSeen ? new Date(d.lastSeen).toLocaleString("th-TH") : "")}${kv("Uptime 30 วัน", up)}${kv("เฟิร์มแวร์", `${esc(d.fw || "—")}${d.upgrade ? " · มีเวอร์ชันใหม่" : " ✓"}`)}${d.online ? kv("CPU / RAM", `<span class="minibar"><i style="width:${d.cpu}%"></i></span> ${d.cpu}% · <span class="minibar"><i style="width:${d.mem}%"></i></span> ${d.mem}%`) : ""}${(d.radios || []).length ? kv("วิทยุ", d.radios.map((r) => `${r.band} ช่อง ${r.ch}${r.power ? ` (${r.power} dBm)` : ""}${r.on ? "" : " ปิด"}`).join(" · ")) : ""}${d.poeW ? kv("PoE ที่จ่าย", d.poeW.toFixed(1) + " W") : ""}</div>
+    ${d.type === "switch" ? `<h4>พอร์ต <span class="fine">· คลิกพอร์ตเพื่อดูรายละเอียด</span></h4>${portGrid(d)}` : ""}
+    <h4>เครื่องที่ต่อ ${cs.length}</h4><div class="ndcl">${cs.map((c) => `<div class="clk" data-ncl="${esc(c.mac)}"><b>${esc(c.name)}</b><small>${esc(c.ip || c.mac)}${c.wifi ? ` · ${c.rssi} dBm` : c.port ? ` · พอร์ต ${c.port}` : ""} · ↓${fmtBytes(c.down)}</small></div>`).join("") || `<p class="fine">ไม่มี</p>`}</div>
+    ${evs.length ? `<h4>เหตุการณ์ล่าสุด</h4><div class="ndcl">${evs.map((e) => `<div><b>${({ down: "หลุด", up: "กลับมา", slow: "ลิงก์ช้าลง", fast: "ลิงก์เร็วขึ้น", new: "ใหม่" })[e.kind] || e.kind}</b><small>${new Date(e.at).toLocaleString("th-TH")}</small></div>`).join("")}</div>` : ""}
+    <p class="fine">สั่งรีสตาร์ท / ตัดไฟ PoE ยังไม่เปิดใช้ — ทำในเว็บ Omada ไปก่อน</p>`);
+}
+function netClick(e) {
+  const t0 = e.target.closest("[data-ntab]"); if (t0) { e.preventDefault(); if (t0.closest("#netDrawer")) $("#netDrawer").classList.remove("open"); return netGoTab(t0.dataset.ntab); }
   const cf = e.target.closest("[data-cf]"); if (cf) { lsSet("rd.netcf", cf.dataset.cf); renderNet(); return; }
-  const nd = e.target.closest("[data-netdev]"); if (nd) return openNetDev(nd.dataset.netdev);
+  const pt = e.target.closest("[data-nport]"); if (pt) { const [m, n] = pt.dataset.nport.split("|"); return openNetPort(m, n); }
+  const cl = e.target.closest("[data-ncl]"); if (cl) { e.preventDefault(); return openNetClient(cl.dataset.ncl); }
+  const nd = e.target.closest("[data-ndev],[data-netdev]"); if (nd) { e.preventDefault(); return openNetDev(nd.dataset.ndev || nd.dataset.netdev); }
+  const hl = e.target.closest("[data-nhealth]"); if (hl) return openNetHealth();
+  const ni = e.target.closest("[data-ninfo]"); if (ni) { $("#netDrawer").classList.remove("open"); return openInfo(ni.dataset.ninfo); }
   const g = e.target.closest("[data-go]"); if (g) return connect(g.dataset.go, g.dataset.name);
+}
+$("#netBody").addEventListener("click", netClick);
+// ค้นหาทั้งเครือข่าย (อุปกรณ์ + เครื่องที่ต่อ ทุกไซต์)
+$("#netFind").addEventListener("input", () => {
+  const q = $("#netFind").value.trim().toLowerCase(), box = $("#netFindRes");
+  if (!q) { box.hidden = true; return; }
+  const res = [];
+  omSites().forEach((s) => { s.devices.forEach((d) => { if ([d.name, d.ip, d.mac, d.model].join(" ").toLowerCase().includes(q)) res.push({ s, k: "d", m: d.mac, n: d.name, sub: d.ip, ic: d.type === "ap" ? "wifi" : "lan" }); });
+    (s.clients || []).forEach((c) => { if ([c.name, c.ip, c.mac, c.via, c.ssid].join(" ").toLowerCase().includes(q)) res.push({ s, k: "c", m: c.mac, n: c.name, sub: c.ip || c.via, ic: "user" }); }); });
+  box.hidden = false;
+  box.innerHTML = res.slice(0, 30).map((r, i) => `<div data-fr="${i}">${ic(r.ic)}<b>${esc(r.n)}</b><small>${esc(r.sub || "")} · ${esc(r.s.name)}</small></div>`).join("") || `<div class="fine">ไม่พบ</div>`;
+  box.onclick = (e) => { const it = e.target.closest("[data-fr]"); if (!it) return; const r = res[+it.dataset.fr]; box.hidden = true; $("#netFind").value = ""; if (netSite !== r.s.id) { netSite = r.s.id; lsSet("rd.netsite", netSite); renderNet(); } r.k === "d" ? openNetDev(r.m) : openNetClient(r.m); };
 });
+document.addEventListener("click", (e) => { if (!e.target.closest(".nfind")) $("#netFindRes").hidden = true; });
+document.addEventListener("click", (e) => { if (e.target.closest("#netDrawer")) netClick(e); });
 $("#netBody").addEventListener("input", (e) => { if (e.target.id === "netQ") { lsSet("rd.netq", e.target.value); const pos = e.target.selectionStart; renderNet(); const q = $("#netQ"); q.focus(); q.setSelectionRange(pos, pos); } });
 $("#netBody").addEventListener("change", async (e) => { const n = e.target.closest("[data-nn]"); if (!n) return; const v = Object.fromEntries($$("#netBody [data-nn]").map((x) => [x.dataset.nn, x.checked])); try { om = await api("/api/omada", { notify: v }); } catch (x) { toast(x.message, true); } });
 $("#netSites").addEventListener("click", async (e) => { const b = e.target.closest("[data-netsite]"); if (!b) return; netSite = b.dataset.netsite; lsSet("rd.netsite", netSite); netDev = ""; await loadOmHist(); renderNet(); });

@@ -21,12 +21,13 @@ import (
 )
 
 type omadaCfg struct {
-	Email    string `json:"email,omitempty"`
-	Password string `json:"password,omitempty"` // เก็บในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
-	Ctrl     string `json:"ctrl,omitempty"`     // https://aps1-api-omada-essential-controller.tplinkcloud.com/<omadacId>
-	NoDown   bool   `json:"noDown,omitempty"`   // ปิดแจ้ง LINE เมื่ออุปกรณ์หลุด/กลับมา
-	NoNew    bool   `json:"noNew,omitempty"`    // ปิดแจ้งเครื่องแปลกหน้า
-	NoMorn   bool   `json:"noMorn,omitempty"`   // ปิดสรุปทุกเช้า
+	Email    string            `json:"email,omitempty"`
+	Password string            `json:"password,omitempty"` // เก็บในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
+	Ctrl     string            `json:"ctrl,omitempty"`     // https://aps1-api-omada-essential-controller.tplinkcloud.com/<omadacId>
+	NoDown   bool              `json:"noDown,omitempty"`   // ปิดแจ้ง LINE เมื่ออุปกรณ์หลุด/กลับมา
+	NoNew    bool              `json:"noNew,omitempty"`    // ปิดแจ้งเครื่องแปลกหน้า
+	NoMorn   bool              `json:"noMorn,omitempty"`   // ปิดสรุปทุกเช้า
+	Names    map[string]string `json:"names,omitempty"`    // MAC → ชื่อเล่นที่ตั้งเองในแอป
 }
 
 type omadaDev struct {
@@ -507,12 +508,43 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 			Email, Password, Ctrl string
 			Refresh, Clear        bool
 			Notify                *struct{ Down, New, Morn bool }
+			Alias                 *struct{ MAC, Name string }
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
 			return
 		}
 		switch {
+		case b.Alias != nil:
+			mac, nm := strings.ToUpper(strings.TrimSpace(b.Alias.MAC)), strings.TrimSpace(b.Alias.Name)
+			if !regexp.MustCompile(`^[0-9A-F]{2}(-[0-9A-F]{2}){5}$`).MatchString(mac) || len([]rune(nm)) > 60 {
+				fail(w, "bad request")
+				return
+			}
+			cfgMu.Lock()
+			if cfg.Omada.Names == nil {
+				cfg.Omada.Names = map[string]string{}
+			}
+			if nm == "" {
+				delete(cfg.Omada.Names, mac)
+			} else {
+				cfg.Omada.Names[mac] = nm
+			}
+			saveCfg()
+			cfgMu.Unlock()
+			omMu.Lock() // ใช้ชื่อใหม่ทันทีในข้อมูลล่าสุด
+			for i := range omSnap.Sites {
+				for j := range omSnap.Sites[i].Clients {
+					if c := &omSnap.Sites[i].Clients[j]; c.MAC == mac {
+						if nm != "" {
+							c.Name = nm
+						} else {
+							c.Name = mac
+						}
+					}
+				}
+			}
+			omMu.Unlock()
 		case b.Notify != nil:
 			cfgMu.Lock()
 			cfg.Omada.NoDown, cfg.Omada.NoNew, cfg.Omada.NoMorn = !b.Notify.Down, !b.Notify.New, !b.Notify.Morn
@@ -585,6 +617,9 @@ func omExtras(cl *http.Client, csrf, base, sp string, site *omadaSite) {
 			oc := omadaClient{Name: c.Name, IP: c.IP, MAC: c.MAC, Wireless: c.Wireless, SSID: c.Ssid, RSSI: c.Rssi, Ch: c.Channel, Rate: c.RxRate / 1000, Down: c.TrafficDown, Up: c.TrafficUp, Uptime: c.Uptime, Kind: c.DeviceType}
 			if oc.Name == "" {
 				oc.Name = c.MAC
+			}
+			if n := omCfg().Names[c.MAC]; n != "" {
+				oc.Name = n
 			}
 			if c.Wireless {
 				oc.Via = c.ApName

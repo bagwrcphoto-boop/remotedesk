@@ -917,3 +917,19 @@ svg.ntopo{display:block;max-width:100%;height:auto;margin:0 auto}
 @media (max-width:1400px){#lastName,#lastAgo{display:none}}
 @media (max-width:1250px){#syncTxt{display:none}.syncchip{padding:0 9px}.bar .ver{display:none}}
 @media (max-width:1100px){.lastbtn span{display:none}.lastbtn{padding:0 9px}.bar-right .ghost span{display:none}}
+/* ---- เครือข่าย: คลิกได้ทุกอย่าง ---- */
+#vNet .clk,#netDrawer .clk{cursor:pointer;transition:background .12s,transform .12s,box-shadow .12s}
+#vNet .nkpi.clk:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08);border-color:var(--acc-b)}
+#vNet .nhealth.clk:hover{transform:translateY(-2px)}
+.nhealth .hint{opacity:.65;font-size:11.5px}
+#vNet .iss.clk:hover,#vNet .topr.clk:hover,#vNet .upr.clk:hover,#vNet .ev.clk:hover,#vNet tr.clk:hover td,#netDrawer .ndcl .clk:hover{background:var(--s2)}
+.iss{grid-template-columns:28px 1fr auto!important}.iss .go{color:var(--t4)}.iss .go .i{width:14px;height:14px}
+.isss.bordered{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pt[data-nport]{cursor:pointer}.pt[data-nport]:hover{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-d);transform:translateY(-1px)}
+.minibar{display:inline-block;width:46px;height:6px;border-radius:9px;background:var(--s2);overflow:hidden;vertical-align:1px}.minibar i{display:block;height:100%;background:var(--acc)}
+.ndpc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--acc-b);background:var(--acc-d);border-radius:12px;font-size:13px}.ndpc span{flex:1 1 100%}.ndpc .i{width:14px;height:14px;vertical-align:-2px}
+#netDrawer .ndcl>div{padding:6px 8px;border-radius:8px}
+#netDrawer a{color:var(--acc);text-decoration:none}#netDrawer .fld .line{display:flex;gap:8px}#netDrawer .fld input{flex:1}
+.nfind{position:relative}.nfind input{height:32px;width:220px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;font:inherit;font-size:13px;background:var(--s1);color:inherit}
+.nfres{position:absolute;right:0;top:36px;width:340px;max-height:360px;overflow:auto;background:var(--s1);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow-h);z-index:60;padding:4px}
+.nfres div{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:8px;font-size:13px;cursor:pointer}.nfres div:hover{background:var(--s2)}.nfres small{color:var(--t3);font-size:11.5px;margin-left:auto}.nfres .i{width:14px;height:14px;color:var(--t3)}
