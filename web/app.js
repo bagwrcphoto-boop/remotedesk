@@ -134,7 +134,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องจัดการ", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูรายละเอียด", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องจัดการ", ov_none_f: "ไม่มีเครื่องที่ต้องจัดการเรื่องนี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ แต่ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "อุปกรณ์เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องจัดการ", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องจัดการ", ov_none_f: "ไม่มีเครื่องที่ต้องจัดการเรื่องนี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ แต่ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "อุปกรณ์เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
@@ -298,7 +298,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs action", ov_todo_h: "Worst first · click a row for details", ov_all_c: "All", ov_none: "Nothing needs action", ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs action", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
@@ -2237,7 +2237,7 @@ function renderDash() {
   const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
   const tot = by.reduce((a, x) => a + x.n, 0), totM = by.reduce((a, x) => a + x.m, 0), vmax = Math.max(4, ...by.map((x) => x.n));
   const remote = `<div class="dhero"><b>${tot}</b><span>${t("ds_rm_sum", totM, by[13].n)}</span></div>
-    <div class="vb"><span class="gl" style="bottom:100%">${vmax}</span><span class="gl" style="bottom:50%">${Math.round(vmax / 2)}</span>${by.map((x, i) => `<div class="c ${i === 13 ? "t" : ""}" tabindex="0" aria-label="${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}"><span class="tt">${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}</span><i style="height:${(x.n / vmax) * 100}%"></i></div>`).join("")}</div>
+    <div class="vb"><span class="gl" style="bottom:100%">${vmax}</span><span class="gl" style="bottom:50%">${Math.round(vmax / 2)}</span>${by.map((x, i) => `<div class="c ${i === 13 ? "t" : ""}" tabindex="0" role="img" aria-label="${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}"><span class="tt">${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}</span><i style="height:${(x.n / vmax) * 100}%"></i></div>`).join("")}</div>
     <div class="vx">${by.map((x) => `<span>${x.d.getDate()}</span>`).join("")}</div>`;
   $("#ovRemote").innerHTML = remote;
   // Windows
@@ -2296,7 +2296,7 @@ function renderOvStat() {
     + sc('data-rmall="1"', "", "clock", "acc", t("st_rm"), todayH.length, t("st_rm_d", tm, unlog));
 }
 // ต้องจัดการ: รายการเดียว กรองด้วยป้ายในที่
-let ovCf = "", ovSel = "";
+let ovCf = "";
 const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid" };
 function todoTags(p) {
   const tg = warnsOf(p).map((w) => [w.lv === "bad" ? "bad" : "mid", w.k]);
@@ -2317,15 +2317,14 @@ function renderTodo() {
   const l = all.filter((p) => !ovCf || issuesOf(p).has(ovCf)).sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)));
   $("#ovTodoN").textContent = l.length; $("#ovTodoN").className = "cnt" + (l.length ? " bad" : "");
   $("#ovTodo").innerHTML = l.length ? l.map((p) => {
-    const tg = todoTags(p), d = inv[p.ip], site = pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"), op = ovSel === p.ip;
+    const tg = todoTags(p), d = inv[p.ip], site = pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped");
     const tag = ([c, k]) => `<span class="wchip ${c}">${esc(k)}</span>`;
-    return `<div class="trow ${op ? "sel" : ""}" style="--sev:var(--${{ bad: "bad", warn: "warn", mid: "line2" }[lvOf(p)]})" tabindex="0" data-tr="${esc(p.ip)}">
+    return `<div class="trow" style="--sev:var(--${{ bad: "bad", warn: "warn", mid: "line2" }[lvOf(p)]})" tabindex="0" data-tr="${esc(p.ip)}">
       <span class="av">${ic("monitor")}<b class="${p.online ? "on" : ""}"></b></span>
       <div class="nm"><b>${esc(disp(p))}</b>${mgTag(p)}<small>${esc(site)} · <span class="mono">${esc(p.ip)}</span></small></div>
       <div class="probs">${tg.slice(0, 3).map(tag).join("")}${tg.length > 3 ? `<span class="wchip more">${t("ov_more", tg.length - 3)}</span>` : ""}</div>
       <span class="when ${p.online ? "fine" : offCls(p)}">${p.online ? t("online") : p.lastSeen ? ago(p.lastSeen) : "—"}</span>
       <div class="go">${goSplit(p, p.online ? "primary" : "ghost")}</div>
-      ${op ? `<div class="odet"><div>${t("ov_user")}<b>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</b><small>${esc(d ? modelOf(d) : "")}</small></div><div>${t("ov_site")}<b>${esc(site)}</b></div><div>${t("ov_probs")}<b>${t("ov_n_probs", tg.length)}</b></div><div class="oa"><button type="button" class="ghost sm" data-oi="${esc(p.ip)}">${ic("eye")}${t("ov_open")}</button></div><div class="probs full">${tg.map(tag).join("")}</div></div>` : ""}
     </div>`; }).join("")
     : `<div class="empty-q">${ic("check")}<b>${t(all.length ? "ov_none_f" : "ov_none")}</b></div>`;
 }
@@ -2402,7 +2401,7 @@ $("#drillList").addEventListener("click", (e) => {
 });
 $("#vToday").addEventListener("click", async (e) => {
   const el = (s) => e.target.closest(s);
-  const cf = el("[data-cf]"); if (cf) { ovCf = cf.dataset.cf; ovSel = ""; return renderTodo(); }
+  const cf = el("[data-cf]"); if (cf) { ovCf = cf.dataset.cf; return renderTodo(); }
   if (el("[data-gonet]")) return setView("net");
   if (el("[data-rmall]")) return $("#histBtn").click();
   const fl = el("[data-fl]"); if (fl) { sel = ""; lsSet("rd.sel", sel); stF = fl.dataset.fl; return setView("fleet"); }
@@ -2417,7 +2416,7 @@ $("#vToday").addEventListener("click", async (e) => {
   const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
   const oi = el("[data-oi]"); if (oi) return openInfo(oi.dataset.oi);
   const dr = el("[data-drill]"); if (dr) return openDrill(dr.dataset.drill);
-  const tr = el("[data-tr]"); if (tr && !el("button") && !el(".odet")) { ovSel = ovSel === tr.dataset.tr ? "" : tr.dataset.tr; renderTodo(); const n = $(`#ovTodo [data-tr="${CSS.escape(ovSel || tr.dataset.tr)}"]`); if (n) n.focus({ preventScroll: true }); }
+  const tr = el("[data-tr]"); if (tr && !el("button")) return openInfo(tr.dataset.tr);
 });
 $("#ovTodo").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-tr]")) { e.preventDefault(); e.target.click(); } });
 

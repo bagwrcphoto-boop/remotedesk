@@ -1342,3 +1342,17 @@ body.npg-open #netDrawer{display:none}
 .ovall{margin-bottom:8px}
 @media (max-width:1300px){.ovstat{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth .hcell:nth-child(4){border-left:0}.ovhealth .hcell:nth-child(n+4){border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){.ovstat .seg i,#ovTodo .odet{animation:none}.ovstat .sc{transition:none}}
+/* a11y: สีปุ่มหลัก/ลิงก์แถบรวมเครื่องให้ผ่าน 4.5:1 (ธีมสว่าง) */
+:root:not([data-theme=dark]) .primary{background:#2f5ced}
+:root:not([data-theme=dark]) .mgban a{color:#2f55d4}
+/* ภาพรวม: การ์ดต้องจัดการยืดเต็มความสูงคอลัมน์ขวา ไม่เหลือช่องว่าง */
+#vToday .ovgrid{align-items:stretch}
+#vToday .ovtodo{display:flex;flex-direction:column}
+#vToday .ovtodo #ovTodo{flex:1}
+:root:not([data-theme=dark]) .wchip.act{color:#2f55d4}
+.vb .gl,.vx{color:var(--t3)!important}
+.ovhealth h4 small{color:var(--t3)}
+:root:not([data-theme=dark]) #recent .link{color:#2f55d4}
+#recent .r1 .x{color:var(--t2)}
+:root:not([data-theme=dark]) #vToday .pc-foot,:root:not([data-theme=dark]) #vToday .linkrow:not(.bad-t):not(.warn-t){color:#2f55d4}
+:root:not([data-theme=dark]) #vToday .wchip.ok{color:#166534}
