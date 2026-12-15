@@ -64,6 +64,13 @@ const T = {
     mob_s1: "ลงแอป Tailscale ในมือถือ แล้วล็อกอินบัญชีเดียวกับคอมนี้", mob_s2: "เปิด Tailscale ในมือถือ (สวิตช์ Connected)", mob_s3: "สแกน QR นี้ด้วยกล้องมือถือ แล้วกด “เพิ่มไปยังหน้าจอโฮม” ไว้เปิดครั้งหน้า",
     mob_copy: "คัดลอกลิงก์", mob_rotate: "สร้างลิงก์ใหม่", mob_rotate2: "กดอีกครั้ง — ลิงก์เก่าจะใช้ไม่ได้", mob_rotated: "สร้างลิงก์ใหม่แล้ว — สแกน QR ใหม่ในมือถือ",
     mob_note: "ลิงก์นี้มีรหัสลับ ใครได้ลิงก์ไปและอยู่ใน VPN เดียวกันจะดูข้อมูลได้ อย่าส่งต่อ ถ้าหลุดให้กดสร้างลิงก์ใหม่", mob_on: "เปิดดูบนมือถือแล้ว", mob_off: "ปิดดูบนมือถือแล้ว",
+    rp_s_n: "งานทั้งหมด", rp_s_t: "เวลารีโมทรวม", rp_s_p: "เปลี่ยนอะไหล่", rp_s_l: "ซ่อมล่าสุด", hr: "ชม.", rp_add_btn: "บันทึกงานซ่อม", bk_export_s: "ส่งออก",
+    rpf_all: "ทั้งหมด", rpf_sw: "ซอฟต์แวร์", rpf_part: "ฮาร์ดแวร์ / อะไหล่", rpf_site: "หน้างาน", rpf_self: "ลูกค้าแก้เอง",
+    rw_remote: "รีโมท", rw_site: "หน้างาน", rw_shop: "รับเครื่องมาร้าน", rk_sw: "ซอฟต์แวร์ / Windows", rk_part: "เปลี่ยนอะไหล่", rk_app: "ติดตั้งโปรแกรม", rk_virus: "ล้างไวรัส / แคร็ก", rk_net: "ปริ้นเตอร์ / เน็ต", rk_other: "อื่น ๆ",
+    rp_f_when: "วันที่", rp_f_where: "ทำที่", rp_f_kind: "ประเภทงาน", rp_f_text: "ซ่อมอะไรไป", rp_f_text_ph: "เช่น เปลี่ยน HDD เป็น SSD + ย้ายข้อมูลเดิม", rp_f_part: "อะไหล่ / รุ่น", rp_f_part_ph: "เช่น Kingston NV2 512GB (ถ้ามี)",
+    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
+    rp_auto: "ระบบตรวจพบ", rp_add: (a) => `ติดตั้งโปรแกรมใหม่: ${a}`, rp_rem: (a) => `ลบ: ${a}`, rp_hw: (w, a, b) => `${w} เปลี่ยน ${a} → ${b}`, rp_hw_ask: "ยังไม่มีบันทึกงานคู่กัน —",
+    rp_none: "ยังไม่มีประวัติซ่อมของเครื่องนี้", rp_none_h: "กด “บันทึกงานซ่อม” เพื่อใส่งานหน้างาน หรือจดตอนรีโมท ระบบจะรวมไว้ที่นี่", rp_c_type: "ประเภท",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -84,7 +91,7 @@ const T = {
     inbox_help: "ไฟล์ที่เครื่องอื่นส่งมาผ่าน VPN จะรออยู่ที่นี่ กดรับแล้วไฟล์จะไปอยู่ใน Downloads\\RemoteDesk",
     wl_title: (n) => `บันทึกงานซ่อม · ${n}`, wl_ph: "แก้อะไรไปบ้าง เช่น ลบ ohook ที่ทำ Office เด้ง, อัปเดตไดรเวอร์ปริ้นเตอร์", wl_help: "เก็บไว้ในประวัติรีโมทของเครื่องนี้ · Ctrl+Enter บันทึก", wl_saved: "บันทึกงานแล้ว", wl_col: "บันทึกงาน",
     v_cards: "การ์ด", v_table: "ตาราง", s_all: "ทั้งหมด", online_t: "ออนไลน์", offline_t: "ออฟไลน์", need_t: "ต้องดูแล", w_setup_s: "ยังไม่ลงตัวใหม่",
-    tab_ov: "ภาพรวม", tab_sys: "ข้อมูลระบบ", tab_hist: "ประวัติรีโมท", i_conn: "การเชื่อมต่อ", note_t: "โน้ต", note_none: "ยังไม่มีโน้ต — กดแก้ชื่อ/กลุ่มเพื่อเพิ่ม",
+    tab_ov: "ภาพรวม", tab_sys: "ข้อมูลระบบ", tab_hist: "ประวัติซ่อม", i_conn: "การเชื่อมต่อ", note_t: "โน้ต", note_none: "ยังไม่มีโน้ต — กดแก้ชื่อ/กลุ่มเพื่อเพิ่ม",
     s_hw: "ฮาร์ดแวร์", s_net: "ผู้ใช้และเครือข่าย", s_edition: "รุ่น", s_ver: "เวอร์ชัน", s_arch: "สถาปัตยกรรม", i_sys_none_t: "ยังไม่มีข้อมูลระบบ", i_sys_na: "ข้อมูลระบบรองรับเฉพาะเครื่อง Windows",
     w_setup: "ยังไม่ได้ลงตัวใหม่ — กดเพื่อติดตั้ง", push_new: "ติดตั้งตัวใหม่บนเครื่องนี้", push_upd: "ติดตั้งซ้ำ / อัปเดต", push_again: "ส่งอีกครั้ง", push_sending: "กำลังส่ง…",
     push_help: "ส่งไฟล์ติดตั้งไปที่เครื่องนี้ แล้วเปิดหน้าจอรีโมทให้", push_off: "เครื่องต้องออนไลน์ก่อน",
@@ -159,6 +166,13 @@ const T = {
     mob_s1: "Install Tailscale on your phone and sign in with the same account", mob_s2: "Turn Tailscale on in the phone (Connected)", mob_s3: "Scan this QR with the phone camera, then “Add to Home Screen”",
     mob_copy: "Copy link", mob_rotate: "New link", mob_rotate2: "Click again — the old link stops working", mob_rotated: "New link created — scan the new QR on your phone",
     mob_note: "The link contains a secret; anyone on the same VPN with it can view the data. Don't share it — make a new link if it leaks", mob_on: "Phone view on", mob_off: "Phone view off",
+    rp_s_n: "Jobs", rp_s_t: "Remote time", rp_s_p: "Parts replaced", rp_s_l: "Last repair", hr: "h", rp_add_btn: "Log a repair", bk_export_s: "Export",
+    rpf_all: "All", rpf_sw: "Software", rpf_part: "Hardware / parts", rpf_site: "On-site", rpf_self: "Customer self-fix",
+    rw_remote: "Remote", rw_site: "On-site", rw_shop: "Brought to shop", rk_sw: "Software / Windows", rk_part: "Part replaced", rk_app: "Program install", rk_virus: "Virus / crack removal", rk_net: "Printer / network", rk_other: "Other",
+    rp_f_when: "Date", rp_f_where: "Where", rp_f_kind: "Type", rp_f_text: "What was fixed", rp_f_text_ph: "e.g. replaced HDD with SSD + migrated data", rp_f_part: "Part / model", rp_f_part_ph: "e.g. Kingston NV2 512GB (optional)",
+    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
+    rp_auto: "Detected", rp_add: (a) => `Installed: ${a}`, rp_rem: (a) => `Removed: ${a}`, rp_hw: (w, a, b) => `${w} changed ${a} → ${b}`, rp_hw_ask: "No repair logged for this —",
+    rp_none: "No repair history for this device yet", rp_none_h: "Use “Log a repair” for on-site work, or write a work log while remoting — it all shows here", rp_c_type: "Type",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -179,7 +193,7 @@ const T = {
     inbox_help: "Files sent to this computer over the VPN wait here; Receive saves them to Downloads\\RemoteDesk",
     wl_title: (n) => `Work log · ${n}`, wl_ph: "What did you fix? e.g. removed ohook crack, updated printer driver", wl_help: "Saved in this device's session history · Ctrl+Enter to save", wl_saved: "Work log saved", wl_col: "Work log",
     v_cards: "Cards", v_table: "Table", s_all: "All", online_t: "Online", offline_t: "Offline", need_t: "Needs attention", w_setup_s: "Not on new version",
-    tab_ov: "Overview", tab_sys: "System", tab_hist: "Sessions", i_conn: "Connection", note_t: "Notes", note_none: "No notes yet — use Edit name/group to add",
+    tab_ov: "Overview", tab_sys: "System", tab_hist: "Repair history", i_conn: "Connection", note_t: "Notes", note_none: "No notes yet — use Edit name/group to add",
     s_hw: "Hardware", s_net: "User & network", s_edition: "Edition", s_ver: "Version", s_arch: "Architecture", i_sys_none_t: "No system info yet", i_sys_na: "System info is available for Windows devices only",
     w_setup: "Not on the new version — click to install", push_new: "Install on this device", push_upd: "Reinstall / update", push_again: "Send again", push_sending: "Sending…",
     push_help: "Sends the setup file to this device and opens a remote session", push_off: "The device must be online",
@@ -593,7 +607,9 @@ async function openInfo(ip) {
   $("#pushRes").hidden = true;
   renderInfo();
   if (!$("#infoDlg").open) $("#infoDlg").showModal();
+  if (infoIp !== ip || !rpList.length) rpForm = null;
   try { infoHist = (await api("/api/history")).filter((h) => h.target === ip); } catch { infoHist = []; }
+  await loadRepairs(ip);
   await loadInv();
   if (infoIp === ip) renderInfo();
 }
@@ -610,7 +626,7 @@ function renderInfo() {
   $("#ihWarn").innerHTML = ws.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`).join("");
   const fact = (k, v, mono) => `<div class="fact"><span>${k}</span>${v ? `<b class="${mono ? "mono" : ""}">${esc(v)}</b>` : `<b class="na">—</b>`}</div>`;
   $("#ihFacts").innerHTML = fact(t("f_vpn"), p.ip, true) + fact(t("s_user"), d ? (d.user ? String(d.user).split("\\").pop() : t("s_nouser")) : "") + fact(t("s_model"), d ? modelOf(d) : "") + fact("Windows", winShort(d));
-  $("#ihHistN").textContent = infoHist.length || "";
+  $("#ihHistN").textContent = (infoHist.length + rpList.length) || "";
   $$("#ihTabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === infoTab));
   $("#infoBody").innerHTML = infoTab === "sys" ? tabSys(p, d) : infoTab === "hist" ? tabHist() : tabOv(p, d, l, path);
   const pb = $("#pushGo");
@@ -665,12 +681,76 @@ function secHtml(d) {
     </div></section>
     ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
 }
-function tabHist() {
-  if (!infoHist.length) return `<div class="empty-state"><b>${t("i_hist_none")}</b></div>`;
-  return `<div class="hist-wrap"><table class="hist"><thead><tr><th>${t("h_when")}</th><th>${t("h_via")}</th><th class="num">${t("h_dur")}</th></tr></thead><tbody>
-    ${infoHist.map((h) => `<tr><td class="mono">${fmtWhen(h.at)}</td><td>${t(h.via === "vpn" ? "via_vpn" : "via_id")}${h.note ? `<div class="hnote">${esc(h.note)}</div>` : ""}</td><td class="num">${fmtDur(h)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="fine">${t("i_hist_n", infoHist.length)}</p>`;
+// ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
+let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0;
+const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
+async function loadRepairs(ip) { try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ip)); } catch { rpList = []; } }
+function rpEvents(ip) {
+  const ev = [], d = inv[ip] || {};
+  for (const h of infoHist) {
+    const tk = tks.find((k) => (k.sessions || []).includes(h.id));
+    ev.push({ at: h.at, type: "rem", tags: [[t("w_remote") + (h.done && h.dur > 0 ? " · " + fmtDur(h) : ""), "rem"], ...(tk ? [[tk.id, "auto"]] : [])], title: h.note || t("rp_nonote"), dim: !h.note, f: ["sw"] });
+  }
+  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : [])], title: r.text, part: r.part, id: r.id, f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
+  for (const k of tks.filter((x) => x.ip === ip && x.source === "fix")) ev.push({ at: k.created, type: "self", tags: [[t("src_fix"), "self"]], title: k.title.replace(/^[^:]+:\s*/, "") + (k.text ? " — " + k.text : ""), f: ["self"] });
+  for (const c of d.applog || []) ev.push({ at: c.at, type: "auto", tags: [[t("rp_auto"), "auto"]], title: [(c.added || []).length ? t("rp_add", c.added.join(", ")) : "", (c.removed || []).length ? t("rp_rem", c.removed.join(", ")) : ""].filter(Boolean).join(" · "), f: ["sw"] });
+  for (const h of d.hwlog || []) {
+    const day = new Date(h.at).toDateString(), has = rpList.some((r) => r.kind === "part" && new Date(r.at).toDateString() === day);
+    ev.push({ at: h.at, type: "auto", tags: [[t("rp_auto"), "auto"], [t("rk_part"), "hw"]], title: t("rp_hw", h.what, h.from, h.to), hwAsk: has ? "" : `${h.what}: ${h.from} → ${h.to}`, f: ["part"] });
+  }
+  return ev.sort((a, b) => new Date(b.at) - new Date(a.at));
 }
+function tabHist() {
+  const ip = infoIp, ev = rpEvents(ip);
+  const list = ev.filter((e) => rpF === "all" || e.f.includes(rpF));
+  const mins = Math.round(infoHist.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60);
+  const parts = rpList.filter((r) => r.kind === "part").length + ((inv[ip] || {}).hwlog || []).filter((h) => !rpList.some((r) => r.kind === "part" && new Date(r.at).toDateString() === new Date(h.at).toDateString())).length;
+  const last = ev.find((e) => e.type !== "auto");
+  const f = rpForm;
+  let mon = "";
+  return `<div class="rp-sum"><div><b>${ev.filter((e) => e.type !== "auto").length}</b><span>${t("rp_s_n")}</span></div><div><b>${mins >= 60 ? `${Math.floor(mins / 60)} ${t("hr")} ${String(mins % 60).padStart(2, "0")}` : `${mins} ${t("min")}`}</b><span>${t("rp_s_t")}</span></div><div><b>${parts}</b><span>${t("rp_s_p")}</span></div><div><b>${last ? fmtWhen(last.at).slice(0, 10) : "—"}</b><span>${t("rp_s_l")}</span></div></div>
+    <div class="rp-bar">${["all", "sw", "part", "site", "self"].map((k) => `<button type="button" class="chip ${rpF === k ? "on" : ""}" data-rpf="${k}">${t("rpf_" + k)}</button>`).join("")}<span style="flex:1"></span>
+      <button class="ghost sm" type="button" id="rpExport">${t("bk_export_s")}</button><button class="primary sm" type="button" id="rpAdd">${ic("plus")}${t("rp_add_btn")}</button></div>
+    ${f ? `<div class="rp-form">
+      <label>${t("rp_f_when")}<input type="datetime-local" id="rpAt" value="${esc(f.at)}"></label>
+      <label>${t("rp_f_where")}<span class="seg2">${RP_WHERE.map((w) => `<button type="button" class="${f.where === w ? "on" : ""}" data-rpw="${w}">${t("rw_" + w)}</button>`).join("")}</span></label>
+      <label class="full">${t("rp_f_kind")}<span class="kinds">${RP_KIND.map((k) => `<button type="button" class="${f.kind === k ? "on" : ""}" data-rpk="${k}">${t("rk_" + k)}</button>`).join("")}</span></label>
+      <label class="full">${t("rp_f_text")}<textarea id="rpText" rows="3" placeholder="${esc(t("rp_f_text_ph"))}">${esc(f.text)}</textarea></label>
+      <label>${t("rp_f_part")}<input id="rpPart" value="${esc(f.part)}" placeholder="${esc(t("rp_f_part_ph"))}"></label>
+      <label>${t("rp_f_tk")}<select id="rpTk"><option value="">${t("rp_f_tk_none")}</option>${tks.filter((k) => k.ip === ip).map((k) => `<option value="${esc(k.id)}" ${f.ticket === k.id ? "selected" : ""}>${esc(k.id)} ${esc(k.title)}</option>`).join("")}</select></label>
+      <div class="act"><button class="ghost sm" type="button" id="rpCancel">${t("cancel")}</button><button class="primary sm" type="button" id="rpSave">${t("save")}</button></div></div>` : ""}
+    ${list.length ? `<div class="rp-tl">${list.map((e) => { const m = new Date(e.at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { month: "long", year: "numeric" }); const head = m !== mon ? ((mon = m), `<div class="rp-m">${esc(m)}</div>`) : "";
+      return `${head}<div class="rp-ev k-${e.type}"><div class="h"><time class="mono">${fmtWhen(e.at)}</time>${e.tags.map(([x, c]) => `<span class="tag k-${c}">${esc(x)}</span>`).join("")}${e.id ? `<button type="button" class="rp-del" data-rpdel="${e.id}">${t(rpDelArm === e.id ? "rp_del2" : "rp_del")}</button>` : ""}</div>
+        <b class="${e.dim ? "dim" : ""}">${esc(e.title)}</b>${e.part ? `<div class="meta">${t("rp_f_part")} <span class="mono">${esc(e.part)}</span></div>` : ""}${e.hwAsk ? `<div class="meta">${t("rp_hw_ask")} <button type="button" class="link" data-rphw="${esc(e.hwAsk)}">${t("rp_add_btn")}</button></div>` : ""}</div>`; }).join("")}</div>`
+      : `<div class="empty-state"><b>${t("rp_none")}</b><p class="fine">${t("rp_none_h")}</p></div>`}`;
+}
+const nowLocal = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+function rpOpenForm(pre) { rpForm = { at: nowLocal(), where: "site", kind: "sw", text: "", part: "", ticket: "", ...(pre || {}) }; renderInfo(); setTimeout(() => $("#rpText") && $("#rpText").focus(), 30); }
+function rpSync() { if (!rpForm) return; rpForm.at = $("#rpAt").value; rpForm.text = $("#rpText").value; rpForm.part = $("#rpPart").value; rpForm.ticket = $("#rpTk").value; }
+$("#infoBody").addEventListener("click", async (e) => {
+  const el = (sel) => e.target.closest(sel);
+  if (el("[data-rpf]")) { rpSync(); rpF = el("[data-rpf]").dataset.rpf; return renderInfo(); }
+  if (el("#rpAdd")) return rpOpenForm();
+  if (el("[data-rphw]")) return rpOpenForm({ kind: "part", where: "site", text: el("[data-rphw]").dataset.rphw });
+  if (el("[data-rpw]")) { rpSync(); rpForm.where = el("[data-rpw]").dataset.rpw; return renderInfo(); }
+  if (el("[data-rpk]")) { rpSync(); rpForm.kind = el("[data-rpk]").dataset.rpk; return renderInfo(); }
+  if (el("#rpCancel")) { rpForm = null; return renderInfo(); }
+  if (el("#rpSave")) {
+    rpSync(); if (!rpForm.text.trim()) return $("#rpText").focus();
+    try {
+      rpList = await api("/api/repairs?ip=" + encodeURIComponent(infoIp), { create: { ip: infoIp, at: new Date(rpForm.at || Date.now()).toISOString(), where: rpForm.where, kind: rpForm.kind, text: rpForm.text, part: rpForm.part, ticket: rpForm.ticket } });
+      rpForm = null; toast(t("rp_saved")); if (rpList.some((r) => r.ticket)) loadTickets(); renderInfo();
+    } catch (err) { toast(err.message, true); }
+    return;
+  }
+  const del = el("[data-rpdel]");
+  if (del) { const id = +del.dataset.rpdel; if (rpDelArm !== id) { rpDelArm = id; return renderInfo(); } rpDelArm = 0; try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(infoIp), { delete: id }); renderInfo(); } catch (err) { toast(err.message, true); } return; }
+  if (el("#rpExport")) {
+    const p = peers.find((x) => x.ip === infoIp), cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [[t("h_when"), t("rp_c_type"), t("rp_f_text"), t("rp_f_part")], ...rpEvents(infoIp).map((x) => [fmtWhen(x.at), x.tags.map((g) => g[0]).join(" / "), x.title, x.part || ""])];
+    saveFile(`RemoteDesk-${(p ? disp(p) : infoIp).replace(/[^\w฀-๿-]+/g, "_")}-history-${stamp()}.csv`, "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  }
+});
 $("#ihTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { infoTab = b.dataset.tab; renderInfo(); } });
 $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[data-copyv]"); if (c) navigator.clipboard.writeText(c.dataset.copyv).then(() => toast(t("copied"))); });
 let inv = {};

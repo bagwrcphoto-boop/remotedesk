@@ -41,7 +41,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.4.0"
+const appVersion = "1.4.1"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -785,6 +785,7 @@ func main() {
 		"/api/update":     apiUpdate,
 		"/api/tickets":    apiTickets,
 		"/api/ticketshot": apiTicketShot,
+		"/api/repairs":    apiRepairs,
 	}
 	for p, h := range api {
 		mux.HandleFunc(p, guard(h))

@@ -276,10 +276,30 @@ func invDiff(prev, cur invRecord) {
 	if prev == nil {
 		return
 	}
+	// ฮาร์ดแวร์เปลี่ยน (RAM, ดิสก์, รุ่น, SN) → เก็บเป็นประวัติให้ช่างเห็น
+	hwKeys := []struct{ k, lab string }{{"ramGB", "RAM (GB)"}, {"diskGB", "Disk C: (GB)"}, {"model", "Model"}, {"serial", "SN"}, {"cpu", "CPU"}}
+	var hw []any
+	if h, ok := prev["hwlog"].([]any); ok {
+		hw = h
+	}
+	for _, x := range hwKeys {
+		a, b := fmt.Sprint(prev[x.k]), fmt.Sprint(cur[x.k])
+		if prev[x.k] != nil && cur[x.k] != nil && a != b && a != "" && b != "" {
+			hw = append(hw, map[string]any{"at": time.Now().Format(time.RFC3339), "what": x.lab, "from": a, "to": b})
+		}
+	}
+	if len(hw) > 30 {
+		hw = hw[len(hw)-30:]
+	}
+	if len(hw) > 0 {
+		cur["hwlog"] = hw
+	}
 	pa, ca := list(prev), list(cur)
 	if len(pa) == 0 || len(ca) == 0 {
-		if c, ok := prev["chg"]; ok {
-			cur["chg"] = c
+		for _, k := range []string{"chg", "applog"} {
+			if c, ok := prev[k]; ok {
+				cur[k] = c
+			}
 		}
 		return
 	}
@@ -296,8 +316,22 @@ func invDiff(prev, cur invRecord) {
 	}
 	sort.Strings(add)
 	sort.Strings(rem)
+	var alog []any
+	if l, ok := prev["applog"].([]any); ok {
+		alog = l
+	}
 	if len(add)+len(rem) > 0 {
-		cur["chg"] = map[string]any{"at": time.Now().Format(time.RFC3339), "added": add, "removed": rem}
+		c := map[string]any{"at": time.Now().Format(time.RFC3339), "added": add, "removed": rem}
+		cur["chg"] = c
+		alog = append(alog, c)
+		if len(alog) > 30 {
+			alog = alog[len(alog)-30:]
+		}
+	}
+	if len(alog) > 0 {
+		cur["applog"] = alog
+	}
+	if len(add)+len(rem) > 0 {
 	} else if c, ok := prev["chg"].(map[string]any); ok {
 		if at, _ := c["at"].(string); at != "" {
 			if t, err := time.Parse(time.RFC3339, at); err == nil && time.Since(t) < 7*24*time.Hour {
