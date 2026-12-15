@@ -446,7 +446,7 @@ func setupMain(c *setupCfg) {
 					}
 					return err == nil
 				}, 3*time.Minute) {
-					openApp(url)
+					openAppSize(url, "860,620")
 				}
 				return
 			}
@@ -455,7 +455,7 @@ func setupMain(c *setupCfg) {
 		go func() {
 			time.Sleep(500 * time.Millisecond)
 			if os.Getenv("REMOTEDESK_NO_OPEN") == "" {
-				openApp("http://127.0.0.1:" + port + "/setup.html#t=" + tok)
+				openAppSize("http://127.0.0.1:"+port+"/setup.html#t="+tok, "860,620")
 			} else {
 				fmt.Println("SETUP http://127.0.0.1:" + port + "/setup.html#t=" + tok)
 			}

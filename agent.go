@@ -16,6 +16,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io/fs"
 	"net"
 	"net/http"
@@ -58,8 +59,45 @@ func psEncode(script string) string {
 }
 
 func ps(timeout time.Duration, script string) (string, error) {
-	return run(timeout, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
-		psEncode("[Console]::OutputEncoding=[Text.Encoding]::UTF8\n"+script))
+	out, err := run(timeout, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
+		psEncode("[Console]::OutputEncoding=[Text.Encoding]::UTF8\n$ProgressPreference='SilentlyContinue'\n"+script))
+	return psClean(out), err
+}
+
+// psStr แปลงข้อความ (เช่นภาษาไทย) เป็นนิพจน์ PowerShell แบบ ASCII ล้วน: -join [char[]](0x0E41,…)
+func psStr(s string) string {
+	var b strings.Builder
+	b.WriteString("(-join [char[]](")
+	for i, r := range []rune(s) {
+		if i > 0 {
+			b.WriteString(",")
+		}
+		fmt.Fprintf(&b, "0x%04X", r)
+	}
+	b.WriteString("))")
+	return b.String()
+}
+
+var clixmlErrRe = regexp.MustCompile(`(?s)<S S="Error">(.*?)</S>`)
+
+// psClean ตัดข้อความ CLIXML ที่ PowerShell พ่นออกมา ให้เหลือแต่ข้อความ error ที่คนอ่านได้ (ไม่เกิน 200 ตัว)
+func psClean(out string) string {
+	i := strings.Index(out, "#< CLIXML")
+	if i < 0 {
+		return out
+	}
+	var parts []string
+	for _, m := range clixmlErrRe.FindAllStringSubmatch(out[i:], -1) {
+		t := strings.TrimSpace(html.UnescapeString(strings.NewReplacer("_x000D_", "", "_x000A_", " ").Replace(m[1])))
+		if t != "" && !strings.HasPrefix(t, "+") && !strings.HasPrefix(t, "~") && !strings.HasPrefix(t, "At line") {
+			parts = append(parts, t)
+		}
+	}
+	msg := strings.TrimSpace(out[:i] + " " + strings.Join(parts, " "))
+	if r := []rune(msg); len(r) > 200 {
+		msg = string(r[:200]) + "…"
+	}
+	return msg
 }
 
 func newReqID() string {
@@ -114,21 +152,36 @@ func stepHelpAgent(admin string) {
 	os.MkdirAll(queueDir, 0o755)
 	run(20*time.Second, "icacls", outboxDir, "/grant", "*S-1-5-32-545:(OI)(CI)M")
 	// 3) ไอคอน "แจ้งปัญหาคอม" บนหน้าจอและเมนู Start ของทุกผู้ใช้ + งานเบื้องหลังทุก 1 นาที
+	// ชื่อไอคอนภาษาไทยส่งเป็นรหัสตัวอักษร (สคริปต์เป็น ASCII ล้วน) · WScript บันทึกชื่อไทยไม่ได้บนเครื่องที่ภาษาระบบไม่ใช่ไทย
+	// จึงบันทึกเป็นชื่ออังกฤษก่อนแล้วค่อยเปลี่ยนชื่อ · ไอคอนพลาดก็ยังตั้งงานเบื้องหลังต่อ
 	script := fmt.Sprintf(`$ErrorActionPreference='Stop'
+$name = %s
+$warn = @()
 $sh = New-Object -ComObject WScript.Shell
 foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs")) {
-  $l = $sh.CreateShortcut((Join-Path $d '%s.lnk'))
-  $l.TargetPath = '%s'; $l.Arguments = '--help'; $l.IconLocation = "$env:SystemRoot\System32\imageres.dll,94"; $l.Description = 'แจ้งปัญหาคอมพิวเตอร์ถึงช่าง'
-  $l.Save()
+  try {
+    $tmp = Join-Path $d 'RemoteDesk-Help.lnk'; $dst = Join-Path $d ($name + '.lnk')
+    $l = $sh.CreateShortcut($tmp)
+    $l.TargetPath = '%s'; $l.Arguments = '--help'; $l.IconLocation = "$env:SystemRoot\System32\imageres.dll,94"; $l.Description = 'RemoteDesk Help'
+    $l.Save()
+    if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
+    Rename-Item -LiteralPath $tmp -NewName ($name + '.lnk') -ErrorAction SilentlyContinue
+  } catch { $warn += "shortcut: $($_.Exception.Message)" }
 }
 $a = New-ScheduledTaskAction -Execute '%s' -Argument '--outbox'
 $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
 $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName 'RemoteDesk Agent' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null
-'ok'`, helpName, agentExe, agentExe)
-	if out, err := ps(90*time.Second, script); err != nil {
-		ss.set("help", "warn", "ตั้งไอคอน/งานเบื้องหลังไม่ได้: "+strings.TrimSpace(out))
+if ($warn.Count) { 'warn: ' + ($warn -join '; ') } else { 'ok' }`, psStr(helpName), agentExe, agentExe)
+	out, err := ps(90*time.Second, script)
+	out = strings.TrimSpace(out)
+	if err != nil {
+		ss.set("help", "warn", "ตั้งงานเบื้องหลังไม่ได้ — ลองติดตั้งซ้ำ ("+out+")")
+		return
+	}
+	if strings.Contains(out, "warn:") {
+		ss.set("help", "warn", "ตั้งงานเบื้องหลังแล้ว แต่สร้างไอคอนบนหน้าจอไม่ได้ — ลูกค้าเปิดได้จากเมนู Start")
 		return
 	}
 	ss.set("help", "ok", "มีไอคอน “"+helpName+"” บนหน้าจอแล้ว")

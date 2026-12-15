@@ -1,91 +1,98 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ติดตั้ง RemoteDesk</title>
 <script>try{if(localStorage.getItem("rd.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 <style>
 [hidden]{display:none!important}
-body{display:block;overflow:auto}
-.su{max-width:600px;margin:0 auto;padding:36px 20px 40px;display:flex;flex-direction:column;gap:18px}
-.su-head{display:flex;align-items:center;gap:14px}
-.su-logo{width:48px;height:48px;border-radius:var(--r3);display:grid;place-items:center;background:var(--acc-d);color:var(--acc);flex:none}
-.su-logo svg{width:24px;height:24px}
-.su h1{font-size:22px}
-.su-sub{color:var(--t3);font-size:14px;margin-top:2px}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--shadow)}
-.overall{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.ov-top{display:flex;justify-content:space-between;align-items:baseline}
-.ov-top b{font-size:15px}
-.ov-top span{font:13px var(--mono);color:var(--t3)}
-.bar{height:8px;border-radius:99px;background:var(--s3);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s var(--ease)}
-.bar.ok i{background:var(--ok)}.bar.bad i{background:var(--bad)}
-.steps2{list-style:none;margin:0;padding:6px 0}
-.steps2 li{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 18px;align-items:start}
-.steps2 li+li{border-top:1px solid var(--line)}
-.dot2{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--t4);font:600 12px var(--mono)}
-.dot2 svg{width:15px;height:15px}
+html,body{height:100%}
+body{display:block;overflow:hidden;background:var(--bg)}
+.su{height:100vh;display:grid;grid-template-columns:minmax(260px,36%) 1fr}
+.lp{background:linear-gradient(160deg,#1e3a8a,#3b6cff);color:#fff;padding:26px 24px;display:flex;flex-direction:column;gap:16px;transition:background .4s var(--ease)}
+.lp.done{background:linear-gradient(160deg,#14532d,#16a34a)}
+.lp.bad{background:linear-gradient(160deg,#7f1d1d,#dc2626)}
+.su-brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.su-brand span{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.su-brand svg{width:18px;height:18px}
+.su-ring{position:relative;width:150px;height:150px;align-self:center;margin-top:6px;flex:none}
+.su-ring>svg{width:150px;height:150px;transform:rotate(-90deg)}
+.su-ring circle{fill:none;stroke-width:10}.su-ring .bg{stroke:rgba(255,255,255,.2)}.su-ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .4s var(--ease)}
+.su-ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 34px var(--mono)}
+.su-ring b svg{width:56px;height:56px}
+.lp h1{margin:0;font-size:19px;text-align:center;color:#fff}
+.lp p{margin:0;font-size:13px;opacity:.88;text-align:center}
+.lp .sp{flex:1}
+.lp .su-note{font-size:12px;background:rgba(255,255,255,.13);border-radius:10px;padding:9px 11px;display:flex;gap:8px;line-height:1.5}
+.rp{padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.rp h2{margin:0;font-size:15px}.rp .sub{font-size:12.5px;color:var(--t3);margin-top:-8px}
+.steps2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps2 li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px}
+.dot2{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--t4);font:600 11px var(--mono)}
+.dot2 svg{width:13px;height:13px}
 li.ok .dot2{background:var(--ok);border-color:var(--ok);color:#fff}
-li.skip .dot2{background:var(--ok-d);border-color:var(--ok-b);color:var(--ok)}
+li.skip .dot2{background:var(--ok);border-color:var(--ok);color:#fff}
 li.warn .dot2{background:var(--warn-d,#fdf3e4);border-color:var(--warn,#b45309);color:var(--warn,#b45309)}
-li.warn .st-detail{color:var(--warn,#b45309)}
-li.fail .dot2{background:var(--bad);border-color:var(--bad);color:#fff}
-li.run .dot2{border-color:var(--acc);border-top-color:transparent;animation:spin .9s linear infinite}
+li.fail{background:var(--bad-d)}li.fail .dot2{background:var(--bad);border-color:var(--bad);color:#fff}
+li.run{background:var(--acc-d)}li.run .dot2{border-color:var(--acc);border-top-color:transparent;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.st-title{font-weight:600}
+.st-title{font-weight:500;font-size:13.5px}
 li.wait .st-title{color:var(--t3)}
-.st-detail{font-size:13px;color:var(--t3);margin-top:2px}
-li.fail .st-detail{color:var(--bad)}
-.st-detail,#badMsg{overflow-wrap:anywhere}
-.st-bar{height:5px;margin-top:8px;border-radius:99px;background:var(--s3);overflow:hidden}
+.st-detail{font-size:12px;color:var(--t3);overflow-wrap:anywhere}
+li.warn .st-detail{color:var(--warn,#b45309)}li.fail .st-detail{color:var(--bad)}
+.st-r{font-size:12px;color:var(--t3);white-space:nowrap}li.ok .st-r,li.skip .st-r{color:var(--ok)}li.run .st-r{color:var(--acc)}li.warn .st-r{color:var(--warn,#b45309)}li.fail .st-r{color:var(--bad)}
+.st-bar{height:4px;margin-top:5px;border-radius:99px;background:rgba(59,108,255,.18);overflow:hidden}
 .st-bar i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
 .st-bar.ind i{width:35%!important;animation:ind 1.2s ease-in-out infinite}
 @keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
-.result{padding:18px;display:flex;flex-direction:column;gap:12px}
-.result h2{margin:0;font-size:16px;color:var(--t1)}
-.res-ok{border-color:var(--ok-b);background:var(--ok-d)}
-.res-bad{border-color:var(--bad-b);background:var(--bad-d)}
+.su-tip{display:flex;gap:12px;align-items:center;border:1px dashed var(--ok-b);background:var(--ok-d);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ok)}
+.su-tip .ico{width:40px;height:40px;border-radius:10px;background:var(--s1);border:1px solid var(--ok-b);display:grid;place-items:center;font-size:20px;flex:none}
+.su-tip b{color:var(--t1)}.su-tip span{color:var(--t2)}
+.su-box{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kv2{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;align-items:center}
-.kv2 span{color:var(--t3);font-size:13px}
-.kv2 code{font-size:15px}
-.note2{font-size:13px;color:var(--t2)}
-.foot{display:flex;justify-content:flex-end;gap:8px}
+.kv2 span{color:var(--t3);font-size:13px}.kv2 code{font-size:13.5px}
+.errbox{border:1px solid var(--bad-b);background:var(--bad-d);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--bad);overflow-wrap:anywhere}
+.foot{margin-top:auto;display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.foot .fine{margin-right:auto}
+button.okbtn{background:var(--ok);border-color:var(--ok)}
+@media (max-width:640px){.su{grid-template-columns:1fr;height:auto}body{overflow:auto}.lp{padding:18px}.su-ring{width:110px;height:110px}.su-ring>svg{width:110px;height:110px}}
 @media (prefers-reduced-motion:reduce){li.run .dot2,.st-bar.ind i{animation:none}}
 </style>
 </head>
 <body>
 <div class="su">
-  <div class="su-head">
-    <div class="su-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-    <div><h1>ติดตั้ง RemoteDesk บนเครื่องนี้</h1><div class="su-sub" id="sub">ตั้งค่าให้ผู้ดูแลรีโมทเข้ามาช่วยเหลือได้ · ใช้เวลาประมาณ 3–5 นาที</div></div>
-  </div>
-
-  <div class="card overall">
-    <div class="ov-top"><b id="ovText">กำลังเริ่ม…</b><span id="ovPct">0%</span></div>
-    <div class="bar" id="ovBar"><i></i></div>
-  </div>
-
-  <ul class="card steps2" id="steps"></ul>
-
-  <div class="card result res-ok" id="okBox" hidden>
-    <h2>✅ ติดตั้งเสร็จแล้ว เครื่องนี้พร้อมให้รีโมท</h2>
-    <div class="kv2">
-      <span>ชื่อเครื่อง</span><code id="rName">—</code><button class="ic" data-c="rName" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-      <span>IP VPN</span><code id="rIp">—</code><button class="ic" data-c="rIp" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-      <span>RustDesk ID</span><code id="rId">—</code><button class="ic" data-c="rId" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+  <aside class="lp" id="lp">
+    <div class="su-brand"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>RemoteDesk</div>
+    <div class="su-ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="64"/><circle class="fg" id="ringFg" cx="75" cy="75" r="64" stroke-dasharray="402" stroke-dashoffset="402"/></svg><b id="ovPct">0%</b></div>
+    <h1 id="ovText">กำลังเริ่ม…</h1>
+    <p id="ovSub">ใช้เวลาประมาณ 3–5 นาที</p>
+    <span class="sp"></span>
+    <div class="su-note" id="lpNote">ⓘ <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span></div>
+  </aside>
+  <main class="rp">
+    <div id="runView">
+      <h2>ขั้นตอนการติดตั้ง</h2>
+      <div class="sub" style="margin:2px 0 10px">ตั้งค่าให้ช่างรีโมทเข้ามาช่วยเหลือเครื่องนี้ได้</div>
+      <ul class="steps2" id="steps"></ul>
     </div>
-    <div class="note2">เครื่องนี้จะขึ้นในโปรแกรม RemoteDesk ของผู้ดูแลภายในไม่กี่วินาที · ลบไฟล์ RemoteDesk-Setup.exe ทิ้งได้เลย</div>
-    <div class="foot"><button class="primary" id="closeBtn">ปิด</button></div>
-  </div>
-
-  <div class="card result res-bad" id="badBox" hidden>
-    <h2>ติดตั้งไม่สำเร็จ</h2>
-    <div class="note2" id="badMsg"></div>
-    <div class="foot"><button class="ghost" id="close2">ปิด</button><button class="primary" id="retryBtn">ลองอีกครั้ง</button></div>
-  </div>
+    <div id="okBox" hidden style="display:flex;flex-direction:column;gap:12px;flex:1">
+      <h2>เมื่อคอมมีปัญหา</h2>
+      <div class="su-tip"><span class="ico">🛟</span><div><b id="tipHow">ดับเบิลคลิก “แจ้งปัญหาคอม” บนเดสก์ท็อป</b><br><span>พิมพ์อาการ แล้วกดส่ง — ช่างได้รับทันที หรือกดปุ่มแก้เอง (ปริ้นเตอร์ เน็ต เสียง เครื่องช้า)</span></div></div>
+      <div class="su-box"><div class="kv2">
+        <span>ชื่อเครื่อง</span><code id="rName">—</code><button class="ic" data-c="rName" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <span>IP VPN</span><code id="rIp">—</code><button class="ic" data-c="rIp" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <span>RustDesk ID</span><code id="rId">—</code><button class="ic" data-c="rId" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      </div></div>
+      <div class="foot"><span class="fine" id="okFine"></span><button class="ghost" type="button" id="detailBtn">ดูรายละเอียด</button><button class="primary okbtn" id="closeBtn">ปิด</button></div>
+    </div>
+    <div id="badBox" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="errbox" id="badMsg"></div>
+      <div class="foot"><button class="ghost" id="close2">ปิด</button><button class="primary" id="retryBtn">ลองอีกครั้ง</button></div>
+    </div>
+  </main>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -97,8 +104,8 @@ li.fail .st-detail{color:var(--bad)}
     ts_join: "เข้าร่วมเครือข่ายของผู้ดูแล",
     rd_install: "ติดตั้ง RustDesk (ตัวรีโมท)",
     rd_pw: "ตั้งรหัสผ่านสำหรับรีโมท",
-    rd_direct: "เปิดการเชื่อมต่อผ่าน VPN + สิทธิ์ Full",
-    inv: "ส่งข้อมูลเครื่องให้ผู้ดูแล (อัปเดตทุก 30 นาที)",
+    rd_direct: "เปิดรีโมทผ่าน VPN + สิทธิ์ Full",
+    inv: "ส่งข้อมูลเครื่องให้ผู้ดูแล",
     help: "ปุ่มแจ้งปัญหา + ปุ่มแก้เองสำหรับผู้ใช้",
   };
   const ICON = {
@@ -114,26 +121,37 @@ li.fail .st-detail{color:var(--bad)}
   }
   function toast(m) { const e = $("#toast"); e.textContent = m; e.className = "show"; setTimeout(() => (e.className = ""), 2000); }
 
+  let showDetail = false;
+  const RES = { ok: "เสร็จ", skip: "มีแล้ว", warn: "มีหมายเหตุ", fail: "ไม่สำเร็จ", run: "กำลังทำ", wait: "รอ" };
   function render(s) {
     const steps = s.steps || [];
     $("#steps").innerHTML = steps.map((st, i) => {
       const bar = st.status === "run" ? (s.pct >= 0 ? `<div class="st-bar"><i style="width:${s.pct.toFixed(1)}%"></i></div>` : `<div class="st-bar ind"><i></i></div>`) : "";
       return `<li class="${st.status}"><span class="dot2">${ICON[st.status] || (st.status === "run" ? "" : i + 1)}</span>
-        <div><div class="st-title">${esc(TITLES[st.key] || st.key)}</div>${st.detail ? `<div class="st-detail">${esc(st.detail)}</div>` : ""}${bar}</div></li>`;
+        <div><div class="st-title">${esc(TITLES[st.key] || st.key)}</div>${st.detail ? `<div class="st-detail">${esc(st.detail)}</div>` : ""}${bar}</div><span class="st-r">${RES[st.status] || ""}</span></li>`;
     }).join("");
     const doneN = steps.filter((x) => x.status === "ok" || x.status === "skip" || x.status === "warn").length;
     const cur = steps.find((x) => x.status === "run");
     const frac = steps.length ? (doneN + (cur && s.pct > 0 ? s.pct / 100 : 0)) / steps.length : 0;
     const pct = Math.round((s.done ? 1 : frac) * 100);
-    $("#ovPct").textContent = pct + "%";
-    $("#ovBar i").style.width = pct + "%";
-    $("#ovBar").className = "bar" + (s.done ? " ok" : s.failed ? " bad" : "");
-    $("#ovText").textContent = s.done ? "เสร็จแล้ว" : s.failed ? "หยุดที่ขั้นตอนที่มีปัญหา" : cur ? `ขั้นที่ ${steps.indexOf(cur) + 1} จาก ${steps.length}: ${TITLES[cur.key]}` : "กำลังเริ่ม…";
+    $("#ringFg").style.strokeDashoffset = String(402 * (1 - pct / 100));
+    $("#lp").className = "lp" + (s.done ? " done" : s.failed ? " bad" : "");
+    if (s.done) $("#ovPct").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    else $("#ovPct").textContent = pct + "%";
+    const left = cur ? Math.max(1, Math.round((steps.length - doneN) * 0.6)) : 0;
+    $("#ovText").textContent = s.done ? "พร้อมใช้งานแล้ว" : s.failed ? "ติดตั้งไม่สำเร็จ" : cur ? "กำลังติดตั้ง…" : "กำลังเริ่ม…";
+    $("#ovSub").textContent = s.done ? "ช่างรีโมทเข้ามาช่วยเหลือเครื่องนี้ได้แล้ว" : s.failed ? "ดูสาเหตุด้านขวา แล้วกดลองอีกครั้ง" : cur ? `ขั้นที่ ${steps.indexOf(cur) + 1} จาก ${steps.length} · เหลือประมาณ ${left} นาที` : "ใช้เวลาประมาณ 3–5 นาที";
+    $("#lpNote").innerHTML = s.done ? "🔒 <span>ไฟล์ติดตั้งจะลบตัวเองเมื่อปิดหน้าต่างนี้</span>" : "ⓘ <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span>";
     $("#okBox").hidden = !s.done;
     $("#badBox").hidden = !s.failed;
+    $("#runView").hidden = s.done && !showDetail;
+    $("#detailBtn").textContent = showDetail ? "ซ่อนรายละเอียด" : "ดูรายละเอียด";
+    if (s.done) { $("#okFine").textContent = `ขั้นตอนครบ ${doneN}/${steps.length}` + (steps.some((x) => x.status === "warn") ? " · มีหมายเหตุบางขั้น" : ""); }
     if (s.done && s.summary) { $("#rName").textContent = s.summary.name || "—"; $("#rIp").textContent = s.summary.ip || "—"; $("#rId").textContent = s.summary.id || "—"; }
-    if (s.failed) { const f = steps.find((x) => x.status === "fail"); $("#badMsg").textContent = f ? `${TITLES[f.key]}: ${f.detail}` : ""; }
+    if (s.done) { const h = steps.find((x) => x.key === "help"); $("#tipHow").textContent = h && h.status === "warn" ? "เปิด “แจ้งปัญหาคอม” จากเมนู Start" : "ดับเบิลคลิก “แจ้งปัญหาคอม” บนเดสก์ท็อป"; }
+    if (s.failed) { const f = steps.find((x) => x.status === "fail"); $("#badMsg").textContent = f ? `หยุดที่ขั้น “${TITLES[f.key]}” — แก้ตามข้อความสีแดงด้านบน แล้วกดลองอีกครั้ง` : ""; }
   }
+  $("#detailBtn").addEventListener("click", () => { showDetail = !showDetail; $("#runView").hidden = !showDetail; $("#detailBtn").textContent = showDetail ? "ซ่อนรายละเอียด" : "ดูรายละเอียด"; });
 
   async function poll() {
     try { render(await api("/api/setup/state")); } catch {}

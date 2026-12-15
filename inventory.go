@@ -152,11 +152,11 @@ func stepInventory(admin string) {
 	out, err := run(60*time.Second, "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", task)
 	os.Remove(task)
 	if err != nil {
-		ss.set("inv", "warn", "ตั้งงานอัปเดตรายวันไม่ได้: "+strings.TrimSpace(out))
+		ss.set("inv", "warn", "ตั้งงานอัปเดตอัตโนมัติไม่ได้: "+psClean(strings.TrimSpace(out)))
 		return
 	}
 	if out, err := run(90*time.Second, "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script); err != nil {
-		ss.set("inv", "warn", "ตั้งอัปเดตรายวันแล้ว แต่ส่งครั้งแรกไม่สำเร็จ (เครื่องผู้ดูแลอาจปิดอยู่) จะส่งใหม่เองพรุ่งนี้หรือตอนล็อกอิน · "+strings.TrimSpace(out))
+		ss.set("inv", "warn", "ตั้งอัปเดตอัตโนมัติแล้ว แต่ส่งครั้งแรกไม่สำเร็จ (เครื่องผู้ดูแลอาจปิดอยู่) จะส่งใหม่เองใน 30 นาที · "+psClean(strings.TrimSpace(out)))
 		return
 	}
 	ss.set("inv", "ok", "ส่งข้อมูลแล้ว · อัปเดตเองทุก 30 นาที และตอนล็อกอิน")
@@ -185,10 +185,10 @@ func invPull() (moved []string, err error) {
 	out, e := ts(2*time.Minute, "file", "get", "--conflict=rename", stage)
 	es, _ := os.ReadDir(stage)
 	if e != nil && len(es) == 0 {
-		if strings.Contains(strings.ToLower(out), "no files") || strings.TrimSpace(out) == "" {
+		if strings.Contains(strings.ToLower(out), "no files") || psClean(strings.TrimSpace(out)) == "" {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("%s", strings.TrimSpace(out))
+		return nil, fmt.Errorf("%s", psClean(strings.TrimSpace(out)))
 	}
 	inv := invLoad()
 	changed := false
