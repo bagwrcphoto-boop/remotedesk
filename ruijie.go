@@ -211,10 +211,87 @@ func rjGetPorts(c ruijieCfg, tok string, gid int64, sns []string) (map[string][]
 }
 
 type rjSnap struct {
-	At    int64    `json:"at"`
-	Err   string   `json:"err,omitempty"`
-	ErrAt int64    `json:"errAt,omitempty"`
-	Sites []rjSite `json:"sites"`
+	At     int64             `json:"at"`
+	Err    string            `json:"err,omitempty"`
+	ErrAt  int64             `json:"errAt,omitempty"`
+	Sites  []rjSite          `json:"sites"`
+	Hist   map[string][]rjPt `json:"hist,omitempty"`   // ประวัติ 24 ชม. ต่อโครงการ (แอปเก็บเอง)
+	Events []rjEv            `json:"events,omitempty"` // หลุด / กลับมา (แอปเก็บเอง)
+}
+
+type rjPt struct {
+	At  int64 `json:"at"`
+	C   int   `json:"c"`  // เครื่องที่ต่อ
+	Rx  int64 `json:"rx"` // รวมดาวน์โหลดตอนนั้น (byte/s)
+	Tx  int64 `json:"tx"`
+	On  int   `json:"on"`  // อุปกรณ์ออนไลน์
+	All int   `json:"all"` // อุปกรณ์ทั้งหมด
+}
+
+type rjEv struct {
+	At   int64  `json:"at"`
+	Site int64  `json:"site"`
+	SN   string `json:"sn"`
+	Dev  string `json:"dev"`
+	Kind string `json:"kind"` // down / up
+	Note string `json:"note,omitempty"`
+}
+
+// ต่อประวัติ + หาเหตุการณ์จากรอบก่อน (เรียกขณะถือ rjMu)
+func rjTrack(prev rjSnap, sites []rjSite, now int64) (map[string][]rjPt, []rjEv) {
+	hist := map[string][]rjPt{}
+	for k, v := range prev.Hist {
+		hist[k] = v
+	}
+	evs := append([]rjEv{}, prev.Events...)
+	old := map[string]bool{}
+	seen := map[string]bool{}
+	for _, s := range prev.Sites {
+		for _, d := range s.Devices {
+			old[d.SN] = d.Online
+			seen[d.SN] = true
+		}
+	}
+	for _, s := range sites {
+		p := rjPt{At: now, C: len(s.Clients), All: len(s.Devices)}
+		for _, c := range s.Clients {
+			p.Rx += c.DownRate
+			p.Tx += c.UpRate
+		}
+		for _, d := range s.Devices {
+			if d.Online {
+				p.On++
+			}
+			if !seen[d.SN] || old[d.SN] == d.Online {
+				continue
+			}
+			e := rjEv{At: now, Site: s.ID, SN: d.SN, Dev: d.Name, Kind: "down"}
+			if d.Online {
+				e.Kind = "up"
+				for i := len(evs) - 1; i >= 0; i-- {
+					if evs[i].SN == d.SN && evs[i].Kind == "down" {
+						e.Note = fmt.Sprint((now - evs[i].At) / 1000)
+						break
+					}
+				}
+			}
+			evs = append(evs, e)
+		}
+		k := fmt.Sprint(s.ID)
+		h := append(hist[k], p)
+		cut := now - 24*3600*1000
+		i := 0
+		for i < len(h) && h[i].At < cut {
+			i++
+		}
+		hist[k] = h[i:]
+	}
+	cut := now - 7*24*3600*1000
+	i := 0
+	for i < len(evs) && (evs[i].At < cut || len(evs)-i > 400) {
+		i++
+	}
+	return hist, evs[i:]
 }
 
 var (
@@ -653,7 +730,9 @@ func rjRound(force bool) {
 		}
 		rjMu.Lock()
 		rjToken, rjGroups, rjGroupAt, rjPause = tok, groups, gat, time.Time{}
-		rjSnapV = rjSnap{At: nowMs(), Sites: sites}
+		now := nowMs()
+		hist, evs := rjTrack(rjSnapV, sites, now)
+		rjSnapV = rjSnap{At: now, Sites: sites, Hist: hist, Events: evs}
 		b, _ := json.Marshal(rjSnapV)
 		os.WriteFile(rjPath(), b, 0o600)
 		rjMu.Unlock()

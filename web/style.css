@@ -1248,7 +1248,7 @@ body.npg-open #netDrawer{display:none}
 
 /* a11y: ความต่างสี + โฟกัสคีย์บอร์ด */
 #vNet [role=button][tabindex]:focus{outline:none}#vNet [role=button][tabindex]:focus-visible,#vNet .npb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
-#vNet .sel small,#vNet .sel .fine,#vNet tr.sel .fine{color:#4b5563}
+:root:not([data-theme=dark]) #vNet .sel small,:root:not([data-theme=dark]) #vNet .sel .fine,:root:not([data-theme=dark]) #vNet tr.sel .fine{color:#4b5563}
 :root:not([data-theme=dark]) #vNet .wchip.ok{color:#166534}.linkbtn{color:#2f55d4}
 /* ---------- ภาพรวม v1.14 ---------- */
 #vToday .netban{display:none!important}
@@ -1775,7 +1775,7 @@ button.rqnd{cursor:pointer;transition:border-color .15s}button.rqnd:hover{border
 .rtq{height:32px;border:1px solid var(--line2);background:var(--s1);color:var(--t1);border-radius:9px;padding:0 10px;font:inherit;font-size:13px;width:170px}
 .rqzm button.on{background:var(--s1);color:var(--t1);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 :root[data-theme=dark] .rqzm button.on{background:var(--s3)}
-.rtvp{position:relative;height:min(68vh,680px);min-height:380px;overflow:hidden;cursor:grab;touch-action:none;outline:none;background-color:var(--s1);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px}
+.rtvp{position:relative;height:min(68vh,680px);min-height:380px;overflow:hidden;overflow:clip;cursor:grab;touch-action:none;outline:none;background-color:var(--s1);background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:22px 22px}
 .rtvp:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
 .rtvp.drag{cursor:grabbing}.rtvp.drag .rtn{pointer-events:none}
 .rtcv{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -1885,3 +1885,83 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 .rjmaprow .rtvp{height:min(60vh,560px);min-height:360px}
 #rjTopo.rtfull .rtvp{height:auto}
 .rjdet2 .swp-sum{display:none}
+
+/* v1.23 การ์ดตัวเลข: กราฟเล็ก + แถบ 24 ชม. */
+.nspark{display:block;width:100%;height:24px;margin-top:6px}
+.nstrip2{display:flex;gap:1px;height:8px;border-radius:4px;overflow:hidden;margin-top:8px}
+.nstrip2 i{flex:1;background:#86efac}.nstrip2 i.o{background:var(--bad)}.nstrip2 i.s{background:#f59e0b}.nstrip2 i.n{background:var(--s3)}
+:root[data-theme=dark] .nstrip2 i{background:#1f6b3f}:root[data-theme=dark] .nstrip2 i.n{background:var(--s3)}
+.nk .d{display:block}
+/* v1.23 หัวหน้าเครือข่าย: ปุ่มเลือกค่าย/ไซต์ แบบเดียวกัน */
+#vNet .netbrand,#vNet .netsites{border:1px solid var(--line2);background:var(--s2)}
+#vNet .netbrand button.on{background:var(--s1);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+:root[data-theme=dark] #vNet .netbrand button.on,:root[data-theme=dark] #vNet .netsites .fchip.sel{background:var(--s3)}
+#vNet .netbrand button b{font:600 11px var(--mono);background:var(--bad-d);color:var(--bad);border-radius:99px;padding:0 6px}
+/* v1.23 เครื่องมือผังที่ใช้ร่วมสองค่าย */
+.msrch{display:flex;align-items:center;gap:6px;height:32px;border:1px solid var(--line2);border-radius:9px;padding:0 8px 0 10px;background:var(--s1);color:var(--t3);min-width:190px}
+.msrch .ic2{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.msrch input{border:0;outline:0;background:none;font:inherit;font-size:13px;color:var(--t1);width:100%;min-width:0}
+.msrch:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-d)}
+.msrch kbd{font:500 10.5px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:0 4px;color:var(--t3)}
+.mtg{display:inline-flex;align-items:center;gap:6px;height:32px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;background:var(--s1);cursor:pointer;font:inherit;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.mtg svg{width:14px;height:14px}.mtg:hover{border-color:var(--acc-b);color:var(--t1)}
+.mtg.on{background:var(--acc-d);border-color:var(--acc-b);color:#2f55d4}:root[data-theme=dark] .mtg.on{color:var(--acc)}
+.nmapc .pc-h{gap:8px}
+.mov{position:absolute;display:flex;gap:6px;pointer-events:none;z-index:3}.mov>*{pointer-events:auto}
+.mov.tl{left:12px;top:12px;right:12px;flex-wrap:wrap;align-items:center}.mov.bl{left:12px;bottom:12px}.mov.br{right:12px;bottom:12px;align-items:flex-end;gap:8px}
+.mchip{display:inline-flex;align-items:center;gap:5px;height:28px;border-radius:99px;border:1px solid var(--line2);background:var(--s1);padding:0 11px;font:inherit;font-size:12px;color:var(--t2);box-shadow:0 1px 3px rgba(20,30,60,.08);cursor:pointer}
+.mchip b{font:600 11px var(--mono)}.mchip:hover{border-color:var(--acc-b)}
+.mchip.on{background:var(--t1);color:var(--s1);border-color:var(--t1)}
+.msep{width:1px;height:18px;background:var(--line2);margin:0 2px}
+.mlg{display:flex;gap:12px;flex-wrap:wrap;background:var(--s1);border:1px solid var(--line2);border-radius:10px;padding:5px 10px;font-size:11.5px;color:var(--t2);box-shadow:0 1px 3px rgba(20,30,60,.08)}
+.mlg i{display:inline-block;width:14px;border-top:2px solid var(--rq-g,#16a34a);margin-right:5px;vertical-align:3px}
+.mlg i.m{border-color:#f59e0b}.mlg i.w{border-top:2px dashed var(--bad)}.mlg i.f{border-top:3px dotted var(--acc)}
+.mmini{width:170px;height:106px;background:var(--s1);border:1px solid var(--line2);border-radius:10px;box-shadow:0 1px 3px rgba(20,30,60,.1);position:relative;overflow:hidden;cursor:pointer}
+.mmini i{position:absolute;background:var(--t4);border-radius:2px;opacity:.75}.mmini i.b{background:var(--bad);opacity:1}.mmini i.w{background:#f59e0b;opacity:1}
+.mmini .win{position:absolute;border:2px solid var(--acc);border-radius:4px;background:rgba(59,108,255,.08);pointer-events:none}
+.mzm{display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line2);border-radius:10px;box-shadow:0 1px 3px rgba(20,30,60,.1);overflow:hidden}
+.mzm button{width:36px;height:34px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--t2);font:inherit}
+.mzm button+button{border-top:1px solid var(--line)}.mzm button:hover{background:var(--s2);color:var(--t1)}.mzm button svg{width:16px;height:16px}
+.mzm .pc{font:600 10.5px var(--mono);height:26px}
+.noports .rtl,.noports .tlab{display:none}.noflow .tl.flow{display:none}
+/* ตัวกรอง: หรี่ตัวที่ไม่ตรง */
+.rtvp[data-fst=bad] :is(.rtn,.tcard):not(.off):not(.warn):not(.part):not(.slow):not(.t-out),
+.rtvp[data-fst=off] :is(.rtn,.tcard):not(.off):not(.t-out),
+.rtvp[data-fty=ap] :is(.rtn,.tcard):not(.t-ap):not(.apg):not(.t-out),
+.rtvp[data-fty=switch] :is(.rtn,.tcard):not(.t-switch):not(.t-out),
+.rtvp[data-fty=gateway] :is(.rtn,.tcard):not(.t-gateway):not(.t-out){opacity:.22}
+.tcard.flash{animation:rtflash 1.6s ease}
+.mapfull{position:fixed!important;inset:10px;z-index:60;margin:0!important;display:flex!important;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mapfull .rtvp{flex:1;height:auto!important}.mapfull .topowrap{flex:1;display:flex}
+@media (max-width:760px){.msrch{min-width:0;flex:1 1 100%}.mmini{display:none}.mov.tl{right:56px}}
+
+/* v1.23 แผงรายละเอียด: แท็บ, คัดลอก, แถบออนไลน์ */
+.dtabs2{display:flex;gap:4px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dtabs2 button{border:0;background:none;padding:10px 10px 9px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--t3);border-bottom:2px solid transparent}
+.dtabs2 button.on{color:var(--t1);font-weight:600;border-color:var(--acc)}
+.dgrid[data-dtab=ports],.dgrid[data-dtab=cl]{grid-template-columns:1fr!important}
+.dgrid[data-dtab=ports]>.dcol:not(:nth-child(2)),.dgrid[data-dtab=cl]>.dcol:not(:nth-child(3)){display:none}
+.dgrid[data-dtab=ports]>.dcol,.dgrid[data-dtab=cl]>.dcol{border:0!important}
+.cpy{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--s2);border-radius:6px;padding:0 6px;font-size:12px;color:var(--t2);cursor:pointer;line-height:18px;vertical-align:1px}
+.cpy svg{width:11px;height:11px;opacity:.7}.cpy:hover{border-color:var(--acc-b);color:var(--t1)}
+.ostrip{margin-bottom:14px}.ostrip .nstrip2{height:10px;margin-top:0}
+.ostl{display:flex;justify-content:space-between;margin-top:4px}
+
+/* v1.23 ตารางเครื่องที่ต่อ */
+.cltools{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clseg{display:inline-flex;gap:2px;padding:3px;background:var(--s2);border:1px solid var(--line2);border-radius:10px}
+.clseg button{border:0;background:none;font:inherit;font-size:12.5px;color:var(--t2);padding:3px 10px;border-radius:7px;cursor:pointer;min-height:28px}
+.clseg button b{font:600 11px var(--mono);color:var(--t3);margin-left:3px}
+.clseg button.on{background:var(--s1);color:var(--t1);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+:root[data-theme=dark] .clseg button.on{background:var(--s3)}
+.clpg{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:12.5px;color:var(--t3);flex-wrap:wrap}.clpg:empty{display:none}.clpg .sp{flex:1}
+.pgb{width:30px;height:30px;border:1px solid var(--line2);background:var(--s1);border-radius:8px;cursor:pointer;font:inherit;color:var(--t1)}.pgb:disabled{opacity:.4;cursor:default}
+#rjCl th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}#rjCl th button.on{color:var(--t1);font-weight:600}#rjCl th button.on::after{content:" ↓";color:var(--acc)}
+.nuseth{flex-wrap:wrap;gap:8px}
+
+:root:not([data-theme=dark]) .itc button{color:#2f55d4}
+#vNet .netbrand button.on{background:var(--s1)!important;color:var(--t1)!important}
+:root[data-theme=dark] #vNet .netbrand button.on{background:var(--s3)!important;color:var(--t1)!important}
+.rjdet2 .ptbl tr.off b,.rjdet2 .ptbl tr.off td{color:var(--t3)}
+:root[data-theme=dark] .rjdet2 .ptbl tr.off b,:root[data-theme=dark] .rjdet2 .ptbl tr.off td{color:var(--t2)}
+:root[data-theme=dark] .linkbtn{color:var(--acc)}
