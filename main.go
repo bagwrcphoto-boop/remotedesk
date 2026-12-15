@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.5.3"
+const appVersion = "1.5.4"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -52,18 +52,19 @@ type label struct {
 }
 
 type config struct {
-	Token     string           `json:"token"`
-	Password  string           `json:"password"`
-	Lang      string           `json:"lang"`
-	Labels    map[string]label `json:"labels,omitempty"` // key = Tailscale IP ของเครื่อง
-	Line      lineCfg          `json:"line"`
-	Watch     map[string]bool  `json:"watch,omitempty"` // เครื่องที่ให้แจ้งเตือน LINE
-	Groups    []group          `json:"groups,omitempty"`
-	InstKey   string           `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
-	InstPw    string           `json:"instPw,omitempty"`
-	MobileOn  bool             `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
-	MobileKey string           `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
-	AI        aiCfg            `json:"ai"`
+	Token     string              `json:"token"`
+	Password  string              `json:"password"`
+	Lang      string              `json:"lang"`
+	Labels    map[string]label    `json:"labels,omitempty"` // key = Tailscale IP ของเครื่อง
+	Line      lineCfg             `json:"line"`
+	Watch     map[string]bool     `json:"watch,omitempty"` // เครื่องที่ให้แจ้งเตือน LINE
+	Groups    []group             `json:"groups,omitempty"`
+	InstKey   string              `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
+	InstPw    string              `json:"instPw,omitempty"`
+	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
+	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
+	AI        aiCfg               `json:"ai"`
+	Merged    map[string]mergeRec `json:"merged,omitempty"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
 }
 
 func cfgPath() string {
@@ -341,6 +342,12 @@ func apiStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, res)
 }
 
+type oldIP struct {
+	IP       string `json:"ip"`
+	LastSeen string `json:"lastSeen,omitempty"`
+	At       string `json:"at,omitempty"` // เวลาที่รวม
+}
+
 func apiPeers(w http.ResponseWriter, r *http.Request) {
 	st, err := tailscaleStatus()
 	if err != nil {
@@ -348,24 +355,52 @@ func apiPeers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type peer struct {
-		Name     string `json:"name"`
-		DNS      string `json:"dns"`
-		OS       string `json:"os"`
-		IP       string `json:"ip"`
-		Online   bool   `json:"online"`
-		LastSeen string `json:"lastSeen,omitempty"`
-		Direct   bool   `json:"direct"`
-		Relay    string `json:"relay,omitempty"`
+		Name     string  `json:"name"`
+		DNS      string  `json:"dns"`
+		OS       string  `json:"os"`
+		IP       string  `json:"ip"`
+		Online   bool    `json:"online"`
+		LastSeen string  `json:"lastSeen,omitempty"`
+		Direct   bool    `json:"direct"`
+		Relay    string  `json:"relay,omitempty"`
+		Old      []oldIP `json:"old,omitempty"` // IP เก่าที่รวมเข้าเครื่องนี้
 	}
 	list := []peer{}
+	var mp []mPeer
 	for _, p := range st.Peer {
 		ls := p.LastSeen
 		if strings.HasPrefix(ls, "0001-") {
 			ls = ""
 		}
-		list = append(list, peer{p.HostName, strings.TrimSuffix(p.DNSName, "."), p.OS, ipv4(p.TailscaleIPs), p.Online, ls, p.CurAddr != "", p.Relay})
+		list = append(list, peer{p.HostName, strings.TrimSuffix(p.DNSName, "."), p.OS, ipv4(p.TailscaleIPs), p.Online, ls, p.CurAddr != "", p.Relay, nil})
+		mp = append(mp, mPeer{p.HostName, ipv4(p.TailscaleIPs), ls, p.Online})
 	}
-	writeJSON(w, list)
+	merged := autoMerge(mp)
+	byIP := map[string]int{}
+	for i, p := range list {
+		byIP[p.IP] = i
+	}
+	cfgMu.Lock()
+	for old, to := range merged {
+		if i, ok := byIP[to]; ok {
+			o := oldIP{IP: old, At: cfg.Merged[old].At}
+			if j, ok := byIP[old]; ok {
+				o.LastSeen = list[j].LastSeen
+			}
+			list[i].Old = append(list[i].Old, o)
+		}
+	}
+	cfgMu.Unlock()
+	out := list[:0]
+	for _, p := range list {
+		if _, gone := merged[p.IP]; gone {
+			if _, ok := byIP[merged[p.IP]]; ok {
+				continue // ซ่อนแถว IP เก่า
+			}
+		}
+		out = append(out, p)
+	}
+	writeJSON(w, out)
 }
 
 var urlRe = regexp.MustCompile(`https://login\.tailscale\.com/\S+`)
@@ -812,6 +847,7 @@ func main() {
 		"/api/repairs":    apiRepairs,
 		"/api/ai":         apiAI,
 		"/api/auth":       apiAuth,
+		"/api/merge":      apiMerge,
 		"/api/syncstat":   apiSyncStat,
 	}
 	needSession = true

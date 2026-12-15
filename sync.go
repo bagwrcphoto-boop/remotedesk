@@ -146,6 +146,30 @@ var datasets = []dataset{
 		saveCfg()
 		cfgMu.Unlock()
 	}},
+	{"merged", func() map[string]json.RawMessage {
+		cfgMu.Lock()
+		defer cfgMu.Unlock()
+		out := map[string]json.RawMessage{}
+		for k, v := range cfg.Merged {
+			out[k] = rawOf(v)
+		}
+		return out
+	}, func(m map[string]json.RawMessage) {
+		cfgMu.Lock()
+		if cfg.Merged == nil {
+			cfg.Merged = map[string]mergeRec{}
+		}
+		for k, v := range m {
+			var x mergeRec
+			if v == nil || json.Unmarshal(v, &x) != nil {
+				delete(cfg.Merged, k)
+			} else {
+				cfg.Merged[k] = x
+			}
+		}
+		saveCfg()
+		cfgMu.Unlock()
+	}},
 	{"labels", func() map[string]json.RawMessage {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()

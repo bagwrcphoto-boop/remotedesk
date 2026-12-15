@@ -46,6 +46,9 @@ const T = {
     go_cp_ip_ok: (v) => `คัดลอก IP ${v} แล้ว`, go_cp_id_ok: (v) => `คัดลอก RustDesk ID ${v} แล้ว`, go_pinging: (n) => `กำลังเช็ก ${n}…`, go_ping_ok: (n, ms) => `${n} ตอบกลับ ${ms} ms`, go_ping_bad: (n) => `${n} ไม่ตอบ`,
     go_file_open: "เปิดหน้าโอนไฟล์ ", go_last: "ต่อเครื่องล่าสุด", go_last_tip: "รีโมทเครื่องที่ต่อล่าสุด (Ctrl+R)",
     drill_none: "ไม่มีเครื่องในรายการนี้แล้ว",
+    mg_tag: (n) => `ลงใหม่ · รวม ${n} IP`, mg_title: "IP ที่เคยใช้ (รวมเข้าเครื่องนี้แล้ว)", mg_help: "ลง Tailscale ใหม่แล้วได้ IP ใหม่ — ระบบรวมให้เพราะชื่อเครื่องตรงกัน ถ้ารวมผิดกดแยกออก",
+    mg_seen: (a) => `เห็นล่าสุด ${a}`, mg_cnt: (r, h) => `งานซ่อม ${r} · รีโมท ${h}`, mg_split: "แยกออก", mg_split2: "กดอีกครั้งเพื่อแยก", mg_split_ok: "แยกออกแล้ว",
+    mg_ban: (n) => `รวมเครื่องที่ลงใหม่ให้แล้ว ${n} เครื่อง`, mg_ban2: (n) => `(IP เก่า ${n} อัน ซ่อนไว้)`, mg_del: "ลบ node เก่าใน Tailscale",
     inst_title: "ตัวติดตั้งสำหรับเครื่องลูกค้า",
     inst_help: "สร้างไฟล์ RemoteDesk-Setup.exe ไฟล์เดียว: ลง Tailscale + เข้าเครือข่ายของคุณ, ลง RustDesk, ตั้งรหัส และเปิด Direct IP ใช้ไฟล์เดิมได้ทุกเครื่อง แค่ดับเบิลคลิกแล้วกด Yes",
     inst_pw: "รหัสผ่าน RustDesk ของเครื่องลูกค้า (อย่างน้อย 8 ตัว)", inst_getkey: "สร้าง Auth key", inst_make: "สร้างไฟล์ติดตั้ง",
@@ -201,6 +204,9 @@ const T = {
     go_cp_ip_ok: (v) => `Copied IP ${v}`, go_cp_id_ok: (v) => `Copied RustDesk ID ${v}`, go_pinging: (n) => `Checking ${n}…`, go_ping_ok: (n, ms) => `${n} replied in ${ms} ms`, go_ping_bad: (n) => `${n} did not reply`,
     go_file_open: "Opening file transfer: ", go_last: "Last remote", go_last_tip: "Remote the last PC again (Ctrl+R)",
     drill_none: "No devices in this list",
+    mg_tag: (n) => `Reinstalled · ${n} old IP`, mg_title: "Previous IPs (merged into this PC)", mg_help: "Tailscale was reinstalled and got a new IP — merged because the PC name matches. Split if wrong",
+    mg_seen: (a) => `last seen ${a}`, mg_cnt: (r, h) => `repairs ${r} · remotes ${h}`, mg_split: "Split", mg_split2: "Click again to split", mg_split_ok: "Split",
+    mg_ban: (n) => `Merged ${n} reinstalled PC(s)`, mg_ban2: (n) => `(${n} old IPs hidden)`, mg_del: "Delete old nodes in Tailscale",
     inst_title: "Customer installer",
     inst_help: "Builds one RemoteDesk-Setup.exe: installs Tailscale and joins your network, installs RustDesk, sets the password and turns on Direct IP. Reuse it on every PC — double-click and approve UAC",
     inst_pw: "RustDesk password for the customer PC (8+ characters)", inst_getkey: "Create auth key", inst_make: "Build installer",
@@ -473,6 +479,15 @@ function render() {
 // ---------- devices ----------
 const osLabel = (o) => ({ windows: "WIN", macOS: "MAC", linux: "LNX", iOS: "iOS", android: "AND" }[o] || (o || "?").slice(0, 3).toUpperCase());
 
+const ipsOf = (ip) => { const p = peerBy(ip); return [ip, ...((p && p.old) || []).map((o) => o.ip)]; };
+// ถ้าเครื่องที่ลงใหม่ยังไม่ส่งข้อมูลมา ใช้ข้อมูลล่าสุดของ IP เก่าไปก่อน
+function fillMergedInv() {
+  for (const p of peers) {
+    if (!p.old || inv[p.ip]) continue;
+    const c = p.old.map((o) => inv[o.ip]).filter(Boolean).sort((a, b) => new Date(b.received || 0) - new Date(a.received || 0))[0];
+    if (c) inv[p.ip] = c;
+  }
+}
 async function loadPeers() {
   try { peers = await api("/api/peers"); } catch { peers = []; }
   try { labels = await api("/api/labels"); } catch { labels = {}; }
@@ -494,7 +509,7 @@ function peerTable(list) {
   const allOn = rows.length && rows.every((p) => picked.has(p.ip));
   return `<div class="ptable-wrap"><table class="ptable"><thead><tr><th class="ck"><input type="checkbox" data-pickall ${allOn ? "checked" : ""} aria-label="all"></th>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
     ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"} ${picked.has(p.ip) ? "picked" : ""}" data-row="${esc(p.ip)}">
-      <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
+      <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${mgTag(p)}${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
       <td class="cut" title="${esc(gp(p))}">${gp(p) ? `<span class="gdot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${esc(gColor(grpOf(p)) || "var(--t4)")}"></span>${esc(gp(p))}` : `<span class="fine">${esc(t("ungrouped"))}</span>`}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
       <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
@@ -724,11 +739,31 @@ $("#sumBar").addEventListener("click", (e) => { const b = e.target.closest("[dat
 $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; lsSet("rd.view", view); renderPeers(); drawTopo(); });
 
 
+const mgTag = (p) => (p.old && p.old.length ? `<span class="mgtag" title="${esc(p.old.map((o) => o.ip).join(", "))}">${t("mg_tag", p.old.length)}</span>` : "");
 const goSplit = (p, cls) => { if (!p.online) cls = "ghost"; return `<span class="gosplit"><button class="${cls} sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="${cls} sm gocar" type="button" data-gomenu="${esc(p.ip)}" aria-label="${t("go_more")}" title="${t("go_more")}">${ic("chev")}</button></span>`; };
 async function connect(target, label, mode) {
   try { await api("/api/connect", { target, mode: mode || "" }); toast((mode === "file" ? t("go_file_open") : t("opening")) + (label || target)); loadLast(); }
   catch (e) { toast(e.message, true); }
 }
+
+// ---------- รวมเครื่องซ้ำ ----------
+function mergeBanner() {
+  const box = $("#mgBanner"); if (!box) return;
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem("rd.mgseen") || "{}"); } catch {}
+  const fresh = peers.filter((p) => (p.old || []).some((o) => !seen[o.ip]));
+  if (!fresh.length) { box.hidden = true; return; }
+  const n = fresh.reduce((a, p) => a + p.old.filter((o) => !seen[o.ip]).length, 0);
+  box.hidden = false;
+  box.innerHTML = `${ic("check")}<span><b>${t("mg_ban", fresh.length)}</b> · ${esc(fresh.map(disp).join(", "))} ${t("mg_ban2", n)}</span><span class="sp"></span><a href="#" data-open="ts-admin">${t("mg_del")} ›</a><button class="ic" type="button" id="mgClose" aria-label="close">${ic("x")}</button>`;
+  $("#mgClose").onclick = () => { peers.forEach((p) => (p.old || []).forEach((o) => (seen[o.ip] = 1))); try { localStorage.setItem("rd.mgseen", JSON.stringify(seen)); } catch {} box.hidden = true; };
+  box.querySelector("[data-open]").onclick = (e) => { e.preventDefault(); api("/api/open", { what: "ts-admin" }).catch((x) => toast(x.message, true)); };
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-split]"); if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = t("mg_split2"); return; }
+  try { await api("/api/merge", { ip: b.dataset.split, split: true }); toast(t("mg_split_ok")); await loadPeers(); await loadInv(); } catch (x) { toast(x.message, true); }
+}, true);
 
 // ---------- ปุ่มลัดตอนรีโมท ----------
 const goMenu = document.createElement("div");
@@ -854,7 +889,7 @@ async function openInfo(ip) {
   renderInfo();
   if (!$("#infoDlg").open) $("#infoDlg").showModal();
   if (infoIp !== ip || !rpList.length) rpForm = null;
-  try { infoHist = (await api("/api/history")).filter((h) => h.target === ip); } catch { infoHist = []; }
+  try { { const set = new Set(ipsOf(ip)); infoHist = (await api("/api/history")).filter((h) => set.has(h.target)); } } catch { infoHist = []; }
   await loadRepairs(ip);
   await loadInv();
   if (infoIp === ip) renderInfo();
@@ -896,7 +931,13 @@ function tabOv(p, d, l, path) {
     <section><h3>${t("note_t")}</h3>${l.note ? `<div class="note full">${esc(l.note)}</div>` : `<p class="fine">${t("note_none")}</p>`}</section>
     ${d ? "" : `<p class="fine empty-sys">${t(p.os === "windows" ? "i_sys_none" : "i_sys_na")}</p>`}`;
 }
-function tabSys(p, d) {
+function oldIpsHtml(p) {
+  if (!p.old || !p.old.length) return "";
+  return `<section class="oldips"><h3>${t("mg_title")}</h3><p class="fine">${t("mg_help")}</p><div class="olist">${p.old.map((o) => `<div class="orow"><span class="mono">${esc(o.ip)}</span><span class="fine">${o.lastSeen ? t("mg_seen", ago(o.lastSeen)) : "—"}</span><span class="fine">${t("mg_cnt", rpCountOf(o.ip), infoHist.filter((h) => h.target === o.ip).length)}</span><button class="ghost sm" type="button" data-split="${esc(o.ip)}">${t("mg_split")}</button></div>`).join("")}</div></section>`;
+}
+const rpCountOf = (ip) => (rpList || []).filter((r) => r.ip === ip).length;
+function tabSys(p, d) { return oldIpsHtml(p) + tabSys0(p, d); }
+function tabSys0(p, d) {
   if (!d) return `<div class="empty-state"><b>${t("i_sys_none_t")}</b><p class="fine">${t(p.os === "windows" ? "i_sys_none" : "i_sys_na")}</p></div>`;
   const used = d.diskGB ? Math.round(((d.diskGB - d.diskFreeGB) / d.diskGB) * 100) : 0;
   const disk = d.diskGB ? `<span class="dbar ${used >= 90 ? "bad" : used >= 75 ? "mid" : ""}"><i style="width:${used}%"></i></span>${t("s_disk_v", d.diskFreeGB, d.diskGB)}` : "";
@@ -1102,7 +1143,7 @@ $("#aiTest").addEventListener("click", async () => { if (!(await aiSave(1))) ret
 // ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
 let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0;
 const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
-async function loadRepairs(ip) { try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ip)); } catch { rpList = []; } }
+async function loadRepairs(ip) { try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(ip).join(","))); } catch { rpList = []; } }
 function rpEvents(ip) {
   const ev = [], d = inv[ip] || {};
   for (const h of infoHist) {
@@ -1162,13 +1203,13 @@ $("#infoBody").addEventListener("click", async (e) => {
   if (el("#rpSave")) {
     rpSync(); if (!rpForm.text.trim()) return $("#rpText").focus();
     try {
-      rpList = await api("/api/repairs?ip=" + encodeURIComponent(infoIp), { create: { ip: infoIp, at: new Date(rpForm.at || Date.now()).toISOString(), where: rpForm.where, kind: rpForm.kind, text: rpForm.text, part: rpForm.part, ticket: rpForm.ticket } });
+      rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(infoIp).join(",")), { create: { ip: infoIp, at: new Date(rpForm.at || Date.now()).toISOString(), where: rpForm.where, kind: rpForm.kind, text: rpForm.text, part: rpForm.part, ticket: rpForm.ticket } });
       rpForm = null; toast(t("rp_saved")); if (rpList.some((r) => r.ticket)) loadTickets(); renderInfo();
     } catch (err) { toast(err.message, true); }
     return;
   }
   const del = el("[data-rpdel]");
-  if (del) { const id = +del.dataset.rpdel; if (rpDelArm !== id) { rpDelArm = id; return renderInfo(); } rpDelArm = 0; try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(infoIp), { delete: id }); renderInfo(); } catch (err) { toast(err.message, true); } return; }
+  if (del) { const id = +del.dataset.rpdel; if (rpDelArm !== id) { rpDelArm = id; return renderInfo(); } rpDelArm = 0; try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(infoIp).join(",")), { delete: id }); renderInfo(); } catch (err) { toast(err.message, true); } return; }
   if (el("#rpExport")) {
     const p = peers.find((x) => x.ip === infoIp), cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = [[t("h_when"), t("rp_c_type"), t("rp_f_text"), t("rp_f_part")], ...rpEvents(infoIp).map((x) => [fmtWhen(x.at), x.tags.map((g) => g[0]).join(" / "), x.title, x.part || ""])];
@@ -1205,7 +1246,7 @@ $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[d
 let inv = {};
 async function loadInv() {
   try {
-    const r = await api("/api/inventory"); inv = r.items || {}; renderPeers(); if ($("#infoDlg").open) renderInfo(); loadTickets();
+    const r = await api("/api/inventory"); inv = r.items || {}; fillMergedInv(); renderPeers(); mergeBanner(); if ($("#infoDlg").open) renderInfo(); loadTickets();
     if (r.moved && r.moved.length) toast(t("recv_auto", r.moved.length, r.dir));
   } catch {}
 }
@@ -1571,7 +1612,7 @@ const offCls = (p) => { const n = offDays(p); return n >= 30 ? "off-red" : n >= 
 function ovRow(p) {
   const d = inv[p.ip], w = warnsOf(p);
   const stc = w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}</span>${w.length > 1 ? `<span class="wchip mid">+${w.length - 1}</span>` : ""}` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : `<span class="wchip ok">${t("ds_ok_s")}</span>`;
-  return `<tr class="${p.online ? "" : "off"}" data-info="${esc(p.ip)}"><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}"></span><div><b>${esc(disp(p))}</b><small class="mono">${esc(p.ip)}</small></div></div></td>
+  return `<tr class="${p.online ? "" : "off"}" data-info="${esc(p.ip)}"><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}"></span><div><b>${esc(disp(p))}</b>${mgTag(p)}<small class="mono">${esc(p.ip)}</small></div></div></td>
     <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}<small>${esc(d ? modelOf(d) : "")}</small></td><td>${stc}</td>
     <td class="nowrap ${offCls(p)}">${p.online ? `<span class="fine">${t("online")}</span>` : p.lastSeen ? ago(p.lastSeen) : "—"}</td>
     <td class="tact">${goSplit(p, p.online ? "primary" : "ghost")}</td></tr>`;

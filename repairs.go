@@ -110,10 +110,15 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 		}
 		rpSave()
 	}
-	ip := r.URL.Query().Get("ip")
+	ips := map[string]bool{} // ?ip=a,b,c (รวม IP เก่าของเครื่องเดียวกัน)
+	for _, s := range strings.Split(r.URL.Query().Get("ip"), ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			ips[s] = true
+		}
+	}
 	out := []repair{}
 	for _, x := range repairs {
-		if ip == "" || x.IP == ip {
+		if len(ips) == 0 || ips[x.IP] {
 			out = append(out, x)
 		}
 	}
