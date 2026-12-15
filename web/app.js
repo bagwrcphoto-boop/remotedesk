@@ -64,6 +64,19 @@ const T = {
     mob_s1: "ลงแอป Tailscale ในมือถือ แล้วล็อกอินบัญชีเดียวกับคอมนี้", mob_s2: "เปิด Tailscale ในมือถือ (สวิตช์ Connected)", mob_s3: "สแกน QR นี้ด้วยกล้องมือถือ แล้วกด “เพิ่มไปยังหน้าจอโฮม” ไว้เปิดครั้งหน้า",
     mob_copy: "คัดลอกลิงก์", mob_rotate: "สร้างลิงก์ใหม่", mob_rotate2: "กดอีกครั้ง — ลิงก์เก่าจะใช้ไม่ได้", mob_rotated: "สร้างลิงก์ใหม่แล้ว — สแกน QR ใหม่ในมือถือ",
     mob_note: "ลิงก์นี้มีรหัสลับ ใครได้ลิงก์ไปและอยู่ใน VPN เดียวกันจะดูข้อมูลได้ อย่าส่งต่อ ถ้าหลุดให้กดสร้างลิงก์ใหม่", mob_on: "เปิดดูบนมือถือแล้ว", mob_off: "ปิดดูบนมือถือแล้ว",
+    nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
+    today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
+    no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
+    st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
+    tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
+    src_help: "ส่งจากเครื่องลูกค้า", src_fix: "ลูกค้ากดแก้เอง", src_phone: "รับเรื่องทางโทรศัพท์", src_alert: "จากป้ายเตือน", src_line: "จาก LINE",
+    tk_remote: "รีโมทเข้าเครื่องนี้", tk_dev: "ข้อมูลเครื่อง", tk_time: (m) => `ใช้เวลาไปแล้ว ${m} นาที`, tk_cust: "ลูกค้าเขียนมา", tk_detail: "รายละเอียด", tk_diag: "ข้อมูลที่ระบบเก็บตอนลูกค้ากดส่ง",
+    free_pct: (n) => `ว่าง ${n}%`, ram_used: "RAM ใช้อยู่", net_t: "เน็ต / DNS", net_ok: "ปกติ", net_down: "ออกเน็ตไม่ได้", dns_down: "DNS ใช้ไม่ได้", n_times: (n) => `${n} ครั้ง`, crash_1h: "โปรแกรมพัง 1 ชม.",
+    pq_stuck: (s) => `มีงานค้างในคิวปริ้น: ${s}`, tk_sim: (d, n) => `เคยเจอแบบนี้: ${d} ${n} —`, tk_shot: "ภาพหน้าจอที่ลูกค้าแนบ", tk_log: "บันทึกการทำงาน", tk_note_ph: "เพิ่มบันทึก เช่น โทรคุยกับลูกค้าแล้ว",
+    tk_f_dev: "เครื่อง", tk_nodev: "— ยังไม่ระบุเครื่อง —", tk_f_title: "เรื่อง", tk_f_title_ph: "เช่น ปริ้นเตอร์หน้าร้านไม่ออก", tk_f_contact: "ผู้แจ้ง / เบอร์", tk_f_contact_ph: "เช่น คุณเอ 08x-xxx-xxxx", tk_f_text: "รายละเอียด", tk_create: "เปิดใบงาน", tk_made: (id) => `เปิดใบงาน ${id} แล้ว`,
+    w_crack: (c) => `พบตัวแคร็ก: ${c}`, w_av: "แอนตี้ไวรัสปิดอยู่", w_smart: (h) => `ดิสก์ผิดปกติ (${h})`, w_patch: (n) => `ไม่ได้อัปเดต Windows ${n} วัน`, w_rtool: (a) => `ติดตั้งโปรแกรมรีโมทใหม่: ${a}`,
+    s_sec: "ความปลอดภัย", s_av: "แอนตี้ไวรัส", s_patch: "อัปเดตล่าสุด", s_disk_h: "สุขภาพดิสก์", s_apps: "โปรแกรมที่ติดตั้ง", s_chg: "เปลี่ยนแปลงล่าสุด", s_err: "error 24 ชม.",
     upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้งเพื่ออัปเดตเป็น v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
     upd_done: "อัปเดตแล้ว — หน้าต่างเวอร์ชันใหม่จะเปิดเองในไม่กี่วินาที ปิดหน้าต่างนี้ได้เลย",
     tools: "เครื่องมือ", lang: "ภาษา", quit: "ปิดโปรแกรม", quit2: "กดอีกครั้งเพื่อปิด", bye: "ปิดโปรแกรมแล้ว — ปิดหน้าต่างนี้ได้เลย",
@@ -146,6 +159,19 @@ const T = {
     mob_s1: "Install Tailscale on your phone and sign in with the same account", mob_s2: "Turn Tailscale on in the phone (Connected)", mob_s3: "Scan this QR with the phone camera, then “Add to Home Screen”",
     mob_copy: "Copy link", mob_rotate: "New link", mob_rotate2: "Click again — the old link stops working", mob_rotated: "New link created — scan the new QR on your phone",
     mob_note: "The link contains a secret; anyone on the same VPN with it can view the data. Don't share it — make a new link if it leaks", mob_on: "Phone view on", mob_off: "Phone view off",
+    nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
+    today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
+    no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
+    st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
+    tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
+    src_help: "Sent from customer PC", src_fix: "Customer self-fix", src_phone: "Phone call", src_alert: "From a warning", src_line: "From LINE",
+    tk_remote: "Remote into this PC", tk_dev: "Device info", tk_time: (m) => `${m} min spent`, tk_cust: "Customer wrote", tk_detail: "Details", tk_diag: "Diagnostics captured when the customer sent it",
+    free_pct: (n) => `${n}% free`, ram_used: "RAM in use", net_t: "Internet / DNS", net_ok: "OK", net_down: "No internet", dns_down: "DNS failing", n_times: (n) => `${n}×`, crash_1h: "App crashes (1 h)",
+    pq_stuck: (s) => `Stuck print jobs: ${s}`, tk_sim: (d, n) => `Seen before: ${d} ${n} —`, tk_shot: "Screenshot attached by customer", tk_log: "Work log", tk_note_ph: "Add a note, e.g. called the customer",
+    tk_f_dev: "Device", tk_nodev: "— no device yet —", tk_f_title: "Subject", tk_f_title_ph: "e.g. front-desk printer not printing", tk_f_contact: "Reported by / phone", tk_f_contact_ph: "e.g. Ms. A 08x-xxx-xxxx", tk_f_text: "Details", tk_create: "Create ticket", tk_made: (id) => `Ticket ${id} created`,
+    w_crack: (c) => `Crack found: ${c}`, w_av: "Antivirus is off", w_smart: (h) => `Disk health: ${h}`, w_patch: (n) => `No Windows update for ${n} days`, w_rtool: (a) => `New remote tool installed: ${a}`,
+    s_sec: "Security", s_av: "Antivirus", s_patch: "Last update", s_disk_h: "Disk health", s_apps: "Installed programs", s_chg: "Recent changes", s_err: "Errors (24 h)",
     upd_btn: (v) => `New version v${v} — update`, upd_confirm: (v) => `Click again to update to v${v}`, upd_doing: "Downloading and verifying…",
     upd_done: "Updated — the new version opens in a few seconds; you can close this window",
     tools: "Tools", lang: "Language", quit: "Quit RemoteDesk", quit2: "Click again to quit", bye: "RemoteDesk has quit — you can close this window",
@@ -189,12 +215,20 @@ const ICONS = {
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pulse: '<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+  ticket: '<path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/>',
   power: '<path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -356,8 +390,16 @@ function warnsOf(p) {
     if (left <= 0) w.push({ lv: "bad", k: e.w10 ? t("w_w10") : t("w_eos", d.displayVersion) });
     else if (left <= 60) w.push({ lv: "mid", k: t("w_eos_soon", d.displayVersion, left) });
   }
+  (d.crack || []).forEach((c) => w.push({ lv: "bad", k: t("w_crack", c) }));
+  const df = d.defender, others = (d.avs || []).filter((a) => !/defender/i.test(a));
+  if (df && !df.rt && !others.length) w.push({ lv: "bad", k: t("w_av") });
+  (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", k: t("w_smart", k.health) }); });
+  if (d.lastPatch) { const n = Math.floor((now - new Date(d.lastPatch)) / DAY); if (n >= 45) w.push({ lv: "mid", k: t("w_patch", n) }); }
+  const rt = ((d.chg && d.chg.added) || []).filter((a) => RT_RE.test(a));
+  if (rt.length) w.push({ lv: "mid", k: t("w_rtool", rt.join(", ")) });
   return w;
 }
+const RT_RE = /anydesk|teamviewer|ultraviewer|splashtop|screenconnect|connectwise|remote ?utilities|supremo|ammyy|chrome remote/i;
 const needsSetup = (p) => p.os === "windows" && !inv[p.ip];
 const warnChips = (p) => {
   const w = warnsOf(p), chips = w.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`);
@@ -409,7 +451,7 @@ async function pingAll() {
 
 function renderTree() {
   if (sel && sel !== "__none__" && !gById(sel)) sel = "";
-  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
       ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
       ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
       <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
@@ -606,7 +648,22 @@ function tabSys(p, d) {
     <section><h3>${t("s_net")}</h3><div class="kv">
       ${kv(t("s_user"), d.user || t("s_nouser"))}${kv(t("s_host"), d.host, { mono: 1 })}${kv(t("f_lan"), (d.lan || []).join(", "), { mono: 1, copy: 1 })}${kv("MAC", (d.mac || []).join(", "), { mono: 1, copy: 1 })}
     </div></section>
+    ${secHtml(d)}
     <p class="fine">${t("s_upd", d.collected ? fmtWhen(d.collected) : "—")}</p>`;
+}
+function secHtml(d) {
+  if (!d.apps && !d.defender) return "";
+  const df = d.defender || {}, others = (d.avs || []).filter((a) => !/defender/i.test(a));
+  const av = others.length ? others.join(", ") : df.rt ? "Microsoft Defender ✓" : t("w_av");
+  const disks = (d.disks || []).map((k) => `${k.name || "Disk"} (${k.media || "?"}): ${k.health || "?"}`).join(" · ");
+  const ch = d.chg || {}, chs = [...(ch.added || []).map((a) => "+ " + a), ...(ch.removed || []).map((a) => "− " + a)];
+  return `<section><h3>${t("s_sec")}</h3><div class="kv">
+      ${kv(t("s_av"), av)}${kv(t("s_patch"), d.lastPatch ? `${fmtWhen(d.lastPatch).slice(0, 10)} (${t("ago_d", daysAgo(d.lastPatch))})` : "—")}
+      ${kv(t("s_disk_h"), disks)}${kv(t("s_err"), d.errors24h != null ? String(d.errors24h) : "")}
+      ${(d.crack || []).length ? kv(t("w_crack", ""), d.crack.join(", ")) : ""}
+      ${kv(t("s_apps"), d.apps ? String(d.apps.length) : "")}
+    </div></section>
+    ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
 }
 function tabHist() {
   if (!infoHist.length) return `<div class="empty-state"><b>${t("i_hist_none")}</b></div>`;
@@ -619,7 +676,7 @@ $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[d
 let inv = {};
 async function loadInv() {
   try {
-    const r = await api("/api/inventory"); inv = r.items || {}; renderPeers(); if ($("#infoDlg").open) renderInfo();
+    const r = await api("/api/inventory"); inv = r.items || {}; renderPeers(); if ($("#infoDlg").open) renderInfo(); loadTickets();
     if (r.moved && r.moved.length) toast(t("recv_auto", r.moved.length, r.dir));
   } catch {}
 }
@@ -637,7 +694,7 @@ setInterval(loadInv, 60000);
 $("#infoGo").addEventListener("click", () => { const p = peers.find((x) => x.ip === infoIp); if (p) connect(p.ip, disp(p)); });
 $("#infoEdit").addEventListener("click", () => { $("#infoDlg").close(); openEdit(infoIp); });
 $("#peerSearch").addEventListener("input", renderPeers);
-function selectGroup(id) { sel = id; lsSet("rd.sel", sel); renderPeers(); drawTopo(); }
+function selectGroup(id) { sel = id; lsSet("rd.sel", sel); setView("fleet"); renderPeers(); drawTopo(); }
 function onNav(e) {
   const tw = e.target.closest("[data-tw]");
   if (tw) { e.stopPropagation(); const id = tw.dataset.tw; tclosed.has(id) ? tclosed.delete(id) : tclosed.add(id); lsSet("rd.tclosed", [...tclosed]); return renderTree(); }
@@ -884,6 +941,148 @@ $("#updBtn").addEventListener("click", async () => {
   } catch (e) { toast(e.message, true); b.disabled = false; updArm = false; b.textContent = t("upd_btn", updInfo.latest); }
 });
 
+// ---------- มุมมอง: งานวันนี้ / ใบงาน / เครื่อง ----------
+let curView = ls("rd.view2", "today"), tks = [], tkSel = "", tkF = "open";
+function setView(v) {
+  curView = v; lsSet("rd.view2", v);
+  $("#vToday").hidden = v !== "today"; $("#vTickets").hidden = v !== "tickets"; $("#vFleet").hidden = v !== "fleet";
+  $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  renderTree();
+  if (v === "today") renderToday(); else if (v === "tickets") renderTickets(); else renderPeers();
+}
+$("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v); });
+const openTk = () => tks.filter((x) => x.status !== "done");
+const peerBy = (ip) => peers.find((p) => p.ip === ip);
+const tkDev = (k) => { const p = peerBy(k.ip); return p ? disp(p) : k.host || k.ip || "—"; };
+const tkSite = (k) => { const p = peerBy(k.ip); return p ? pathOf(grpOf(p)).map((g) => g.name).join(" / ") : ""; };
+const tkMin = (k) => (k.sessions || []).reduce((a, id) => { const h = (hist || []).find((x) => x.id === id); return a + (h && h.dur > 0 ? h.dur : 0); }, 0) / 60;
+const SRC_IC = { help: "help", fix: "wrench", alert: "alert", phone: "phone", line: "phone" };
+function renderNav() {
+  const ot = openTk().length, need = peers.filter((p) => warnsOf(p).length).length;
+  $("#nbToday").textContent = ot + need || ""; $("#nbToday").className = "nb" + (ot + need ? " bad" : "");
+  $("#nbTickets").textContent = ot || ""; $("#nbTickets").className = "nb" + (ot ? " bad" : "");
+  $("#nbFleet").textContent = peers.length || "";
+}
+async function loadTickets() {
+  try { [tks, hist] = await Promise.all([api("/api/tickets"), api("/api/history")]); } catch { return; }
+  renderNav();
+  if (curView === "today") renderToday(); else if (curView === "tickets") renderTickets();
+}
+function renderToday() {
+  const h = new Date().getHours();
+  $("#todayHi").textContent = t(h < 12 ? "hi_m" : h < 17 ? "hi_a" : "hi_e");
+  const ot = openTk(), wdev = peers.filter((p) => warnsOf(p).length), off = peers.filter((p) => !p.online);
+  const day = new Date().toDateString(), todayH = (hist || []).filter((x) => new Date(x.at).toDateString() === day);
+  const mins = Math.round(todayH.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60);
+  $("#todaySub").textContent = t("today_sub", new Date().toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }), ot.length + wdev.length);
+  const kpi = (cls, lab, n, sub, go) => `<button type="button" class="kpi ${cls}" data-go-v="${go}"><span>${lab}</span><b>${n}</b><small>${esc(sub)}</small></button>`;
+  $("#kpis").innerHTML = kpi(ot.length ? "bad" : "", t("k_tk"), ot.length, t("k_tk_s", ot.filter((x) => x.status === "new").length), "tickets")
+    + kpi(wdev.length ? "warn" : "", t("need_t"), wdev.length, t("k_dev_s"), "fleet-warn")
+    + kpi("", t("offline_t"), off.length, off.slice(0, 2).map(disp).join(", ") || "—", "fleet-off")
+    + kpi("ok", t("k_work"), todayH.length, t("k_work_s", mins), "hist");
+  // คิวต้องดูแล: ใบงานที่ยังไม่เสร็จก่อน แล้วตามด้วยเครื่องที่มีป้ายแดง/ส้ม
+  const rank = { new: 0, doing: 1, wait: 2 };
+  const qt = [...ot].sort((a, b) => rank[a.status] - rank[b.status] || b.seq - a.seq).map((k) => ({ sev: k.status === "new" ? "bad" : "info", ic: SRC_IC[k.source] || "ticket", title: k.title, who: tkDev(k), where: [tkSite(k), t("st_" + k.status)].filter(Boolean).join(" · "), acts: `<button class="ghost sm" type="button" data-tk-open="${esc(k.id)}">${t("open")}</button>` }));
+  const qd = wdev.map((p) => { const w = warnsOf(p); const bad = w.some((x) => x.lv === "bad"); return { sev: bad ? "bad" : "warn", ic: "alert", title: w[0].k + (w.length > 1 ? ` +${w.length - 1}` : ""), who: disp(p), where: pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"),
+    acts: `${p.online ? `<button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}">${t("remote")}</button>` : ""}<button class="ghost sm" type="button" data-info="${esc(p.ip)}">${t("view")}</button><button class="ghost sm" type="button" data-mk-tk="${esc(p.ip)}" title="${t("to_tk")}">${ic("ticket")}</button>` }; })
+    .sort((a, b) => (a.sev === "bad" ? 0 : 1) - (b.sev === "bad" ? 0 : 1));
+  const q = [...qt, ...qd];
+  $("#queue").innerHTML = q.length ? q.map((x) => `<div class="q"><span class="sev ${x.sev}">${ic(x.ic)}</span><div><b>${esc(x.who)}</b> <span class="why">· ${esc(x.title)}</span><div class="where">${esc(x.where)}</div></div><div class="qa">${x.acts}</div></div>`).join("")
+    : `<div class="empty-q">${ic("check")}<b>${t("q_empty")}</b></div>`;
+  // ไซต์ลูกค้า + แถบสุขภาพ
+  const roots = groups.filter((g) => !g.parent);
+  const siteRow = (g) => { const ps = peers.filter((p) => g ? subtree(g.id).has(grpOf(p)) : !grpOf(p)); if (!ps.length && !g) return "";
+    const bars = ps.map((p) => `<i class="${!p.online ? "off" : warnsOf(p).some((x) => x.lv === "bad") ? "bad" : warnsOf(p).length ? "warn" : ""}" title="${esc(disp(p))}"></i>`).join("");
+    const c = g && (g.contact || g.phone) ? `${esc(g.contact || "")}${g.phone ? ` · <span class="mono">${esc(g.phone)}</span>` : ""}` : `<span class="fine">${t(g ? "no_contact" : "ungrouped")}</span>`;
+    return `<button type="button" class="site" data-site="${g ? esc(g.id) : "__none__"}"><b><i style="background:${esc((g && gColor(g.id)) || "var(--t4)")}"></i>${esc(g ? g.name : t("ungrouped"))}</b><span class="st mono">${ps.filter((p) => p.online).length}/${ps.length}</span><span class="c">${c}</span><span class="health">${bars || `<i class="off"></i>`}</span></button>`; };
+  $("#siteList").innerHTML = roots.map(siteRow).join("") + siteRow(null) || `<div class="empty-q"><b>${t("no_sites")}</b></div>`;
+  // งานล่าสุดวันนี้
+  $("#recent").innerHTML = todayH.length ? todayH.slice(0, 6).map((x) => `<div class="tl-i"><time class="mono">${fmtWhen(x.at).slice(-5)}</time><div><b>${esc(x.name || x.target)}</b> <span class="wchip ${x.done && x.dur > 0 ? "ok" : "info"}">${fmtDur(x)}</span>${x.note ? `<div class="log">${esc(x.note)}</div>` : `<div class="log empty">${t("no_note")}</div>`}</div></div>`).join("")
+    : `<div class="empty-q"><b>${t("no_work")}</b></div>`;
+}
+$("#kpis").addEventListener("click", (e) => { const b = e.target.closest("[data-go-v]"); if (!b) return; const v = b.dataset.goV;
+  if (v === "hist") return $("#histBtn").click();
+  if (v.startsWith("fleet")) { sel = ""; stF = v === "fleet-warn" ? "warn" : "off"; return setView("fleet"); }
+  tkF = "open"; setView(v); });
+$("#siteList").addEventListener("click", (e) => { const b = e.target.closest("[data-site]"); if (b) { stF = ""; selectGroup(b.dataset.site === "__none__" ? "__none__" : b.dataset.site); } });
+
+// ---------- ใบงาน ----------
+const TK_F = [["open", (k) => k.status !== "done"], ["new", (k) => k.status === "new"], ["doing", (k) => k.status === "doing"], ["wait", (k) => k.status === "wait"], ["done", (k) => k.status === "done"]];
+function renderTickets() {
+  $("#tkFilter").innerHTML = TK_F.map(([k, f]) => `<button type="button" class="${tkF === k ? "on" : ""}" data-tkf="${k}">${t("tf_" + k)} <b>${tks.filter(f).length}</b></button>`).join("");
+  const list = tks.filter(TK_F.find((x) => x[0] === tkF)[1]);
+  if (!tkSel || !tks.some((k) => k.id === tkSel)) tkSel = (list[0] || {}).id || "";
+  $("#tkList").innerHTML = list.length ? list.map((k) => `<button type="button" class="tk ${k.id === tkSel ? "on" : ""}" data-tk="${esc(k.id)}"><span class="src ${esc(k.source)}">${ic(SRC_IC[k.source] || "ticket")}</span><span class="tkb"><b>${esc(k.title)}</b><small>${esc([tkDev(k), tkSite(k)].filter(Boolean).join(" · "))}</small><span class="stp ${esc(k.status)}">${t("st_" + k.status)}${tkMin(k) >= 1 ? ` · ${Math.round(tkMin(k))} ${t("min")}` : ""}</span></span><time class="mono">${fmtWhen(k.created).slice(-5)}</time></button>`).join("")
+    : `<div class="empty-q">${ic("check")}<b>${t("tk_none")}</b></div>`;
+  renderTicket();
+}
+function similar(k) {
+  const srcs = new Set(((k.diag && k.diag.errors) || []).map((e) => e.src)), words = (k.title || "").toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+  const past = tks.filter((x) => x.id !== k.id && x.status === "done" && x.log && x.log.length);
+  let best = null, score = 0;
+  for (const x of past) { let s = 0; ((x.diag && x.diag.errors) || []).forEach((e) => srcs.has(e.src) && s++); words.forEach((w) => (x.title || "").toLowerCase().includes(w) && (s += 0.5)); if (s > score) { score = s; best = x; } }
+  return score >= 1 ? best : null;
+}
+function renderTicket() {
+  const k = tks.find((x) => x.id === tkSel), box = $("#tkDetail");
+  if (!k) { box.innerHTML = `<div class="empty-q">${ic("ticket")}<b>${t("tk_pick")}</b></div>`; return; }
+  const p = peerBy(k.ip), g = p ? pathOf(grpOf(p)) : [], site = [...g].reverse().find((x) => x.contact || x.phone) || {};
+  const d = k.diag || {};
+  const tile = (v, lab, bad) => `<div class="dg ${bad ? "bad" : ""}"><b>${esc(v)}</b>${esc(lab)}</div>`;
+  const diag = k.diag ? `<div><h4>${t("tk_diag")}</h4><div class="diag">
+      ${tile(d.diskGB ? t("free_pct", Math.round((d.diskFreeGB / d.diskGB) * 100)) : "—", t("s_disk"), d.diskGB && d.diskFreeGB / d.diskGB < 0.1)}
+      ${tile(d.ramGB ? `${d.ramUsedGB}/${d.ramGB} GB` : "—", t("ram_used"), d.ramGB && d.ramUsedGB / d.ramGB > 0.9)}
+      ${tile(d.net === false ? t("net_down") : d.dns === false ? t("dns_down") : t("net_ok"), t("net_t"), d.net === false || d.dns === false)}
+      ${tile(t("n_times", d.crashes1h || 0), t("crash_1h"), d.crashes1h > 0)}</div>
+      ${(d.errors || []).length ? `<div class="err">${d.errors.slice(0, 6).map((e) => `<div><span class="e">${fmtWhen(e.at).slice(-5)} ${esc(e.src)}</span> · ${esc(e.msg)}</div>`).join("")}</div>` : ""}
+      ${(d.printers || []).some((x) => x.jobs > 0) ? `<p class="fine">${t("pq_stuck", d.printers.filter((x) => x.jobs > 0).map((x) => `${x.name} (${x.jobs})`).join(", "))}</p>` : ""}</div>` : "";
+  const sim = similar(k);
+  box.innerHTML = `<div><div class="fine">${esc(k.id)} · ${t("src_" + k.source)} · ${fmtWhen(k.created)}</div><h2>${esc(k.title)}</h2>
+      <div class="fine">${esc([tkDev(k), g.map((x) => x.name).join(" / "), d.user || "", k.contact || [site.contact, site.phone].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></div>
+    <div class="steps">${["new", "doing", "wait", "done"].map((st) => `<button type="button" class="${k.status === st ? "on" : ""}" data-tk-st="${st}">${t("st_" + st)}</button>`).join("")}</div>
+    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button><button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span></div>
+    ${k.text ? `<div><h4>${t(k.source === "help" ? "tk_cust" : "tk_detail")}</h4><div class="note full">${esc(k.text)}</div></div>` : ""}
+    ${diag}
+    ${sim ? `<div class="hint">${t("tk_sim", fmtWhen(sim.created).slice(0, 10), tkDev(sim))} <b>${esc(sim.log[sim.log.length - 1].text)}</b></div>` : ""}
+    ${k.shot ? `<div><h4>${t("tk_shot")}</h4><img class="shotimg" id="tkShot" alt=""></div>` : ""}
+    <div><h4>${t("tk_log")}</h4>${(k.log || []).map((l) => `<div class="tl-i"><time class="mono">${fmtWhen(l.at).slice(-5)}</time><div class="log">${esc(l.text)}</div></div>`).join("")}
+      <div class="line" style="margin-top:8px"><input id="tkNote" data-tp="tk_note_ph" placeholder="${esc(t("tk_note_ph"))}"><button class="ghost" type="button" id="tkNoteSave">${t("save")}</button></div></div>`;
+  if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
+}
+async function tkPost(body) { try { const r = await api("/api/tickets", body); const i = tks.findIndex((x) => x.id === r.id); if (i >= 0) tks[i] = r; else tks.unshift(r); renderNav(); return r; } catch (e) { toast(e.message, true); } }
+$("#tkFilter").addEventListener("click", (e) => { const b = e.target.closest("[data-tkf]"); if (b) { tkF = b.dataset.tkf; tkSel = ""; renderTickets(); } });
+$("#tkList").addEventListener("click", (e) => { const b = e.target.closest("[data-tk]"); if (b) { tkSel = b.dataset.tk; renderTickets(); } });
+$("#tkDetail").addEventListener("click", async (e) => {
+  const k = tks.find((x) => x.id === tkSel); if (!k) return;
+  const st = e.target.closest("[data-tk-st]");
+  if (st) { await tkPost({ id: k.id, status: st.dataset.tkSt }); return renderTickets(); }
+  if (e.target.closest("[data-tk-go]")) {
+    const p = peerBy(k.ip); if (!p) return;
+    try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); openWorkLog(r.hid, disp(p), k.id); renderTickets(); } catch (err) { toast(err.message, true); }
+    return;
+  }
+  if (e.target.closest("#tkNoteSave")) { const v = $("#tkNote").value.trim(); if (!v) return $("#tkNote").focus(); await tkPost({ id: k.id, note: v }); renderTickets(); }
+});
+document.addEventListener("click", (e) => {
+  const o = e.target.closest("[data-tk-open]"); if (o) { tkSel = o.dataset.tkOpen; tkF = "open"; setView("tickets"); }
+  const m = e.target.closest("[data-mk-tk]"); if (m) { const p = peerBy(m.dataset.mkTk); openNewTk(p ? p.ip : "", p ? warnsOf(p).map((x) => x.k).join(" · ") : "", "alert"); }
+});
+$("#queue").addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) connect(g.dataset.go, g.dataset.name); const i = e.target.closest("[data-info]"); if (i) openInfo(i.dataset.info); });
+let newTkSrc = "phone";
+function openNewTk(ip, title, src) {
+  newTkSrc = src || "phone";
+  $("#tkDev").innerHTML = `<option value="">${esc(t("tk_nodev"))}</option>` + [...peers].sort((a, b) => disp(a).localeCompare(disp(b))).map((p) => `<option value="${esc(p.ip)}" ${p.ip === ip ? "selected" : ""}>${esc(disp(p))} · ${esc(pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"))}</option>`).join("");
+  $("#tkTitle").value = title || ""; $("#tkContact").value = ""; $("#tkText").value = "";
+  $("#tkDlg").showModal(); $("#tkTitle").focus();
+}
+$("#newTk1").addEventListener("click", () => openNewTk());
+$("#newTk2").addEventListener("click", () => openNewTk());
+$("#tkCreate").addEventListener("click", async () => {
+  const title = $("#tkTitle").value.trim(); if (!title) return $("#tkTitle").focus();
+  const r = await tkPost({ create: { ip: $("#tkDev").value, title, contact: $("#tkContact").value.trim(), text: $("#tkText").value.trim(), source: newTkSrc } });
+  if (r) { $("#tkDlg").close(); tkSel = r.id; tkF = "open"; toast(t("tk_made", r.id)); setView("tickets"); }
+});
+
 // ---------- เมนูเครื่องมือ ----------
 const menu = $("#toolMenu"), menuBtn = $("#toolBtn");
 function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); if (!open) quitArm = false, $("#mQuit span").textContent = t("quit"); }
@@ -916,15 +1115,19 @@ $("#mExport").addEventListener("click", async () => {
 });
 
 // ---------- บันทึกงานซ่อม ----------
-let wlId = 0;
-function openWorkLog(id, name) {
+let wlId = 0, wlTk = "";
+function openWorkLog(id, name, tk) {
   if (!id) return;
-  wlId = id; $("#wlTitle").textContent = t("wl_title", name); $("#wlText").value = ""; $("#workBar").hidden = false;
+  wlId = id; wlTk = tk || ""; $("#wlTitle").textContent = t("wl_title", name); $("#wlText").value = ""; $("#workBar").hidden = false;
 }
 $("#wlClose").addEventListener("click", () => { $("#workBar").hidden = true; });
 $("#wlSave").addEventListener("click", async () => {
   const note = $("#wlText").value.trim(); if (!note) return $("#wlText").focus();
-  try { await api("/api/history", { id: wlId, note }); $("#workBar").hidden = true; toast(t("wl_saved")); if ($("#infoDlg").open) openInfo(infoIp); }
+  try {
+    await api("/api/history", { id: wlId, note });
+    if (wlTk) { await api("/api/tickets", { id: wlTk, note }); loadTickets(); }
+    $("#workBar").hidden = true; toast(t("wl_saved")); if ($("#infoDlg").open) openInfo(infoIp);
+  }
   catch (e) { toast(e.message, true); }
 });
 $("#wlText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#wlSave").click(); });
@@ -960,5 +1163,6 @@ $("#shieldSw").addEventListener("change", async (e) => {
 
 setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
 api("/api/ping", {}).catch(() => {});
-applyLang(); refresh(); loadPeers(); loadInv(); checkUpdate();
+applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); setView(curView);
+setInterval(loadTickets, 30000);
 setInterval(refresh, 15000); setInterval(loadPeers, 30000);

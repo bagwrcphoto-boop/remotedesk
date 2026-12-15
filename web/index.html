@@ -45,13 +45,43 @@
     </button>
     <div class="callout" id="selfHint" hidden></div>
 
+    <nav class="mainnav" id="mainNav">
+      <button type="button" data-v="today"><i data-i="pulse"></i><span data-t="nav_today"></span><b class="nb" id="nbToday"></b></button>
+      <button type="button" data-v="tickets"><i data-i="ticket"></i><span data-t="nav_tickets"></span><b class="nb" id="nbTickets"></b></button>
+      <button type="button" data-v="fleet"><i data-i="monitor"></i><span data-t="nav_fleet"></span><b class="nb n0" id="nbFleet"></b></button>
+    </nav>
+
     <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
     <nav class="tree" id="groupTree" aria-label="groups"></nav>
     <button class="ghost add-grp" id="grpAdd2" type="button"><i data-i="plus"></i><span data-t="new_group"></span></button>
   </aside>
 
+  <!-- งานวันนี้ -->
+  <main class="fleet view" id="vToday" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1 id="todayHi"></h1><div class="count" style="display:block" id="todaySub"></div></div>
+      <div class="tools"><button class="primary" type="button" id="newTk1"><i data-i="plus"></i><span data-t="tk_new"></span></button></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tgrid">
+      <section class="pcard"><div class="pc-h"><h3 data-t="q_title"></h3><span class="fine" data-t="q_sort"></span></div><div id="queue"></div></section>
+      <div class="tcol">
+        <section class="pcard"><div class="pc-h"><h3 data-t="sites_t"></h3><span class="fine" data-t="sites_h"></span></div><div id="siteList"></div></section>
+        <section class="pcard"><div class="pc-h"><h3 data-t="recent_t"></h3><span class="fine" data-t="today_s"></span></div><div class="tl" id="recent"></div></section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ใบงาน -->
+  <main class="fleet view" id="vTickets" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_tickets"></h1><div class="count" style="display:block" data-t="tk_sub"></div></div>
+      <div class="tools"><button class="primary" type="button" id="newTk2"><i data-i="plus"></i><span data-t="tk_new"></span></button></div></div>
+    <div class="tkwrap">
+      <section class="pcard"><div class="tkf" id="tkFilter"></div><div id="tkList"></div></section>
+      <section class="pcard tkd" id="tkDetail"></section>
+    </div>
+  </main>
+
   <!-- เครื่องอื่น -->
-  <main class="fleet">
+  <main class="fleet view" id="vFleet">
     <div class="fleet-head">
       <div class="fh-main">
         <div class="crumbs" id="crumbs"></div>
@@ -179,6 +209,18 @@
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
       <div class="result warn" id="bkConfirm" hidden></div>
     </section>
+  </form>
+</dialog>
+
+<!-- เปิดใบงานใหม่ -->
+<dialog id="tkDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="tk_new"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <label class="fld"><span data-t="tk_f_dev"></span><select id="tkDev"></select></label>
+    <label class="fld"><span data-t="tk_f_title"></span><input id="tkTitle" data-tp="tk_f_title_ph"></label>
+    <label class="fld"><span data-t="tk_f_contact"></span><input id="tkContact" data-tp="tk_f_contact_ph"></label>
+    <label class="fld"><span data-t="tk_f_text"></span><textarea id="tkText" rows="3"></textarea></label>
+    <div class="line end"><button class="primary" type="button" id="tkCreate" data-t="tk_create"></button></div>
   </form>
 </dialog>
 

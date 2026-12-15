@@ -39,6 +39,18 @@ $nics = Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "IPEnabled=Tru
 $cv   = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $ts   = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
 $tsip = (& $ts ip -4 | Select-Object -First 1)
+$apps = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | ForEach-Object { "$($_.DisplayName)".Trim() } | Sort-Object -Unique | Select-Object -First 400)
+$mp = Get-MpComputerStatus
+$avs = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object { $_.displayName } | Sort-Object -Unique)
+$hf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
+$pd = @(Get-PhysicalDisk | ForEach-Object { [ordered]@{ name = $_.FriendlyName; media = "$($_.MediaType)"; health = "$($_.HealthStatus)" } })
+$crack = @()
+foreach ($p in @("$env:ProgramFiles\Microsoft Office\root\vfs\System\sppc.dll", "${env:ProgramFiles(x86)}\Microsoft Office\root\vfs\System\sppc.dll", "$env:ProgramFiles\Microsoft Office\root\vfs\SystemX86\sppc.dll")) { if (Test-Path $p) { $crack += 'ohook (Office)' } }
+if (Test-Path "$env:SystemRoot\SECOH-QAD.exe") { $crack += 'KMS activator' }
+if (Get-ScheduledTask | Where-Object { $_.TaskName -match 'KMS|AutoPico|KMSAuto' }) { $crack += 'KMS activator' }
+if (Get-Service | Where-Object { $_.Name -match 'KMSpico|KMSELDI|Service_KMS' }) { $crack += 'KMS activator' }
+$crack = @($crack | Sort-Object -Unique)
+$err24 = @(Get-WinEvent -FilterHashtable @{ LogName = 'System','Application'; Level = 1,2; StartTime = (Get-Date).AddHours(-24) } -MaxEvents 500).Count
 $o = [ordered]@{
   v = 1; host = $env:COMPUTERNAME; tsip = "$tsip"
   manufacturer = $cs.Manufacturer; model = $cs.Model; serial = $bios.SerialNumber
@@ -50,11 +62,14 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
+  apps = $apps; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
+  defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
+  lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
 }
 $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null
 $f = Join-Path $d ('rdinfo-' + $env:COMPUTERNAME + '.json')
-[IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Depth 4 -Compress), (New-Object Text.UTF8Encoding $false))
 & $ts file cp $f 'ADMIN_IP:'
 exit $LASTEXITCODE
 `
@@ -138,7 +153,7 @@ func invPull() (moved []string, err error) {
 		for _, d := range []string{filepath.Join(home, "Downloads"), filepath.Join(home, "Desktop")} {
 			ds, _ := os.ReadDir(d)
 			for _, f := range ds {
-				if !f.IsDir() && invNameRe.MatchString(f.Name()) {
+				if !f.IsDir() && (invNameRe.MatchString(f.Name()) || tkNameRe.MatchString(f.Name())) {
 					os.Rename(filepath.Join(d, f.Name()), filepath.Join(stage, f.Name()))
 				}
 			}
@@ -150,12 +165,20 @@ func invPull() (moved []string, err error) {
 		if f.IsDir() {
 			continue
 		}
+		if tkNameRe.MatchString(f.Name()) {
+			if b, e := os.ReadFile(p); e == nil && len(b) < 6<<20 {
+				ingestTicket(b)
+			}
+			os.Remove(p)
+			continue
+		}
 		if invNameRe.MatchString(f.Name()) {
-			if b, e := os.ReadFile(p); e == nil && len(b) < 64<<10 {
+			if b, e := os.ReadFile(p); e == nil && len(b) < 512<<10 {
 				var r invRecord
 				if json.Unmarshal(b, &r) == nil {
 					if ip, _ := r["tsip"].(string); adminIPRe.MatchString(ip) {
 						r["received"] = time.Now().Format(time.RFC3339)
+						invDiff(inv[ip], r)
 						inv[ip], changed = r, true
 					}
 				}

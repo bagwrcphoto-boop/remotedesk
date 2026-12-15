@@ -1,0 +1,380 @@
+package main
+
+// ฝั่งเครื่องลูกค้า (Windows)
+//   --help   หน้าต่าง "แจ้งปัญหาคอม" ในเซสชันผู้ใช้: ปุ่มแก้เอง + ส่งเรื่องถึงช่าง (ภาพหน้าจอแนบเมื่อผู้ใช้เลือกเอง)
+//   --outbox งานเบื้องหลัง (SYSTEM ทุก 1 นาที): อ่านคำขอจากโฟลเดอร์ outbox แล้ว
+//            - ปุ่มแก้เอง: ทำเฉพาะชุดคำสั่งที่กำหนดไว้ในโปรแกรม (ไม่รันอะไรที่ส่งมาจากภายนอก)
+//            - แจ้งปัญหา: เก็บข้อมูลวินิจฉัย แล้วส่งให้เครื่องผู้ดูแลผ่าน Taildrop
+// ช่องทางเป็นขาออกอย่างเดียว เครื่องผู้ดูแลสั่งอะไรเครื่องนี้ไม่ได้
+
+import (
+	"bytes"
+	"crypto/rand"
+	"embed"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"time"
+	"unicode/utf16"
+)
+
+const (
+	progDir   = `C:\Program Files\RemoteDesk`
+	agentExe  = progDir + `\RemoteDesk.exe`
+	outboxDir = invDir + `\outbox`
+	queueDir  = invDir + `\queue`
+	helpName  = "แจ้งปัญหาคอม"
+)
+
+var reqIDRe = regexp.MustCompile(`^[a-z0-9]{8,32}$`)
+
+// ชุดปุ่มแก้เอง: ชื่อ → คำสั่ง PowerShell ที่เขียนไว้ตายตัวในโปรแกรม
+var fixActions = map[string]struct{ Title, Script string }{
+	"printer": {"ปริ้นเตอร์ค้าง", `Stop-Service Spooler -Force; Start-Sleep 2; Get-ChildItem "$env:SystemRoot\System32\spool\PRINTERS" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Start-Service Spooler; 'ล้างคิวปริ้นและเริ่มบริการปริ้นใหม่แล้ว'`},
+	"network": {"เน็ตไม่ได้", `ipconfig /flushdns | Out-Null; ipconfig /release | Out-Null; ipconfig /renew | Out-Null; if (Test-Connection 1.1.1.1 -Count 1 -Quiet) { 'รีเซ็ตแล้ว ออกเน็ตได้' } else { 'รีเซ็ตแล้ว แต่ยังออกเน็ตไม่ได้ (ลองเช็กสาย/Wi-Fi/เราเตอร์)' }`},
+	"cleanup": {"เครื่องช้า / ดิสก์เต็ม", `$b=(Get-PSDrive C).Free; $old=(Get-Date).AddDays(-2); $p=@("$env:SystemRoot\Temp") + (Get-ChildItem C:\Users -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'AppData\Local\Temp' }); foreach($d in $p){ Get-ChildItem $d -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $old } | Remove-Item -Force -ErrorAction SilentlyContinue }; $f=[math]::Round(((Get-PSDrive C).Free-$b)/1MB); "ล้างไฟล์ชั่วคราวแล้ว ได้พื้นที่คืน $f MB"`},
+	"audio":   {"เสียงไม่ออก", `Restart-Service AudioEndpointBuilder -Force; Restart-Service Audiosrv -Force; 'เริ่มบริการเสียงใหม่แล้ว'`},
+}
+
+// ---------- ตัวช่วย PowerShell ----------
+
+func psEncode(script string) string {
+	u := utf16.Encode([]rune(script))
+	b := make([]byte, len(u)*2)
+	for i, v := range u {
+		binary.LittleEndian.PutUint16(b[i*2:], v)
+	}
+	return base64.StdEncoding.EncodeToString(b)
+}
+
+func ps(timeout time.Duration, script string) (string, error) {
+	return run(timeout, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
+		psEncode("[Console]::OutputEncoding=[Text.Encoding]::UTF8\n"+script))
+}
+
+func newReqID() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+// ---------- ติดตั้ง (ตัวติดตั้งเรียก ด้วยสิทธิ์ผู้ดูแล) ----------
+
+func stepHelpAgent(admin string) {
+	if runtime.GOOS != "windows" {
+		ss.set("help", "skip", "ใช้ได้เฉพาะ Windows")
+		return
+	}
+	if !adminIPRe.MatchString(admin) {
+		ss.set("help", "warn", "ไฟล์ติดตั้งรุ่นเก่า — สร้างไฟล์ติดตั้งใหม่")
+		return
+	}
+	ss.progress(-1, "กำลังติดตั้ง…", "help")
+	// 1) วางตัวโปรแกรม (ตัด key/รหัสที่ต่อท้ายไฟล์ติดตั้งออก) ไว้ใน Program Files
+	self, err := os.Executable()
+	if err != nil {
+		ss.set("help", "warn", err.Error())
+		return
+	}
+	b, err := os.ReadFile(self)
+	if err != nil {
+		ss.set("help", "warn", err.Error())
+		return
+	}
+	if i := bytes.LastIndex(b, []byte(ovStart)); i >= 0 {
+		b = b[:i]
+	}
+	os.MkdirAll(progDir, 0o755)
+	tmp := agentExe + ".new"
+	if err := os.WriteFile(tmp, b, 0o755); err != nil {
+		ss.set("help", "warn", "วางโปรแกรมไม่ได้: "+err.Error())
+		return
+	}
+	os.Remove(agentExe + ".old")
+	os.Rename(agentExe, agentExe+".old")
+	if err := os.Rename(tmp, agentExe); err != nil {
+		ss.set("help", "warn", "วางโปรแกรมไม่ได้: "+err.Error())
+		return
+	}
+	os.Remove(agentExe + ".old")
+	// 2) ค่าตั้ง + โฟลเดอร์: outbox ผู้ใช้เขียนได้ (ส่งคำขอ) · queue เฉพาะ SYSTEM
+	cfgB, _ := json.Marshal(map[string]string{"admin": admin})
+	os.WriteFile(filepath.Join(invDir, "agent.json"), cfgB, 0o644)
+	os.MkdirAll(outboxDir, 0o755)
+	os.MkdirAll(queueDir, 0o755)
+	run(20*time.Second, "icacls", outboxDir, "/grant", "*S-1-5-32-545:(OI)(CI)M")
+	// 3) ไอคอน "แจ้งปัญหาคอม" บนหน้าจอและเมนู Start ของทุกผู้ใช้ + งานเบื้องหลังทุก 1 นาที
+	script := fmt.Sprintf(`$ErrorActionPreference='Stop'
+$sh = New-Object -ComObject WScript.Shell
+foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs")) {
+  $l = $sh.CreateShortcut((Join-Path $d '%s.lnk'))
+  $l.TargetPath = '%s'; $l.Arguments = '--help'; $l.IconLocation = "$env:SystemRoot\System32\imageres.dll,94"; $l.Description = 'แจ้งปัญหาคอมพิวเตอร์ถึงช่าง'
+  $l.Save()
+}
+$a = New-ScheduledTaskAction -Execute '%s' -Argument '--outbox'
+$t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName 'RemoteDesk Agent' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null
+'ok'`, helpName, agentExe, agentExe)
+	if out, err := ps(90*time.Second, script); err != nil {
+		ss.set("help", "warn", "ตั้งไอคอน/งานเบื้องหลังไม่ได้: "+strings.TrimSpace(out))
+		return
+	}
+	ss.set("help", "ok", "มีไอคอน “"+helpName+"” บนหน้าจอแล้ว")
+}
+
+// ---------- งานเบื้องหลัง (SYSTEM) ----------
+
+func agentAdmin() string {
+	var c struct{ Admin string }
+	b, _ := os.ReadFile(filepath.Join(invDir, "agent.json"))
+	json.Unmarshal(b, &c)
+	if adminIPRe.MatchString(c.Admin) {
+		return c.Admin
+	}
+	return ""
+}
+
+func writeRes(id string, v map[string]any) {
+	b, _ := json.Marshal(v)
+	os.WriteFile(filepath.Join(outboxDir, "res-"+id+".json"), b, 0o644)
+}
+
+func queueTicket(id string, t map[string]any) {
+	host, _ := os.Hostname()
+	t["v"], t["id"], t["host"], t["at"] = 1, id, host, time.Now().Format(time.RFC3339)
+	if out, err := ts(10*time.Second, "ip", "-4"); err == nil {
+		t["tsip"] = strings.TrimSpace(strings.SplitN(out, "\n", 2)[0])
+	}
+	b, _ := json.Marshal(t)
+	os.WriteFile(filepath.Join(queueDir, "rdticket-"+host+"-"+id+".json"), b, 0o600)
+}
+
+const diagScript = `$ErrorActionPreference='SilentlyContinue'
+$os=Get-CimInstance Win32_OperatingSystem; $cs=Get-CimInstance Win32_ComputerSystem
+$d=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+$ev=@(Get-WinEvent -FilterHashtable @{LogName='Application','System';Level=1,2;StartTime=(Get-Date).AddHours(-24)} -MaxEvents 12 | ForEach-Object { [ordered]@{at=$_.TimeCreated.ToString('o');src=$_.ProviderName;id=$_.Id;msg=(($_.Message -replace '\s+',' ').Substring(0,[math]::Min(220,($_.Message -replace '\s+',' ').Length)))} })
+$crash=@(Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=(Get-Date).AddHours(-1)}).Count
+$pr=@(Get-Printer | ForEach-Object { [ordered]@{name=$_.Name;status="$($_.PrinterStatus)";jobs=@(Get-PrintJob -PrinterName $_.Name).Count} })
+[ordered]@{
+ user=$cs.UserName; ramUsedGB=[math]::Round(($os.TotalVisibleMemorySize-$os.FreePhysicalMemory)/1MB,1); ramGB=[math]::Round($os.TotalVisibleMemorySize/1MB,1)
+ diskFreeGB=[math]::Round($d.FreeSpace/1GB); diskGB=[math]::Round($d.Size/1GB); uptimeH=[math]::Round(((Get-Date)-$os.LastBootUpTime).TotalHours)
+ net=[bool](Test-Connection 1.1.1.1 -Count 1 -Quiet); dns=[bool](Resolve-DnsName www.google.com -QuickTimeout -ErrorAction SilentlyContinue)
+ crashes1h=$crash; errors=$ev; printers=$pr
+} | ConvertTo-Json -Depth 4 -Compress`
+
+func agentMain() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	admin := agentAdmin()
+	es, _ := os.ReadDir(outboxDir)
+	for _, e := range es {
+		n := e.Name()
+		if e.IsDir() || !strings.HasPrefix(n, "req-") || !strings.HasSuffix(n, ".json") {
+			continue
+		}
+		id := strings.TrimSuffix(strings.TrimPrefix(n, "req-"), ".json")
+		p := filepath.Join(outboxDir, n)
+		if !reqIDRe.MatchString(id) {
+			os.Remove(p)
+			continue
+		}
+		st, err := os.Stat(p)
+		if err != nil || st.Size() > 64<<10 {
+			os.Remove(p)
+			continue
+		}
+		var req struct {
+			Type, Action, Text string
+			Shot               bool
+		}
+		b, _ := os.ReadFile(p)
+		os.Remove(p)
+		if json.Unmarshal(b, &req) != nil {
+			continue
+		}
+		switch req.Type {
+		case "fix":
+			a, ok := fixActions[req.Action]
+			if !ok {
+				continue
+			}
+			out, err := ps(3*time.Minute, a.Script)
+			msg := strings.TrimSpace(out)
+			if i := strings.LastIndex(msg, "\n"); i >= 0 {
+				msg = strings.TrimSpace(msg[i+1:])
+			}
+			writeRes(id, map[string]any{"done": true, "ok": err == nil, "msg": msg})
+			queueTicket(id, map[string]any{"kind": "fix", "action": req.Action, "title": a.Title, "ok": err == nil, "msg": msg})
+		case "help":
+			text := []rune(strings.TrimSpace(req.Text))
+			if len(text) > 2000 {
+				text = text[:2000]
+			}
+			t := map[string]any{"kind": "help", "text": string(text)}
+			if out, err := ps(2*time.Minute, diagScript); err == nil {
+				var d map[string]any
+				if i := strings.Index(out, "{"); i >= 0 && json.Unmarshal([]byte(out[i:]), &d) == nil {
+					t["diag"] = d
+				}
+			}
+			sp := filepath.Join(outboxDir, "shot-"+id+".png")
+			if req.Shot {
+				if sb, err := os.ReadFile(sp); err == nil && len(sb) < 3<<20 && bytes.HasPrefix(sb, []byte("\x89PNG")) {
+					t["shot"] = base64.StdEncoding.EncodeToString(sb)
+				}
+			}
+			os.Remove(sp)
+			queueTicket(id, t)
+			writeRes(id, map[string]any{"queued": true})
+		}
+	}
+	// ส่งทุกอย่างที่ค้างในคิว (เครื่องผู้ดูแลปิดอยู่ก็รอส่งรอบหน้า)
+	if admin == "" {
+		return
+	}
+	qs, _ := os.ReadDir(queueDir)
+	for _, q := range qs {
+		if q.IsDir() || !strings.HasPrefix(q.Name(), "rdticket-") {
+			continue
+		}
+		p := filepath.Join(queueDir, q.Name())
+		if _, err := ts(2*time.Minute, "file", "cp", p, admin+":"); err == nil {
+			os.Remove(p)
+			id := q.Name()[strings.LastIndex(q.Name(), "-")+1:]
+			id = strings.TrimSuffix(id, ".json")
+			if reqIDRe.MatchString(id) {
+				writeRes(id, map[string]any{"queued": true, "sent": true})
+			}
+		}
+	}
+	// ล้างผลลัพธ์เก่าเกิน 1 วัน
+	rs, _ := os.ReadDir(outboxDir)
+	for _, r := range rs {
+		if info, err := r.Info(); err == nil && time.Since(info.ModTime()) > 24*time.Hour {
+			os.Remove(filepath.Join(outboxDir, r.Name()))
+		}
+	}
+}
+
+// ---------- หน้าต่าง "แจ้งปัญหาคอม" (เซสชันผู้ใช้) ----------
+
+//go:embed web/help.html
+var helpFS embed.FS
+
+const shotScript = `Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$r=[System.Windows.Forms.SystemInformation]::VirtualScreen
+$bm=New-Object System.Drawing.Bitmap $r.Width,$r.Height
+$g=[System.Drawing.Graphics]::FromImage($bm); $g.CopyFromScreen($r.Left,$r.Top,0,0,$bm.Size)
+$w=[math]::Min(1600,$r.Width); $h=[int]($r.Height*$w/$r.Width)
+$sm=New-Object System.Drawing.Bitmap $bm,$w,$h
+$sm.Save($env:RD_SHOT,[System.Drawing.Imaging.ImageFormat]::Png)`
+
+func helperMain() {
+	id := newReqID()
+	// ถ่ายภาพหน้าจอตอนผู้ใช้กดไอคอน (ก่อนหน้าต่างนี้ขึ้นมาบัง) — จะส่งก็ต่อเมื่อผู้ใช้เลือกแนบเอง
+	shot := filepath.Join(os.TempDir(), "rd-shot-"+id+".png")
+	if runtime.GOOS == "windows" {
+		os.Setenv("RD_SHOT", shot)
+		ps(20*time.Second, shotScript)
+	}
+	defer os.Remove(shot)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return
+	}
+	tok := randHex(16)
+	host, _ := os.Hostname()
+	ok := func(r *http.Request) bool { return r.Header.Get("X-Token") == tok }
+	last := time.Now()
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		b, _ := fs.ReadFile(helpFS, "web/help.html")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(b)
+	})
+	mux.HandleFunc("/h/info", func(w http.ResponseWriter, r *http.Request) {
+		if !ok(r) {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		last = time.Now()
+		_, e := os.Stat(shot)
+		writeJSON(w, map[string]any{"host": host, "shot": e == nil, "agent": agentAdmin() != ""})
+	})
+	mux.HandleFunc("/h/shot", func(w http.ResponseWriter, r *http.Request) {
+		if !ok(r) {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		b, _ := os.ReadFile(shot)
+		w.Write(b)
+	})
+	mux.HandleFunc("/h/send", func(w http.ResponseWriter, r *http.Request) {
+		if !ok(r) || r.Method != http.MethodPost {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		var b struct {
+			Type, Action, Text string
+			Shot               bool
+		}
+		if readBody(r, &b) != nil || (b.Type != "help" && b.Type != "fix") || (b.Type == "fix" && fixActions[b.Action].Script == "") {
+			fail(w, "bad request")
+			return
+		}
+		rid := newReqID()
+		if b.Type == "help" && b.Shot {
+			if sb, err := os.ReadFile(shot); err == nil {
+				os.WriteFile(filepath.Join(outboxDir, "shot-"+rid+".png"), sb, 0o644)
+			}
+		}
+		rb, _ := json.Marshal(map[string]any{"type": b.Type, "action": b.Action, "text": b.Text, "shot": b.Shot})
+		if err := os.WriteFile(filepath.Join(outboxDir, "req-"+rid+".json"), rb, 0o644); err != nil {
+			fail(w, "ส่งไม่ได้: ยังไม่ได้ติดตั้งส่วนช่วยเหลือในเครื่องนี้")
+			return
+		}
+		writeJSON(w, map[string]any{"id": rid})
+	})
+	mux.HandleFunc("/h/res", func(w http.ResponseWriter, r *http.Request) {
+		id := r.URL.Query().Get("id")
+		if !ok(r) || !reqIDRe.MatchString(id) {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		last = time.Now()
+		b, err := os.ReadFile(filepath.Join(outboxDir, "res-"+id+".json"))
+		if err != nil {
+			writeJSON(w, map[string]any{"pending": true})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(b)
+	})
+	go func() {
+		for range time.Tick(15 * time.Second) {
+			if time.Since(last) > 2*time.Minute {
+				os.Remove(shot)
+				os.Exit(0)
+			}
+		}
+	}()
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		openAppSize(fmt.Sprintf("http://%s/#t=%s", ln.Addr(), tok), "480,760")
+	}()
+	http.Serve(ln, mux)
+}

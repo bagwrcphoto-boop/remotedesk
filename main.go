@@ -41,7 +41,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.3.1"
+const appVersion = "1.4.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -681,7 +681,9 @@ func openURL(u string) {
 }
 
 // openApp เปิดแบบหน้าต่างแอป (ไม่มีแถบที่อยู่) ถ้ามี Edge/Chrome ไม่มีก็เปิดเบราว์เซอร์ปกติ
-func openApp(u string) {
+func openApp(u string) { openAppSize(u, "1180,780") }
+
+func openAppSize(u, size string) {
 	arg := "--app=" + u
 	switch runtime.GOOS {
 	case "windows":
@@ -691,7 +693,7 @@ func openApp(u string) {
 			os.Getenv("ProgramFiles") + `\Google\Chrome\Application\chrome.exe`,
 			os.Getenv("ProgramFiles(x86)") + `\Google\Chrome\Application\chrome.exe`,
 		} {
-			if _, err := os.Stat(p); err == nil && startDetached(p, arg, "--window-size=1180,780") == nil {
+			if _, err := os.Stat(p); err == nil && startDetached(p, arg, "--window-size="+size) == nil {
 				return
 			}
 		}
@@ -705,7 +707,7 @@ func openApp(u string) {
 		}
 	default:
 		for _, b := range []string{"google-chrome", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"} {
-			if p, err := exec.LookPath(b); err == nil && startDetached(p, arg, "--window-size=1180,780") == nil {
+			if p, err := exec.LookPath(b); err == nil && startDetached(p, arg, "--window-size="+size) == nil {
 				return
 			}
 		}
@@ -714,6 +716,16 @@ func openApp(u string) {
 }
 
 func main() {
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "--outbox": // งานเบื้องหลังบนเครื่องลูกค้า (SYSTEM)
+			agentMain()
+			return
+		case "--help": // หน้าต่างแจ้งปัญหาคอม (ผู้ใช้)
+			helperMain()
+			return
+		}
+	}
 	if sc := readOverlay(); sc != nil {
 		setupMain(sc)
 		return
@@ -745,32 +757,34 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("/", http.FileServer(http.FS(sub)))
 	api := map[string]http.HandlerFunc{
-		"/api/status":    apiStatus,
-		"/api/peers":     apiPeers,
-		"/api/vpn":       apiVPN,
-		"/api/connect":   apiConnect,
-		"/api/password":  apiPassword,
-		"/api/shields":   apiShields,
-		"/api/sendfile":  apiSendFile,
-		"/api/receive":   apiReceive,
-		"/api/open":      apiOpen,
-		"/api/lang":      apiLang,
-		"/api/ping":      apiPing,
-		"/api/labels":    apiLabels,
-		"/api/groups":    apiGroups,
-		"/api/assign":    apiAssign,
-		"/api/pingpeer":  apiPingPeer,
-		"/api/settings":  apiSettings,
-		"/api/watch":     apiWatch,
-		"/api/linetest":  apiLineTest,
-		"/api/installer": apiInstaller,
-		"/api/quit":      apiQuit,
-		"/api/history":   apiHistory,
-		"/api/backup":    apiBackup,
-		"/api/inventory": apiInventory,
-		"/api/pushsetup": apiPushSetup,
-		"/api/mobile":    apiMobile,
-		"/api/update":    apiUpdate,
+		"/api/status":     apiStatus,
+		"/api/peers":      apiPeers,
+		"/api/vpn":        apiVPN,
+		"/api/connect":    apiConnect,
+		"/api/password":   apiPassword,
+		"/api/shields":    apiShields,
+		"/api/sendfile":   apiSendFile,
+		"/api/receive":    apiReceive,
+		"/api/open":       apiOpen,
+		"/api/lang":       apiLang,
+		"/api/ping":       apiPing,
+		"/api/labels":     apiLabels,
+		"/api/groups":     apiGroups,
+		"/api/assign":     apiAssign,
+		"/api/pingpeer":   apiPingPeer,
+		"/api/settings":   apiSettings,
+		"/api/watch":      apiWatch,
+		"/api/linetest":   apiLineTest,
+		"/api/installer":  apiInstaller,
+		"/api/quit":       apiQuit,
+		"/api/history":    apiHistory,
+		"/api/backup":     apiBackup,
+		"/api/inventory":  apiInventory,
+		"/api/pushsetup":  apiPushSetup,
+		"/api/mobile":     apiMobile,
+		"/api/update":     apiUpdate,
+		"/api/tickets":    apiTickets,
+		"/api/ticketshot": apiTicketShot,
 	}
 	for p, h := range api {
 		mux.HandleFunc(p, guard(h))
