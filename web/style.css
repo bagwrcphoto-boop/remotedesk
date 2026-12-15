@@ -739,3 +739,11 @@ dialog#addDlg{width:min(560px,96vw)}#addQ{width:100%;height:36px}
 .addrow:first-child{border-top:0}.addrow:hover{background:var(--s2)}.addrow input{width:16px;height:16px;accent-color:var(--acc)}
 .addrow small{color:var(--t3);font-size:12px}.addrow small:last-child{grid-column:3/-1}
 .warn-t{color:var(--warn)!important}
+.aprobs{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--line);padding-top:6px}.aprobs .mrow.two{grid-template-columns:minmax(0,1fr) auto}.aprobs .mv{white-space:normal;text-align:right}
+.aprobs .mrow.two{grid-template-columns:1fr;gap:0;padding:5px 6px}.aprobs .mv{text-align:left;font-size:12px}
+
+button.hb{border:0;background:none;font:inherit;text-align:left;padding:3px 6px;margin:-3px -6px;border-radius:6px;cursor:pointer;width:calc(100% + 12px)}button.hb:hover{background:var(--s2)}
+.linkrow{display:block;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;color:var(--acc);cursor:pointer;text-align:left}.linkrow:hover{text-decoration:underline}
+dialog#drillDlg{width:min(640px,96vw)}.drilllist{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.drow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.drow:first-child{border-top:0}.drow:hover{background:var(--s2)}
+.drow .dmain b{display:block;font-weight:600}.drow .dmain small{display:block;font-size:12px;color:var(--t3)}.drow .dd{display:block;font-size:12.5px;color:var(--t2);margin-top:2px}

@@ -116,6 +116,7 @@ const T = {
     ds_act: "การ Activate", ds_act_h: "แถบแดง = ยังไม่ Activate", ds_act_win: (a, n) => `Windows ${a}/${n} เครื่อง`, ds_act_off: (a, n) => `Office ${a}/${n} เครื่อง`, ds_act_bad: (w, o) => `ยังไม่ Activate: Windows ${w} · Office ${o}`, ds_act_ok: "ทุกเครื่อง Activate แล้ว",
     g_addpc: "เพิ่มเครื่องเข้ากลุ่ม", g_addpc_t: (g) => `เพิ่มเครื่องเข้า “${g}”`, g_addpc_none: "ทุกเครื่องอยู่ในกลุ่มนี้แล้ว", g_addpc_go: (n) => `เพิ่ม ${n} เครื่อง`, g_addpc_pick: "เลือกเครื่องที่จะเพิ่ม", g_addpc_q: "ค้นหาเครื่อง",
     w_actexp: (a, n) => n > 0 ? `${a} Activate จะหมดใน ${n} วัน` : `${a} Activate หมดอายุแล้ว`, is_actexp: "Activate ใกล้หมดอายุ (≤30 วัน)", act_left: (n) => `เหลือ ${n} วัน`, act_perm: "ถาวร", act_grace: (n) => `ช่วงทดลองเหลือ ${n} วัน`, ds_act_exp: (n) => `ใกล้หมดอายุ ${n} เครื่อง (30 วันหรือน้อยกว่า)`,
+    n_pc: (n) => `${n} เครื่อง`, ds_pr_bad2: (n) => `ไม่พร้อม ${n} ตัว — ดูว่าเครื่องไหน`, ds_pr_all: "ดูปริ้นเตอร์ทุกเครื่อง",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -263,6 +264,7 @@ const T = {
     ds_act: "Activation", ds_act_h: "Red = not activated", ds_act_win: (a, n) => `Windows ${a}/${n} PCs`, ds_act_off: (a, n) => `Office ${a}/${n} PCs`, ds_act_bad: (w, o) => `Not activated: Windows ${w} · Office ${o}`, ds_act_ok: "All PCs activated",
     g_addpc: "Add PCs", g_addpc_t: (g) => `Add PCs to “${g}”`, g_addpc_none: "Every PC is already in this group", g_addpc_go: (n) => `Add ${n} PC(s)`, g_addpc_pick: "Pick PCs to add", g_addpc_q: "Search PCs",
     w_actexp: (a, n) => n > 0 ? `${a} activation expires in ${n} days` : `${a} activation expired`, is_actexp: "Activation expiring (≤30 days)", act_left: (n) => `${n} days left`, act_perm: "permanent", act_grace: (n) => `grace period ${n} days left`, ds_act_exp: (n) => `${n} PC(s) expiring within 30 days`,
+    n_pc: (n) => `${n} PC(s)`, ds_pr_bad2: (n) => `${n} not ready — see which PC`, ds_pr_all: "See printers on every PC",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -1402,7 +1404,7 @@ function issuesOf(p) {
   return c;
 }
 const stateOf = (p) => (!p.online ? "off" : warnsOf(p).length ? "warn" : "ok");
-const hbar = (lab, n, max, cls) => `<div class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></div>`;
+const hbar = (lab, n, max, cls, drill) => `<${drill && n ? `button type="button" data-drill="${esc(drill)}"` : "div"} class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></${drill && n ? "button" : "div"}>`;
 function renderDash() {
   const n = peers.length, st = { ok: 0, warn: 0, off: 0 };
   peers.forEach((p) => st[stateOf(p)]++);
@@ -1414,7 +1416,7 @@ function renderDash() {
   const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
   peers.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
   const imax = Math.max(1, ...Object.values(cnt));
-  const issues = ISSUES.map(([k, l]) => ({ k, l, n: cnt[k] })).sort((a, b) => b.n - a.n).map((x) => hbar(t(x.l), x.n, imax)).join("");
+  const issues = ISSUES.map(([k, l]) => ({ k, l, n: cnt[k] })).sort((a, b) => b.n - a.n).map((x) => hbar(t(x.l), x.n, imax, "", "issue:" + x.k)).join("");
   // รีโมท 14 วัน
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
   const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
@@ -1428,11 +1430,11 @@ function renderDash() {
   peers.forEach((p) => { const d = inv[p.ip]; const k = d ? winShort(d) || "—" : p.os === "windows" ? "" : null; if (k === null) return; wv[k] = (wv[k] || 0) + 1; });
   const wmax = Math.max(1, ...Object.values(wv));
   const eosK = new Set(peers.filter((p) => issuesOf(p).has("eos")).map((p) => winShort(inv[p.ip])));
-  const win = Object.entries(wv).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]).map(([k, v]) => hbar(k || t("ds_nodata"), v, wmax, k === "" ? "nodata" : eosK.has(k) ? "bad" : "")).join("") || `<p class="fine">${t("ds_nodata")}</p>`;
+  const win = Object.entries(wv).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]).map(([k, v]) => hbar(k || t("ds_nodata"), v, wmax, k === "" ? "nodata" : eosK.has(k) ? "bad" : "", "win:" + k)).join("") || `<p class="fine">${t("ds_nodata")}</p>`;
   // ปริ้นเตอร์
   let pr = 0, prOk = 0;
   Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); });
-  const prB = pr ? `<div class="dhero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<p class="fine bad-t">${t("ds_pr_bad", pr - prOk)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const prB = pr ? `<div class="dhero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<button type="button" class="linkrow bad-t" data-drill="issue:printer">${t("ds_pr_bad2", pr - prOk)} ›</button>` : ""}<button type="button" class="linkrow" data-drill="printers">${t("ds_pr_all")} ›</button>` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   // ดิสก์ใกล้เต็ม: เรียงจากเหลือน้อยสุด
   const disks = peers.map((p) => ({ p, d: inv[p.ip] })).filter((x) => x.d && x.d.diskGB > 0).map((x) => ({ ...x, pct: Math.round((x.d.diskFreeGB / x.d.diskGB) * 100) })).sort((a, b) => a.pct - b.pct).slice(0, 5);
   const diskB = disks.length ? disks.map((x) => { const cls = x.pct < 10 ? "bad" : x.pct < 20 ? "warn" : ""; return `<button type="button" class="mrow" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="tr"><i class="${cls}" style="width:${100 - x.pct}%"></i></span><span class="mv ${cls}">${t("ds_free", x.d.diskFreeGB, x.pct)}</span></button>`; }).join("") : `<p class="fine">${t("ds_nodata")}</p>`;
@@ -1441,11 +1443,21 @@ function renderDash() {
   const ups = peers.map((p) => ({ p, d: inv[p.ip] })).filter((x) => x.d).map((x) => ({ ...x, boot: age(x.d.lastBoot), patch: age(x.d.lastPatch) })).sort((a, b) => Math.max(b.boot, b.patch / 1.5) - Math.max(a.boot, a.patch / 1.5)).slice(0, 5);
   const upB = ups.length ? ups.map((x) => { const bc = x.boot >= 30 ? "warn" : "", pc = x.patch >= 90 ? "bad" : x.patch >= 45 ? "warn" : "";
     return `<button type="button" class="mrow two" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="mv ${bc}">${x.boot >= 0 ? t("ds_boot", x.boot) : "—"}</span><span class="mv ${pc}">${x.patch >= 0 ? t("ds_patch", x.patch) : t("ds_patch_na")}</span></button>`; }).join("") : `<p class="fine">${t("ds_nodata")}</p>`;
-  // การ Activate
-  const acts = peers.map((p) => actOf(inv[p.ip])).filter(Boolean);
+  // การ Activate + รายชื่อเครื่องที่มีปัญหา
+  const actP = peers.map((p) => ({ p, a: actOf(inv[p.ip]) })).filter((x) => x.a), acts = actP.map((x) => x.a);
   const wOk = acts.filter((a) => a.win === "ok").length, wNo = acts.filter((a) => a.win === "no").length;
   const oHas = acts.filter((a) => a.office !== "none"), oOk = oHas.filter((a) => a.office === "ok" || a.office === "m365").length, oNo = oHas.filter((a) => a.office === "no").length;
-  const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad").replace('class="hb z"', 'class="hb"')}<p class="fine">${wNo + oNo ? t("ds_act_bad", wNo, oNo) : t("ds_act_ok")}</p>${acts.filter((a) => actLv(a.win, a.wDays) || actLv(a.office, a.oDays)).length ? `<p class="fine warn-t">${t("ds_act_exp", acts.filter((a) => actLv(a.win, a.wDays) || actLv(a.office, a.oDays)).length)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const probs = [];
+  actP.forEach(({ p, a }) => {
+    if (a.win === "no") probs.push({ p, lv: "bad", k: t("w_actwin") + (a.wDays > 0 ? ` · ${t("act_grace", a.wDays)}` : "") });
+    else if (actLv(a.win, a.wDays)) probs.push({ p, lv: actLv(a.win, a.wDays), k: t("w_actexp", "Windows", a.wDays) });
+    if (a.office === "no") probs.push({ p, lv: "bad", k: t("w_actoff") + (a.oDays > 0 ? ` · ${t("act_grace", a.oDays)}` : "") });
+    else if (actLv(a.office, a.oDays)) probs.push({ p, lv: actLv(a.office, a.oDays), k: t("w_actexp", "Office", a.oDays) });
+  });
+  const expN = actP.filter(({ a }) => (a.win === "ok" && actLv(a.win, a.wDays)) || (a.office === "ok" && actLv(a.office, a.oDays))).length;
+  const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad", "issue:actwin").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad", "issue:actoff").replace('class="hb z"', 'class="hb"')}`
+    + (probs.length ? `<div class="aprobs">${probs.map((x) => `<button type="button" class="mrow two" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="mv ${x.lv === "bad" ? "bad" : "warn"}">${esc(x.k)}</span></button>`).join("")}</div>` : `<p class="fine">${t("ds_act_ok")}</p>`)
+    + (expN ? `<button type="button" class="linkrow warn-t" data-drill="issue:actexp">${t("ds_act_exp", expN)} ›</button>` : "") : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   $("#dash2").innerHTML = card("Windows", win) + card(t("ds_act"), actB, t("ds_act_h")) + card(t("ds_pr"), prB) + card(t("ds_disk"), diskB, t("ds_disk_h")) + card(t("ds_up"), upB, t("ds_up_h"));
 }
 const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
@@ -1497,6 +1509,28 @@ function renderToday() {
   renderDash(); renderOvTable(); renderRecent();
 }
 $("#ovSearch").addEventListener("input", renderOvTable);
+// กดบรรทัดในแดชบอร์ด → รายชื่อเครื่องที่เกี่ยวข้อง
+function openDrill(key) {
+  const [kind, arg] = key.split(/:(.*)/s);
+  let title = "", rows = [];
+  if (kind === "issue") {
+    title = t((ISSUES.find((x) => x[0] === arg) || [])[1] || "ds_issues");
+    rows = peers.filter((p) => issuesOf(p).has(arg)).map((p) => ({ p, d: arg === "printer" ? arr(((inv[p.ip] || {}).dev || {}).printers).filter((x) => !isVirtualPr(x) && prState(x)[0] === "bad").map((x) => `${x.name}: ${prState(x)[1]}`) : warnsOf(p).filter((w) => w.c === arg).map((w) => w.k), tab: arg === "printer" ? "dev" : "sys" }));
+  } else if (kind === "win") {
+    title = arg || t("ds_nodata");
+    rows = peers.filter((p) => { const d = inv[p.ip]; return d ? winShort(d) === arg : arg === "" && p.os === "windows"; }).map((p) => ({ p, d: [inv[p.ip] ? `${modelOf(inv[p.ip])} · build ${inv[p.ip].build || "—"}` : t("w_setup_s")], tab: "sys" }));
+  } else if (kind === "printers") {
+    title = t("ds_pr");
+    rows = peers.filter((p) => arr(((inv[p.ip] || {}).dev || {}).printers).some((x) => !isVirtualPr(x))).map((p) => ({ p, d: arr(inv[p.ip].dev.printers).filter((x) => !isVirtualPr(x)).map((x) => `${x.name}: ${prState(x)[1]}${x.jobs > 0 ? ` · ${t("dv_jobs", x.jobs)}` : ""}`), tab: "dev" }));
+  }
+  $("#drillTitle").textContent = `${title} · ${t("n_pc", rows.length)}`;
+  $("#drillList").innerHTML = rows.length ? rows.map((r) => `<div class="drow" data-dopen="${esc(r.p.ip)}" data-dtab="${r.tab}"><span class="sdot ${r.p.online ? "on" : ""}"></span><div class="dmain"><b>${esc(disp(r.p))}</b><small>${esc([pathOf(grpOf(r.p)).map((g) => g.name).join(" / ") || t("ungrouped"), r.p.ip].join(" · "))}</small>${r.d.map((x) => `<span class="dd">${esc(x)}</span>`).join("")}</div><button class="${r.p.online ? "primary" : "ghost"} sm" type="button" data-go="${esc(r.p.ip)}" data-name="${esc(disp(r.p))}" ${r.p.online ? "" : "disabled"}>${t("remote")}</button></div>`).join("") : `<p class="fine">${t("no_match")}</p>`;
+  $("#drillDlg").showModal();
+}
+$("#drillList").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-go]"); if (g) { $("#drillDlg").close(); return connect(g.dataset.go, g.dataset.name); }
+  const r = e.target.closest("[data-dopen]"); if (r) { $("#drillDlg").close(); openInfo(r.dataset.dopen); infoTab = r.dataset.dtab || "ov"; renderInfo(); }
+});
 $("#vToday").addEventListener("click", async (e) => {
   const el = (s) => e.target.closest(s);
   const fl = el("[data-fl]"); if (fl) { sel = ""; lsSet("rd.sel", sel); stF = fl.dataset.fl; return setView("fleet"); }
@@ -1510,6 +1544,7 @@ $("#vToday").addEventListener("click", async (e) => {
   const rq = el("[data-req]"); if (rq) { tkSel = rq.dataset.req; renderTicket(); return $("#reqDlg").showModal(); }
   const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
   const oi = el("[data-oi]"); if (oi) return openInfo(oi.dataset.oi);
+  const dr = el("[data-drill]"); if (dr) return openDrill(dr.dataset.drill);
 });
 
 function similar(k) {
