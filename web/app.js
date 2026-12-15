@@ -1780,6 +1780,7 @@ function openSettings() {
   $("#lineToken").value = settings.lineToken || ""; $("#lineTo").value = settings.lineTo || "";
   $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
   $("#instSaved").hidden = !settings.instKey;
+  paintTsOA();
   $("#setDlg").showModal();
   loadMobile(); loadAI().then(paintAI);
 }
@@ -1824,13 +1825,26 @@ $("#lineTest").addEventListener("click", async () => {
   try { settings = await api("/api/settings", { token: $("#lineToken").value.trim(), to: $("#lineTo").value.trim() }); await api("/api/linetest", {}); toast(t("line_ok")); }
   catch (e) { toast(e.message, true); }
 });
+function paintTsOA() {
+  const on = !!settings.tsOset; $("#tsOid").value = settings.tsOid || ""; $("#tsOsec").value = on ? "••••••••" : "";
+  $("#tsoaSt").className = "wchip " + (on ? "ok" : ""); $("#tsoaSt").textContent = on ? "ใช้งานอยู่" : "ยังไม่ได้ตั้ง";
+  $("#tsoClear").hidden = !on; $("#instKeyFld").classList.toggle("dim", on); $("#instKey").disabled = on; $$('#setDlg [data-open="ts-keys"]').forEach((x) => (x.hidden = on));
+  $("#instKey").placeholder = on ? "ไม่ต้องใส่ — แอปสร้างให้เอง" : "tskey-auth-…";
+}
+$("#tsoSave").addEventListener("click", async () => {
+  const b = $("#tsoSave"); b.disabled = true; b.textContent = "กำลังตรวจ…";
+  try { await api("/api/installer", { oAuthID: $("#tsOid").value.trim(), oAuthSecret: $("#tsOsec").value.trim() }); settings = await api("/api/settings"); paintTsOA(); toast("เชื่อม Tailscale สำเร็จ · ต่อไปแอปจะสร้างกุญแจให้เอง"); }
+  catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = "ตรวจแล้วบันทึก";
+});
+$("#tsoClear").addEventListener("click", async () => { try { await api("/api/installer", { oAuthClear: true }); settings = await api("/api/settings"); paintTsOA(); } catch (e) { toast(e.message, true); } });
 $("#instMake").addEventListener("click", async () => {
   const b = $("#instMake"); b.disabled = true;
   try {
     const r = await api("/api/installer", { authKey: $("#instKey").value.trim(), password: $("#instPw").value.trim() });
     try { settings = await api("/api/settings"); $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || ""; $("#instSaved").hidden = !settings.instKey; } catch {}
     const box = $("#instResult"); box.hidden = false;
-    box.innerHTML = t("inst_done", esc(r.dir)) + `<div class="line" style="margin-top:8px"><button class="ghost" type="button" id="instOpen">${t("open_folder")}</button></div>`;
+    box.innerHTML = t("inst_done", esc(r.dir)) + (r.minted ? `<p class="fine ok-t" style="margin:6px 0 0">${ic("check")} สร้างกุญแจใหม่ให้แล้ว · ไฟล์นี้ลงเครื่องลูกได้ถึง <b>${new Date(r.keyExp).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })}</b> (หลังจากนั้นกดสร้างไฟล์ใหม่ เครื่องที่ลงไปแล้วไม่กระทบ)</p>` : "") + `<div class="line" style="margin-top:8px"><button class="ghost" type="button" id="instOpen">${t("open_folder")}</button></div>`;
     $("#instOpen").addEventListener("click", () => api("/api/open", { what: "downloads" }));
   } catch (e) { toast(e.message, true); }
   b.disabled = false;

@@ -81,7 +81,7 @@ func apiSettings(w http.ResponseWriter, r *http.Request) {
 	if cfg.InstPw != "" {
 		instPw = "••••••••"
 	}
-	writeJSON(w, map[string]any{"lineToken": masked, "lineTo": cfg.Line.To, "watch": watch, "instKey": instKey, "instPw": instPw})
+	writeJSON(w, map[string]any{"lineToken": masked, "lineTo": cfg.Line.To, "watch": watch, "instKey": instKey, "instPw": instPw, "tsOid": cfg.TsOID, "tsOset": cfg.TsOSecret != ""})
 }
 
 func apiWatch(w http.ResponseWriter, r *http.Request) {
@@ -214,10 +214,42 @@ var authKeyRe = regexp.MustCompile(`^tskey-[A-Za-z0-9\-]{10,200}$`)
 func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
 func apiInstaller(w http.ResponseWriter, r *http.Request) {
-	var b struct{ AuthKey, Password string }
+	var b struct {
+		AuthKey, Password    string
+		OAuthID, OAuthSecret string
+		OAuthClear           bool
+	}
 	if readBody(r, &b) != nil {
 		fail(w, "bad request")
 		return
+	}
+	// บันทึก / ล้าง OAuth client (ลองขอสิทธิ์ก่อนบันทึก)
+	if b.OAuthClear {
+		cfgMu.Lock()
+		cfg.TsOID, cfg.TsOSecret = "", ""
+		saveCfg()
+		cfgMu.Unlock()
+		writeJSON(w, map[string]any{"ok": true})
+		return
+	}
+	if id, sec := strings.TrimSpace(b.OAuthID), strings.TrimSpace(b.OAuthSecret); id != "" {
+		cfgMu.Lock()
+		if sec == "" || strings.Contains(sec, "••") {
+			sec = cfg.TsOSecret
+		}
+		cfgMu.Unlock()
+		if _, err := tsToken(id, sec); err != nil {
+			fail(w, err.Error())
+			return
+		}
+		cfgMu.Lock()
+		cfg.TsOID, cfg.TsOSecret = id, sec
+		saveCfg()
+		cfgMu.Unlock()
+		if b.Password == "" {
+			writeJSON(w, map[string]any{"ok": true, "oauth": true})
+			return
+		}
 	}
 	key, pw := strings.TrimSpace(b.AuthKey), strings.TrimSpace(b.Password)
 	cfgMu.Lock()
@@ -228,6 +260,12 @@ func apiInstaller(w http.ResponseWriter, r *http.Request) {
 		pw = cfg.InstPw
 	}
 	cfgMu.Unlock()
+	manual := key
+	key, exp, minted, err := installKey(key)
+	if err != nil {
+		fail(w, err.Error())
+		return
+	}
 	if !authKeyRe.MatchString(key) {
 		fail(w, "Auth key ต้องขึ้นต้นด้วย tskey- (สร้างที่ Tailscale → Settings → Keys)")
 		return
@@ -246,10 +284,17 @@ func apiInstaller(w http.ResponseWriter, r *http.Request) {
 	os.Remove(filepath.Join(dir, "remotedesk-client-setup.ps1"))
 	os.Remove(filepath.Join(dir, "install-remotedesk-client.bat"))
 	cfgMu.Lock()
-	cfg.InstKey, cfg.InstPw = key, pw
+	if !minted {
+		cfg.InstKey = manual
+	}
+	cfg.InstPw = pw
 	saveCfg()
 	cfgMu.Unlock()
-	writeJSON(w, map[string]any{"ok": true, "dir": dir, "files": []string{"RemoteDesk-Setup.exe"}})
+	res := map[string]any{"ok": true, "dir": dir, "files": []string{"RemoteDesk-Setup.exe"}, "minted": minted}
+	if minted {
+		res["keyExp"] = exp.Format(time.RFC3339)
+	}
+	writeJSON(w, res)
 }
 
 // buildSetup สร้าง RemoteDesk-Setup.exe = ตัวโปรแกรมนี้ + ค่าตั้ง (key, รหัส, ที่อยู่เครื่องผู้ดูแล) ต่อท้าย
@@ -306,6 +351,12 @@ func apiPushSetup(w http.ResponseWriter, r *http.Request) {
 	cfgMu.Lock()
 	key, pw := cfg.InstKey, cfg.InstPw
 	cfgMu.Unlock()
+	if k, _, _, err := installKey(key); err != nil {
+		fail(w, err.Error())
+		return
+	} else {
+		key = k
+	}
 	if !authKeyRe.MatchString(key) || len(pw) < 8 {
 		fail(w, "ยังไม่ได้ตั้ง Auth key / รหัสผ่าน — ไปที่ ตั้งค่า → ตัวติดตั้งสำหรับเครื่องลูกค้า ก่อน")
 		return

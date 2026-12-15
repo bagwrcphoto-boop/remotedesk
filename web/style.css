@@ -1078,3 +1078,7 @@ body.npg-open #netDrawer{display:none}
 .lcempty i,.spkwait i{display:block;width:140px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--line) 25%,var(--acc-b) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
 .spkwait{height:34px;margin-top:4px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:11px;color:var(--t4)}.spkwait i{width:100%}
 @keyframes shimmer{to{background-position:-200% 0}}
+
+.tsoa{border:1px solid var(--acc-b);background:linear-gradient(#f7f9ff,var(--s1));border-radius:14px;padding:12px 14px;margin:6px 0 10px}
+.tsoa-h{display:flex;align-items:center;gap:10px}.tsoa-h .wchip{margin-left:auto}.tsoa-h .wchip.ok{background:var(--ok-d);color:var(--ok)}
+.tsoa-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fld.dim{opacity:.55}.ok-t .i{width:14px;height:14px;vertical-align:-2px}

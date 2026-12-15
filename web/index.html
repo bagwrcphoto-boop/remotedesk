@@ -203,7 +203,13 @@
       <h3 data-t="inst_title"></h3>
       <p class="fine" data-t="inst_help"></p>
       <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
-      <label class="fld"><span>Tailscale auth key</span><input id="instKey" autocomplete="off" spellcheck="false" placeholder="tskey-auth-…"></label>
+      <div class="tsoa" id="tsoa">
+        <div class="tsoa-h"><b>สร้างกุญแจ Tailscale ให้อัตโนมัติ</b><span class="wchip" id="tsoaSt"></span></div>
+        <p class="fine">ใส่ OAuth client (Tailscale → Settings → Trust credentials · สิทธิ์ Auth Keys: Write · tag:remotedesk) แอปจะสร้างกุญแจใหม่ทุกครั้งที่สร้างตัวติดตั้ง ไม่ต้องคอยต่ออายุ และเครื่องลูกไม่หลุดตอนครบ 180 วัน</p>
+        <div class="tsoa-f"><label class="fld"><span>Client ID</span><input id="tsOid" autocomplete="off" spellcheck="false" placeholder="k…CNTRL"></label><label class="fld"><span>Client secret</span><input id="tsOsec" type="password" autocomplete="new-password" spellcheck="false" placeholder="tskey-client-…"></label></div>
+        <div class="line end"><button class="ghost" type="button" id="tsoClear" hidden>เลิกใช้</button><button class="primary" type="button" id="tsoSave">ตรวจแล้วบันทึก</button></div>
+      </div>
+      <label class="fld" id="instKeyFld"><span>Tailscale auth key <small class="fine">(ใส่เองเฉพาะกรณีไม่ใช้ OAuth)</small></span><input id="instKey" autocomplete="off" spellcheck="false" placeholder="tskey-auth-…"></label>
       <label class="fld"><span data-t="inst_pw"></span><input id="instPw" type="password" autocomplete="new-password" spellcheck="false"></label>
       <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
       <div class="result" id="instResult" hidden></div>

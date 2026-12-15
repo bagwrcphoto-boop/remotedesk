@@ -108,6 +108,8 @@ func rawOf(v any) json.RawMessage { b, _ := json.Marshal(v); return b }
 type sharedSettings struct {
 	InstKey string          `json:"instKey,omitempty"`
 	InstPw  string          `json:"instPw,omitempty"`
+	TsOID   string          `json:"tsOid,omitempty"`
+	TsOSec  string          `json:"tsOsec,omitempty"`
 	Line    lineCfg         `json:"line"`
 	Watch   map[string]bool `json:"watch,omitempty"`
 	AI      aiCfg           `json:"ai"`
@@ -132,7 +134,7 @@ var datasets = []dataset{
 	{"settings", func() map[string]json.RawMessage {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
-		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada})}
+		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada})}
 	}, func(m map[string]json.RawMessage) {
 		v := m["all"]
 		if v == nil {
@@ -143,7 +145,7 @@ var datasets = []dataset{
 			return
 		}
 		cfgMu.Lock()
-		cfg.InstKey, cfg.InstPw, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada = s.InstKey, s.InstPw, s.Line, s.Watch, s.AI, s.Omada
+		cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada = s.InstKey, s.InstPw, s.TsOID, s.TsOSec, s.Line, s.Watch, s.AI, s.Omada
 		saveCfg()
 		cfgMu.Unlock()
 	}},
