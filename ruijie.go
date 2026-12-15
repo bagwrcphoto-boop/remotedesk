@@ -218,6 +218,41 @@ func rjWalk(v any, out *[]struct {
 	}
 }
 
+// จำวิธีถามรายชื่ออุปกรณ์ที่บัญชีนี้รองรับ ("none" = ไม่รองรับ ลองใหม่ทุก 6 ชม.)
+var (
+	rjModeMu sync.Mutex
+	rjModes  = map[string]string{}
+	rjModeAt = map[string]time.Time{}
+)
+
+func rjModeGet(k string) string {
+	rjModeMu.Lock()
+	defer rjModeMu.Unlock()
+	if rjModes[k] == "none" && time.Since(rjModeAt[k]) > 6*time.Hour {
+		return ""
+	}
+	return rjModes[k]
+}
+func rjModeSet(k, v string) {
+	rjModeMu.Lock()
+	rjModes[k], rjModeAt[k] = v, time.Now()
+	rjModeMu.Unlock()
+}
+
+// แยกประเภทจากข้อมูลอุปกรณ์ (ใช้ตอนขอรายชื่อแบบรวม)
+func rjClassify(d map[string]any) string {
+	s := strings.ToUpper(rjStr(d["commonType"]) + " " + rjStr(d["productType"]) + " " + rjStr(d["productClass"]))
+	switch {
+	case strings.Contains(s, "SWITCH") || strings.Contains(s, "ESW") || strings.Contains(s, "NBS") || strings.Contains(s, " ES") || strings.Contains(s, "-ES") || strings.HasPrefix(s, "ES"):
+		return "switch"
+	case strings.Contains(s, "EGW") || strings.Contains(s, "GATEWAY") || strings.Contains(s, "ROUTER") || strings.Contains(s, " EG") || strings.Contains(s, "RG-EG") || strings.Contains(s, "EW"):
+		return "gateway"
+	case strings.Contains(s, "AP"):
+		return "ap"
+	}
+	return "gateway"
+}
+
 func rjType(t string) string {
 	switch strings.ToUpper(t) {
 	case "AP":
@@ -239,46 +274,106 @@ func rjMAC(m string) string { // 5869.6ce9.100e → 58-69-6C-E9-10-0E
 
 func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error) {
 	s := rjSite{ID: id, Name: name, Devices: []rjDev{}, Clients: []rjClient{}}
-	var bad []string // ประเภทที่ดึงไม่ได้ (เช่น บัญชีนี้ไม่รองรับ) — ข้ามไป ไม่ให้ทั้งโครงการพัง
+	var bad []string // ประเภทที่ดึงไม่ได้ — ข้ามไป ไม่ให้ทั้งโครงการพัง
 	var lastErr error
-	for _, ct := range []string{"AP", "Switch", "Gateway"} {
+	seen := map[string]int{}
+	add := func(d map[string]any, ty string, typed bool) {
+		sn, model, lip, cip := rjStr(d["serialNumber"]), rjStr(d["productClass"]), rjStr(d["localIp"]), rjStr(d["cpeIp"])
+		if sn == "" {
+			return
+		}
+		nm := rjStr(d["aliasName"])
+		if nm == "" {
+			nm = rjStr(d["name"])
+		}
+		if nm == "" {
+			nm = model + " " + sn
+		}
+		wan := ""
+		if cip != lip {
+			wan = cip
+		}
+		dv := rjDev{SN: sn, Name: nm, Model: model, Type: ty, Online: strings.EqualFold(rjStr(d["onlineStatus"]), "ON"),
+			IP: lip, WanIP: wan, MAC: rjMAC(rjStr(d["mac"])), FW: rjStr(d["softwareVersion"]), LastSeen: rjNum(d["lastOnline"])}
+		if i, ok := seen[sn]; ok { // มีจากรายชื่อรวมแล้ว: ใช้ประเภทจากการถามแยก ข้อมูลอื่นเก็บของเดิม
+			if typed {
+				s.Devices[i].Type = ty
+			}
+			return
+		}
+		seen[sn] = len(s.Devices)
+		s.Devices = append(s.Devices, dv)
+	}
+	// 1) ขอทุกประเภทในครั้งเดียว (ได้เราเตอร์/Gateway ด้วย) — ถ้าบัญชีไม่รองรับ จำไว้ ไม่เรียกซ้ำ
+	allOK := false
+	if rjModeGet("all") != "none" {
 		var r struct {
 			DeviceList []map[string]any `json:"deviceList"`
 		}
-		q := url.Values{"access_token": {tok}, "common_type": {ct}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
+		q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
 		if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
 			if err == errRjToken {
 				return s, err
 			}
-			// บางบัญชี (ISP) ไม่รับ common_type แต่รับรหัสรุ่นแบบเก่า
-			alt := map[string]string{"Switch": "ESW", "Gateway": "EGW", "AP": "AP"}[ct]
-			q.Del("common_type")
-			q.Set("product_type", alt)
-			r.DeviceList = nil
-			if err2 := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err2 != nil {
-				bad, lastErr = append(bad, ct), err
-				continue
+			rjModeSet("all", "none")
+		} else {
+			rjModeSet("all", "plain")
+			allOK = true
+			for _, d := range r.DeviceList {
+				add(d, rjClassify(d), false)
 			}
-		}
-		for _, d := range r.DeviceList {
-			sn, model, lip, cip := rjStr(d["serialNumber"]), rjStr(d["productClass"]), rjStr(d["localIp"]), rjStr(d["cpeIp"])
-			nm := rjStr(d["aliasName"])
-			if nm == "" {
-				nm = rjStr(d["name"])
-			}
-			if nm == "" {
-				nm = model + " " + sn
-			}
-			wan := ""
-			if cip != lip {
-				wan = cip
-			}
-			s.Devices = append(s.Devices, rjDev{SN: sn, Name: nm, Model: model, Type: rjType(ct), Online: strings.EqualFold(rjStr(d["onlineStatus"]), "ON"),
-				IP: lip, WanIP: wan, MAC: rjMAC(rjStr(d["mac"])), FW: rjStr(d["softwareVersion"]), LastSeen: rjNum(d["lastOnline"])})
 		}
 	}
-	if len(bad) == 3 {
-		return s, fmt.Errorf("ดึงรายการอุปกรณ์ไม่ได้ทุกประเภท: %v", lastErr)
+	// 2) แยกตามประเภท (AP, Switch และ Gateway ถ้าข้อ 1 ใช้ไม่ได้) — จำว่าบัญชีนี้ใช้ common_type หรือรหัสรุ่น
+	for _, t := range []struct{ ct, alt string }{{"AP", "AP"}, {"Switch", "ESW"}, {"Gateway", "EGW"}} {
+		if t.ct == "Gateway" && allOK {
+			continue
+		}
+		mode := rjModeGet(t.ct)
+		if mode == "none" {
+			continue
+		}
+		var r struct {
+			DeviceList []map[string]any `json:"deviceList"`
+		}
+		try := func(m string) error {
+			q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
+			if m == "product" {
+				q.Set("product_type", t.alt)
+			} else {
+				q.Set("common_type", t.ct)
+			}
+			r.DeviceList = nil
+			return rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r)
+		}
+		var err error
+		if mode != "" {
+			err = try(mode)
+		} else if err = try("common"); err == nil {
+			rjModeSet(t.ct, "common")
+		} else if err != errRjToken {
+			if err2 := try("product"); err2 == nil {
+				err = nil
+				rjModeSet(t.ct, "product")
+			} else {
+				rjModeSet(t.ct, "none")
+			}
+		}
+		if err == errRjToken {
+			return s, err
+		}
+		if err != nil {
+			if t.ct != "Gateway" {
+				bad, lastErr = append(bad, t.ct), err
+			}
+			continue
+		}
+		for _, d := range r.DeviceList {
+			add(d, rjType(t.ct), true)
+		}
+	}
+	if len(s.Devices) == 0 && lastErr != nil {
+		return s, fmt.Errorf("ดึงรายการอุปกรณ์ไม่ได้: %v", lastErr)
 	}
 	if len(bad) > 0 {
 		s.Err = "ดึงอุปกรณ์ประเภท " + strings.Join(bad, ", ") + " ไม่ได้: " + lastErr.Error()
@@ -508,6 +603,26 @@ func rjProbeSwitch(sites []rjSite) []string {
 		}
 		out = append(out, "ทาง 1 (รหัสรุ่น): "+strings.Join(append(ok, bad...), " · "))
 	}
+	for _, st := range sites {
+		var r struct {
+			DeviceList []map[string]any `json:"deviceList"`
+		}
+		q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(st.ID)}, "page": {"0"}, "per_page": {"200"}}
+		if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
+			out = append(out, "รวมทุกประเภท "+strings.TrimSpace(st.Name)+": ✗("+err.Error()+")")
+			continue
+		}
+		cnt := map[string]int{}
+		var gw []string
+		for _, d := range r.DeviceList {
+			ty := rjClassify(d)
+			cnt[ty]++
+			if ty == "gateway" {
+				gw = append(gw, rjStr(d["productClass"]))
+			}
+		}
+		out = append(out, fmt.Sprintf("รวมทุกประเภท %s: ✓ %d ตัว (AP %d · Switch %d · เราเตอร์ %d %s)", strings.TrimSpace(st.Name), len(r.DeviceList), cnt["ap"], cnt["switch"], cnt["gateway"], strings.Join(gw, ",")))
+	}
 	known := map[string]bool{}
 	for _, s := range sites {
 		for _, d := range s.Devices {
@@ -654,6 +769,9 @@ func apiRuijie(w http.ResponseWriter, r *http.Request) {
 			cfgMu.Unlock()
 			rjMu.Lock()
 			rjToken, rjGroups, rjPause = tok, nil, time.Time{}
+			rjModeMu.Lock()
+			rjModes = map[string]string{}
+			rjModeMu.Unlock()
 			rjMu.Unlock()
 			rjRound(true)
 		}
