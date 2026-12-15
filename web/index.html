@@ -42,11 +42,11 @@
         <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
         <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
         <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
-        <hr>
+        <hr role="separator">
         <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
         <button type="button" role="menuitem" id="themeBtn"><i data-i="moon"></i><span id="themeTxt"></span></button>
-        <div class="menu-row"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button data-lang="th">TH</button><button data-lang="en">EN</button></div></div>
-        <hr>
+        <div class="menu-row" role="group" aria-label="ภาษา / Language"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button type="button" role="menuitem" data-lang="th">TH</button><button type="button" role="menuitem" data-lang="en">EN</button></div></div>
+        <hr role="separator">
         <button type="button" role="menuitem" id="mLogout"><i data-i="power"></i><span>ออกจากระบบ (root)</span></button>
         <button type="button" role="menuitem" id="mQuit" class="danger-txt"><i data-i="power"></i><span data-t="quit"></span></button>
       </div>
@@ -110,6 +110,7 @@
         <h1 id="fleetTitle"></h1>
         <div class="count" id="fleetCount">—</div>
       </div>
+      <div class="fright"><button class="ghost sm reload" id="peerReload" type="button" aria-label="รีเฟรช" title="รีเฟรชรายการเครื่อง"><i data-i="refresh"></i></button><div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div></div>
     </div>
 
     <div class="ginfo" id="grpInfo" hidden></div>
@@ -118,7 +119,6 @@
       <input id="peerSearch" data-tp="search" type="search">
       <label class="gfilter"><span data-t="f_group"></span><select id="gFilter"></select></label>
       <div class="fchips" id="sumBar"></div>
-      <div class="fright"><button class="ghost sm reload" id="peerReload" type="button" aria-label="รีเฟรช" title="รีเฟรชรายการเครื่อง"><i data-i="refresh"></i></button><div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div></div>
     </div>
     <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><label><select id="bulkGroup"></select></label><button class="ghost sm" type="button" id="bulkMove" data-t="bulk_move"></button><button class="ghost sm" type="button" id="bulkCancel" data-t="cancel"></button></div>
 

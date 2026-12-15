@@ -1376,3 +1376,84 @@ body.npg-open #netDrawer{display:none}
 #ovTodo .probs .wchip{display:inline-block;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ovTodo .probs .wchip::before{display:inline-block;margin-right:6px;vertical-align:1px}
 #ovTodo .probs .wchip.more::before{display:none}
+/* ---------- v1.15 ตรวจทั้งโปรแกรม ---------- */
+/* 1 ตารางเครื่องพอดีจอ + ปุ่มรีโมทอยู่ในจอเสมอ */
+.ptable td,.ptable th button{padding-left:10px;padding-right:10px}
+.ptable td b{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.ptable td:nth-child(5){max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.ptable td.cut{max-width:130px}
+.ptable td.twarn{white-space:nowrap}
+.ptable td.twarn .wchip{max-width:118px}
+.ptable td.twarn .wchip+.wchip{margin-left:4px}
+.ptable .wchip.more,#peerList .wchip.more{color:var(--t2);background:var(--s3);border-color:var(--line2)}
+.ptable .wchip.more::before,#peerList .wchip.more::before,#ihWarn .wchip.more::before{display:none}
+.ptable td.tact,.ptable th:last-child{position:sticky;right:0;background:var(--s1);box-shadow:-8px 0 8px -8px rgba(15,23,42,.12)}
+.ptable th:last-child{background:var(--s2)}
+.ptable tbody tr:hover td.tact{background:var(--s2)}
+.ptable tr.picked td.tact{background:var(--acc-d)}
+/* แถวกรองบรรทัดเดียว: ปุ่มสลับมุมมองย้ายขึ้นหัว */
+#vFleet .fleet-head{align-items:flex-end}
+#vFleet .fleet-head .fright{display:flex;gap:8px;align-items:center;margin-left:auto}
+#vFleet .fbar{flex-wrap:nowrap}
+#vFleet .fbar #peerSearch{flex:1 1 180px;min-width:150px;width:auto}
+#vFleet .fbar .fchips{flex-wrap:nowrap}
+#vFleet .fbar .fchip{white-space:nowrap}
+@media (max-width:1200px){#vFleet .fbar{flex-wrap:wrap}#vFleet .fbar .fchips{flex-wrap:wrap}}
+/* 4 ป้ายในการ์ดเครื่อง 2 อัน + N */
+#peerList .peer .warns{flex-wrap:wrap;overflow:hidden}
+#peerList .peer .warns .wchip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:14px;flex:0 1 auto}
+#peerList .peer .warns .wchip::before{display:inline-block;margin-right:6px;vertical-align:1px}
+#peerList .peer .warns .wchip.more{flex:none}
+#ihWarn .wchip.more{cursor:pointer;font:inherit;font-size:12px;color:var(--acc);background:var(--acc-d);border-color:var(--acc-b)}
+/* 3 ประวัติเลื่อนชั้นเดียว / ตั้งค่าเป็นแท็บ */
+.hist-wrap{max-height:none;overflow:visible}
+#histDlg .hist thead th{position:sticky;top:0;z-index:1}
+.settabs{display:flex;gap:2px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.settabs button{white-space:nowrap}
+#setForm > section.sect.stoff{display:none}
+/* 6 ปุ่มรีโมทสีเรียบเหมือนทุกหน้า */
+.peer-act.go{background:var(--acc);border:1px solid var(--acc);box-shadow:none}
+:root:not([data-theme=dark]) .peer-act.go{background:#2f5ced;border-color:#2f5ced}
+/* 5 สีจาง */
+.peer.off{opacity:1}
+.peer.off .peer-name,.peer.off .peer-ip,.peer.off .os{color:var(--t3)}
+.peer.off .peer-act:disabled{opacity:.6}
+.ptable td small,.peer-sub,.peer-ip,.tname small,.eyebrow,#histDlg td .mono,#histDlg td small{color:var(--t3)!important}
+.ptable th button{color:var(--t2)}
+.tabs button{color:var(--t2)}
+.tabs button.on{color:var(--acc)}
+:root:not([data-theme=dark]) .tabs button.on,:root:not([data-theme=dark]) .fchip.acc,:root:not([data-theme=dark]) .wchip.info,:root:not([data-theme=dark]) .wchip.act{color:#2f55d4}
+.ih-st{color:var(--t2)}
+:root:not([data-theme=dark]) .ih-st.on,:root:not([data-theme=dark]) .st.on,:root:not([data-theme=dark]) .wchip.ok{color:#166534}
+/* 7 จอแคบ/มือถือ: ไม่เลื่อนแนวนอน */
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;overflow:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  header{flex-wrap:wrap;gap:8px;height:auto!important;padding:8px 12px!important}
+  header .ghost span,header .ghost>span{display:none}
+  .fleet{padding:16px 12px!important}
+  .ovstat{grid-template-columns:1fr 1fr}.ovstat .sc.first{grid-column:1/-1}
+  .ovgrid{grid-template-columns:1fr!important}
+  .ovhealth{grid-template-columns:1fr!important}.ovhealth .hcell{border-left:0!important;border-top:1px solid var(--line)}
+  #ovTodo .trow{grid-template-columns:36px minmax(0,1fr) auto}
+  #ovTodo .probs,#ovTodo .when{grid-column:2/-1}
+  .fleet-head{flex-wrap:wrap}
+  .fleet-head .tools,.fleet-head .tools input{width:100%}
+}
+.peer-act.go{color:var(--on-acc)}
+:root:not([data-theme=dark]) .peer-act.go{color:#fff}
+#ihDevN,.tabs button small,.tabs button .n{color:var(--t3)}
+:root:not([data-theme=dark]) .ptable th button.on,:root:not([data-theme=dark]) #ihWarnMore{color:#2f55d4}
+:root:not([data-theme=dark]) .mainnav button.on,:root:not([data-theme=dark]) .lastbtn{color:#2f55d4}
+:root:not([data-theme=dark]) .dv-row .pill{color:#2f55d4}
+:root:not([data-theme=dark]) .s-ok{color:#166534}
+.ptable td b{max-width:160px}
+.ptable .tname small{display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptable td.cut{max-width:110px}
+.ptable td:nth-child(7){max-width:100px;overflow:hidden;text-overflow:ellipsis}
+#setForm > section.sect > h3{display:none}
+.settabs{flex-wrap:wrap;overflow:visible}
+.settabs button{font-size:13px;padding:8px 10px}
+#histDlg .hist td:last-child,#histDlg .hist th:last-child{white-space:nowrap;min-width:110px}
+#histDlg .hist td:last-child{overflow:visible;text-overflow:clip}
+#peerList .peer .warns .wchip.more::before{display:none}

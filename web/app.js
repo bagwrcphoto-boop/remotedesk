@@ -14,7 +14,7 @@ const T = {
     pw_note: "รหัสถาวรของ RustDesk สำหรับเข้าแบบไม่ต้องมีคนกดรับ ตั้งรหัสต้องเปิดแอปแบบผู้ดูแลระบบ",
     scan_mobile: "สแกนด้วยมือถือ",
     devices: "เครื่องในเครือข่าย", n_dev: (o, a) => `${o} ออนไลน์ · ทั้งหมด ${a} เครื่อง`,
-    search: "ค้นหา ชื่อ / IP / ผู้ใช้ / รุ่น / SN", remote: "รีโมท", file: "ส่งไฟล์", online: "online", offline: "offline",
+    search: "ค้นหา ชื่อ / IP / ผู้ใช้ / รุ่น / SN", remote: "รีโมท", file: "ส่งไฟล์", online: "ออนไลน์", offline: "ออฟไลน์",
     no_peers: "ยังไม่มีเครื่องอื่น — ติดตั้ง Tailscale บนเครื่องที่ไซต์งานแล้วล็อกอินบัญชีเดียวกัน",
     no_match: "ไม่พบเครื่องที่ค้นหา", no_peers_short: "ยังไม่มีเครื่องอื่นในเครือข่าย",
     manual: "ต่อด้วย IP / RustDesk ID", manual_ph: "100.x.x.x หรือ 123456789", connect: "เชื่อมต่อ",
@@ -134,7 +134,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องจัดการ", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องจัดการ", ov_online: "ออนไลน์", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่ต้องจัดการเรื่องนี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
@@ -159,7 +159,7 @@ const T = {
     push_done: "ลิงก์พร้อมแล้ว (คัดลอกให้แล้ว) และกำลังเปิดหน้าจอรีโมท<br><b>ในหน้าจอรีโมท:</b> เปิดเบราว์เซอร์ → วางลิงก์ (Ctrl+V) ในช่องที่อยู่ → Enter → เปิดไฟล์ <b>RemoteDesk-Setup.exe</b> → กด <b>Yes</b><br>ลิงก์ใช้ได้ครั้งเดียว หมดอายุใน 15 นาที · ติดตั้งเสร็จ ข้อมูลระบบจะขึ้นที่นี่ภายใน 1–2 นาที",
     push_done_norc: "ลิงก์พร้อมแล้ว (คัดลอกให้แล้ว) แต่เปิด RustDesk ไม่ได้ — กดปุ่มรีโมทเอง แล้วในหน้าจอรีโมท เปิดเบราว์เซอร์ → วางลิงก์ → เปิดไฟล์ <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
     push_copy: "คัดลอกลิงก์",
-    i_warn: "ต้องดูแล", w_off: (n) => `ขาดการเชื่อมต่อ ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
+    i_warn: "ต้องดูแล", w_off: (n) => `ออฟไลน์ ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
     w_w10: "Windows 10 หมดอัปเดตแล้ว (ต่อได้ถ้าลง ESU)", w_eos: (v) => `Windows ${v} หมดอัปเดตแล้ว`, w_eos_soon: (v, n) => `Windows ${v} หมดอัปเดตใน ${n} วัน`,
     i_device: "เครื่อง", i_status: "สถานะ", i_os: "ระบบ", i_link: "การเชื่อมต่อ", i_site: "ไซต์งาน", i_hist: "รีโมทล่าสุด",
     i_hist_n: (n) => `รีโมทเครื่องนี้ทั้งหมด ${n} ครั้ง`, i_hist_none: "ยังไม่เคยรีโมทเครื่องนี้", i_sys: "ข้อมูลระบบ",
@@ -298,7 +298,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs action", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
@@ -529,7 +529,7 @@ function peerTable(list) {
       <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${mgTag(p)}${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
       <td class="cut" title="${esc(gp(p))}">${gp(p) ? `<span class="gdot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${esc(gColor(grpOf(p)) || "var(--t4)")}"></span>${esc(gp(p))}` : `<span class="fine">${esc(t("ungrouped"))}</span>`}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
-      <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
+      <td class="twarn">${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join("\n"))}">${esc(w[0].k)}</span>${w.length > 1 ? `<span class="wchip more" title="${esc(w.slice(1).map((x) => x.k).join("\n"))}">+${w.length - 1}</span>` : ""}` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
       <td class="tact">${goSplit(p, "primary")}</td></tr>`; }).join("")}
   </tbody></table></div>`;
 }
@@ -592,8 +592,11 @@ function warnsOf(p) {
 const RT_RE = /anydesk|teamviewer|ultraviewer|splashtop|screenconnect|connectwise|remote ?utilities|supremo|ammyy|chrome remote/i;
 const needsSetup = (p) => p.os === "windows" && !inv[p.ip];
 const warnChips = (p) => {
-  const w = warnsOf(p), chips = w.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`);
-  if (needsSetup(p)) chips.push(`<button type="button" class="wchip act" data-info="${esc(p.ip)}">${t("w_setup")}</button>`);
+  const w = warnsOf(p), chips = w.slice(0, 2).map((x) => `<span class="wchip ${x.lv}" title="${esc(x.k)}">${esc(x.k)}</span>`);
+  const setup = needsSetup(p) && w.length < 2;
+  if (needsSetup(p) && !setup) w.push({ k: t("w_setup_s") });
+  if (w.length > 2) chips.push(`<span class="wchip more" title="${esc(w.slice(2).map((x) => x.k).join("\n"))}">+${w.length - 2}</span>`);
+  if (setup) chips.push(`<button type="button" class="wchip act" data-info="${esc(p.ip)}">${t("w_setup")}</button>`);
   return chips.length ? `<div class="warns">${chips.join("")}</div>` : "";
 };
 
@@ -678,7 +681,7 @@ function renderPeers() {
   renderTree(); renderHeader();
   const q = ($("#peerSearch").value || "").toLowerCase();
   const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, (gById(grpOf(p)) || {}).name || "", d.user, d.model, d.manufacturer, d.serial, d.host, (d.lan || []).join(" ")].some((v) => String(v || "").toLowerCase().includes(q)); };
-  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : stF === "setup" ? needsSetup(p) : warnsOf(p).length);
+  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : stF === "setup" ? needsSetup(p) : needCare(p));
   const list = peers.filter((p) => inSel(p) && match(p) && stOk(p));
   if (!list.length) { $("#peerList").innerHTML = `<div class="empty">${t(peers.length ? "no_match" : "no_peers")}</div>`; return; }
   paintBulk();
@@ -706,7 +709,7 @@ function renderPeers() {
 let stF = "", view = ls("rd.view", "table");
 function drawTopo() {
   const list = peers.filter(inSel);
-  const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length).length, setup = list.filter(needsSetup).length;
+  const on = list.filter((p) => p.online).length, need = list.filter(needCare).length, setup = list.filter(needsSetup).length;
   const chip = (k, n, lab, cls) => `<button type="button" class="fchip ${cls} ${stF === k ? "sel" : ""}" data-st="${k}">${cls === "c-on" || cls === "c-off" ? `<i></i>` : ""}${lab} <b>${n}</b></button>`;
   $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "all") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "");
   $$("#viewSeg [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
@@ -1557,6 +1560,8 @@ async function openInfo(ip) {
   await loadInv();
   if (infoIp === ip) renderInfo();
 }
+let ihWarnAll = false;
+document.addEventListener("click", (e) => { if (e.target.closest("#ihWarnMore")) { ihWarnAll = !ihWarnAll; renderInfo(); } });
 function renderInfo() {
   const p = peers.find((x) => x.ip === infoIp); if (!p) return;
   const d = inv[p.ip], l = labels[p.ip] || {}, path = l.groupId ? pathOf(l.groupId) : [];
@@ -1567,7 +1572,8 @@ function renderInfo() {
   $("#ihSt").textContent = p.online ? t("online") : (p.lastSeen ? `${t("offline")} · ${ago(p.lastSeen)}` : t("offline"));
   const ws = warnsOf(p);
   $("#ihWarn").hidden = !ws.length;
-  $("#ihWarn").innerHTML = ws.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`).join("");
+  const wAll = ihWarnAll || ws.length <= 3;
+  $("#ihWarn").innerHTML = (wAll ? ws : ws.slice(0, 3)).map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`).join("") + (ws.length > 3 ? `<button type="button" class="wchip more" id="ihWarnMore" aria-expanded="${wAll}">${wAll ? t("w_less") : t("w_more", ws.length - 3)}</button>` : "");
   const fact = (k, v, mono) => `<div class="fact"><span>${k}</span>${v ? `<b class="${mono ? "mono" : ""}">${esc(v)}</b>` : `<b class="na">—</b>`}</div>`;
   $("#ihFacts").innerHTML = fact(t("f_vpn"), p.ip, true) + fact(t("s_user"), d ? (d.user ? String(d.user).split("\\").pop() : t("s_nouser")) : "") + fact(t("s_model"), d ? modelOf(d) : "") + fact("Windows", winShort(d));
   $("#ihHistN").textContent = (infoHist.length + rpList.length) || "";
@@ -1909,7 +1915,7 @@ $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[d
 let inv = {};
 async function loadInv() {
   try {
-    const r = await api("/api/inventory"); inv = r.items || {}; fillMergedInv(); renderPeers(); mergeBanner(); if ($("#infoDlg").open) renderInfo(); loadTickets();
+    const r = await api("/api/inventory"); inv = r.items || {}; fillMergedInv(); renderPeers(); drawTopo(); renderNav(); mergeBanner(); if ($("#infoDlg").open) renderInfo(); loadTickets();
     if (r.moved && r.moved.length) toast(t("recv_auto", r.moved.length, r.dir));
   } catch {}
 }
@@ -2210,7 +2216,7 @@ const tkMin = (k) => (k.sessions || []).reduce((a, id) => { const h = (hist || [
 // เรื่องที่ลูกค้าแจ้ง (จากปุ่ม "แจ้งปัญหาคอม" / กดแก้เองแล้วไม่หาย) ที่ยังไม่ได้กด "แก้แล้ว"
 const openReq = () => tks.filter((x) => x.status !== "done" && (x.source === "help" || x.source === "fix"));
 function renderNav() {
-  const need = peers.filter((p) => warnsOf(p).length).length;
+  const need = peers.filter(needCare).length;
   $("#nbToday").textContent = need || ""; $("#nbToday").className = "nb" + (need ? " bad" : "");
   $("#nbFleet").textContent = peers.length || "";
 }
@@ -2228,7 +2234,8 @@ function issuesOf(p) {
   if (d && d.dev && arr(d.dev.printers).some((x) => !isVirtualPr(x) && prState(x)[0] === "bad")) c.add("printer");
   return c;
 }
-const stateOf = (p) => (!p.online ? "off" : warnsOf(p).length ? "warn" : "ok");
+const needCare = (p) => issuesOf(p).size > 0;
+const stateOf = (p) => (!p.online ? "off" : needCare(p) ? "warn" : "ok");
 const hbar = (lab, n, max, cls, drill) => `<${drill && n ? `button type="button" data-drill="${esc(drill)}"` : "div"} class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></${drill && n ? "button" : "div"}>`;
 function renderDash() {
   renderOvStat(); renderTodo();
@@ -2306,7 +2313,7 @@ function todoTags(p) {
   return tg;
 }
 function renderTodo() {
-  const all = peers.filter((p) => issuesOf(p).size || needsSetup(p));
+  const all = peers.filter(needCare);
   const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
   all.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
   if (ovCf && !cnt[ovCf]) ovCf = "";
@@ -2641,3 +2648,18 @@ function netA11y() {
 }
 document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.matches("#vNet [role=button][tabindex]")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 new MutationObserver(() => { if (curView === "net") netA11y(); }).observe(document.body, { childList: true, subtree: true });
+
+// ตั้งค่า: แบ่งเป็นแท็บ ไม่ต้องเลื่อนยาว
+let setTabI = 0;
+function paintSetTabs() {
+  const form = $("#setForm"); if (!form) return;
+  const secs = [...form.querySelectorAll(":scope > section.sect")].filter((s) => !s.hidden);
+  if (!secs.length) return;
+  if (setTabI >= secs.length) setTabI = 0;
+  let nav = $("#setTabs");
+  if (!nav) { nav = document.createElement("nav"); nav.id = "setTabs"; nav.className = "tabs settabs"; nav.setAttribute("role", "tablist"); form.querySelector(".dlg-head").after(nav); }
+  nav.innerHTML = secs.map((s, i) => `<button type="button" role="tab" aria-selected="${i === setTabI}" class="${i === setTabI ? "on" : ""}" data-settab="${i}">${esc((s.querySelector("h3") || {}).textContent || "")}</button>`).join("");
+  [...form.querySelectorAll(":scope > section.sect")].forEach((s) => s.classList.toggle("stoff", secs.indexOf(s) !== setTabI));
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-settab]"); if (b) { setTabI = +b.dataset.settab; paintSetTabs(); } });
+new MutationObserver(() => { if ($("#setDlg").open) paintSetTabs(); }).observe($("#setDlg"), { attributes: true, attributeFilter: ["open"] });
