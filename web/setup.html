@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง RemoteDesk</title>
+<script>try{if(localStorage.getItem("rd.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden]{display:none!important}
+body{display:block;overflow:auto}
+.su{max-width:600px;margin:0 auto;padding:36px 20px 40px;display:flex;flex-direction:column;gap:18px}
+.su-head{display:flex;align-items:center;gap:14px}
+.su-logo{width:48px;height:48px;border-radius:var(--r3);display:grid;place-items:center;background:var(--acc-d);color:var(--acc);flex:none}
+.su-logo svg{width:24px;height:24px}
+.su h1{font-size:22px}
+.su-sub{color:var(--t3);font-size:14px;margin-top:2px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--shadow)}
+.overall{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ov-top{display:flex;justify-content:space-between;align-items:baseline}
+.ov-top b{font-size:15px}
+.ov-top span{font:13px var(--mono);color:var(--t3)}
+.bar{height:8px;border-radius:99px;background:var(--s3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .4s var(--ease)}
+.bar.ok i{background:var(--ok)}.bar.bad i{background:var(--bad)}
+.steps2{list-style:none;margin:0;padding:6px 0}
+.steps2 li{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 18px;align-items:start}
+.steps2 li+li{border-top:1px solid var(--line)}
+.dot2{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--t4);font:600 12px var(--mono)}
+.dot2 svg{width:15px;height:15px}
+li.ok .dot2{background:var(--ok);border-color:var(--ok);color:#fff}
+li.skip .dot2{background:var(--ok-d);border-color:var(--ok-b);color:var(--ok)}
+li.warn .dot2{background:var(--warn-d,#fdf3e4);border-color:var(--warn,#b45309);color:var(--warn,#b45309)}
+li.warn .st-detail{color:var(--warn,#b45309)}
+li.fail .dot2{background:var(--bad);border-color:var(--bad);color:#fff}
+li.run .dot2{border-color:var(--acc);border-top-color:transparent;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st-title{font-weight:600}
+li.wait .st-title{color:var(--t3)}
+.st-detail{font-size:13px;color:var(--t3);margin-top:2px}
+li.fail .st-detail{color:var(--bad)}
+.st-detail,#badMsg{overflow-wrap:anywhere}
+.st-bar{height:5px;margin-top:8px;border-radius:99px;background:var(--s3);overflow:hidden}
+.st-bar i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.st-bar.ind i{width:35%!important;animation:ind 1.2s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.result{padding:18px;display:flex;flex-direction:column;gap:12px}
+.result h2{margin:0;font-size:16px;color:var(--t1)}
+.res-ok{border-color:var(--ok-b);background:var(--ok-d)}
+.res-bad{border-color:var(--bad-b);background:var(--bad-d)}
+.kv2{display:grid;grid-template-columns:110px 1fr auto;gap:4px 10px;align-items:center}
+.kv2 span{color:var(--t3);font-size:13px}
+.kv2 code{font-size:15px}
+.note2{font-size:13px;color:var(--t2)}
+.foot{display:flex;justify-content:flex-end;gap:8px}
+@media (prefers-reduced-motion:reduce){li.run .dot2,.st-bar.ind i{animation:none}}
+</style>
+</head>
+<body>
+<div class="su">
+  <div class="su-head">
+    <div class="su-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+    <div><h1>ติดตั้ง RemoteDesk บนเครื่องนี้</h1><div class="su-sub" id="sub">ตั้งค่าให้ผู้ดูแลรีโมทเข้ามาช่วยเหลือได้ · ใช้เวลาประมาณ 3–5 นาที</div></div>
+  </div>
+
+  <div class="card overall">
+    <div class="ov-top"><b id="ovText">กำลังเริ่ม…</b><span id="ovPct">0%</span></div>
+    <div class="bar" id="ovBar"><i></i></div>
+  </div>
+
+  <ul class="card steps2" id="steps"></ul>
+
+  <div class="card result res-ok" id="okBox" hidden>
+    <h2>✅ ติดตั้งเสร็จแล้ว เครื่องนี้พร้อมให้รีโมท</h2>
+    <div class="kv2">
+      <span>ชื่อเครื่อง</span><code id="rName">—</code><button class="ic" data-c="rName" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <span>IP VPN</span><code id="rIp">—</code><button class="ic" data-c="rIp" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <span>RustDesk ID</span><code id="rId">—</code><button class="ic" data-c="rId" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+    </div>
+    <div class="note2">เครื่องนี้จะขึ้นในโปรแกรม RemoteDesk ของผู้ดูแลภายในไม่กี่วินาที · ลบไฟล์ RemoteDesk-Setup.exe ทิ้งได้เลย</div>
+    <div class="foot"><button class="primary" id="closeBtn">ปิด</button></div>
+  </div>
+
+  <div class="card result res-bad" id="badBox" hidden>
+    <h2>ติดตั้งไม่สำเร็จ</h2>
+    <div class="note2" id="badMsg"></div>
+    <div class="foot"><button class="ghost" id="close2">ปิด</button><button class="primary" id="retryBtn">ลองอีกครั้ง</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+  const TOKEN = (location.hash.match(/t=([0-9a-f]+)/) || [])[1] || "";
+  const $ = (s) => document.querySelector(s);
+  const TITLES = {
+    ts_install: "ติดตั้ง Tailscale (เครือข่าย VPN)",
+    ts_join: "เข้าร่วมเครือข่ายของผู้ดูแล",
+    rd_install: "ติดตั้ง RustDesk (ตัวรีโมท)",
+    rd_pw: "ตั้งรหัสผ่านสำหรับรีโมท",
+    rd_direct: "เปิดการเชื่อมต่อผ่าน VPN + สิทธิ์ Full",
+    inv: "ส่งข้อมูลเครื่องให้ผู้ดูแล (อัปเดตทุกวัน)",
+  };
+  const ICON = {
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+    fail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function api(p, body) {
+    const r = await fetch(p, { method: body ? "POST" : "GET", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    return r.json();
+  }
+  function toast(m) { const e = $("#toast"); e.textContent = m; e.className = "show"; setTimeout(() => (e.className = ""), 2000); }
+
+  function render(s) {
+    const steps = s.steps || [];
+    $("#steps").innerHTML = steps.map((st, i) => {
+      const bar = st.status === "run" ? (s.pct >= 0 ? `<div class="st-bar"><i style="width:${s.pct.toFixed(1)}%"></i></div>` : `<div class="st-bar ind"><i></i></div>`) : "";
+      return `<li class="${st.status}"><span class="dot2">${ICON[st.status] || (st.status === "run" ? "" : i + 1)}</span>
+        <div><div class="st-title">${esc(TITLES[st.key] || st.key)}</div>${st.detail ? `<div class="st-detail">${esc(st.detail)}</div>` : ""}${bar}</div></li>`;
+    }).join("");
+    const doneN = steps.filter((x) => x.status === "ok" || x.status === "skip" || x.status === "warn").length;
+    const cur = steps.find((x) => x.status === "run");
+    const frac = steps.length ? (doneN + (cur && s.pct > 0 ? s.pct / 100 : 0)) / steps.length : 0;
+    const pct = Math.round((s.done ? 1 : frac) * 100);
+    $("#ovPct").textContent = pct + "%";
+    $("#ovBar i").style.width = pct + "%";
+    $("#ovBar").className = "bar" + (s.done ? " ok" : s.failed ? " bad" : "");
+    $("#ovText").textContent = s.done ? "เสร็จแล้ว" : s.failed ? "หยุดที่ขั้นตอนที่มีปัญหา" : cur ? `ขั้นที่ ${steps.indexOf(cur) + 1} จาก ${steps.length}: ${TITLES[cur.key]}` : "กำลังเริ่ม…";
+    $("#okBox").hidden = !s.done;
+    $("#badBox").hidden = !s.failed;
+    if (s.done && s.summary) { $("#rName").textContent = s.summary.name || "—"; $("#rIp").textContent = s.summary.ip || "—"; $("#rId").textContent = s.summary.id || "—"; }
+    if (s.failed) { const f = steps.find((x) => x.status === "fail"); $("#badMsg").textContent = f ? `${TITLES[f.key]}: ${f.detail}` : ""; }
+  }
+
+  async function poll() {
+    try { render(await api("/api/setup/state")); } catch {}
+    setTimeout(poll, 600);
+  }
+  document.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
+    const v = $("#" + b.dataset.c).textContent; if (v && v !== "—") navigator.clipboard.writeText(v).then(() => toast("คัดลอกแล้ว"));
+  }));
+  const quit = () => { api("/api/quit", {}).finally(() => window.close()); };
+  $("#closeBtn").addEventListener("click", quit);
+  $("#close2").addEventListener("click", quit);
+  $("#retryBtn").addEventListener("click", () => api("/api/setup/retry", {}));
+  setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
+  api("/api/ping", {}).catch(() => {});
+  poll();
+}
+</script>
+</body>
+</html>

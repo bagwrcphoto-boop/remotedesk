@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RemoteDesk</title>
+<script>try{if(localStorage.getItem("rd.theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    <b>RemoteDesk</b><span class="ver" id="appVer"></span>
+  </div>
+  <div class="bar-mid"><button class="upd" id="updBtn" type="button" hidden></button></div>
+  <div class="bar-right">
+    <label class="tog vpn" id="vpnLbl" title="VPN"><span class="vdot" id="vpnDot"></span><span data-t="vpn"></span><input type="checkbox" id="vpnSw"><i></i></label>
+    <button class="ghost" id="histBtn" aria-label="history"><i data-i="clock"></i><span data-t="history"></span></button>
+    <div class="menu-wrap">
+      <button class="ghost" id="toolBtn" aria-haspopup="true" aria-expanded="false"><span class="dotw" id="secDot"></span><span data-t="tools"></span><i data-i="chev"></i></button>
+      <div class="menu" id="toolMenu" hidden role="menu">
+        <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
+        <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
+        <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
+        <hr>
+        <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
+        <button type="button" role="menuitem" id="themeBtn"><i data-i="moon"></i><span id="themeTxt"></span></button>
+        <div class="menu-row"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button data-lang="th">TH</button><button data-lang="en">EN</button></div></div>
+        <hr>
+        <button type="button" role="menuitem" id="mQuit" class="danger-txt"><i data-i="power"></i><span data-t="quit"></span></button>
+      </div>
+    </div>
+    <button class="ghost" id="setBtn" aria-label="settings"><i data-i="settings"></i><span data-t="settings"></span></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- แถบซ้าย: เครื่องนี้ (ย่อ) + กลุ่ม -->
+  <aside class="side">
+    <button class="self-mini" id="selfMini" type="button">
+      <span class="ring" id="selfRing"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+      <span class="sm-txt"><span class="eyebrow" data-t="this_node"></span><b class="node-name" id="vName">—</b><span class="node-state" id="selfState">—</span></span>
+      <i data-i="chevr"></i>
+    </button>
+    <div class="callout" id="selfHint" hidden></div>
+
+    <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
+    <nav class="tree" id="groupTree" aria-label="groups"></nav>
+    <button class="ghost add-grp" id="grpAdd2" type="button"><i data-i="plus"></i><span data-t="new_group"></span></button>
+  </aside>
+
+  <!-- เครื่องอื่น -->
+  <main class="fleet">
+    <div class="fleet-head">
+      <div class="fh-main">
+        <div class="crumbs" id="crumbs"></div>
+        <h1 id="fleetTitle"></h1>
+        <div class="count" id="fleetCount">—</div>
+      </div>
+      <div class="tools">
+        <input id="peerSearch" data-tp="search" type="search">
+        <button class="ghost" id="peerReload" aria-label="refresh"><i data-i="refresh"></i></button>
+      </div>
+    </div>
+
+    <div class="ginfo" id="grpInfo" hidden></div>
+
+    <div class="sumbar">
+      <div class="sum" id="sumBar"></div>
+      <div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div>
+    </div>
+
+    <div id="peerList"></div>
+
+  </main>
+</div>
+
+<!-- รายละเอียดเครื่องนี้ -->
+<dialog id="selfDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="this_node"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="kv">
+      <div class="kv-row"><span data-t="f_vpn"></span><code id="vVpn">—</code><button class="ic" type="button" data-copy="vVpn" aria-label="copy"><i data-i="copy"></i></button></div>
+      <div class="kv-row"><span data-t="f_lan"></span><code id="vLan">—</code><button class="ic" type="button" data-copy="vLan" aria-label="copy"><i data-i="copy"></i></button></div>
+      <div class="kv-row"><span data-t="f_id"></span><code id="vId">—</code><button class="ic" type="button" data-copy="vId" aria-label="copy"><i data-i="copy"></i></button></div>
+      <div class="kv-row pw"><span data-t="f_pw"></span><code id="vPw">—</code>
+        <span class="acts"><button class="ic" type="button" id="pwEye" aria-label="show"><i data-i="eye"></i></button><button class="ic" type="button" data-copy="vPw" aria-label="copy"><i data-i="copy"></i></button><button class="ic" type="button" id="pwEdit" aria-label="edit"><i data-i="edit"></i></button><button class="ic" type="button" id="pwNew" aria-label="new"><i data-i="refresh"></i></button></span></div>
+    </div>
+    <p class="fine" data-t="pw_note"></p>
+    <div class="qrbox">
+      <div class="qr-head"><span data-t="scan_mobile"></span>
+        <div class="seg sm"><button type="button" data-qr="vpn" class="on">VPN</button><button type="button" data-qr="lan">LAN</button></div></div>
+      <div id="qr"></div>
+      <code class="qr-val" id="qrText">—</code>
+    </div>
+  </form>
+</dialog>
+
+<!-- กลุ่ม -->
+<dialog id="grpDlg">
+  <form method="dialog" class="dlg" id="grpForm">
+    <div class="dlg-head"><h2 id="grpDlgTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <label class="fld"><span data-t="g_name"></span><input id="gName" maxlength="40" autocomplete="off" required></label>
+    <label class="fld"><span data-t="g_parent"></span><select id="gParent"></select></label>
+    <div class="fld"><span data-t="g_color"></span><div class="swatches" id="gColors"></div></div>
+    <label class="fld"><span data-t="g_address"></span><textarea id="gAddress" rows="2" maxlength="200"></textarea></label>
+    <div class="two">
+      <label class="fld"><span data-t="g_contact"></span><input id="gContact" maxlength="60" autocomplete="off"></label>
+      <label class="fld"><span data-t="g_phone"></span><input id="gPhone" maxlength="30" autocomplete="off" inputmode="tel"></label>
+    </div>
+    <div class="line between">
+      <button class="ghost danger" type="button" id="gDelete" data-t="g_delete"></button>
+      <span class="line"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" type="submit" data-t="save"></button></span>
+    </div>
+  </form>
+</dialog>
+
+<!-- ส่งไฟล์ -->
+<dialog id="sendDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2><span data-t="send_to"></span> <code id="sendTo"></code></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <label class="drop" id="drop"><input type="file" id="fileInput" multiple hidden><span data-t="drop"></span><b id="fileNames"></b></label>
+    <div class="line end"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" id="sendBtn" type="button" data-t="send_btn"></button></div>
+  </form>
+</dialog>
+
+<!-- ตั้งชื่อ / จัดกลุ่ม -->
+<dialog id="editDlg">
+  <form method="dialog" class="dlg" id="editForm">
+    <div class="dlg-head"><h2 data-t="edit_title"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="orig"><span data-t="orig_name"></span> <code id="editOrig"></code> · <code id="editIp"></code></div>
+    <label class="fld"><span data-t="disp_name"></span><input id="editName" maxlength="40" autocomplete="off"></label>
+    <label class="fld"><span data-t="group"></span><select id="editGroup"></select></label>
+    <label class="fld"><span data-t="note"></span><textarea id="editNote" rows="4" maxlength="1000" data-tp="note_ph"></textarea></label>
+    <div class="line between"><button class="ghost" type="button" id="editReset" data-t="reset"></button>
+      <span class="line"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" type="submit" id="editSave" data-t="save"></button></span></div>
+  </form>
+</dialog>
+
+<!-- ตั้งค่า: LINE + ตัวติดตั้งลูกค้า -->
+<dialog id="setDlg">
+  <form method="dialog" class="dlg wide" id="setForm">
+    <div class="dlg-head"><h2 data-t="settings"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <section class="sect" hidden>
+      <h3 data-t="line_title"></h3>
+      <p class="fine" data-t="line_help"></p>
+      <label class="fld"><span>Channel access token</span><input id="lineToken" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span data-t="line_to"></span><input id="lineTo" autocomplete="off" spellcheck="false" placeholder="U1234…"></label>
+      <div class="line end"><button class="ghost" type="button" id="lineTest" data-t="line_test"></button><button class="primary" type="button" id="lineSave" data-t="save"></button></div>
+      <p class="fine" data-t="line_bg"></p>
+    </section>
+    <section class="sect">
+      <h3 data-t="inst_title"></h3>
+      <p class="fine" data-t="inst_help"></p>
+      <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
+      <label class="fld"><span>Tailscale auth key</span><input id="instKey" autocomplete="off" spellcheck="false" placeholder="tskey-auth-…"></label>
+      <label class="fld"><span data-t="inst_pw"></span><input id="instPw" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
+      <div class="result" id="instResult" hidden></div>
+    </section>
+    <section class="sect">
+      <div class="line"><h3 data-t="mob_title" style="flex:1;margin:0"></h3><label class="tog"><input type="checkbox" id="mobSw"><i></i></label></div>
+      <p class="fine" data-t="mob_help"></p>
+      <div class="mob" id="mobBox" hidden>
+        <div class="mob-qr" id="mobQr"></div>
+        <div class="mob-txt">
+          <ol class="fine mob-steps"><li data-t="mob_s1"></li><li data-t="mob_s2"></li><li data-t="mob_s3"></li></ol>
+          <div class="line"><button class="ghost sm" type="button" id="mobCopy" data-t="mob_copy"></button><button class="ghost sm" type="button" id="mobRotate" data-t="mob_rotate"></button></div>
+          <p class="fine" data-t="mob_note"></p>
+        </div>
+      </div>
+      <div class="result warn" id="mobWarn" hidden></div>
+    </section>
+    <section class="sect">
+      <h3 data-t="bk_title"></h3>
+      <p class="fine" data-t="bk_help"></p>
+      <div class="line end"><button class="ghost" type="button" id="bkImport" data-t="bk_import"></button><button class="primary" type="button" id="bkExport" data-t="bk_export"></button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <div class="result warn" id="bkConfirm" hidden></div>
+    </section>
+  </form>
+</dialog>
+
+<!-- ต่อด้วย IP / ID -->
+<dialog id="manualDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="manual"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="line"><input id="manualTarget" data-tp="manual_ph"><button class="primary" type="button" id="manualGo" data-t="connect"></button></div>
+    <p class="fine" data-t="manual_note"></p>
+  </form>
+</dialog>
+
+<!-- กล่องรับไฟล์ -->
+<dialog id="inboxDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="inbox"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <p class="fine" data-t="inbox_help"></p>
+    <div class="line"><button class="primary" type="button" id="recvBtn" data-t="recv_btn"></button><button class="ghost" type="button" id="openDl" data-t="open_folder"></button></div>
+    <ul id="recvList" class="files"></ul>
+  </form>
+</dialog>
+
+<!-- บันทึกงานซ่อม -->
+<div class="worklog" id="workBar" hidden>
+  <div class="wl-head"><b id="wlTitle"></b><button class="ic" type="button" id="wlClose" aria-label="close"><i data-i="x"></i></button></div>
+  <textarea id="wlText" rows="3" data-tp="wl_ph"></textarea>
+  <div class="line end"><span class="fine" data-t="wl_help" style="flex:1"></span><button class="primary sm" type="button" id="wlSave" data-t="save"></button></div>
+</div>
+
+<!-- ข้อมูลเครื่อง -->
+<dialog id="infoDlg">
+  <form method="dialog" class="dlg info">
+    <header class="ih">
+      <span class="os big" id="ihOs"></span>
+      <div class="ih-t"><h2 id="infoTitle"></h2><div class="ih-sub" id="ihSub"></div></div>
+      <span class="ih-st" id="ihSt"></span>
+      <button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button>
+    </header>
+    <div class="ih-warn" id="ihWarn" hidden></div>
+    <div class="facts" id="ihFacts"></div>
+    <nav class="tabs" id="ihTabs">
+      <button type="button" data-tab="ov" data-t="tab_ov"></button>
+      <button type="button" data-tab="sys" data-t="tab_sys"></button>
+      <button type="button" data-tab="hist"><span data-t="tab_hist"></span> <span class="tn" id="ihHistN"></span></button>
+    </nav>
+    <div class="tabp" id="infoBody"></div>
+    <div class="result" id="pushRes" hidden></div>
+    <footer class="if">
+      <button class="ghost sm" type="button" id="pushGo"></button>
+      <span class="sp"></span>
+      <button class="ghost" type="button" id="infoEdit" data-t="edit"></button><button class="primary" type="button" id="infoGo" data-t="remote"></button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ประวัติการรีโมท -->
+<dialog id="histDlg">
+  <form method="dialog" class="dlg wide">
+    <div class="dlg-head"><h2 data-t="history"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="hist-tools">
+      <input id="histSearch" type="search" data-tp="hist_search">
+      <span class="count" id="histCount"></span>
+    </div>
+    <div class="hist-wrap"><table class="hist"><thead><tr><th data-t="h_when"></th><th data-t="h_device"></th><th data-t="h_group"></th><th data-t="h_via"></th><th class="num" data-t="h_dur"></th></tr></thead><tbody id="histBody"></tbody></table></div>
+    <p class="fine" data-t="hist_note"></p>
+    <div class="line end"><button class="ghost danger" type="button" id="histClear" data-t="hist_clear"></button><button class="primary" type="button" id="histCsv" data-t="hist_csv"></button></div>
+  </form>
+</dialog>
+
+<!-- ความปลอดภัย / ตั้งค่า -->
+<dialog id="secDlg">
+  <form method="dialog" class="dlg wide">
+    <div class="dlg-head"><h2 data-t="sec_title"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <ul class="checks">
+      <li><span id="sTs"></span><div><b data-t="sec_ts"></b><small data-t="sec_ts_d"></small></div></li>
+      <li><span id="sRd"></span><div><b data-t="sec_rd"></b><small data-t="sec_rd_d"></small></div></li>
+      <li><span id="sPw"></span><div><b data-t="sec_pw"></b><small data-t="sec_pw_d"></small></div></li>
+      <li><span class="i">i</span><div><b data-t="sec_direct"></b><small data-t="sec_direct_d"></small></div><button class="ghost" type="button" id="openRd" data-t="open_rd"></button></li>
+      <li><span id="sShield"></span><div><b data-t="sec_shield"></b><small data-t="sec_shield_d"></small></div><label class="tog"><input type="checkbox" id="shieldSw"><i></i></label></li>
+    </ul>
+    <h3 data-t="setup"></h3>
+    <ol class="steps">
+      <li><span data-t="st1"></span> <a href="#" data-open="ts-download">tailscale.com/download</a></li>
+      <li data-t="st2"></li>
+      <li><span data-t="st3"></span> <a href="#" data-open="rd-download">rustdesk.com/download</a></li>
+      <li data-t="st4"></li>
+      <li><span data-t="st5"></span> <a href="#" data-open="ts-admin">login.tailscale.com/admin</a></li>
+    </ol>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

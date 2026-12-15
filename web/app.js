@@ -1,0 +1,964 @@
+"use strict";
+const TOKEN = (location.hash.match(/t=([0-9a-f]+)/) || [])[1] || "";
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const T = {
+  th: {
+    vpn: "VPN", security: "ความปลอดภัย", this_node: "เครื่องนี้",
+    st_ready: "พร้อมให้รีโมท · LAN + VPN", st_lan: "พร้อมเฉพาะในวง LAN", st_login: "ต้องล็อกอิน Tailscale", st_nord: "ยังไม่มี RustDesk", st_nots: "ยังไม่มี Tailscale",
+    hint_login: "ยังไม่ได้ล็อกอิน Tailscale", hint_off: "VPN ปิดอยู่ — ไซต์อื่นรีโมทเข้ามาไม่ได้", hint_nord: "ยังไม่ได้ติดตั้ง RustDesk", hint_nots: "ยังไม่ได้ติดตั้ง Tailscale",
+    do_login: "ล็อกอิน", do_on: "เปิด VPN", do_install: "ดาวน์โหลด",
+    link_on: "tunnel up", link_off: "tunnel down", link_login: "login required", link_none: "no tailscale",
+    f_name: "ชื่อเครื่อง", f_lan: "LAN", f_vpn: "VPN", f_id: "RustDesk ID", f_pw: "รหัสผ่าน",
+    pw_note: "รหัสถาวรของ RustDesk สำหรับเข้าแบบไม่ต้องมีคนกดรับ ตั้งรหัสต้องเปิดแอปแบบผู้ดูแลระบบ",
+    scan_mobile: "สแกนด้วยมือถือ",
+    devices: "เครื่องในเครือข่าย", n_dev: (o, a) => `${o} ออนไลน์ · ทั้งหมด ${a} เครื่อง`,
+    search: "ค้นหา ชื่อ / IP / ผู้ใช้ / รุ่น / SN", remote: "รีโมท", file: "ส่งไฟล์", online: "online", offline: "offline",
+    no_peers: "ยังไม่มีเครื่องอื่น — ติดตั้ง Tailscale บนเครื่องที่ไซต์งานแล้วล็อกอินบัญชีเดียวกัน",
+    no_match: "ไม่พบเครื่องที่ค้นหา", no_peers_short: "ยังไม่มีเครื่องอื่นในเครือข่าย",
+    manual: "ต่อด้วย IP / RustDesk ID", manual_ph: "100.x.x.x หรือ 123456789", connect: "เชื่อมต่อ",
+    manual_note: "ต่อผ่าน IP ได้เมื่อปลายทางเปิด Enable direct IP access ใน RustDesk แล้ว",
+    inbox: "กล่องรับไฟล์", recv_btn: "รับไฟล์", open_folder: "เปิดโฟลเดอร์", no_files: "ไม่มีไฟล์รอรับ",
+    send_to: "ส่งไฟล์ไป", drop: "ลากไฟล์มาวาง หรือคลิกเพื่อเลือก", send_btn: "ส่ง", sending: "กำลังส่ง…", cancel: "ยกเลิก",
+    sent_ok: "ส่งแล้ว", pick: "เลือกไฟล์ก่อน", opening: "กำลังเปิด RustDesk → ",
+    sec_title: "ความปลอดภัยและการตั้งค่า",
+    sec_ts: "เชื่อมต่อผ่าน VPN ที่เข้ารหัส", sec_ts_d: "Tailscale เข้ารหัสทุกการเชื่อมต่อ เห็นกันเฉพาะเครื่องในบัญชีคุณ",
+    sec_rd: "ติดตั้ง RustDesk แล้ว", sec_rd_d: "ตัวคุมหน้าจอ ใช้ได้ทั้ง Windows / Mac / Linux",
+    sec_pw: "ตั้งรหัสผ่านถาวรแล้ว", sec_pw_d: "อย่างน้อย 8 ตัว และไม่ส่งให้คนอื่น",
+    sec_direct: "เปิด Direct IP access ใน RustDesk", sec_direct_d: "Settings → Security → Enable direct IP access (ทำครั้งแรกบนทุกเครื่องปลายทาง)",
+    open_rd: "เปิด RustDesk",
+    sec_shield: "ปิดรับการเชื่อมต่อชั่วคราว (Shields Up)", sec_shield_d: "เครื่องอื่นรีโมทเข้ามาไม่ได้ แต่เครื่องนี้ยังรีโมทออกไปได้",
+    setup: "ตั้งค่าครั้งแรก (ทำทุกเครื่อง)",
+    st1: "ติดตั้ง Tailscale:", st2: "ล็อกอิน Tailscale บัญชีเดียวกันทุกเครื่อง (สวิตช์ VPN ด้านบน)",
+    st3: "ติดตั้ง RustDesk:", st4: "ใน RustDesk เปิด Enable direct IP access แล้วกด ↻ ที่ช่องรหัสผ่านเพื่อตั้งรหัส",
+    st5: "จัดการเครื่องในเครือข่ายที่", login_opened: "เปิดหน้าล็อกอินในเบราว์เซอร์แล้ว",
+    edit_title: "ตั้งชื่อ / จัดกลุ่ม", orig_name: "ชื่อเดิม", disp_name: "ชื่อที่แสดง", group: "กลุ่ม (ไซต์งาน)", group_ph: "เช่น ไซต์อมตะ, สำนักงานใหญ่",
+    reset: "ใช้ชื่อเดิม", save: "บันทึก", all: "ทั้งหมด", ungrouped: "ไม่ได้จัดกลุ่ม", n_grp: (o, a) => `${o}/${a} ออนไลน์`, edit: "แก้ชื่อ/กลุ่ม", saved: "บันทึกแล้ว",
+    note: "โน้ต (ผู้ติดต่อ, ปัญหาที่เคยแก้)", note_ph: "เช่น คุณเอ 08x-xxx-xxxx · เปลี่ยนไดรเวอร์ปริ้นเตอร์แล้ว 12/12",
+    test: "ทดสอบ", direct: "ตรง", relay: "relay", no_reply: "ไม่ตอบ", seen: "ออนไลน์ล่าสุด", ago_m: (n) => `${n} นาทีที่แล้ว`, ago_h: (n) => `${n} ชม.ที่แล้ว`, ago_d: (n) => `${n} วันที่แล้ว`,
+    bell_on: "แจ้งเตือน LINE เมื่อหลุด/กลับมา: เปิด", bell_off: "แจ้งเตือน LINE เมื่อหลุด/กลับมา: ปิด", need_line: "ใส่ LINE token ในหน้าตั้งค่าก่อน",
+    settings: "ตั้งค่า", line_title: "แจ้งเตือนทาง LINE",
+    line_help: "ใช้บอท LINE Official Account (Messaging API) ใส่ Channel access token และ ID ผู้รับ แล้วกดกระดิ่งบนการ์ดเครื่องที่ต้องการเฝ้า",
+    line_to: "ID ผู้รับ (userId หรือ groupId)", line_test: "ส่งข้อความทดสอบ", line_ok: "ส่งข้อความทดสอบแล้ว เช็กใน LINE",
+    line_bg: "เมื่อเปิดแจ้งเตือนอย่างน้อย 1 เครื่อง โปรแกรมจะทำงานต่อเบื้องหลังแม้ปิดหน้าต่าง (เช็กทุก 1 นาที)",
+    inst_title: "ตัวติดตั้งสำหรับเครื่องลูกค้า",
+    inst_help: "สร้างไฟล์ RemoteDesk-Setup.exe ไฟล์เดียว: ลง Tailscale + เข้าเครือข่ายของคุณ, ลง RustDesk, ตั้งรหัส และเปิด Direct IP ใช้ไฟล์เดิมได้ทุกเครื่อง แค่ดับเบิลคลิกแล้วกด Yes",
+    inst_pw: "รหัสผ่าน RustDesk ของเครื่องลูกค้า (อย่างน้อย 8 ตัว)", inst_getkey: "สร้าง Auth key", inst_make: "สร้างไฟล์ติดตั้ง",
+    inst_done: (d) => `สร้าง <b>RemoteDesk-Setup.exe</b> แล้วที่ <b>${d}</b> — ก๊อปไปเครื่องไหนก็ดับเบิลคลิก แล้วกด Yes · ไฟล์มี Auth key กับรหัสผ่าน อย่าส่งต่อทางแชต และลบออกจากเครื่องลูกค้าหลังติดตั้ง`,
+    theme_dark: "เปลี่ยนเป็นธีมมืด", theme_light: "เปลี่ยนเป็นธีมสว่าง",
+    groups: "กลุ่ม / ไซต์งาน", new_group: "สร้างกลุ่มใหม่", g_name: "ชื่อกลุ่ม", g_parent: "อยู่ภายใต้", g_noparent: "— กลุ่มหลัก —", g_color: "สี",
+    g_address: "ที่อยู่ไซต์", g_contact: "ผู้ติดต่อ", g_phone: "เบอร์โทร", g_delete: "ลบกลุ่ม", g_delete_confirm: "กดอีกครั้งเพื่อลบ",
+    g_edit: "แก้ไขกลุ่ม", g_addsub: "กลุ่มย่อย", g_noinfo: "ยังไม่มีที่อยู่/ผู้ติดต่อ — กดแก้ไขกลุ่มเพื่อเพิ่ม", moved_to: (n) => `ย้ายไป ${n} แล้ว`,
+    none_group: "— ไม่จัดกลุ่ม —", g_deleted: "ลบกลุ่มแล้ว (เครื่องในกลุ่มย้ายไปกลุ่มแม่)", drag_hint: "ลากการ์ดเครื่องไปวางที่กลุ่มทางซ้ายเพื่อย้ายได้",
+    inst_saved: "จำ key และรหัสไว้แล้ว — กดสร้างไฟล์ได้เลย ถ้าจะเปลี่ยนค่อยพิมพ์ทับ",
+    history: "ประวัติ", hist_search: "ค้นหาเครื่อง / กลุ่ม / งานที่ทำ", h_when: "เวลา", h_device: "เครื่อง", h_group: "กลุ่ม", h_via: "ต่อผ่าน", h_dur: "นานประมาณ",
+    via_vpn: "VPN (IP)", via_id: "RustDesk ID", dur_na: "—", dur_run: "กำลังรีโมท…", dur_fail: "ไม่มีการใช้งาน", n_hist: (n) => `${n} ครั้ง`,
+    hist_empty: "ยังไม่มีประวัติ — กดรีโมทเครื่องไหน จะบันทึกไว้ที่นี่", hist_csv: "ส่งออก Excel (CSV)", hist_clear: "ล้างประวัติ", hist_clear2: "กดอีกครั้งเพื่อล้างทั้งหมด", hist_cleared: "ล้างประวัติแล้ว",
+    hist_note: "เวลาที่ใช้ประมาณจากข้อมูลที่วิ่งผ่าน VPN ไปเครื่องนั้น ถ้าต่อด้วย RustDesk ID จะวัดไม่ได้ · ถ้าปิดโปรแกรมระหว่างรีโมท การวัดจะหยุด",
+    bk_title: "สำรอง / ย้ายค่าตั้ง", bk_help: "ส่งออกกลุ่ม ชื่อเครื่อง โน้ต และรายการแจ้งเตือน เป็นไฟล์ไว้สำรองหรือย้ายไปเครื่องแอดมินเครื่องอื่น (ไม่รวม Auth key, รหัสผ่าน และ LINE token)",
+    bk_export: "ส่งออกไฟล์สำรอง", bk_import: "นำเข้าไฟล์สำรอง", bk_saved: "บันทึกไฟล์สำรองแล้ว (โฟลเดอร์ดาวน์โหลด)",
+    bk_confirm: (g, l, d) => `ไฟล์นี้มี <b>${g}</b> กลุ่ม · <b>${l}</b> เครื่อง (สำรองเมื่อ ${d})<br>นำเข้าแล้วจะ <b>แทนที่</b> กลุ่ม ชื่อเครื่อง และโน้ตที่มีอยู่ตอนนี้ทั้งหมด`,
+    bk_do: "แทนที่ด้วยไฟล์นี้", bk_done: (g, l) => `นำเข้าแล้ว: ${g} กลุ่ม · ${l} เครื่อง`, bk_bad: "อ่านไฟล์ไม่ได้ — ต้องเป็นไฟล์ .json ที่ส่งออกจาก RemoteDesk",
+    mob_title: "ดูบนมือถือ", mob_help: "ดูรายการเครื่อง สถานะ ป้ายเตือน และข้อมูลระบบจากมือถือได้ทุกที่ผ่าน VPN (ดูอย่างเดียว แก้ไขอะไรไม่ได้) · เมื่อเปิด โปรแกรมจะทำงานเบื้องหลังและเปิดเองตอนเปิดคอม",
+    mob_s1: "ลงแอป Tailscale ในมือถือ แล้วล็อกอินบัญชีเดียวกับคอมนี้", mob_s2: "เปิด Tailscale ในมือถือ (สวิตช์ Connected)", mob_s3: "สแกน QR นี้ด้วยกล้องมือถือ แล้วกด “เพิ่มไปยังหน้าจอโฮม” ไว้เปิดครั้งหน้า",
+    mob_copy: "คัดลอกลิงก์", mob_rotate: "สร้างลิงก์ใหม่", mob_rotate2: "กดอีกครั้ง — ลิงก์เก่าจะใช้ไม่ได้", mob_rotated: "สร้างลิงก์ใหม่แล้ว — สแกน QR ใหม่ในมือถือ",
+    mob_note: "ลิงก์นี้มีรหัสลับ ใครได้ลิงก์ไปและอยู่ใน VPN เดียวกันจะดูข้อมูลได้ อย่าส่งต่อ ถ้าหลุดให้กดสร้างลิงก์ใหม่", mob_on: "เปิดดูบนมือถือแล้ว", mob_off: "ปิดดูบนมือถือแล้ว",
+    upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้งเพื่ออัปเดตเป็น v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
+    upd_done: "อัปเดตแล้ว — หน้าต่างเวอร์ชันใหม่จะเปิดเองในไม่กี่วินาที ปิดหน้าต่างนี้ได้เลย",
+    tools: "เครื่องมือ", lang: "ภาษา", quit: "ปิดโปรแกรม", quit2: "กดอีกครั้งเพื่อปิด", bye: "ปิดโปรแกรมแล้ว — ปิดหน้าต่างนี้ได้เลย",
+    exp_assets: "ส่งออกรายการเครื่อง (Excel)", exp_done: (n) => `ส่งออก ${n} เครื่องแล้ว (โฟลเดอร์ดาวน์โหลด)`, e_upd: "ข้อมูลระบบ ณ",
+    inbox_help: "ไฟล์ที่เครื่องอื่นส่งมาผ่าน VPN จะรออยู่ที่นี่ กดรับแล้วไฟล์จะไปอยู่ใน Downloads\\RemoteDesk",
+    wl_title: (n) => `บันทึกงานซ่อม · ${n}`, wl_ph: "แก้อะไรไปบ้าง เช่น ลบ ohook ที่ทำ Office เด้ง, อัปเดตไดรเวอร์ปริ้นเตอร์", wl_help: "เก็บไว้ในประวัติรีโมทของเครื่องนี้ · Ctrl+Enter บันทึก", wl_saved: "บันทึกงานแล้ว", wl_col: "บันทึกงาน",
+    v_cards: "การ์ด", v_table: "ตาราง", s_all: "ทั้งหมด", online_t: "ออนไลน์", offline_t: "ออฟไลน์", need_t: "ต้องดูแล", w_setup_s: "ยังไม่ลงตัวใหม่",
+    tab_ov: "ภาพรวม", tab_sys: "ข้อมูลระบบ", tab_hist: "ประวัติรีโมท", i_conn: "การเชื่อมต่อ", note_t: "โน้ต", note_none: "ยังไม่มีโน้ต — กดแก้ชื่อ/กลุ่มเพื่อเพิ่ม",
+    s_hw: "ฮาร์ดแวร์", s_net: "ผู้ใช้และเครือข่าย", s_edition: "รุ่น", s_ver: "เวอร์ชัน", s_arch: "สถาปัตยกรรม", i_sys_none_t: "ยังไม่มีข้อมูลระบบ", i_sys_na: "ข้อมูลระบบรองรับเฉพาะเครื่อง Windows",
+    w_setup: "ยังไม่ได้ลงตัวใหม่ — กดเพื่อติดตั้ง", push_new: "ติดตั้งตัวใหม่บนเครื่องนี้", push_upd: "ติดตั้งซ้ำ / อัปเดต", push_again: "ส่งอีกครั้ง", push_sending: "กำลังส่ง…",
+    push_help: "ส่งไฟล์ติดตั้งไปที่เครื่องนี้ แล้วเปิดหน้าจอรีโมทให้", push_off: "เครื่องต้องออนไลน์ก่อน",
+    push_done: "ส่งไฟล์แล้ว และกำลังเปิดหน้าจอรีโมท<br><b>ในหน้าจอรีโมท:</b> เปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → กด <b>Yes</b><br>ถ้าไม่เจอไฟล์: กด <b>Win+R</b> พิมพ์ <code>cmd</code> แล้วพิมพ์ <code>tailscale file get %USERPROFILE%\\Desktop</code> ไฟล์จะมาอยู่บนหน้าจอ<br>ติดตั้งเสร็จ ไฟล์จะลบตัวเอง และข้อมูลระบบจะขึ้นที่นี่ภายใน 1–2 นาที",
+    push_done_norc: "ส่งไฟล์แล้ว แต่เปิด RustDesk ไม่ได้ — กดปุ่มรีโมทเอง แล้วเปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    i_warn: "ต้องดูแล", w_off: (n) => `ออฟไลน์มา ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
+    w_w10: "Windows 10 หมดอัปเดตแล้ว (ต่อได้ถ้าลง ESU)", w_eos: (v) => `Windows ${v} หมดอัปเดตแล้ว`, w_eos_soon: (v, n) => `Windows ${v} หมดอัปเดตใน ${n} วัน`,
+    i_device: "เครื่อง", i_status: "สถานะ", i_os: "ระบบ", i_link: "การเชื่อมต่อ", i_site: "ไซต์งาน", i_hist: "รีโมทล่าสุด",
+    i_hist_n: (n) => `รีโมทเครื่องนี้ทั้งหมด ${n} ครั้ง`, i_hist_none: "ยังไม่เคยรีโมทเครื่องนี้", i_sys: "ข้อมูลระบบ",
+    i_sys_none: "กดปุ่ม \"ติดตั้งตัวใหม่บนเครื่องนี้\" ด้านล่าง แล้วข้อมูลจะส่งมาเองและอัปเดตทุกวัน",
+    s_model: "ยี่ห้อ / รุ่น", s_user: "ผู้ใช้ที่ล็อกอิน", s_nouser: "ไม่มีคนล็อกอิน", s_disk: "ไดรฟ์ C:", s_disk_v: (f, a) => `ว่าง ${f} / ${a} GB`, s_boot: "เปิดเครื่องล่าสุด", s_host: "ชื่อคอมพิวเตอร์",
+    s_upd: (d) => `ข้อมูล ณ ${d} · อัปเดตเองทุกวัน 09:00 และตอนมีคนล็อกอิน`, recv_auto: (n, d) => `ได้รับไฟล์ ${n} ไฟล์ → ${d}`,
+    copied: "คัดลอกแล้ว", pw_ask: "ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัว):", pw_set: "ตั้งรหัสผ่านแล้ว",
+  },
+  en: {
+    vpn: "VPN", security: "Security", this_node: "This computer",
+    st_ready: "Ready · LAN + VPN", st_lan: "Ready on LAN only", st_login: "Tailscale sign-in needed", st_nord: "RustDesk missing", st_nots: "Tailscale missing",
+    hint_login: "Not signed in to Tailscale", hint_off: "VPN is off — other sites can't reach this computer", hint_nord: "RustDesk is not installed", hint_nots: "Tailscale is not installed",
+    do_login: "Sign in", do_on: "Turn on VPN", do_install: "Download",
+    link_on: "tunnel up", link_off: "tunnel down", link_login: "login required", link_none: "no tailscale",
+    f_name: "Computer", f_lan: "LAN", f_vpn: "VPN", f_id: "RustDesk ID", f_pw: "Password",
+    pw_note: "Permanent RustDesk password for unattended access. Setting it needs the app opened as administrator.",
+    scan_mobile: "Scan with phone",
+    devices: "Devices", n_dev: (o, a) => `${o} online · ${a} total`,
+    search: "Search name / IP / user / model / SN", remote: "Remote", file: "Send file", online: "online", offline: "offline",
+    no_peers: "No other devices yet — install Tailscale at the site and sign in with the same account",
+    no_match: "No matching device", no_peers_short: "No other devices yet",
+    manual: "Connect by IP / RustDesk ID", manual_ph: "100.x.x.x or 123456789", connect: "Connect",
+    manual_note: "IP connections work once the target has Enable direct IP access on in RustDesk",
+    inbox: "Inbox", recv_btn: "Receive", open_folder: "Open folder", no_files: "No files waiting",
+    send_to: "Send to", drop: "Drop files here or click to choose", send_btn: "Send", sending: "Sending…", cancel: "Cancel",
+    sent_ok: "Sent", pick: "Choose files first", opening: "Opening RustDesk → ",
+    sec_title: "Security & setup",
+    sec_ts: "Encrypted VPN connection", sec_ts_d: "Tailscale encrypts every link; only devices in your account can see each other",
+    sec_rd: "RustDesk installed", sec_rd_d: "Screen control for Windows / Mac / Linux",
+    sec_pw: "Permanent password set", sec_pw_d: "At least 8 characters, kept private",
+    sec_direct: "Enable Direct IP access in RustDesk", sec_direct_d: "Settings → Security → Enable direct IP access (once on every target)",
+    open_rd: "Open RustDesk",
+    sec_shield: "Block incoming (Shields Up)", sec_shield_d: "Others can't connect in; this computer can still connect out",
+    setup: "First-time setup (every computer)",
+    st1: "Install Tailscale:", st2: "Sign in to Tailscale with the same account everywhere (VPN switch above)",
+    st3: "Install RustDesk:", st4: "In RustDesk turn on Enable direct IP access, then press ↻ in the password row",
+    st5: "Manage devices at", login_opened: "Sign-in page opened in your browser",
+    edit_title: "Name & group", orig_name: "Original", disp_name: "Display name", group: "Group (site)", group_ph: "e.g. Amata site, Head office",
+    reset: "Use original", save: "Save", all: "All", ungrouped: "Ungrouped", n_grp: (o, a) => `${o}/${a} online`, edit: "Rename / group", saved: "Saved",
+    note: "Note (contact, past fixes)", note_ph: "e.g. Khun A 08x-xxx-xxxx · printer driver replaced 12/12",
+    test: "Test", direct: "direct", relay: "relay", no_reply: "no reply", seen: "Last seen", ago_m: (n) => `${n} min ago`, ago_h: (n) => `${n} h ago`, ago_d: (n) => `${n} d ago`,
+    bell_on: "LINE alert on offline/online: on", bell_off: "LINE alert on offline/online: off", need_line: "Add your LINE token in Settings first",
+    settings: "Settings", line_title: "LINE alerts",
+    line_help: "Uses a LINE Official Account bot (Messaging API). Enter its Channel access token and the recipient ID, then press the bell on devices to watch",
+    line_to: "Recipient ID (userId or groupId)", line_test: "Send test", line_ok: "Test message sent — check LINE",
+    line_bg: "With at least one device watched, the app keeps running in the background after the window closes (checks every minute)",
+    inst_title: "Customer installer",
+    inst_help: "Builds one RemoteDesk-Setup.exe: installs Tailscale and joins your network, installs RustDesk, sets the password and turns on Direct IP. Reuse it on every PC — double-click and approve UAC",
+    inst_pw: "RustDesk password for the customer PC (8+ characters)", inst_getkey: "Create auth key", inst_make: "Build installer",
+    inst_done: (d) => `<b>RemoteDesk-Setup.exe</b> saved to <b>${d}</b> — copy it to any PC, double-click and approve. It holds the auth key and password; don't share it in chats and delete it after setup`,
+    theme_dark: "Switch to dark theme", theme_light: "Switch to light theme",
+    groups: "Groups / sites", new_group: "New group", g_name: "Group name", g_parent: "Inside", g_noparent: "— Top level —", g_color: "Color",
+    g_address: "Site address", g_contact: "Contact", g_phone: "Phone", g_delete: "Delete group", g_delete_confirm: "Click again to delete",
+    g_edit: "Edit group", g_addsub: "Subgroup", g_noinfo: "No address/contact yet — edit the group to add", moved_to: (n) => `Moved to ${n}`,
+    none_group: "— No group —", g_deleted: "Group deleted (its devices moved to the parent)", drag_hint: "Drag a device card onto a group on the left to move it",
+    inst_saved: "Key and password are remembered — just build. Type over them to change",
+    history: "History", hist_search: "Search device / group", h_when: "When", h_device: "Device", h_group: "Group", h_via: "Via", h_dur: "About",
+    via_vpn: "VPN (IP)", via_id: "RustDesk ID", dur_na: "—", dur_run: "In session…", dur_fail: "No activity", n_hist: (n) => `${n} sessions`,
+    hist_empty: "No history yet — every remote session you start is logged here", hist_csv: "Export Excel (CSV)", hist_clear: "Clear history", hist_clear2: "Click again to clear all", hist_cleared: "History cleared",
+    hist_note: "Duration is estimated from VPN traffic to that device; RustDesk ID sessions can't be measured · closing the app mid-session stops the measurement",
+    bk_title: "Backup / move settings", bk_help: "Export groups, device names, notes and alert list to a file for backup or another admin computer (Auth key, passwords and LINE token are not included)",
+    bk_export: "Export backup", bk_import: "Import backup", bk_saved: "Backup saved (Downloads folder)",
+    bk_confirm: (g, l, d) => `This file has <b>${g}</b> groups · <b>${l}</b> devices (backed up ${d})<br>Importing <b>replaces</b> all current groups, device names and notes`,
+    bk_do: "Replace with this file", bk_done: (g, l) => `Imported: ${g} groups · ${l} devices`, bk_bad: "Can't read file — it must be a .json exported from RemoteDesk",
+    mob_title: "View on phone", mob_help: "See devices, status, warnings and system info from your phone over the VPN (view-only) · When on, the app keeps running in the background and starts with Windows",
+    mob_s1: "Install Tailscale on your phone and sign in with the same account", mob_s2: "Turn Tailscale on in the phone (Connected)", mob_s3: "Scan this QR with the phone camera, then “Add to Home Screen”",
+    mob_copy: "Copy link", mob_rotate: "New link", mob_rotate2: "Click again — the old link stops working", mob_rotated: "New link created — scan the new QR on your phone",
+    mob_note: "The link contains a secret; anyone on the same VPN with it can view the data. Don't share it — make a new link if it leaks", mob_on: "Phone view on", mob_off: "Phone view off",
+    upd_btn: (v) => `New version v${v} — update`, upd_confirm: (v) => `Click again to update to v${v}`, upd_doing: "Downloading and verifying…",
+    upd_done: "Updated — the new version opens in a few seconds; you can close this window",
+    tools: "Tools", lang: "Language", quit: "Quit RemoteDesk", quit2: "Click again to quit", bye: "RemoteDesk has quit — you can close this window",
+    exp_assets: "Export device list (Excel)", exp_done: (n) => `Exported ${n} devices (Downloads)`, e_upd: "System info as of",
+    inbox_help: "Files sent to this computer over the VPN wait here; Receive saves them to Downloads\\RemoteDesk",
+    wl_title: (n) => `Work log · ${n}`, wl_ph: "What did you fix? e.g. removed ohook crack, updated printer driver", wl_help: "Saved in this device's session history · Ctrl+Enter to save", wl_saved: "Work log saved", wl_col: "Work log",
+    v_cards: "Cards", v_table: "Table", s_all: "All", online_t: "Online", offline_t: "Offline", need_t: "Needs attention", w_setup_s: "Not on new version",
+    tab_ov: "Overview", tab_sys: "System", tab_hist: "Sessions", i_conn: "Connection", note_t: "Notes", note_none: "No notes yet — use Edit name/group to add",
+    s_hw: "Hardware", s_net: "User & network", s_edition: "Edition", s_ver: "Version", s_arch: "Architecture", i_sys_none_t: "No system info yet", i_sys_na: "System info is available for Windows devices only",
+    w_setup: "Not on the new version — click to install", push_new: "Install on this device", push_upd: "Reinstall / update", push_again: "Send again", push_sending: "Sending…",
+    push_help: "Sends the setup file to this device and opens a remote session", push_off: "The device must be online",
+    push_done: "File sent and the remote session is opening<br><b>In the remote screen:</b> open <b>Downloads</b> → double-click <b>RemoteDesk-Setup.exe</b> → <b>Yes</b><br>When done the file deletes itself and system info appears here within 1–2 minutes",
+    push_done_norc: "File sent but RustDesk couldn't open — press Remote yourself, then open <b>Downloads</b> → double-click <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    i_warn: "Needs attention", w_off: (n) => `Offline for ${n} days`, w_disk: (p, f) => `Drive C: ${p}% free (${f} GB)`, w_boot: (n) => `No restart for ${n} days`,
+    w_w10: "Windows 10 out of updates (OK only with ESU)", w_eos: (v) => `Windows ${v} out of updates`, w_eos_soon: (v, n) => `Windows ${v} updates end in ${n} days`,
+    i_device: "Device", i_status: "Status", i_os: "System", i_link: "Connection", i_site: "Site", i_hist: "Recent sessions",
+    i_hist_n: (n) => `${n} sessions to this device`, i_hist_none: "No sessions to this device yet", i_sys: "System info",
+    i_sys_none: "No data from this device yet — run the new setup file on it; data then arrives and refreshes daily",
+    s_model: "Make / model", s_user: "Signed-in user", s_nouser: "Nobody signed in", s_disk: "Drive C:", s_disk_v: (f, a) => `${f} / ${a} GB free`, s_boot: "Last boot", s_host: "Computer name",
+    s_upd: (d) => `As of ${d} · refreshes daily 09:00 and at sign-in`, recv_auto: (n, d) => `Received ${n} file(s) → ${d}`,
+    copied: "Copied", pw_ask: "New password (at least 8 characters):", pw_set: "Password set",
+  },
+};
+let lang = "th";
+const t = (k, ...a) => { const v = (T[lang] && T[lang][k]) ?? T.th[k] ?? k; return typeof v === "function" ? v(...a) : v; };
+const ICONS = {
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  edit: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+  settings: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  chevr: '<path d="m9 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/>',
+  power: '<path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+document.querySelectorAll("[data-i]").forEach((e) => (e.outerHTML = ic(e.dataset.i)));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(path, body) {
+  const opt = { headers: { "X-Token": TOKEN } };
+  if (body instanceof FormData) { opt.method = "POST"; opt.body = body; }
+  else if (body !== undefined) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg, err) {
+  const el = $("#toast"); el.textContent = msg; el.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.h); toast.h = setTimeout(() => (el.className = ""), 3500);
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  $$("[data-tp]").forEach((e) => (e.placeholder = t(e.dataset.tp)));
+  $$("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
+  render(); renderPeers();
+}
+
+// ---------- state ----------
+let S = null, peers = [], qrMode = "vpn", showPw = false, sendPeer = null;
+let labels = {}, editIp = null, settings = { watch: {} }, lat = {}, groups = [];
+const ls = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let sel = ls("rd.sel", "");
+const tclosed = new Set(ls("rd.tclosed", []));
+const closed = new Set((() => { try { return JSON.parse(localStorage.getItem("rd.closed") || "[]"); } catch { return []; } })());
+const disp = (p) => (labels[p.ip] && labels[p.ip].name) || p.name;
+const grpOf = (p) => (labels[p.ip] && labels[p.ip].groupId) || "";
+const gById = (id) => groups.find((g) => g.id === id);
+const kids = (id) => groups.filter((g) => (g.parent || "") === id).sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name));
+function subtree(id) { const out = new Set([id]); const walk = (i) => kids(i).forEach((k) => { if (!out.has(k.id)) { out.add(k.id); walk(k.id); } }); walk(id); return out; }
+function pathOf(id) { const p = []; let g = gById(id), n = 0; while (g && n++ < 50) { p.unshift(g); g = gById(g.parent || ""); } return p; }
+function gColor(id) { const p = pathOf(id); for (let i = p.length - 1; i >= 0; i--) if (p[i].color) return p[i].color; return ""; }
+function inSel(p) { if (!sel) return true; if (sel === "__none__") return !grpOf(p); return subtree(sel).has(grpOf(p)); }
+function countIn(pred) { const l = peers.filter(pred); return [l.filter((p) => p.online).length, l.length]; }
+
+async function refresh() {
+  try { S = await api("/api/status"); } catch (e) { toast(e.message, true); return; }
+  if (!refresh.done) { refresh.done = true; if (S.lang && S.lang !== lang) { lang = S.lang; applyLang(); return; } }
+  render();
+}
+
+function vpnState() {
+  const ts = (S && S.tailscale) || {};
+  if (!ts.installed) return "none";
+  if (ts.state === "Running") return "on";
+  if (ts.state === "NeedsLogin") return "login";
+  return "off";
+}
+
+function render() {
+  if (!S) return;
+  const ts = S.tailscale || {}, rd = S.rustdesk || {}, vs = vpnState();
+  const lan = (S.lan || [])[0] || "";
+
+  // top bar
+  $("#vpnDot").className = "vdot " + (vs === "on" ? "ok" : vs === "off" ? "warn" : "bad");
+  $("#vpnLbl").title = t("link_" + vs) + (vs === "on" && ts.ip ? " · " + ts.ip : "");
+  $("#appVer").textContent = S.version ? "v" + S.version : "";
+  $("#vpnSw").checked = vs === "on";
+  $("#vpnSw").disabled = vs === "none";
+  const secOk = vs === "on" && rd.installed && !!S.password && !ts.shieldsUp;
+  $("#secDot").className = "dotw " + (secOk ? "ok" : "bad");
+  $("#secDot2").className = "dotw " + (secOk ? "ok" : "bad");
+
+  // this node
+  $("#vName").textContent = S.hostname || "—";
+  const ready = vs === "on" && rd.installed;
+  $("#selfRing").className = "ring " + (ready ? "ok" : "warn");
+  const stKey = !ts.installed ? "st_nots" : !rd.installed ? "st_nord" : vs === "login" ? "st_login" : vs === "on" ? "st_ready" : "st_lan";
+  $("#selfState").textContent = t(stKey);
+  $("#selfState").className = "node-state" + (ready ? " ok" : "");
+  const hint = $("#selfHint");
+  const hk = !ts.installed ? ["hint_nots", "do_install", "ts-download"] : !rd.installed ? ["hint_nord", "do_install", "rd-download"]
+    : vs === "login" ? ["hint_login", "do_login", "vpn"] : vs === "off" ? ["hint_off", "do_on", "vpn"] : null;
+  hint.hidden = !hk;
+  if (hk) hint.innerHTML = `${esc(t(hk[0]))}<button type="button" data-fix="${hk[2]}">${esc(t(hk[1]))} →</button>`;
+
+  $("#vVpn").textContent = (vs === "on" && ts.ip) || "—";
+  $("#vLan").textContent = (S.lan || []).join(", ") || "—";
+  $("#vId").textContent = rd.id || "—";
+  $("#vPw").textContent = S.password ? (showPw ? S.password : "••••••••") : "—";
+
+  const qv = qrMode === "lan" ? lan : (vs === "on" ? ts.ip : "");
+  $("#qrText").textContent = qv || "—";
+  const box = $("#qr");
+  if (qv && box.dataset.v !== qv) { const q = qrcode(0, "M"); q.addData(qv); q.make(); box.innerHTML = q.createImgTag(5, 4); box.dataset.v = qv; }
+  else if (!qv) { box.innerHTML = ""; box.dataset.v = ""; }
+
+  // security dialog
+  const mark = (id, ok) => { const e = $(id); e.textContent = ok ? "✓" : "!"; e.className = ok ? "ok" : "bad"; };
+  mark("#sTs", vs === "on"); mark("#sRd", !!rd.installed); mark("#sPw", !!S.password); mark("#sShield", !ts.shieldsUp);
+  $("#shieldSw").checked = !!ts.shieldsUp;
+  drawTopo();
+}
+
+// ---------- devices ----------
+const osLabel = (o) => ({ windows: "WIN", macOS: "MAC", linux: "LNX", iOS: "iOS", android: "AND" }[o] || (o || "?").slice(0, 3).toUpperCase());
+
+async function loadPeers() {
+  try { peers = await api("/api/peers"); } catch { peers = []; }
+  try { labels = await api("/api/labels"); } catch { labels = {}; }
+  try { groups = (await api("/api/groups")).groups || []; } catch { groups = []; }
+  try { settings = await api("/api/settings"); } catch {}
+  pingAll();
+  peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b)));
+  renderPeers(); drawTopo();
+}
+
+// มุมมองตาราง: เรียงตามคอลัมน์ได้
+let tSort = ls("rd.tsort", { k: "name", d: 1 });
+function peerTable(list) {
+  const gp = (p) => pathOf(grpOf(p)).map((g) => g.name).join(" / ");
+  const val = { name: (p) => (p.online ? "0" : "1") + disp(p).toLowerCase(), group: gp, status: (p) => (p.online ? 0 : 1), user: (p) => ((inv[p.ip] || {}).user || "").toLowerCase(), model: (p) => (inv[p.ip] ? modelOf(inv[p.ip]) : ""), win: (p) => winShort(inv[p.ip]), ip: (p) => p.ip.split(".").map((x) => x.padStart(3, "0")).join("."), warn: (p) => -warnsOf(p).length };
+  const rows = [...list].sort((a, b) => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); });
+  const th = (k, lab) => `<th><button type="button" data-sort="${k}" class="${tSort.k === k ? "on" : ""}">${lab}${tSort.k === k ? (tSort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`;
+  return `<div class="ptable-wrap"><table class="ptable"><thead><tr>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
+    ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"}" data-row="${esc(p.ip)}">
+      <td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
+      <td class="cut" title="${esc(gp(p))}">${esc(gp(p) || "—")}</td><td class="mono">${esc(p.ip)}</td>
+      <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
+      <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
+      <td class="tact"><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`; }).join("")}
+  </tbody></table></div>`;
+}
+
+// ---------- เตือนเครื่องที่ต้องดูแล ----------
+// วันหมดอัปเดตจาก Microsoft Lifecycle (Windows 11 Home/Pro และ Enterprise/Education)
+const EOS_HOME = { "21H2": "2023-10-10", "22H2": "2024-10-08", "23H2": "2025-11-11", "24H2": "2026-10-13", "25H2": "2027-10-12", "26H1": "2028-03-14" };
+const EOS_ENT = { "21H2": "2024-10-08", "22H2": "2025-10-14", "23H2": "2026-11-10", "24H2": "2027-10-12", "25H2": "2028-10-10" };
+const DAY = 86400000;
+function eosOf(d) {
+  const os = String(d.os || "");
+  if (!os || /LTSC|LTSB|Server/i.test(os)) return null;
+  if (/Windows 10/i.test(os)) return { date: "2025-10-14", w10: true };
+  if (!/Windows 11/i.test(os)) return null;
+  const tbl = /Enterprise|Education/i.test(os) ? EOS_ENT : EOS_HOME;
+  return tbl[d.displayVersion] ? { date: tbl[d.displayVersion] } : null;
+}
+function warnsOf(p) {
+  const w = [], d = inv[p.ip], now = Date.now();
+  if (!p.online && p.lastSeen) { const n = Math.floor((now - new Date(p.lastSeen)) / DAY); if (n >= 3) w.push({ lv: "bad", k: t("w_off", n) }); }
+  if (!d) return w;
+  if (d.diskGB > 0 && d.diskFreeGB / d.diskGB < 0.1) w.push({ lv: "bad", k: t("w_disk", Math.round((d.diskFreeGB / d.diskGB) * 100), d.diskFreeGB) });
+  if (d.lastBoot) { const n = Math.floor((now - new Date(d.lastBoot)) / DAY); if (n >= 30) w.push({ lv: "mid", k: t("w_boot", n) }); }
+  const e = eosOf(d);
+  if (e) {
+    const left = Math.ceil((new Date(e.date + "T00:00:00") - now) / DAY);
+    if (left <= 0) w.push({ lv: "bad", k: e.w10 ? t("w_w10") : t("w_eos", d.displayVersion) });
+    else if (left <= 60) w.push({ lv: "mid", k: t("w_eos_soon", d.displayVersion, left) });
+  }
+  return w;
+}
+const needsSetup = (p) => p.os === "windows" && !inv[p.ip];
+const warnChips = (p) => {
+  const w = warnsOf(p), chips = w.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`);
+  if (needsSetup(p)) chips.push(`<button type="button" class="wchip act" data-info="${esc(p.ip)}">${t("w_setup")}</button>`);
+  return chips.length ? `<div class="warns">${chips.join("")}</div>` : "";
+};
+
+function peerCard(p) {
+  const custom = disp(p) !== p.name;
+  return `<article class="peer ${p.online ? "" : "off"}" draggable="true" data-ip="${esc(p.ip)}">
+      <div class="peer-top">
+        <span class="os">${esc(osLabel(p.os))}</span>
+        <div style="min-width:0;flex:1"><div class="peer-name">${esc(disp(p))}</div>
+          <div class="peer-ip">${esc(p.ip)}</div>${custom ? `<div class="peer-sub">${esc(p.name)}</div>` : ""}</div>
+        <span class="st ${p.online ? "on" : ""}">${t(p.online ? "online" : "offline")}</span>
+        <button class="ic" data-edit="${esc(p.ip)}" title="${t("edit")}" aria-label="${t("edit")}">${ic("edit")}</button>
+      </div>
+      <div class="peer-meta">${metaHtml(p)}</div>${warnChips(p)}
+      ${labels[p.ip] && labels[p.ip].note ? `<div class="note">${esc(labels[p.ip].note)}</div>` : ""}
+      <div class="peer-acts">
+        <button class="peer-act go" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button>
+        <button class="peer-act file" data-file="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"} title="${t("file")}">${ic("upload")}${t("file")}</button>
+      </div>
+    </article>`;
+}
+
+function ago(iso) {
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  return m < 60 ? t("ago_m", m) : m < 1440 ? t("ago_h", Math.round(m / 60)) : t("ago_d", Math.round(m / 1440));
+}
+function metaHtml(p) {
+  if (!p.online) return p.lastSeen ? `<span>${t("seen")} ${esc(ago(p.lastSeen))}</span>` : "";
+  const l = lat[p.ip];
+  if (!l) return `<button class="lat" data-ping="${esc(p.ip)}">${t("test")}</button>`;
+  if (l === "…") return `<span class="lat">…</span>`;
+  if (!l.ok) return `<button class="lat bad" data-ping="${esc(p.ip)}">${t("no_reply")}</button>`;
+  const ms = Math.round(+l.ms), cls = ms < 60 ? "good" : ms < 150 ? "mid" : "bad";
+  return `<button class="lat ${cls}" data-ping="${esc(p.ip)}">${ms} ms · ${t(l.relay ? "relay" : "direct")}</button>`;
+}
+async function pingOne(ip) {
+  lat[ip] = "…"; renderPeers();
+  try { lat[ip] = await api("/api/pingpeer", { ip }); } catch { lat[ip] = { ok: false }; }
+  renderPeers();
+}
+async function pingAll() {
+  const on = peers.filter((p) => p.online && !lat[p.ip]);
+  for (let i = 0; i < on.length; i += 3) await Promise.all(on.slice(i, i + 3).map((p) => pingOne(p.ip)));
+}
+
+function renderTree() {
+  if (sel && sel !== "__none__" && !gById(sel)) sel = "";
+  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+      ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
+      ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
+      <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
+      ${isGroup ? `<span class="tm" data-gmenu="${esc(id)}" title="${esc(t("g_edit"))}">${ic("dots")}</span>` : ""}</div>`;
+  let html = row("", t("all"), 0, "", false, countIn(() => true), false);
+  const walk = (pid, d) => kids(pid).forEach((g) => {
+    const k = kids(g.id).length > 0;
+    html += row(g.id, g.name, d, gColor(g.id), k, countIn((p) => subtree(g.id).has(grpOf(p))), true);
+    if (k && !tclosed.has(g.id)) walk(g.id, d + 1);
+  });
+  if (groups.length) html += `<div class="tsep"></div>`;
+  walk("", 0);
+  if (peers.some((p) => !grpOf(p)) && groups.length) html += row("__none__", t("ungrouped"), 0, "", false, countIn((p) => !grpOf(p)), false);
+  $("#groupTree").innerHTML = html;
+}
+
+function renderHeader() {
+  const g = sel && sel !== "__none__" ? gById(sel) : null;
+  $("#crumbs").innerHTML = g ? [`<button data-sel="">${esc(t("all"))}</button>`, ...pathOf(g.id).slice(0, -1).map((x) => `<span>›</span><button data-sel="${esc(x.id)}">${esc(x.name)}</button>`)].join("") : "";
+  $("#fleetTitle").textContent = g ? g.name : sel === "__none__" ? t("ungrouped") : t("devices");
+  const [o, a] = countIn(inSel);
+  $("#fleetCount").textContent = t("n_dev", o, a);
+  const box = $("#grpInfo");
+  box.hidden = !g;
+  if (!g) return;
+  box.style.setProperty("--gc", gColor(g.id) || "var(--acc)");
+  const tel = (g.phone || "").replace(/[^\d+]/g, "");
+  box.innerHTML = (g.address ? `<span class="gi">${ic("pin")}${esc(g.address)}</span>` : "") +
+    (g.contact || g.phone ? `<span class="gi">${ic("user")}${esc(g.contact || "")}${g.phone ? `${g.contact ? " · " : ""}<a href="tel:${esc(tel)}">${esc(g.phone)}</a>` : ""}</span>` : "") +
+    (!g.address && !g.contact && !g.phone ? `<span class="gi fine">${esc(t("g_noinfo"))}</span>` : "") +
+    `<span class="sp"></span><button class="ghost" data-gsub="${esc(g.id)}">${ic("plus")}${esc(t("g_addsub"))}</button><button class="ghost" data-gmenu="${esc(g.id)}">${ic("edit")}${esc(t("g_edit"))}</button>`;
+}
+
+function renderPeers() {
+  renderTree(); renderHeader();
+  const q = ($("#peerSearch").value || "").toLowerCase();
+  const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, (gById(grpOf(p)) || {}).name || "", d.user, d.model, d.manufacturer, d.serial, d.host, (d.lan || []).join(" ")].some((v) => String(v || "").toLowerCase().includes(q)); };
+  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : warnsOf(p).length || needsSetup(p));
+  const list = peers.filter((p) => inSel(p) && match(p) && stOk(p));
+  if (!list.length) { $("#peerList").innerHTML = `<div class="empty">${t(peers.length ? "no_match" : "no_peers")}</div>`; return; }
+  if (view === "table") { $("#peerList").innerHTML = peerTable(list); return; }
+  const secs = [];
+  if (sel === "__none__" || !groups.length) secs.push({ id: null, items: list });
+  else {
+    const base = sel || "";
+    if (base) { const d = list.filter((p) => grpOf(p) === base); if (d.length) secs.push({ id: null, items: d }); }
+    kids(base).forEach((g) => { const it = list.filter((p) => subtree(g.id).has(grpOf(p))); if (it.length) secs.push({ id: g.id, items: it }); });
+    if (!base) { const u = list.filter((p) => !grpOf(p)); if (u.length) secs.push({ id: "__none__", items: u }); }
+  }
+  $("#peerList").innerHTML = secs.map((sec) => {
+    const cards = `<div class="peers">${sec.items.map(peerCard).join("")}</div>`;
+    if (sec.id === null) return cards;
+    const g = gById(sec.id), key = sec.id, isClosed = closed.has(key) && !q;
+    const on = sec.items.filter((p) => p.online).length;
+    return `<section class="grp ${isClosed ? "closed" : ""}">
+      <button class="grp-head" data-grp="${esc(key)}" aria-expanded="${!isClosed}"><span class="car">${ic("chev")}</span>${g ? `<span class="gdot" style="width:10px;height:10px;border-radius:3px;background:${esc(gColor(g.id) || "var(--t4)")}"></span>` : ""}<b>${esc(g ? g.name : t("ungrouped"))}</b><span class="cnt">${t("n_grp", on, sec.items.length)}</span></button>
+      ${cards}</section>`;
+  }).join("") + (groups.length ? `<p class="fine" style="margin-top:4px">${esc(t("drag_hint"))}</p>` : "");
+}
+
+// แถบสรุป: ออนไลน์ / ออฟไลน์ / ต้องดูแล (กดเพื่อกรอง)
+let stF = "", view = ls("rd.view", "cards");
+function drawTopo() {
+  const list = peers.filter(inSel);
+  const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length || needsSetup(p)).length;
+  const tile = (k, n, lab, cls) => `<button type="button" class="tile ${cls} ${stF === k ? "on" : ""}" data-st="${k}"><b>${n}</b><span>${lab}</span></button>`;
+  $("#sumBar").innerHTML = tile("", list.length, t("s_all"), "all") + tile("on", on, t("online_t"), "ok") + tile("off", list.length - on, t("offline_t"), "off") + tile("warn", need, t("need_t"), need ? "bad" : "");
+  $$("#viewSeg [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+}
+$("#sumBar").addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (!b) return; stF = stF === b.dataset.st ? "" : b.dataset.st; renderPeers(); drawTopo(); });
+$("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; lsSet("rd.view", view); renderPeers(); drawTopo(); });
+
+
+async function connect(target, label) {
+  try { const r = await api("/api/connect", { target }); toast(t("opening") + (label || target)); openWorkLog(r.hid, label || target); }
+  catch (e) { toast(e.message, true); }
+}
+
+// ---------- events ----------
+$$("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); api("/api/lang", { lang }).catch(() => {}); }));
+$$("[data-qr]").forEach((b) => b.addEventListener("click", () => { qrMode = b.dataset.qr; $$("[data-qr]").forEach((x) => x.classList.toggle("on", x === b)); render(); }));
+$$("[data-copy]").forEach((b) => b.addEventListener("click", () => {
+  const id = b.dataset.copy; const v = id === "vPw" ? S && S.password : $("#" + id).textContent;
+  if (v && v !== "—") navigator.clipboard.writeText(v).then(() => toast(t("copied")));
+}));
+$("#pwEye").addEventListener("click", () => { showPw = !showPw; render(); });
+async function setPw(pw) {
+  try { const r = await api("/api/password", { password: pw }); S.password = r.password; showPw = true; render(); toast(t("pw_set")); }
+  catch (e) { toast(e.message, true); }
+}
+$("#pwNew").addEventListener("click", () => setPw(""));
+$("#pwEdit").addEventListener("click", () => { const v = prompt(t("pw_ask")); if (v) setPw(v); });
+
+async function setVPN(on) {
+  const sw = $("#vpnSw"); sw.disabled = true;
+  try { const r = await api("/api/vpn", { on }); if (r.loginURL) toast(t("login_opened")); }
+  catch (e) { toast(e.message, true); }
+  sw.disabled = false; setTimeout(refresh, 800); setTimeout(loadPeers, 1500);
+}
+$("#vpnSw").addEventListener("change", (e) => setVPN(e.target.checked));
+$("#selfHint").addEventListener("click", (e) => {
+  const f = e.target.closest("[data-fix]"); if (!f) return;
+  if (f.dataset.fix === "vpn") setVPN(true); else api("/api/open", { what: f.dataset.fix }).catch(() => {});
+});
+
+$("#peerList").addEventListener("click", (e) => {
+  const h = e.target.closest("[data-grp]");
+  if (h) { const k = h.dataset.grp; closed.has(k) ? closed.delete(k) : closed.add(k); try { localStorage.setItem("rd.closed", JSON.stringify([...closed])); } catch {} return renderPeers(); }
+  const pg = e.target.closest("[data-ping]");
+  if (pg) return pingOne(pg.dataset.ping);
+  const ed = e.target.closest("[data-edit]");
+  if (ed) return openEdit(ed.dataset.edit);
+  const g = e.target.closest("[data-go]"); if (g) return connect(g.dataset.go, g.dataset.name);
+  const f = e.target.closest("[data-file]");
+  if (f) { sendPeer = f.dataset.file; $("#sendTo").textContent = f.dataset.name; $("#fileInput").value = ""; $("#fileNames").textContent = ""; $("#sendDlg").showModal(); return; }
+  const so = e.target.closest("[data-sort]");
+  if (so) { const k = so.dataset.sort; tSort = { k, d: tSort.k === k ? -tSort.d : 1 }; lsSet("rd.tsort", tSort); return renderPeers(); }
+  const tr = e.target.closest("tr[data-row]");
+  if (tr && !e.target.closest("button")) return openInfo(tr.dataset.row);
+  const inf = e.target.closest("[data-info]");
+  if (inf) return openInfo(inf.dataset.info);
+  const card = e.target.closest(".peer[data-ip]");
+  if (card && !e.target.closest("button,a,input")) openInfo(card.dataset.ip);
+});
+
+// ---------- ข้อมูลเครื่อง ----------
+let infoIp = null;
+let infoTab = "ov", infoHist = [];
+const osName = (o) => ({ windows: "Windows", macOS: "macOS", linux: "Linux", iOS: "iOS", android: "Android" })[o] || o || "—";
+const winShort = (d) => d && d.os ? `${String(d.os).replace(/^Microsoft\s+/, "").replace(/^Windows/, "Win")}${d.displayVersion ? " " + d.displayVersion : ""}` : "";
+const kv = (k, v, o = {}) => v || v === 0 ? `<div class="kv-row"><span>${k}</span>${o.mono ? `<code>${esc(v)}</code>` : `<b>${o.html ? v : esc(v)}</b>`}${o.copy ? `<button class="ic" type="button" data-copyv="${esc(v)}" aria-label="copy">${ic("copy")}</button>` : "<span></span>"}</div>` : "";
+const modelOf = (d) => { const m = String(d.model || ""), b = String(d.manufacturer || ""); return m.toLowerCase().startsWith(b.toLowerCase()) ? m : [b, m].filter(Boolean).join(" "); };
+const daysAgo = (iso) => Math.floor((Date.now() - new Date(iso)) / DAY);
+
+async function openInfo(ip) {
+  const p = peers.find((x) => x.ip === ip); if (!p) return;
+  if (infoIp !== ip) infoTab = "ov";
+  infoIp = ip;
+  $("#pushRes").hidden = true;
+  renderInfo();
+  if (!$("#infoDlg").open) $("#infoDlg").showModal();
+  try { infoHist = (await api("/api/history")).filter((h) => h.target === ip); } catch { infoHist = []; }
+  await loadInv();
+  if (infoIp === ip) renderInfo();
+}
+function renderInfo() {
+  const p = peers.find((x) => x.ip === infoIp); if (!p) return;
+  const d = inv[p.ip], l = labels[p.ip] || {}, path = l.groupId ? pathOf(l.groupId) : [];
+  $("#ihOs").textContent = osLabel(p.os);
+  $("#infoTitle").textContent = disp(p);
+  $("#ihSub").textContent = [disp(p) !== p.name ? p.name : "", path.map((x) => x.name).join(" / ") || t("ungrouped")].filter(Boolean).join(" · ");
+  $("#ihSt").className = "ih-st " + (p.online ? "on" : "");
+  $("#ihSt").textContent = p.online ? t("online") : (p.lastSeen ? `${t("offline")} · ${ago(p.lastSeen)}` : t("offline"));
+  const ws = warnsOf(p);
+  $("#ihWarn").hidden = !ws.length;
+  $("#ihWarn").innerHTML = ws.map((x) => `<span class="wchip ${x.lv}">${esc(x.k)}</span>`).join("");
+  const fact = (k, v, mono) => `<div class="fact"><span>${k}</span>${v ? `<b class="${mono ? "mono" : ""}">${esc(v)}</b>` : `<b class="na">—</b>`}</div>`;
+  $("#ihFacts").innerHTML = fact(t("f_vpn"), p.ip, true) + fact(t("s_user"), d ? (d.user ? String(d.user).split("\\").pop() : t("s_nouser")) : "") + fact(t("s_model"), d ? modelOf(d) : "") + fact("Windows", winShort(d));
+  $("#ihHistN").textContent = infoHist.length || "";
+  $$("#ihTabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === infoTab));
+  $("#infoBody").innerHTML = infoTab === "sys" ? tabSys(p, d) : infoTab === "hist" ? tabHist() : tabOv(p, d, l, path);
+  const pb = $("#pushGo");
+  pb.hidden = p.os !== "windows"; pb.disabled = !p.online;
+  pb.textContent = t(d ? "push_upd" : "push_new"); pb.className = d ? "ghost sm" : "primary sm";
+  pb.title = t(p.online ? "push_help" : "push_off");
+  $("#infoGo").disabled = !p.online;
+}
+function tabOv(p, d, l, path) {
+  const site = [...path].reverse().find((x) => x.address || x.contact || x.phone) || {};
+  const lt = lat[p.ip];
+  const link = lt && lt.ok ? `${Math.round(+lt.ms)} ms · ${t(lt.relay ? "relay" : "direct")}` : p.online ? (p.direct ? t("direct") : p.relay ? `${t("relay")} (${p.relay})` : "—") : "";
+  return `<div class="cols">
+    <section><h3>${t("i_conn")}</h3><div class="kv">
+      ${kv(t("i_link"), link)}${kv(t("f_vpn"), p.ip, { mono: 1, copy: 1 })}${kv(t("f_lan"), d && d.lan && d.lan.join(", "), { mono: 1, copy: 1 })}${kv(t("s_host"), d ? d.host : p.name, { mono: 1 })}
+    </div></section>
+    <section><h3>${t("i_site")}</h3><div class="kv">
+      ${kv(t("group"), path.map((x) => x.name).join(" / ") || t("ungrouped"))}${kv(t("g_address"), site.address)}${kv(t("g_contact"), site.contact)}${kv(t("g_phone"), site.phone, { mono: 1, copy: 1 })}
+    </div></section></div>
+    <section><h3>${t("note_t")}</h3>${l.note ? `<div class="note full">${esc(l.note)}</div>` : `<p class="fine">${t("note_none")}</p>`}</section>
+    ${d ? "" : `<p class="fine empty-sys">${t(p.os === "windows" ? "i_sys_none" : "i_sys_na")}</p>`}`;
+}
+function tabSys(p, d) {
+  if (!d) return `<div class="empty-state"><b>${t("i_sys_none_t")}</b><p class="fine">${t(p.os === "windows" ? "i_sys_none" : "i_sys_na")}</p></div>`;
+  const used = d.diskGB ? Math.round(((d.diskGB - d.diskFreeGB) / d.diskGB) * 100) : 0;
+  const disk = d.diskGB ? `<span class="dbar ${used >= 90 ? "bad" : used >= 75 ? "mid" : ""}"><i style="width:${used}%"></i></span>${t("s_disk_v", d.diskFreeGB, d.diskGB)}` : "";
+  const boot = d.lastBoot ? `${fmtWhen(d.lastBoot)} (${t("ago_d", daysAgo(d.lastBoot))})` : "";
+  return `<div class="cols">
+    <section><h3>${t("s_hw")}</h3><div class="kv">
+      ${kv(t("s_model"), modelOf(d))}${kv("SN", d.serial, { mono: 1, copy: 1 })}${kv("CPU", d.cpu)}${kv("RAM", d.ramGB ? `${d.ramGB} GB` : "")}${kv(t("s_disk"), disk, { html: 1 })}
+    </div></section>
+    <section><h3>Windows</h3><div class="kv">
+      ${kv(t("s_edition"), String(d.os || "").replace(/^Microsoft\s+/, ""))}${kv(t("s_ver"), d.displayVersion)}${kv("Build", d.build, { mono: 1 })}${kv(t("s_arch"), d.arch)}${kv(t("s_boot"), boot)}
+    </div></section></div>
+    <section><h3>${t("s_net")}</h3><div class="kv">
+      ${kv(t("s_user"), d.user || t("s_nouser"))}${kv(t("s_host"), d.host, { mono: 1 })}${kv(t("f_lan"), (d.lan || []).join(", "), { mono: 1, copy: 1 })}${kv("MAC", (d.mac || []).join(", "), { mono: 1, copy: 1 })}
+    </div></section>
+    <p class="fine">${t("s_upd", d.collected ? fmtWhen(d.collected) : "—")}</p>`;
+}
+function tabHist() {
+  if (!infoHist.length) return `<div class="empty-state"><b>${t("i_hist_none")}</b></div>`;
+  return `<div class="hist-wrap"><table class="hist"><thead><tr><th>${t("h_when")}</th><th>${t("h_via")}</th><th class="num">${t("h_dur")}</th></tr></thead><tbody>
+    ${infoHist.map((h) => `<tr><td class="mono">${fmtWhen(h.at)}</td><td>${t(h.via === "vpn" ? "via_vpn" : "via_id")}${h.note ? `<div class="hnote">${esc(h.note)}</div>` : ""}</td><td class="num">${fmtDur(h)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="fine">${t("i_hist_n", infoHist.length)}</p>`;
+}
+$("#ihTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { infoTab = b.dataset.tab; renderInfo(); } });
+$("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[data-copyv]"); if (c) navigator.clipboard.writeText(c.dataset.copyv).then(() => toast(t("copied"))); });
+let inv = {};
+async function loadInv() {
+  try {
+    const r = await api("/api/inventory"); inv = r.items || {}; renderPeers(); if ($("#infoDlg").open) renderInfo();
+    if (r.moved && r.moved.length) toast(t("recv_auto", r.moved.length, r.dir));
+  } catch {}
+}
+$("#pushGo").addEventListener("click", async () => {
+  const b = $("#pushGo"); b.disabled = true; b.textContent = t("push_sending");
+  try {
+    const r = await api("/api/pushsetup", { ip: infoIp });
+    const box = $("#pushRes"); box.hidden = false; box.innerHTML = t(r.connected ? "push_done" : "push_done_norc");
+    if (r.hid) openWorkLog(r.hid, $("#infoTitle").textContent);
+    b.textContent = t("push_again");
+  } catch (err) { toast(err.message, true); b.textContent = t("push_new"); }
+  b.disabled = false;
+});
+setInterval(loadInv, 60000);
+$("#infoGo").addEventListener("click", () => { const p = peers.find((x) => x.ip === infoIp); if (p) connect(p.ip, disp(p)); });
+$("#infoEdit").addEventListener("click", () => { $("#infoDlg").close(); openEdit(infoIp); });
+$("#peerSearch").addEventListener("input", renderPeers);
+function selectGroup(id) { sel = id; lsSet("rd.sel", sel); renderPeers(); drawTopo(); }
+function onNav(e) {
+  const tw = e.target.closest("[data-tw]");
+  if (tw) { e.stopPropagation(); const id = tw.dataset.tw; tclosed.has(id) ? tclosed.delete(id) : tclosed.add(id); lsSet("rd.tclosed", [...tclosed]); return renderTree(); }
+  const gm = e.target.closest("[data-gmenu]");
+  if (gm) { e.stopPropagation(); return openGroup(gm.dataset.gmenu); }
+  const gs = e.target.closest("[data-gsub]");
+  if (gs) return openGroup(null, gs.dataset.gsub);
+  const sn = e.target.closest("[data-sel]");
+  if (sn) selectGroup(sn.dataset.sel);
+}
+$("#groupTree").addEventListener("click", onNav);
+$("#groupTree").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onNav(e); } });
+$("#crumbs").addEventListener("click", onNav);
+$("#grpInfo").addEventListener("click", onNav);
+
+// ลากการ์ดเครื่องไปวางที่กลุ่ม
+$("#peerList").addEventListener("dragstart", (e) => { const c = e.target.closest(".peer"); if (!c) return; e.dataTransfer.setData("text/plain", c.dataset.ip); e.dataTransfer.effectAllowed = "move"; c.classList.add("dragging"); });
+$("#peerList").addEventListener("dragend", () => $$(".peer.dragging").forEach((x) => x.classList.remove("dragging")));
+$("#groupTree").addEventListener("dragover", (e) => { const n = e.target.closest("[data-drop]"); if (!n) return; e.preventDefault(); $$(".tnode.drop").forEach((x) => x !== n && x.classList.remove("drop")); n.classList.add("drop"); });
+$("#groupTree").addEventListener("dragleave", (e) => { const n = e.target.closest("[data-drop]"); if (n && !n.contains(e.relatedTarget)) n.classList.remove("drop"); });
+$("#groupTree").addEventListener("drop", async (e) => {
+  const n = e.target.closest("[data-drop]"); if (!n) return;
+  e.preventDefault(); n.classList.remove("drop");
+  const ip = e.dataTransfer.getData("text/plain"), gid = n.dataset.drop || "";
+  if (!ip) return;
+  try { labels = await api("/api/assign", { ip, groupId: gid }); renderPeers(); drawTopo(); toast(t("moved_to", gid ? gById(gid).name : t("ungrouped"))); }
+  catch (err) { toast(err.message, true); }
+});
+
+// กล่องสร้าง/แก้กลุ่ม
+const COLORS = ["#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#ea580c", "#dc2626", "#db2777", "#7c3aed", "#64748b"];
+let gEdit = null, gPick = "";
+function groupOptions(excl) {
+  const out = [];
+  const walk = (pid, d) => kids(pid).forEach((g) => { if (!excl.has(g.id)) { out.push(`<option value="${esc(g.id)}">${"\u2003".repeat(d)}${esc(g.name)}</option>`); walk(g.id, d + 1); } });
+  walk("", 0);
+  return out.join("");
+}
+function paintSwatches() {
+  $("#gColors").innerHTML = COLORS.map((c) => `<button type="button" data-col="${c}" class="${gPick === c ? "on" : ""}" style="background:${c}" aria-label="${c}"></button>`).join("");
+}
+function openGroup(id, parent) {
+  const g = id ? gById(id) : null;
+  gEdit = g ? g.id : null;
+  $("#grpDlgTitle").textContent = t(g ? "g_edit" : "new_group");
+  $("#gName").value = g ? g.name : "";
+  $("#gParent").innerHTML = `<option value="">${esc(t("g_noparent"))}</option>` + groupOptions(g ? subtree(g.id) : new Set());
+  $("#gParent").value = g ? (g.parent || "") : (parent || (sel && sel !== "__none__" ? sel : ""));
+  gPick = g ? (g.color || "") : COLORS[groups.length % COLORS.length];
+  paintSwatches();
+  $("#gAddress").value = g ? (g.address || "") : "";
+  $("#gContact").value = g ? (g.contact || "") : "";
+  $("#gPhone").value = g ? (g.phone || "") : "";
+  const del = $("#gDelete"); del.hidden = !g; del.classList.remove("armed"); del.textContent = t("g_delete");
+  $("#grpDlg").showModal(); $("#gName").focus();
+}
+$("#gColors").addEventListener("click", (e) => { const b = e.target.closest("[data-col]"); if (b) { gPick = gPick === b.dataset.col ? "" : b.dataset.col; paintSwatches(); } });
+$("#grpForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.submitter && e.submitter.value === "cancel") return $("#grpDlg").close();
+  const name = $("#gName").value.trim(); if (!name) return $("#gName").focus();
+  try {
+    const r = await api("/api/groups", { group: { id: gEdit || "", name, parent: $("#gParent").value, color: gPick, address: $("#gAddress").value.trim(), contact: $("#gContact").value.trim(), phone: $("#gPhone").value.trim() } });
+    groups = r.groups || [];
+    if (!gEdit) { sel = r.id; lsSet("rd.sel", sel); const par = gById(r.id).parent; if (par) tclosed.delete(par); }
+    $("#grpDlg").close(); toast(t("saved")); renderPeers(); drawTopo();
+  } catch (err) { toast(err.message, true); }
+});
+$("#gDelete").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = t("g_delete_confirm"); return; }
+  try { const r = await api("/api/groups", { delete: gEdit }); groups = r.groups || []; if (sel === gEdit) { sel = ""; lsSet("rd.sel", ""); } $("#grpDlg").close(); toast(t("g_deleted")); await loadPeers(); }
+  catch (err) { toast(err.message, true); }
+});
+$("#grpAdd").addEventListener("click", () => openGroup(null));
+$("#grpAdd2").addEventListener("click", () => openGroup(null));
+$("#selfMini").addEventListener("click", () => $("#selfDlg").showModal());
+
+function openEdit(ip) {
+  const p = peers.find((x) => x.ip === ip); if (!p) return;
+  editIp = ip;
+  $("#editOrig").textContent = p.name; $("#editIp").textContent = p.ip;
+  $("#editName").value = (labels[ip] && labels[ip].name) || "";
+  $("#editName").placeholder = p.name;
+  $("#editGroup").innerHTML = `<option value="">${esc(t("none_group"))}</option>` + groupOptions(new Set());
+  $("#editGroup").value = grpOf(p);
+  $("#editNote").value = (labels[ip] && labels[ip].note) || "";
+  $("#editDlg").showModal(); $("#editName").focus();
+}
+async function saveLabel(name, groupId, note) {
+  try { labels = await api("/api/labels", { ip: editIp, name, groupId, note }); $("#editDlg").close(); toast(t("saved")); peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b))); renderPeers(); drawTopo(); }
+  catch (e) { toast(e.message, true); }
+}
+$("#editForm").addEventListener("submit", (e) => { e.preventDefault(); if (e.submitter && e.submitter.value === "cancel") return $("#editDlg").close(); saveLabel($("#editName").value.trim(), $("#editGroup").value, $("#editNote").value.trim()); });
+
+async function toggleBell(ip) {
+  const on = !(settings.watch && settings.watch[ip]);
+  if (on && !settings.lineToken) { toast(t("need_line"), true); return openSettings(); }
+  try { await api("/api/watch", { ip, on }); settings.watch = { ...settings.watch }; if (on) settings.watch[ip] = true; else delete settings.watch[ip]; renderPeers(); toast(t(on ? "bell_on" : "bell_off")); }
+  catch (e) { toast(e.message, true); }
+}
+function openSettings() {
+  $("#lineToken").value = settings.lineToken || ""; $("#lineTo").value = settings.lineTo || "";
+  $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
+  $("#instSaved").hidden = !settings.instKey;
+  $("#setDlg").showModal();
+  loadMobile();
+}
+$("#setBtn").addEventListener("click", openSettings);
+// ---------- ดูบนมือถือ ----------
+let mobUrl = "", mobArm = false;
+function paintMobile(r) {
+  $("#mobSw").checked = !!r.on; mobUrl = r.url || "";
+  $("#mobBox").hidden = !(r.on && mobUrl);
+  $("#mobWarn").hidden = !r.warn; $("#mobWarn").textContent = r.warn || "";
+  if (r.on && mobUrl && $("#mobQr").dataset.v !== mobUrl) { const q = qrcode(0, "M"); q.addData(mobUrl); q.make(); $("#mobQr").innerHTML = q.createImgTag(4, 2); $("#mobQr").dataset.v = mobUrl; }
+  mobArm = false; $("#mobRotate").textContent = t("mob_rotate");
+}
+async function loadMobile() { try { paintMobile(await api("/api/mobile")); } catch {} }
+$("#mobSw").addEventListener("change", async (e) => {
+  try { const r = await api("/api/mobile", { on: e.target.checked }); paintMobile(r); toast(t(r.on ? "mob_on" : "mob_off")); }
+  catch (err) { toast(err.message, true); e.target.checked = !e.target.checked; }
+});
+$("#mobCopy").addEventListener("click", () => mobUrl && navigator.clipboard.writeText(mobUrl).then(() => toast(t("copied"))));
+$("#mobRotate").addEventListener("click", async () => {
+  if (!mobArm) { mobArm = true; $("#mobRotate").textContent = t("mob_rotate2"); return; }
+  try { paintMobile(await api("/api/mobile", { rotate: true })); toast(t("mob_rotated")); } catch (err) { toast(err.message, true); }
+});
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("#themeBtn").querySelector("svg").outerHTML = ic(dark ? "sun" : "moon");
+  $("#themeTxt").textContent = dark ? t("theme_light") : t("theme_dark");
+}
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("rd.theme", dark ? "dark" : "light"); } catch {}
+  paintTheme();
+});
+paintTheme();
+$("#setForm").addEventListener("submit", (e) => { e.preventDefault(); $("#setDlg").close(); });
+$("#lineSave").addEventListener("click", async () => {
+  try { settings = await api("/api/settings", { token: $("#lineToken").value.trim(), to: $("#lineTo").value.trim() }); $("#lineToken").value = settings.lineToken || ""; toast(t("saved")); }
+  catch (e) { toast(e.message, true); }
+});
+$("#lineTest").addEventListener("click", async () => {
+  try { settings = await api("/api/settings", { token: $("#lineToken").value.trim(), to: $("#lineTo").value.trim() }); await api("/api/linetest", {}); toast(t("line_ok")); }
+  catch (e) { toast(e.message, true); }
+});
+$("#instMake").addEventListener("click", async () => {
+  const b = $("#instMake"); b.disabled = true;
+  try {
+    const r = await api("/api/installer", { authKey: $("#instKey").value.trim(), password: $("#instPw").value.trim() });
+    try { settings = await api("/api/settings"); $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || ""; $("#instSaved").hidden = !settings.instKey; } catch {}
+    const box = $("#instResult"); box.hidden = false;
+    box.innerHTML = t("inst_done", esc(r.dir)) + `<div class="line" style="margin-top:8px"><button class="ghost" type="button" id="instOpen">${t("open_folder")}</button></div>`;
+    $("#instOpen").addEventListener("click", () => api("/api/open", { what: "downloads" }));
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false;
+});
+// ---------- ประวัติการรีโมท ----------
+let hist = [], histArm = false;
+const pad = (n) => String(n).padStart(2, "0");
+const fmtWhen = (iso) => { const d = new Date(iso); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear() + (lang === "th" ? 543 : 0)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function fmtDur(h) {
+  if (!h.done) return t("dur_run");
+  if (h.dur < 0) return t("dur_na");
+  if (h.dur === 0) return t("dur_fail");
+  const m = Math.max(1, Math.round(h.dur / 60));
+  return m < 60 ? `${m} ${lang === "th" ? "นาที" : "min"}` : `${Math.floor(m / 60)} ${lang === "th" ? "ชม." : "h"} ${m % 60} ${lang === "th" ? "นาที" : "min"}`;
+}
+function renderHist() {
+  const q = $("#histSearch").value.trim().toLowerCase();
+  const rows = hist.filter((h) => !q || `${h.name} ${h.target} ${h.group} ${h.note || ""}`.toLowerCase().includes(q));
+  $("#histCount").textContent = t("n_hist", rows.length);
+  $("#histBody").innerHTML = rows.length ? rows.map((h) => `<tr><td class="mono">${fmtWhen(h.at)}</td><td><b>${esc(h.name || h.target)}</b>${h.name ? `<small class="mono">${esc(h.target)}</small>` : ""}${h.note ? `<div class="hnote">${esc(h.note)}</div>` : ""}</td><td>${esc(h.group || "—")}</td><td>${t(h.via === "vpn" ? "via_vpn" : "via_id")}</td><td class="num">${fmtDur(h)}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">${t("hist_empty")}</td></tr>`;
+}
+async function loadHist() { try { hist = await api("/api/history"); renderHist(); } catch (e) { toast(e.message, true); } }
+function saveFile(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const stamp = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`; };
+$("#histBtn").addEventListener("click", () => { histArm = false; $("#histClear").textContent = t("hist_clear"); $("#histSearch").value = ""; $("#histDlg").showModal(); loadHist(); });
+$("#histSearch").addEventListener("input", renderHist);
+$("#histCsv").addEventListener("click", () => {
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [[t("h_when"), t("h_device"), "IP / ID", t("h_group"), t("h_via"), t("h_dur"), t("wl_col")].map(cell).join(",")];
+  for (const h of hist) lines.push([fmtWhen(h.at), h.name || h.target, h.target, h.group || "", t(h.via === "vpn" ? "via_vpn" : "via_id"), fmtDur(h), h.note || ""].map(cell).join(","));
+  saveFile(`RemoteDesk-history-${stamp()}.csv`, "\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8");
+});
+$("#histClear").addEventListener("click", async () => {
+  if (!histArm) { histArm = true; $("#histClear").textContent = t("hist_clear2"); return; }
+  try { hist = await api("/api/history", { clear: true }); renderHist(); toast(t("hist_cleared")); } catch (e) { toast(e.message, true); }
+  histArm = false; $("#histClear").textContent = t("hist_clear");
+});
+setInterval(() => { if ($("#histDlg").open && hist.some((h) => !h.done)) loadHist(); }, 15000);
+
+// ---------- สำรอง / ย้ายค่าตั้ง ----------
+let bkPending = null;
+$("#bkExport").addEventListener("click", async () => {
+  try { const b = await api("/api/backup"); saveFile(`RemoteDesk-backup-${stamp()}.json`, JSON.stringify(b, null, 2), "application/json"); toast(t("bk_saved")); }
+  catch (e) { toast(e.message, true); }
+});
+$("#bkImport").addEventListener("click", () => { $("#bkFile").value = ""; $("#bkFile").click(); });
+$("#bkFile").addEventListener("change", async () => {
+  const f = $("#bkFile").files[0]; if (!f) return;
+  try { bkPending = JSON.parse(await f.text()); if (bkPending.app !== "RemoteDesk") throw 0; }
+  catch { bkPending = null; return toast(t("bk_bad"), true); }
+  const box = $("#bkConfirm"); box.hidden = false;
+  box.innerHTML = t("bk_confirm", (bkPending.groups || []).length, Object.keys(bkPending.labels || {}).length, bkPending.exported ? fmtWhen(bkPending.exported) : "—")
+    + `<div class="line end" style="margin-top:8px"><button class="ghost" type="button" id="bkNo">${t("cancel")}</button><button class="primary" type="button" id="bkYes">${t("bk_do")}</button></div>`;
+  $("#bkNo").addEventListener("click", () => { bkPending = null; box.hidden = true; });
+  $("#bkYes").addEventListener("click", async () => {
+    try {
+      const r = await api("/api/backup", bkPending); bkPending = null; box.hidden = true;
+      toast(t("bk_done", r.groups, r.labels));
+      try { settings = await api("/api/settings"); } catch {}
+      await loadPeers();
+      if (sel && !groups.some((g) => g.id === sel)) { sel = ""; lsSet("rd.sel", ""); await loadPeers(); }
+    } catch (e) { toast(e.message, true); }
+  });
+});
+
+$("#editReset").addEventListener("click", () => { $("#editName").value = ""; });
+$("#peerReload").addEventListener("click", () => { loadPeers(); refresh(); });
+// ---------- อัปเดตอัตโนมัติ ----------
+let updInfo = null, updArm = false;
+async function checkUpdate() {
+  try { updInfo = await api("/api/update"); } catch { return; }
+  const b = $("#updBtn");
+  b.hidden = !updInfo.available; updArm = false;
+  if (updInfo.available) { b.textContent = t("upd_btn", updInfo.latest); b.title = updInfo.notes || ""; }
+}
+setInterval(checkUpdate, 6 * 3600 * 1000);
+$("#updBtn").addEventListener("click", async () => {
+  const b = $("#updBtn");
+  if (!updArm) { updArm = true; b.textContent = t("upd_confirm", updInfo.latest); return; }
+  b.disabled = true; b.textContent = t("upd_doing");
+  try {
+    await api("/api/update", { apply: true });
+    document.body.innerHTML = `<div class="bye"><b>RemoteDesk v${esc(updInfo.latest)}</b><p>${t("upd_done")}</p></div>`;
+  } catch (e) { toast(e.message, true); b.disabled = false; updArm = false; b.textContent = t("upd_btn", updInfo.latest); }
+});
+
+// ---------- เมนูเครื่องมือ ----------
+const menu = $("#toolMenu"), menuBtn = $("#toolBtn");
+function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); if (!open) quitArm = false, $("#mQuit span").textContent = t("quit"); }
+let quitArm = false;
+menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(menu.hidden); });
+document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".menu-wrap")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
+menu.addEventListener("click", (e) => { const b = e.target.closest("button[role=menuitem]"); if (b && b.id !== "mQuit" && b.id !== "themeBtn") setMenu(false); });
+$("#mManual").addEventListener("click", () => { $("#manualDlg").showModal(); $("#manualTarget").focus(); });
+$("#mInbox").addEventListener("click", () => $("#inboxDlg").showModal());
+$("#mQuit").addEventListener("click", async () => {
+  if (!quitArm) { quitArm = true; $("#mQuit span").textContent = t("quit2"); return; }
+  try { await api("/api/quit", {}); } catch {}
+  document.body.innerHTML = `<div class="bye"><b>RemoteDesk</b><p>${t("bye")}</p></div>`;
+});
+
+// ส่งออกรายการเครื่อง (เปิดใน Excel ได้)
+$("#mExport").addEventListener("click", async () => {
+  await loadInv();
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = [t("h_group"), t("h_device"), t("orig_name"), "IP VPN", "LAN", t("i_status"), t("s_user"), t("s_model"), "SN", "Windows", t("s_ver"), "Build", "CPU", "RAM (GB)", t("s_disk") + " (GB)", t("s_disk") + " free (GB)", "MAC", t("s_boot"), t("i_warn"), t("note_t"), t("e_upd")];
+  const rows = [...peers].sort((a, b) => pathOf(grpOf(a)).map((g) => g.name).join("/").localeCompare(pathOf(grpOf(b)).map((g) => g.name).join("/")) || disp(a).localeCompare(disp(b))).map((p) => {
+    const d = inv[p.ip] || {}, l = labels[p.ip] || {};
+    return [pathOf(grpOf(p)).map((g) => g.name).join(" / "), disp(p), p.name, p.ip, (d.lan || []).join(", "), t(p.online ? "online" : "offline"), d.user, d.manufacturer || d.model ? modelOf(d) : "", d.serial,
+      String(d.os || "").replace(/^Microsoft\s+/, ""), d.displayVersion, d.build, d.cpu, d.ramGB, d.diskGB, d.diskFreeGB, (d.mac || []).join(", "), d.lastBoot ? fmtWhen(d.lastBoot) : "",
+      warnsOf(p).map((x) => x.k).join(" · "), l.note, d.collected ? fmtWhen(d.collected) : ""];
+  });
+  saveFile(`RemoteDesk-devices-${stamp()}.csv`, "\ufeff" + [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+  toast(t("exp_done", rows.length));
+});
+
+// ---------- บันทึกงานซ่อม ----------
+let wlId = 0;
+function openWorkLog(id, name) {
+  if (!id) return;
+  wlId = id; $("#wlTitle").textContent = t("wl_title", name); $("#wlText").value = ""; $("#workBar").hidden = false;
+}
+$("#wlClose").addEventListener("click", () => { $("#workBar").hidden = true; });
+$("#wlSave").addEventListener("click", async () => {
+  const note = $("#wlText").value.trim(); if (!note) return $("#wlText").focus();
+  try { await api("/api/history", { id: wlId, note }); $("#workBar").hidden = true; toast(t("wl_saved")); if ($("#infoDlg").open) openInfo(infoIp); }
+  catch (e) { toast(e.message, true); }
+});
+$("#wlText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#wlSave").click(); });
+
+$("#manualGo").addEventListener("click", () => { const v = $("#manualTarget").value.trim(); if (v) { $("#manualDlg").close(); connect(v); } });
+$("#manualTarget").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#manualGo").click(); });
+
+const fi = $("#fileInput"), drop = $("#drop");
+fi.addEventListener("change", () => ($("#fileNames").textContent = [...fi.files].map((f) => f.name).join(", ")));
+["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("hover"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("hover")));
+drop.addEventListener("drop", (e) => { e.preventDefault(); fi.files = e.dataTransfer.files; fi.dispatchEvent(new Event("change")); });
+$("#sendBtn").addEventListener("click", async () => {
+  if (!sendPeer || !fi.files.length) return toast(t("pick"), true);
+  const fd = new FormData(); fd.append("peer", sendPeer); [...fi.files].forEach((f) => fd.append("file", f));
+  const b = $("#sendBtn"); b.disabled = true; b.textContent = t("sending");
+  try { const r = await api("/api/sendfile", fd); toast(`${t("sent_ok")} ${r.count}`); $("#sendDlg").close(); }
+  catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = t("send_btn");
+});
+$("#recvBtn").addEventListener("click", async () => {
+  try { const r = await api("/api/receive", {}); $("#recvList").innerHTML = r.files.length ? r.files.map((f) => `<li>${esc(f)}</li>`).join("") : `<li>${t("no_files")}</li>`; }
+  catch (e) { toast(e.message, true); }
+});
+$("#openDl").addEventListener("click", () => api("/api/open", { what: "downloads" }).catch((e) => toast(e.message, true)));
+$("#secBtn").addEventListener("click", () => $("#secDlg").showModal());
+$("#openRd").addEventListener("click", () => api("/api/open", { what: "rustdesk" }).catch((e) => toast(e.message, true)));
+$$("[data-open]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); api("/api/open", { what: a.dataset.open }); }));
+$("#shieldSw").addEventListener("change", async (e) => {
+  try { await api("/api/shields", { on: e.target.checked }); } catch (err) { toast(err.message, true); }
+  refresh();
+});
+
+setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
+api("/api/ping", {}).catch(() => {});
+applyLang(); refresh(); loadPeers(); loadInv(); checkUpdate();
+setInterval(refresh, 15000); setInterval(loadPeers, 30000);

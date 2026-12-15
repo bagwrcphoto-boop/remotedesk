@@ -1,0 +1,519 @@
+package main
+
+// โหมดตัวติดตั้งเครื่องลูกค้า: RemoteDesk-Setup.exe = RemoteDesk.exe + ค่าตั้ง (auth key, รหัส) ต่อท้ายไฟล์
+// เปิดไฟล์ → ขอสิทธิ์ผู้ดูแล (UAC) → หน้าต่างแสดงขั้นตอน → ติดตั้ง Tailscale + RustDesk + ตั้งค่า
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
+type setupCfg struct {
+	AuthKey  string `json:"k"`
+	Password string `json:"p"`
+	Admin    string `json:"a,omitempty"` // Tailscale IP ของเครื่องผู้ดูแล (รับข้อมูลระบบ)
+}
+
+const (
+	ovStart = "\n--RDSETUP1--"
+	ovEnd   = "--RDEND--\n"
+)
+
+func readOverlay() *setupCfg {
+	exe, err := os.Executable()
+	if err != nil {
+		return nil
+	}
+	f, err := os.Open(exe)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	st, _ := f.Stat()
+	n := int64(4096)
+	if st.Size() < n {
+		n = st.Size()
+	}
+	buf := make([]byte, n)
+	f.ReadAt(buf, st.Size()-n)
+	if !bytes.HasSuffix(buf, []byte(ovEnd)) {
+		return nil
+	}
+	i := bytes.LastIndex(buf, []byte(ovStart))
+	if i < 0 {
+		return nil
+	}
+	raw, err := base64.StdEncoding.DecodeString(string(buf[i+len(ovStart) : len(buf)-len(ovEnd)]))
+	if err != nil {
+		return nil
+	}
+	var c setupCfg
+	if json.Unmarshal(raw, &c) != nil || c.AuthKey == "" {
+		return nil
+	}
+	return &c
+}
+
+func overlayBytes(c setupCfg) []byte {
+	b, _ := json.Marshal(c)
+	return []byte(ovStart + base64.StdEncoding.EncodeToString(b) + ovEnd)
+}
+
+// ---------- สถานะการติดตั้ง ----------
+
+type step struct {
+	Key    string `json:"key"`
+	Status string `json:"status"` // wait | run | ok | skip | fail
+	Detail string `json:"detail"`
+}
+
+type setupState struct {
+	mu       sync.Mutex
+	Steps    []*step           `json:"steps"`
+	Pct      float64           `json:"pct"` // ความคืบหน้าของขั้นที่กำลังทำ (0-100, -1 = ไม่ทราบ)
+	Done     bool              `json:"done"`
+	Failed   bool              `json:"failed"`
+	Summary  map[string]string `json:"summary"`
+	Running  bool              `json:"running"`
+	Platform string            `json:"platform"`
+}
+
+var ss = &setupState{}
+
+func (s *setupState) reset() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Steps = nil
+	for _, k := range []string{"ts_install", "ts_join", "rd_install", "rd_pw", "rd_direct", "inv"} {
+		s.Steps = append(s.Steps, &step{Key: k, Status: "wait"})
+	}
+	s.Pct, s.Done, s.Failed, s.Summary, s.Running, s.Platform = -1, false, false, nil, true, runtime.GOOS
+}
+
+func (s *setupState) set(key, status, detail string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, st := range s.Steps {
+		if st.Key == key {
+			st.Status, st.Detail = status, detail
+		}
+	}
+	if status != "run" {
+		s.Pct = -1
+	}
+}
+
+func (s *setupState) progress(p float64, detail string, key string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.Pct = p
+	for _, st := range s.Steps {
+		if st.Key == key {
+			st.Detail = detail
+		}
+	}
+}
+
+// ---------- งานแต่ละขั้น ----------
+
+func download(url, dst, key, label string) error {
+	res, err := (&http.Client{Timeout: 30 * time.Minute}).Get(url)
+	if err != nil {
+		return fmt.Errorf("ดาวน์โหลดไม่ได้ (เช็กอินเทอร์เน็ต): %v", err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return fmt.Errorf("ดาวน์โหลดไม่ได้: HTTP %d", res.StatusCode)
+	}
+	f, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	total := res.ContentLength
+	var got int64
+	buf := make([]byte, 256<<10)
+	last := time.Time{}
+	for {
+		n, rerr := res.Body.Read(buf)
+		if n > 0 {
+			if _, werr := f.Write(buf[:n]); werr != nil {
+				return werr
+			}
+			got += int64(n)
+			if time.Since(last) > 250*time.Millisecond {
+				last = time.Now()
+				if total > 0 {
+					ss.progress(float64(got)*100/float64(total), fmt.Sprintf("%s %.0f / %.0f MB", label, float64(got)/1e6, float64(total)/1e6), key)
+				} else {
+					ss.progress(-1, fmt.Sprintf("%s %.0f MB", label, float64(got)/1e6), key)
+				}
+			}
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			return fmt.Errorf("ดาวน์โหลดสะดุด: %v", rerr)
+		}
+	}
+	return nil
+}
+
+func waitFor(cond func() bool, timeout time.Duration) bool {
+	end := time.Now().Add(timeout)
+	for time.Now().Before(end) {
+		if cond() {
+			return true
+		}
+		time.Sleep(2 * time.Second)
+	}
+	return cond()
+}
+
+func stepTailscaleInstall(tmp string) error {
+	if tailscaleBin() != "" {
+		ss.set("ts_install", "skip", "มีอยู่แล้วในเครื่อง")
+		return nil
+	}
+	if runtime.GOOS != "windows" {
+		return fmt.Errorf("ติดตั้งอัตโนมัติได้เฉพาะ Windows — ติดตั้งจาก tailscale.com/download")
+	}
+	msi := filepath.Join(tmp, "tailscale.msi")
+	if err := download("https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi", msi, "ts_install", "ดาวน์โหลด"); err != nil {
+		return err
+	}
+	ss.progress(-1, "กำลังติดตั้ง… (1–2 นาที)", "ts_install")
+	out, err := run(10*time.Minute, "msiexec.exe", "/i", msi, "/quiet", "/norestart", "TS_UNATTENDEDMODE=always", "TS_NOLAUNCH=yes")
+	if err != nil && !strings.Contains(err.Error(), "3010") {
+		return fmt.Errorf("ติดตั้ง Tailscale ไม่สำเร็จ: %v %s", err, out)
+	}
+	if !waitFor(func() bool { return tailscaleBin() != "" }, 60*time.Second) {
+		return fmt.Errorf("ติดตั้งแล้วแต่หาโปรแกรม Tailscale ไม่เจอ")
+	}
+	ss.set("ts_install", "ok", "ติดตั้งแล้ว")
+	return nil
+}
+
+func stepTailscaleJoin(key string) (string, error) {
+	ss.progress(-1, "กำลังเชื่อมต่อ…", "ts_join")
+	time.Sleep(3 * time.Second) // ให้เซอร์วิสเริ่มก่อน
+	out, err := ts(2*time.Minute, "up", "--authkey="+key, "--unattended")
+	if err != nil {
+		msg := strings.TrimSpace(out)
+		if len(msg) > 300 {
+			msg = msg[:300] + "…"
+		}
+		if strings.Contains(strings.ToLower(out), "invalid key") || strings.Contains(strings.ToLower(out), "expired") {
+			return "", fmt.Errorf("Auth key ใช้ไม่ได้ (ถูกใช้ไปแล้ว ถูกยกเลิก หรือหมดอายุ) — สร้าง key แบบ Reusable แล้วสร้างไฟล์ติดตั้งใหม่ · Tailscale: %s", msg)
+		}
+		return "", fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ: %s", msg)
+	}
+	var ip string
+	waitFor(func() bool {
+		st, e := tailscaleStatus()
+		if e == nil && st.BackendState == "Running" && st.Self != nil {
+			ip = ipv4(st.Self.TailscaleIPs)
+		}
+		return ip != ""
+	}, 60*time.Second)
+	if ip == "" {
+		return "", fmt.Errorf("เชื่อมต่อแล้วแต่ยังไม่ได้ IP — ลองใหม่อีกครั้ง")
+	}
+	ss.set("ts_join", "ok", "IP VPN "+ip)
+	return ip, nil
+}
+
+var rdAssetRe = regexp.MustCompile(`^rustdesk-[\d.]+-x86_64\.exe$`)
+
+func stepRustDeskInstall(tmp string) error {
+	if rustdeskCmd() != nil {
+		ss.set("rd_install", "skip", "มีอยู่แล้วในเครื่อง")
+		return nil
+	}
+	if runtime.GOOS != "windows" {
+		return fmt.Errorf("ติดตั้งอัตโนมัติได้เฉพาะ Windows — ติดตั้งจาก rustdesk.com/download")
+	}
+	ss.progress(-1, "หาเวอร์ชันล่าสุด…", "rd_install")
+	res, err := (&http.Client{Timeout: 30 * time.Second}).Get("https://api.github.com/repos/rustdesk/rustdesk/releases/latest")
+	if err != nil {
+		return fmt.Errorf("ต่อ GitHub ไม่ได้: %v", err)
+	}
+	var rel struct {
+		Tag    string `json:"tag_name"`
+		Assets []struct {
+			Name string `json:"name"`
+			URL  string `json:"browser_download_url"`
+		} `json:"assets"`
+	}
+	json.NewDecoder(res.Body).Decode(&rel)
+	res.Body.Close()
+	url, name := "", ""
+	for _, a := range rel.Assets {
+		if rdAssetRe.MatchString(a.Name) {
+			url, name = a.URL, a.Name
+			break
+		}
+	}
+	if url == "" {
+		return fmt.Errorf("หาไฟล์ติดตั้ง RustDesk ไม่เจอ")
+	}
+	exe := filepath.Join(tmp, name)
+	if err := download(url, exe, "rd_install", "ดาวน์โหลด "+rel.Tag); err != nil {
+		return err
+	}
+	ss.progress(-1, "กำลังติดตั้ง… (ไม่เกิน 2 นาที)", "rd_install")
+	if err := startDetached(exe, "--silent-install"); err != nil {
+		return err
+	}
+	if !waitFor(func() bool { return rustdeskCmd() != nil }, 3*time.Minute) {
+		return fmt.Errorf("ติดตั้ง RustDesk ไม่เสร็จภายใน 3 นาที")
+	}
+	time.Sleep(10 * time.Second) // รอเซอร์วิส RustDesk เริ่ม
+	ss.set("rd_install", "ok", "ติดตั้งแล้ว "+rel.Tag)
+	return nil
+}
+
+func stepRustDeskPassword(pw string) error {
+	ss.progress(-1, "กำลังตั้งรหัส…", "rd_pw")
+	out, err := rd(30*time.Second, "--password", pw)
+	if err != nil {
+		return fmt.Errorf("ตั้งรหัสไม่สำเร็จ: %v %s", err, out)
+	}
+	ss.set("rd_pw", "ok", "ตั้งรหัสถาวรแล้ว")
+	return nil
+}
+
+var (
+	optionsRe = regexp.MustCompile(`(?m)^\[options\][ \t]*\r?$`)
+)
+
+// enableDirectIP เปิด Direct IP และให้สิทธิ์รีโมทแบบ Full (คุมได้ทุกอย่าง) ในไฟล์ค่าตั้ง RustDesk
+func enableDirectIP(path string) error {
+	os.MkdirAll(filepath.Dir(path), 0o755)
+	b, _ := os.ReadFile(path)
+	t := string(b)
+	t = setRDOption(t, "direct-server", "Y")
+	t = setRDOption(t, "access-mode", "full")
+	return os.WriteFile(path, []byte(t), 0o644) // UTF-8 ไม่มี BOM
+}
+
+// setRDOption ตั้งค่า key = 'val' ใต้ [options] (แก้ของเดิม หรือเพิ่มใหม่)
+func setRDOption(t, key, val string) string {
+	line := key + " = '" + val + "'"
+	keyRe := regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(key) + `\s*=.*$`)
+	switch {
+	case keyRe.MatchString(t):
+		return keyRe.ReplaceAllLiteralString(t, line)
+	case optionsRe.MatchString(t):
+		return optionsRe.ReplaceAllLiteralString(t, "[options]\n"+line)
+	default:
+		t = strings.TrimRight(t, "\r\n \t")
+		if t != "" {
+			t += "\n\n"
+		}
+		return t + "[options]\n" + line + "\n"
+	}
+}
+
+func stepDirectIP() error {
+	ss.progress(-1, "กำลังตั้งค่า…", "rd_direct")
+	var paths []string
+	if runtime.GOOS == "windows" {
+		paths = append(paths, `C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk2.toml`)
+		run(30*time.Second, "net", "stop", "RustDesk")
+	}
+	if d, err := os.UserConfigDir(); err == nil {
+		name := "RustDesk"
+		if runtime.GOOS != "windows" {
+			name = "rustdesk"
+		}
+		paths = append(paths, filepath.Join(d, name, "config", "RustDesk2.toml"))
+		if runtime.GOOS != "windows" {
+			paths[len(paths)-1] = filepath.Join(d, name, "RustDesk2.toml")
+		}
+	}
+	var lastErr error
+	okCount := 0
+	for _, p := range paths {
+		if err := enableDirectIP(p); err != nil {
+			lastErr = err
+		} else {
+			okCount++
+		}
+	}
+	if runtime.GOOS == "windows" {
+		run(30*time.Second, "net", "start", "RustDesk")
+	}
+	if okCount == 0 {
+		return fmt.Errorf("เขียนค่าตั้งไม่ได้: %v", lastErr)
+	}
+	ss.set("rd_direct", "ok", "เปิด Direct IP + สิทธิ์ Full แล้ว")
+	return nil
+}
+
+func runSetup(c *setupCfg) {
+	ss.reset()
+	tmp, _ := os.MkdirTemp("", "remotedesk-setup-")
+	defer os.RemoveAll(tmp)
+	fail := func(key string, err error) {
+		ss.set(key, "fail", err.Error())
+		ss.mu.Lock()
+		ss.Failed, ss.Running = true, false
+		ss.mu.Unlock()
+	}
+	ss.set("ts_install", "run", "")
+	if err := stepTailscaleInstall(tmp); err != nil {
+		fail("ts_install", err)
+		return
+	}
+	ss.set("ts_join", "run", "")
+	ip, err := stepTailscaleJoin(c.AuthKey)
+	if err != nil {
+		fail("ts_join", err)
+		return
+	}
+	ss.set("rd_install", "run", "")
+	if err := stepRustDeskInstall(tmp); err != nil {
+		fail("rd_install", err)
+		return
+	}
+	ss.set("rd_pw", "run", "")
+	if err := stepRustDeskPassword(c.Password); err != nil {
+		fail("rd_pw", err)
+		return
+	}
+	ss.set("rd_direct", "run", "")
+	if err := stepDirectIP(); err != nil {
+		fail("rd_direct", err)
+		return
+	}
+	ss.set("inv", "run", "")
+	stepInventory(c.Admin) // ไม่สำเร็จก็ไม่ถือว่าติดตั้งล้มเหลว
+	host, _ := os.Hostname()
+	id, _ := rd(15*time.Second, "--get-id")
+	ss.mu.Lock()
+	ss.Summary = map[string]string{"name": host, "ip": ip, "id": strings.TrimSpace(id)}
+	ss.Done, ss.Running = true, false
+	ss.mu.Unlock()
+}
+
+// ---------- หน้าต่างตัวติดตั้ง ----------
+
+func setupMain(c *setupCfg) {
+	args := os.Args[1:]
+	var port, tok string
+	for i := 0; i+1 < len(args); i++ {
+		switch args[i] {
+		case "--port":
+			port = args[i+1]
+		case "--token":
+			tok = args[i+1]
+		}
+	}
+	if port == "" {
+		// รอบแรก (สิทธิ์ผู้ใช้ปกติ): จองพอร์ต แล้วเปิดตัวเองใหม่แบบผู้ดูแล
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			return
+		}
+		port = fmt.Sprint(ln.Addr().(*net.TCPAddr).Port)
+		ln.Close()
+		tok = randHex(16)
+		if !isAdmin() {
+			if relaunchAsAdmin("--port " + port + " --token " + tok) {
+				// เปิดหน้าต่างเมื่อตัวที่มีสิทธิ์ผู้ดูแลพร้อม (ผู้ใช้อาจใช้เวลากด Yes)
+				url := "http://127.0.0.1:" + port + "/setup.html#t=" + tok
+				if waitFor(func() bool {
+					c, err := net.DialTimeout("tcp", "127.0.0.1:"+port, time.Second)
+					if err == nil {
+						c.Close()
+					}
+					return err == nil
+				}, 3*time.Minute) {
+					openApp(url)
+				}
+				return
+			}
+			// ถ้าขอสิทธิ์ไม่ได้ ทำต่อแบบไม่มีสิทธิ์ (บางขั้นอาจไม่ผ่าน)
+		}
+		go func() {
+			time.Sleep(500 * time.Millisecond)
+			if os.Getenv("REMOTEDESK_NO_OPEN") == "" {
+				openApp("http://127.0.0.1:" + port + "/setup.html#t=" + tok)
+			} else {
+				fmt.Println("SETUP http://127.0.0.1:" + port + "/setup.html#t=" + tok)
+			}
+		}()
+	}
+	token = tok
+	sub, _ := fs.Sub(webFS, "web")
+	mux := http.NewServeMux()
+	mux.Handle("/", http.FileServer(http.FS(sub)))
+	mux.HandleFunc("/api/setup/state", guard(func(w http.ResponseWriter, r *http.Request) {
+		ss.mu.Lock()
+		defer ss.mu.Unlock()
+		writeJSON(w, ss)
+	}))
+	mux.HandleFunc("/api/setup/retry", guard(func(w http.ResponseWriter, r *http.Request) {
+		ss.mu.Lock()
+		running := ss.Running
+		ss.mu.Unlock()
+		if !running {
+			go runSetup(c)
+		}
+		writeJSON(w, map[string]any{"ok": true})
+	}))
+	mux.HandleFunc("/api/ping", guard(apiPing))
+	mux.HandleFunc("/api/quit", guard(apiQuit))
+	ln, err := net.Listen("tcp", "127.0.0.1:"+port)
+	if err != nil {
+		return
+	}
+	pingMu.Lock()
+	lastPing = time.Now().Add(2 * time.Minute)
+	pingMu.Unlock()
+	go runSetup(c)
+	// ปิดเองเมื่อเสร็จและหน้าต่างถูกปิด หรือค้างนานเกิน 30 นาที
+	go func() {
+		for range time.Tick(5 * time.Second) {
+			pingMu.Lock()
+			idle := time.Since(lastPing)
+			pingMu.Unlock()
+			ss.mu.Lock()
+			running := ss.Running
+			ss.mu.Unlock()
+			if (!running && idle > 30*time.Second) || idle > 30*time.Minute {
+				selfDeleteIfDone()
+				os.Exit(0)
+			}
+		}
+	}()
+	http.Serve(ln, mux)
+}
+
+// selfDeleteIfDone ลบไฟล์ตัวติดตั้งทิ้งหลังติดตั้งสำเร็จ (ในไฟล์มี auth key กับรหัสผ่าน ไม่ควรค้างในเครื่องลูกค้า)
+func selfDeleteIfDone() {
+	ss.mu.Lock()
+	done := ss.Done
+	ss.mu.Unlock()
+	if !done || runtime.GOOS != "windows" {
+		return
+	}
+	if exe, err := os.Executable(); err == nil {
+		deleteLater(exe)
+	}
+}

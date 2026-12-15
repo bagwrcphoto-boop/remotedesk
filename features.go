@@ -1,0 +1,314 @@
+package main
+
+// ฟีเจอร์ชุด 2: ping/สถานะ, แจ้งเตือน LINE, ตัวติดตั้งเครื่องลูกค้า
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
+type lineCfg struct {
+	Token string `json:"token,omitempty"` // Channel access token ของ LINE Official Account
+	To    string `json:"to,omitempty"`    // userId / groupId ที่จะส่งไป
+}
+
+// ---------- ping เครื่องปลายทาง ----------
+
+var pongRe = regexp.MustCompile(`via (\S+) in ([\d.]+)\s*ms`)
+
+func apiPingPeer(w http.ResponseWriter, r *http.Request) {
+	var b struct{ IP string }
+	if readBody(r, &b) != nil || !peerRe.MatchString(b.IP) {
+		fail(w, "bad request")
+		return
+	}
+	out, _ := ts(12*time.Second, "ping", "-c", "1", "--timeout", "5s", b.IP)
+	m := pongRe.FindStringSubmatch(out)
+	if m == nil {
+		writeJSON(w, map[string]any{"ok": false})
+		return
+	}
+	via := m[1]
+	writeJSON(w, map[string]any{"ok": true, "ms": m[2], "relay": strings.HasPrefix(via, "DERP"), "via": via})
+}
+
+// ---------- ตั้งค่า + แจ้งเตือน LINE ----------
+
+func apiSettings(w http.ResponseWriter, r *http.Request) {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	if r.Method == http.MethodPost {
+		var b struct{ Token, To string }
+		if readBody(r, &b) != nil {
+			fail(w, "bad request")
+			return
+		}
+		if t := strings.TrimSpace(b.Token); t != "" && !strings.HasPrefix(t, "••") {
+			cfg.Line.Token = t
+		}
+		if b.Token == "" {
+			cfg.Line.Token = ""
+		}
+		cfg.Line.To = strings.TrimSpace(b.To)
+		saveCfg()
+	}
+	masked := ""
+	if t := cfg.Line.Token; t != "" {
+		masked = "••••" + t[max(0, len(t)-4):]
+	}
+	watch := cfg.Watch
+	if watch == nil {
+		watch = map[string]bool{}
+	}
+	instKey := ""
+	if k := cfg.InstKey; len(k) > 14 {
+		instKey = k[:11] + "••••" + k[len(k)-4:]
+	}
+	instPw := ""
+	if cfg.InstPw != "" {
+		instPw = "••••••••"
+	}
+	writeJSON(w, map[string]any{"lineToken": masked, "lineTo": cfg.Line.To, "watch": watch, "instKey": instKey, "instPw": instPw})
+}
+
+func apiWatch(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		IP string
+		On bool
+	}
+	if readBody(r, &b) != nil || !peerRe.MatchString(b.IP) {
+		fail(w, "bad request")
+		return
+	}
+	cfgMu.Lock()
+	if cfg.Watch == nil {
+		cfg.Watch = map[string]bool{}
+	}
+	if b.On {
+		cfg.Watch[b.IP] = true
+	} else {
+		delete(cfg.Watch, b.IP)
+	}
+	saveCfg()
+	cfgMu.Unlock()
+	writeJSON(w, map[string]any{"ok": true})
+}
+
+func linePush(text string) error {
+	cfgMu.Lock()
+	lc := cfg.Line
+	cfgMu.Unlock()
+	if lc.Token == "" || lc.To == "" {
+		return fmt.Errorf("ยังไม่ได้ใส่ Channel access token หรือ ID ผู้รับ")
+	}
+	body, _ := json.Marshal(map[string]any{"to": lc.To, "messages": []map[string]string{{"type": "text", "text": text}}})
+	req, _ := http.NewRequest("POST", "https://api.line.me/v2/bot/message/push", bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+lc.Token)
+	req.Header.Set("Content-Type", "application/json")
+	res, err := (&http.Client{Timeout: 15 * time.Second}).Do(req)
+	if err != nil {
+		return fmt.Errorf("ส่งไม่ออก: %v", err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		var e struct{ Message string }
+		json.NewDecoder(res.Body).Decode(&e)
+		return fmt.Errorf("LINE ตอบกลับ %d: %s", res.StatusCode, e.Message)
+	}
+	return nil
+}
+
+func apiLineTest(w http.ResponseWriter, r *http.Request) {
+	host, _ := os.Hostname()
+	if err := linePush("✅ RemoteDesk: ทดสอบการแจ้งเตือนจาก " + host); err != nil {
+		fail(w, err.Error())
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true})
+}
+
+// background: เปิดแจ้งเตือนไว้ = ทำงานต่อแม้ปิดหน้าต่าง
+func background() bool {
+	if tracking.Load() > 0 || mobileOn() {
+		return true // ยังวัดเวลารีโมทอยู่ / เปิดให้ดูจากมือถือ
+	}
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	return cfg.Line.Token != "" && cfg.Line.To != "" && len(cfg.Watch) > 0
+}
+
+var (
+	lastState   = map[string]bool{}
+	lastStateMu sync.Mutex
+)
+
+func watcher() {
+	for {
+		checkWatch()
+		time.Sleep(60 * time.Second)
+	}
+}
+
+func checkWatch() {
+	if !background() {
+		return
+	}
+	st, err := tailscaleStatus()
+	if err != nil || st.BackendState != "Running" {
+		return
+	}
+	cfgMu.Lock()
+	watch := map[string]bool{}
+	for k := range cfg.Watch {
+		watch[k] = true
+	}
+	names := map[string]string{}
+	for ip, l := range cfg.Labels {
+		if l.Name != "" {
+			names[ip] = l.Name
+		}
+	}
+	cfgMu.Unlock()
+	lastStateMu.Lock()
+	defer lastStateMu.Unlock()
+	now := time.Now().Format("15:04")
+	for _, p := range st.Peer {
+		ip := ipv4(p.TailscaleIPs)
+		if !watch[ip] {
+			continue
+		}
+		prev, known := lastState[ip]
+		lastState[ip] = p.Online
+		if !known || prev == p.Online {
+			continue
+		}
+		name := names[ip]
+		if name == "" {
+			name = p.HostName
+		}
+		msg := fmt.Sprintf("🔴 %s (%s) ออฟไลน์ — %s น.", name, ip, now)
+		if p.Online {
+			msg = fmt.Sprintf("🟢 %s (%s) กลับมาออนไลน์ — %s น.", name, ip, now)
+		}
+		go linePush(msg)
+	}
+}
+
+// ---------- ตัวติดตั้งเครื่องลูกค้า ----------
+
+var authKeyRe = regexp.MustCompile(`^tskey-[A-Za-z0-9\-]{10,200}$`)
+
+func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
+func apiInstaller(w http.ResponseWriter, r *http.Request) {
+	var b struct{ AuthKey, Password string }
+	if readBody(r, &b) != nil {
+		fail(w, "bad request")
+		return
+	}
+	key, pw := strings.TrimSpace(b.AuthKey), strings.TrimSpace(b.Password)
+	cfgMu.Lock()
+	if key == "" || strings.Contains(key, "••") {
+		key = cfg.InstKey
+	}
+	if pw == "" || strings.Contains(pw, "••") {
+		pw = cfg.InstPw
+	}
+	cfgMu.Unlock()
+	if !authKeyRe.MatchString(key) {
+		fail(w, "Auth key ต้องขึ้นต้นด้วย tskey- (สร้างที่ Tailscale → Settings → Keys)")
+		return
+	}
+	if len(pw) < 8 {
+		fail(w, "รหัสผ่าน RustDesk ต้องยาวอย่างน้อย 8 ตัว")
+		return
+	}
+	out, err := buildSetup(key, pw)
+	if err != nil {
+		fail(w, err.Error())
+		return
+	}
+	dir := filepath.Dir(out)
+	// ลบไฟล์แบบเก่า (.ps1/.bat) ถ้ามี
+	os.Remove(filepath.Join(dir, "remotedesk-client-setup.ps1"))
+	os.Remove(filepath.Join(dir, "install-remotedesk-client.bat"))
+	cfgMu.Lock()
+	cfg.InstKey, cfg.InstPw = key, pw
+	saveCfg()
+	cfgMu.Unlock()
+	writeJSON(w, map[string]any{"ok": true, "dir": dir, "files": []string{"RemoteDesk-Setup.exe"}})
+}
+
+// buildSetup สร้าง RemoteDesk-Setup.exe = ตัวโปรแกรมนี้ + ค่าตั้ง (key, รหัส, ที่อยู่เครื่องผู้ดูแล) ต่อท้าย
+func buildSetup(key, pw string) (string, error) {
+	if runtime.GOOS != "windows" && os.Getenv("REMOTEDESK_ALLOW_SETUP_BUILD") == "" {
+		return "", fmt.Errorf("สร้างตัวติดตั้งได้จาก RemoteDesk บน Windows เท่านั้น (ตัวติดตั้งเป็นไฟล์ .exe)")
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	self, err := os.ReadFile(exe)
+	if err != nil {
+		return "", err
+	}
+	// ตัดค่าตั้งเดิมออกถ้าไฟล์นี้เองเป็นตัวติดตั้ง
+	if i := bytes.LastIndex(self, []byte(ovStart)); i >= 0 && bytes.HasSuffix(self, []byte(ovEnd)) {
+		self = self[:i]
+	}
+	dir := recvDir()
+	os.MkdirAll(dir, 0o755)
+	out := filepath.Join(dir, "RemoteDesk-Setup.exe")
+	admin := ""
+	if st, err := tailscaleStatus(); err == nil && st.Self != nil {
+		admin = ipv4(st.Self.TailscaleIPs)
+	}
+	if !adminIPRe.MatchString(admin) {
+		return "", fmt.Errorf("เปิด VPN ของเครื่องนี้ก่อน แล้วค่อยสร้างไฟล์ติดตั้ง (เครื่องลูกต้องรู้ที่อยู่เครื่องนี้เพื่อส่งข้อมูลระบบกลับมา)")
+	}
+	data := append(append([]byte{}, self...), overlayBytes(setupCfg{key, pw, admin})...)
+	if err := os.WriteFile(out, data, 0o700); err != nil {
+		return "", fmt.Errorf("บันทึกไฟล์ไม่ได้: %v", err)
+	}
+	return out, nil
+}
+
+// apiPushSetup: ส่งตัวติดตั้งไปเครื่องลูกผ่าน Taildrop แล้วเปิด RustDesk เข้าเครื่องนั้น
+// ผู้ใช้ดับเบิลคลิกไฟล์เองในหน้าจอรีโมท (เครื่องลูกไม่รับคำสั่งจากภายนอก)
+func apiPushSetup(w http.ResponseWriter, r *http.Request) {
+	var b struct{ IP string }
+	if readBody(r, &b) != nil || !adminIPRe.MatchString(b.IP) {
+		fail(w, "bad request")
+		return
+	}
+	cfgMu.Lock()
+	key, pw := cfg.InstKey, cfg.InstPw
+	cfgMu.Unlock()
+	if !authKeyRe.MatchString(key) || len(pw) < 8 {
+		fail(w, "ยังไม่ได้ตั้ง Auth key / รหัสผ่าน — ไปที่ ตั้งค่า → ตัวติดตั้งสำหรับเครื่องลูกค้า ก่อน")
+		return
+	}
+	out, err := buildSetup(key, pw) // สร้างใหม่ทุกครั้ง ให้เป็นเวอร์ชันเดียวกับโปรแกรมที่เปิดอยู่
+	if err != nil {
+		fail(w, err.Error())
+		return
+	}
+	if o, err := ts(3*time.Minute, "file", "cp", out, b.IP+":"); err != nil {
+		fail(w, "ส่งไฟล์ไม่สำเร็จ (เครื่องปลายทางต้องออนไลน์): "+strings.TrimSpace(o))
+		return
+	}
+	connected, hid := false, int64(0)
+	if c := rustdeskCmd(); c != nil && startDetached(c[0], append(c[1:], "--connect", b.IP)...) == nil {
+		connected, hid = true, recordConnect(b.IP)
+	}
+	writeJSON(w, map[string]any{"ok": true, "connected": connected, "hid": hid})
+}
