@@ -115,6 +115,7 @@ const T = {
     acto_ok: "Activate แล้ว ✓", acto_no: "ยังไม่ Activate", acto_m365: "Microsoft 365 (สมัครสมาชิก)", acto_unk: "ไม่ทราบ", acto_none: "ไม่มี Office",
     ds_act: "การ Activate", ds_act_h: "แถบแดง = ยังไม่ Activate", ds_act_win: (a, n) => `Windows ${a}/${n} เครื่อง`, ds_act_off: (a, n) => `Office ${a}/${n} เครื่อง`, ds_act_bad: (w, o) => `ยังไม่ Activate: Windows ${w} · Office ${o}`, ds_act_ok: "ทุกเครื่อง Activate แล้ว",
     g_addpc: "เพิ่มเครื่องเข้ากลุ่ม", g_addpc_t: (g) => `เพิ่มเครื่องเข้า “${g}”`, g_addpc_none: "ทุกเครื่องอยู่ในกลุ่มนี้แล้ว", g_addpc_go: (n) => `เพิ่ม ${n} เครื่อง`, g_addpc_pick: "เลือกเครื่องที่จะเพิ่ม", g_addpc_q: "ค้นหาเครื่อง",
+    w_actexp: (a, n) => n > 0 ? `${a} Activate จะหมดใน ${n} วัน` : `${a} Activate หมดอายุแล้ว`, is_actexp: "Activate ใกล้หมดอายุ (≤30 วัน)", act_left: (n) => `เหลือ ${n} วัน`, act_perm: "ถาวร", act_grace: (n) => `ช่วงทดลองเหลือ ${n} วัน`, ds_act_exp: (n) => `ใกล้หมดอายุ ${n} เครื่อง (30 วันหรือน้อยกว่า)`,
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -261,6 +262,7 @@ const T = {
     acto_ok: "Activated ✓", acto_no: "Not activated", acto_m365: "Microsoft 365 (subscription)", acto_unk: "Unknown", acto_none: "No Office",
     ds_act: "Activation", ds_act_h: "Red = not activated", ds_act_win: (a, n) => `Windows ${a}/${n} PCs`, ds_act_off: (a, n) => `Office ${a}/${n} PCs`, ds_act_bad: (w, o) => `Not activated: Windows ${w} · Office ${o}`, ds_act_ok: "All PCs activated",
     g_addpc: "Add PCs", g_addpc_t: (g) => `Add PCs to “${g}”`, g_addpc_none: "Every PC is already in this group", g_addpc_go: (n) => `Add ${n} PC(s)`, g_addpc_pick: "Pick PCs to add", g_addpc_q: "Search PCs",
+    w_actexp: (a, n) => n > 0 ? `${a} activation expires in ${n} days` : `${a} activation expired`, is_actexp: "Activation expiring (≤30 days)", act_left: (n) => `${n} days left`, act_perm: "permanent", act_grace: (n) => `grace period ${n} days left`, ds_act_exp: (n) => `${n} PC(s) expiring within 30 days`,
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -494,13 +496,19 @@ function eosOf(d) {
 // สถานะ Activate จาก SoftwareLicensingProduct (LicenseStatus 1 = Licensed)
 function actOf(d) {
   if (!d || !("lic" in d)) return null;
-  const L = arr(d.lic), w = L.filter((x) => x.app === "win"), o = L.filter((x) => x.app === "office"), ids = String(d.officeIds || "");
+  const L = arr(d.lic), ids = String(d.officeIds || "");
+  // วันที่เหลือก่อนต้อง Activate ใหม่ (KMS/Volume) หรือก่อนหมดช่วงทดลอง · 0 = ไม่มีวันหมด (เช่น Retail/OEM/ดิจิทัล)
+  const pick = (l) => { const ok = l.filter((x) => x.st === 1); const best = ok.sort((a, b) => (a.grace || 1e12) - (b.grace || 1e12)).pop() || l[0]; return best; };
+  const days = (x) => (x && x.grace > 0 ? Math.floor(x.grace / 1440) : 0);
+  const w = L.filter((x) => x.app === "win"), o = L.filter((x) => x.app === "office");
+  const wb = pick([...w]), ob = pick([...o]);
   const win = w.some((x) => x.st === 1) ? "ok" : w.length ? "no" : "unk";
-  const oOk = o.filter((x) => x.st === 1);
-  const office = oOk.length ? "ok" : o.length ? "no" : /365|O365/i.test(ids) ? "m365" : ids ? "unk" : "none";
-  const oName = ((oOk[0] || o[0] || {}).name || ids.split(",")[0] || "").replace(/^Office\s*\d*,?\s*/i, "").replace(/_.*$/, "");
-  return { win, office, oName, kms: w.some((x) => x.st === 1 && /KMS/i.test(x.desc || "")) };
+  const office = o.some((x) => x.st === 1) ? "ok" : o.length ? "no" : /365|O365/i.test(ids) ? "m365" : ids ? "unk" : "none";
+  const oName = ((ob || {}).name || ids.split(",")[0] || "").replace(/^Office\s*\d*,?\s*/i, "").replace(/_.*$/, "");
+  return { win, office, oName, kms: /KMS|VOLUME/i.test((wb || {}).desc || ""), okms: /KMS|VOLUME/i.test((ob || {}).desc || ""), wDays: days(wb), oDays: days(ob) };
 }
+const actLv = (st, n) => (st === "no" ? "bad" : st === "ok" && n > 0 ? (n <= 7 ? "bad" : n <= 30 ? "mid" : "") : "");
+const actTxt = (st, n, kms) => st === "ok" ? t("act_ok") + (kms ? " (KMS)" : "") + (n > 0 ? ` · ${t("act_left", n)}` : ` · ${t("act_perm")}`) : st === "no" ? t("act_no") + (n > 0 ? ` · ${t("act_grace", n)}` : "") : t("act_" + st);
 function warnsOf(p) {
   const w = [], d = inv[p.ip], now = Date.now();
   if (!p.online && p.lastSeen) { const n = Math.floor((now - new Date(p.lastSeen)) / DAY); if (n >= 30) w.push({ lv: "bad", c: "off", k: t("w_off", n) }); else if (n >= 7) w.push({ lv: "mid", c: "off", k: t("w_off", n) }); }
@@ -516,7 +524,9 @@ function warnsOf(p) {
   (d.crack || []).forEach((c) => w.push({ lv: "bad", c: "crack", k: t("w_crack", c) }));
   const ac = actOf(d);
   if (ac && ac.win === "no") w.push({ lv: "bad", c: "actwin", k: t("w_actwin") });
+  else if (ac && actLv(ac.win, ac.wDays)) w.push({ lv: actLv(ac.win, ac.wDays), c: "actexp", k: t("w_actexp", "Windows", ac.wDays) });
   if (ac && ac.office === "no") w.push({ lv: "bad", c: "actoff", k: t("w_actoff") });
+  else if (ac && actLv(ac.office, ac.oDays)) w.push({ lv: actLv(ac.office, ac.oDays), c: "actexp", k: t("w_actexp", "Office", ac.oDays) });
   const df = d.defender, others = (d.avs || []).filter((a) => !/defender/i.test(a));
   if (df && !df.rt && !others.length) w.push({ lv: "bad", c: "av", k: t("w_av") });
   (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", c: "disk", k: t("w_smart", k.health) }); });
@@ -830,7 +840,7 @@ function secHtml(d) {
   const disks = (d.disks || []).map((k) => `${k.name || "Disk"} (${k.media || "?"}): ${k.health || "?"}`).join(" · ");
   const ch = d.chg || {}, chs = [...(ch.added || []).map((a) => "+ " + a), ...(ch.removed || []).map((a) => "− " + a)];
   return `<section><h3>${t("s_sec")}</h3><div class="kv">
-      ${actOf(d) ? kv(t("s_actwin"), t("act_" + actOf(d).win) + (actOf(d).kms ? " (KMS)" : "")) + kv(t("s_actoff"), t("acto_" + actOf(d).office) + (actOf(d).oName && actOf(d).office !== "none" ? ` · ${actOf(d).oName}` : "")) : ""}
+      ${actOf(d) ? ((a) => kv(t("s_actwin"), actTxt(a.win, a.wDays, a.kms)) + kv(t("s_actoff"), (a.office === "ok" || a.office === "no" ? actTxt(a.office, a.oDays, a.okms) : t("acto_" + a.office)) + (a.oName && a.office !== "none" ? ` · ${a.oName}` : "")))(actOf(d)) : ""}
       ${kv(t("s_av"), av)}${kv(t("s_patch"), d.lastPatch ? `${fmtWhen(d.lastPatch).slice(0, 10)} (${t("ago_d", daysAgo(d.lastPatch))})` : "—")}
       ${kv(t("s_disk_h"), disks)}${kv(t("s_err"), d.errors24h != null ? String(d.errors24h) : "")}
       ${(d.crack || []).length ? kv(t("w_crack", ""), d.crack.join(", ")) : ""}
@@ -1384,7 +1394,7 @@ async function loadTickets() {
   if ($("#reqDlg").open) renderTicket();
 }
 // ---------- ภาพรวม + แดชบอร์ด ----------
-const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
+const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["actexp", "is_actexp"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
 function issuesOf(p) {
   const c = new Set(warnsOf(p).map((w) => w.c));
   const d = inv[p.ip];
@@ -1435,7 +1445,7 @@ function renderDash() {
   const acts = peers.map((p) => actOf(inv[p.ip])).filter(Boolean);
   const wOk = acts.filter((a) => a.win === "ok").length, wNo = acts.filter((a) => a.win === "no").length;
   const oHas = acts.filter((a) => a.office !== "none"), oOk = oHas.filter((a) => a.office === "ok" || a.office === "m365").length, oNo = oHas.filter((a) => a.office === "no").length;
-  const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad").replace('class="hb z"', 'class="hb"')}<p class="fine">${wNo + oNo ? t("ds_act_bad", wNo, oNo) : t("ds_act_ok")}</p>` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad").replace('class="hb z"', 'class="hb"')}<p class="fine">${wNo + oNo ? t("ds_act_bad", wNo, oNo) : t("ds_act_ok")}</p>${acts.filter((a) => actLv(a.win, a.wDays) || actLv(a.office, a.oDays)).length ? `<p class="fine warn-t">${t("ds_act_exp", acts.filter((a) => actLv(a.win, a.wDays) || actLv(a.office, a.oDays)).length)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   $("#dash2").innerHTML = card("Windows", win) + card(t("ds_act"), actB, t("ds_act_h")) + card(t("ds_pr"), prB) + card(t("ds_disk"), diskB, t("ds_disk_h")) + card(t("ds_up"), upB, t("ds_up_h"));
 }
 const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
