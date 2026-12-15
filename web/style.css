@@ -1621,3 +1621,42 @@ button.tcard:hover{border-color:var(--acc-b);transform:translateY(-1px)}
 #rjBody .nuseth .fchip{white-space:nowrap}
 @media (max-width:1150px){.rjrow{grid-template-columns:1fr!important}}
 
+
+/* v1.19 แผนผัง Ruijie */
+#rjTopo{margin-bottom:16px}
+#rjTopo .pc-h{display:flex;align-items:center;gap:10px}
+.rlg{margin-left:auto;display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--t3)}
+.rlg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--ok)}
+.rlg i.warn{background:var(--warn)}.rlg i.bad{background:var(--bad)}
+.rtopo{display:grid;grid-template-columns:240px 1fr;padding:20px 18px 18px}
+.rnet{align-self:center;position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--s2);border:1px solid var(--line2);border-radius:12px;margin-right:34px}
+.rnet::after{content:"";position:absolute;right:-35px;top:50%;width:34px;border-top:2px solid var(--ok)}
+.rnet .tic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--acc-d);color:var(--acc);flex:none}
+.rnet .tic svg{width:20px;height:20px}
+.rnet b{display:block;font-size:13.5px}.rnet small{display:block;font:500 11.5px var(--mono);color:var(--t3)}
+.rlanes{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:22px;border-left:2px solid var(--ok)}
+.rlane{position:relative;display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px}
+.rlane::before{content:"";position:absolute;left:-22px;top:50%;width:20px;border-top:2px solid var(--ok)}
+.rlane.off::before{border-top:2px dashed var(--bad)}
+.flr{background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;line-height:1.3}
+.flr b{display:block;font-size:13px}.flr small{font-size:11.5px;color:var(--t3)}
+.flr.off small{color:var(--bad)}
+.raps{display:flex;flex-wrap:wrap;gap:8px}
+.rap{position:relative;display:flex;align-items:center;gap:8px;min-width:150px;min-height:44px;padding:6px 12px 6px 8px;background:var(--s1);border:1px solid var(--line2);border-radius:10px;font:inherit;color:var(--t1);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s var(--ease)}
+.rap:hover{border-color:var(--acc-b);transform:translateY(-1px)}
+.rap:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rap.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-d)}
+.rap .apx{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--s2);color:var(--t2);flex:none}
+.rap .apx svg{width:16px;height:16px}
+.rap .rtx b{display:block;font-size:12.5px;font-weight:600;line-height:1.25}
+.rap .rtx small{display:block;font-size:11px;color:var(--t3);line-height:1.3}
+.rap .dt{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--s1)}
+.rap .cn{margin-left:auto;font:600 12px var(--mono);color:var(--t2);background:var(--s2);border-radius:6px;padding:1px 7px}
+.rap .cn.z{color:var(--t3)}
+.rap.warn .dt{background:var(--warn)}.rap.warn .rtx small{color:var(--warn)}
+.rap.off{border-color:var(--bad);background:var(--bad-d)}.rap.off .dt{background:var(--bad)}.rap.off .rtx small{color:var(--bad)}
+.rfoot{padding:10px 18px;border-top:1px solid var(--line)}
+@media (max-width:760px){.rtopo{grid-template-columns:1fr}.rnet{margin:0 0 14px;align-self:start}.rnet::after{display:none}.rlane{grid-template-columns:1fr}.rap{min-width:0;flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){.rap{transition:none}}
+:root:not([data-theme=dark]) #rjTopo .nbadge{background:#2f5ced}
+:root[data-theme=dark] #rjTopo .nbadge{color:var(--on-acc)}

@@ -2777,12 +2777,31 @@ function renderRj() {
   const devRows = ["gateway", "switch", "ap"].map((ty) => { const x = ds.filter((d) => d.type === ty); if (!x.length) return "";
     return `<tr class="rjgh"><td colspan="6">${rjTypeL[ty]} <span class="fine">${x.filter((d) => d.online).length}/${x.length} ออนไลน์</span></td></tr>` + x.map((d) => `<tr class="clk ${rjDevF === d.sn ? "sel" : ""} ${d.online ? "" : "off"}" data-rjdev="${esc(d.sn)}" tabindex="0"><td><span class="sdot ${d.online ? "on" : ""}"></span><b>${esc(d.name)}</b><small class="fine mono">${esc(d.sn)}</small></td><td class="fine">${esc(d.model)}</td><td class="mono">${esc(d.ip || "—")}${d.wanIp ? `<small class="fine"> · WAN ${esc(d.wanIp)}</small>` : ""}</td><td class="r">${d.online ? d.clients : "—"}</td><td>${d.online ? `<span class="wchip ok">ออนไลน์</span>` : `<span class="wchip bad">หลุด${d.lastSeen ? " " + esc(ago(new Date(d.lastSeen).toISOString())) : ""}</span>`}</td></tr>`).join(""); }).join("");
   body.innerHTML = `<div id="rjBody">${kp}
+    ${rjTopo(s)}
     <div class="nrow2 rjrow"><section class="pcard" id="rjDevs"><div class="pc-h"><h3>${ic("lan")} อุปกรณ์ <span class="nbadge">${ds.length}</span></h3><span class="fine">กดอุปกรณ์เพื่อดูเครื่องที่ต่อกับตัวนั้น</span></div><div class="ntbw"><table class="ntbl rjdt"><thead><tr><th>ชื่อ</th><th>รุ่น</th><th>IP</th><th class="r">เครื่องที่ต่อ</th><th>สถานะ</th></tr></thead><tbody>${devRows}</tbody></table></div></section>
       <section class="pcard" id="npan"><div class="nptabs"><button type="button" class="on">ต้องดูแล <b class="${iss.length ? "bad" : ""}">${iss.length}</b></button><span class="sp"></span></div><div class="npb">${issH}</div></section></div>
     <section class="pcard nuse" id="rjCl"><div class="nuseth"><h3>${ic("pin")} เครื่องที่ต่ออยู่ <span class="cnt">${cl.length} เครื่อง</span></h3>${rjDevF ? `<button type="button" class="fchip sel" data-rjclr>เฉพาะ ${esc((ds.find((d) => d.sn === rjDevF) || {}).name || rjDevF)} ✕</button>` : ""}<input id="rjq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อกับ" autocomplete="off" aria-label="ค้นหาเครื่องที่ต่อ" value="${esc(rjQ)}"></div>
       <div class="ntbw"><table class="ntbl"><thead><tr><th class="rk">#</th><th>เครื่อง</th><th>IP</th><th>ต่อกับ</th><th>สัญญาณ</th><th class="r">ใช้เน็ตตอนนี้</th><th class="r">ใช้ไปแล้ว</th></tr></thead><tbody id="rjtb">${rjRows(s)}</tbody></table></div>
       <div class="nusef fine">เรียงจากใช้เน็ตตอนนี้มากสุด · ข้อมูลจาก Ruijie Cloud อัปเดตทุก 3 นาที</div></section></div>`;
   $("#rjq").addEventListener("input", (e) => { rjQ = e.target.value.trim(); const sc = rjSites().find((x) => String(x.id) === rjSite); if (sc) $("#rjtb").innerHTML = rjRows(sc); });
+}
+function rjTopo(s) {
+  const ds = s.devices; if (!ds.length) return "";
+  const wan = (ds.find((d) => d.wanIp) || {}).wanIp || "";
+  const weakBy = {}; s.clients.forEach((c) => { if (c.wifi && c.rssi && c.rssi < -75) weakBy[c.devSn] = (weakBy[c.devSn] || 0) + 1; });
+  const lanes = [], add = (k, lab, d) => { let l = lanes.find((x) => x.k === k); if (!l) lanes.push((l = { k, lab, d: [] })); l.d.push(d); };
+  ds.filter((d) => d.type !== "ap").forEach((d) => add("t" + d.type, rjTypeL[d.type] || d.type, d));
+  const aps = ds.filter((d) => d.type === "ap"), fl = (d) => ((d.name || "").match(/FL[-_ ]?(\d+)/i) || [])[1];
+  const hasFl = aps.some(fl);
+  aps.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", "th", { numeric: true })).forEach((d) => { const f = hasFl ? fl(d) : ""; add(f ? "f" + String(+f).padStart(3, "0") : "zz", f ? `ชั้น ${+f}` : hasFl ? "อื่นๆ" : "AP", d); });
+  lanes.sort((a, b) => (a.k[0] === "t" ? 0 : 1) - (b.k[0] === "t" ? 0 : 1) || a.k.localeCompare(b.k));
+  const short = (n) => (n || "").replace(/^AP\d*[-_ ]/i, "");
+  const lane = (l) => { const on = l.d.filter((d) => d.online).length, off = on < l.d.length;
+    return `<div class="rlane ${off ? "off" : ""}"><div class="flr ${off ? "off" : ""}"><b>${esc(l.lab)}</b><small>${off ? `หลุด ${l.d.length - on} ตัว` : `${on}/${l.d.length} ออนไลน์`}</small></div><div class="raps">${l.d.map((d) => { const w = d.online && weakBy[d.sn];
+      return `<button type="button" class="rap ${d.online ? (w ? "warn" : "") : "off"} ${rjDevF === d.sn ? "sel" : ""}" data-rjdev="${esc(d.sn)}" title="${esc(d.name)} · ${esc(d.ip || "")}"><span class="apx">${ic(d.type === "ap" ? "wifi" : "lan")}</span><span class="rtx"><b>${esc(short(d.name))}</b><small>${d.online ? (w ? `สัญญาณอ่อน ${w} เครื่อง` : "ออนไลน์") : `หลุด${d.lastSeen ? " " + esc(ago(new Date(d.lastSeen).toISOString())) : ""}`}</small></span><span class="cn ${d.online && d.clients ? "" : "z"}">${d.online ? d.clients : "—"}</span><span class="dt"></span></button>`; }).join("")}</div></div>`; };
+  return `<section class="pcard" id="rjTopo"><div class="pc-h"><h3>${ic("globe")} แผนผัง <span class="nbadge">${ds.length}</span></h3><span class="rlg"><span><i class="ok"></i>ออนไลน์</span><span><i class="warn"></i>มีเครื่องสัญญาณอ่อน</span><span><i class="bad"></i>หลุด</span><span>ตัวเลข = เครื่องที่ต่อ</span></span></div>
+    <div class="rtopo"><div class="rnet"><span class="tic">${ic("globe")}</span><span><b>อินเทอร์เน็ต</b><small>${wan ? "WAN " + esc(wan) : "—"}</small></span></div><div class="rlanes">${lanes.map(lane).join("")}</div></div>
+    <div class="rfoot fine">${hasFl ? "จัดกลุ่มตามชั้นจากชื่อ AP (FL1, FL2…) · " : ""}Ruijie ไม่บอกว่า AP ต่อกับพอร์ตไหน จึงไม่มีเส้นระดับสวิตช์ · กดอุปกรณ์เพื่อดูเครื่องที่ต่อกับตัวนั้น</div></section>`;
 }
 function rjRows(s) {
   const q = rjQ.toLowerCase(), use = (c) => (c.downRate || 0) + (c.upRate || 0);
