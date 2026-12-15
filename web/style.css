@@ -805,3 +805,12 @@ dialog#appsDlg{width:min(900px,96vw)}#appsQ{flex:1;height:36px}#appsSort{flex:no
 .ovt td small{max-width:130px}
 .ovt .wchip{max-width:140px}
 .fbar #peerSearch{flex:1 1 150px;min-width:150px;max-width:300px}
+.drilllist:has(.dempty){border:0;overflow:visible}
+.dempty{display:flex;align-items:center;justify-content:center;gap:8px;padding:28px 12px;color:var(--t3);font-size:13.5px;background:var(--s2);border-radius:12px}
+.dempty .i{width:18px;height:18px;color:var(--ok,#15803d)}
+/* ชิปตัวกรองที่เลือก: พื้นอ่อนตามสีของมัน อ่านง่ายกว่าพื้นดำ */
+.fchip.sel{background:var(--acc-d);color:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.fchip.sel.bad{background:var(--bad-d,#fdecec);color:var(--bad);border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.fchip.sel.c-on{background:var(--ok-d,#e8f6ed);color:var(--ok,#15803d);border-color:var(--ok,#15803d);box-shadow:inset 0 0 0 1px var(--ok,#15803d)}
+.fchip.sel.c-off{background:var(--s2);color:var(--t1);border-color:var(--t3);box-shadow:inset 0 0 0 1px var(--t3)}
+.fchip.sel.all{background:var(--t1);color:var(--bg);border-color:var(--t1);box-shadow:none}

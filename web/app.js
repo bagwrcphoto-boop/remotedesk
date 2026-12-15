@@ -45,6 +45,7 @@ const T = {
     go_more: "เมนูลัด", go_screen: "รีโมท (ควบคุมหน้าจอ)", go_file: "ส่ง/รับไฟล์ (RustDesk)", go_cp_ip: "คัดลอก IP VPN", go_cp_id: "คัดลอก RustDesk ID", go_noid: "ยังไม่มี ID — ลงตัวติดตั้งใหม่ที่เครื่องนี้", go_ping: "เช็กเครื่อง (ping)",
     go_cp_ip_ok: (v) => `คัดลอก IP ${v} แล้ว`, go_cp_id_ok: (v) => `คัดลอก RustDesk ID ${v} แล้ว`, go_pinging: (n) => `กำลังเช็ก ${n}…`, go_ping_ok: (n, ms) => `${n} ตอบกลับ ${ms} ms`, go_ping_bad: (n) => `${n} ไม่ตอบ`,
     go_file_open: "เปิดหน้าโอนไฟล์ ", go_last: "ต่อเครื่องล่าสุด", go_last_tip: "รีโมทเครื่องที่ต่อล่าสุด (Ctrl+R)",
+    drill_none: "ไม่มีเครื่องในรายการนี้แล้ว",
     inst_title: "ตัวติดตั้งสำหรับเครื่องลูกค้า",
     inst_help: "สร้างไฟล์ RemoteDesk-Setup.exe ไฟล์เดียว: ลง Tailscale + เข้าเครือข่ายของคุณ, ลง RustDesk, ตั้งรหัส และเปิด Direct IP ใช้ไฟล์เดิมได้ทุกเครื่อง แค่ดับเบิลคลิกแล้วกด Yes",
     inst_pw: "รหัสผ่าน RustDesk ของเครื่องลูกค้า (อย่างน้อย 8 ตัว)", inst_getkey: "สร้าง Auth key", inst_make: "สร้างไฟล์ติดตั้ง",
@@ -199,6 +200,7 @@ const T = {
     go_more: "Shortcuts", go_screen: "Remote (control screen)", go_file: "Send/receive files (RustDesk)", go_cp_ip: "Copy VPN IP", go_cp_id: "Copy RustDesk ID", go_noid: "No ID yet — reinstall the setup on this PC", go_ping: "Check (ping)",
     go_cp_ip_ok: (v) => `Copied IP ${v}`, go_cp_id_ok: (v) => `Copied RustDesk ID ${v}`, go_pinging: (n) => `Checking ${n}…`, go_ping_ok: (n, ms) => `${n} replied in ${ms} ms`, go_ping_bad: (n) => `${n} did not reply`,
     go_file_open: "Opening file transfer: ", go_last: "Last remote", go_last_tip: "Remote the last PC again (Ctrl+R)",
+    drill_none: "No devices in this list",
     inst_title: "Customer installer",
     inst_help: "Builds one RemoteDesk-Setup.exe: installs Tailscale and joins your network, installs RustDesk, sets the password and turns on Direct IP. Reuse it on every PC — double-click and approve UAC",
     inst_pw: "RustDesk password for the customer PC (8+ characters)", inst_getkey: "Create auth key", inst_make: "Build installer",
@@ -674,7 +676,7 @@ function drawTopo() {
   const list = peers.filter(inSel);
   const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length).length, setup = list.filter(needsSetup).length;
   const chip = (k, n, lab, cls) => `<button type="button" class="fchip ${cls} ${stF === k ? "sel" : ""}" data-st="${k}">${cls === "c-on" || cls === "c-off" ? `<i></i>` : ""}${lab} <b>${n}</b></button>`;
-  $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "");
+  $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "all") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "");
   $$("#viewSeg [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
   const opts = [`<option value="">${esc(t("all"))} (${peers.length})</option>`];
   const walk = (pid, d) => kids(pid).forEach((g) => { opts.push(`<option value="${esc(g.id)}">${"\u00a0\u00a0".repeat(d)}${esc(g.name)} (${peers.filter((p) => subtree(g.id).has(grpOf(p))).length})</option>`); walk(g.id, d + 1); });
@@ -1537,7 +1539,7 @@ function renderDash() {
   const win = Object.entries(wv).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]).map(([k, v]) => hbar(k || t("ds_nodata"), v, wmax, k === "" ? "nodata" : eosK.has(k) ? "bad" : "", "win:" + k)).join("") || `<p class="fine">${t("ds_nodata")}</p>`;
   // ปริ้นเตอร์
   let pr = 0, prOk = 0;
-  Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); });
+  peers.map((p) => inv[p.ip]).forEach((d) => { if (!d || !d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); });
   const prB = pr ? `<div class="dhero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<button type="button" class="linkrow bad-t" data-drill="issue:printer">${t("ds_pr_bad2", pr - prOk)} ›</button>` : ""}<button type="button" class="linkrow" data-drill="printers">${t("ds_pr_all")} ›</button>` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   // ดิสก์ใกล้เต็ม: เรียงจากเหลือน้อยสุด
   const disks = peers.map((p) => ({ p, d: inv[p.ip] })).filter((x) => x.d && x.d.diskGB > 0).map((x) => ({ ...x, pct: Math.round((x.d.diskFreeGB / x.d.diskGB) * 100) })).sort((a, b) => a.pct - b.pct).slice(0, 5);
@@ -1628,7 +1630,7 @@ function openDrill(key) {
     rows = peers.filter((p) => arr(((inv[p.ip] || {}).dev || {}).printers).some((x) => !isVirtualPr(x))).map((p) => ({ p, d: arr(inv[p.ip].dev.printers).filter((x) => !isVirtualPr(x)).map((x) => `${x.name}: ${prState(x)[1]}${x.jobs > 0 ? ` · ${t("dv_jobs", x.jobs)}` : ""}`), tab: "dev" }));
   }
   $("#drillTitle").textContent = `${title} · ${t("n_pc", rows.length)}`;
-  $("#drillList").innerHTML = rows.length ? rows.map((r) => `<div class="drow" data-dopen="${esc(r.p.ip)}" data-dtab="${r.tab}"><span class="sdot ${r.p.online ? "on" : ""}"></span><div class="dmain"><b>${esc(disp(r.p))}</b><small>${esc([pathOf(grpOf(r.p)).map((g) => g.name).join(" / ") || t("ungrouped"), r.p.ip].join(" · "))}</small>${r.d.map((x) => `<span class="dd">${esc(x)}</span>`).join("")}</div>${goSplit(r.p, r.p.online ? "primary" : "ghost")}</div>`).join("") : `<p class="fine">${t("no_match")}</p>`;
+  $("#drillList").innerHTML = rows.length ? rows.map((r) => `<div class="drow" data-dopen="${esc(r.p.ip)}" data-dtab="${r.tab}"><span class="sdot ${r.p.online ? "on" : ""}"></span><div class="dmain"><b>${esc(disp(r.p))}</b><small>${esc([pathOf(grpOf(r.p)).map((g) => g.name).join(" / ") || t("ungrouped"), r.p.ip].join(" · "))}</small>${r.d.map((x) => `<span class="dd">${esc(x)}</span>`).join("")}</div>${goSplit(r.p, r.p.online ? "primary" : "ghost")}</div>`).join("") : `<div class="dempty">${ic("check")}<span>${t("drill_none")}</span></div>`;
   $("#drillDlg").showModal();
 }
 $("#drillList").addEventListener("click", (e) => {
