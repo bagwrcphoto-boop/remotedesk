@@ -716,7 +716,21 @@ func omExtras(cl *http.Client, csrf, base, sp string, site *omadaSite) {
 				continue
 			}
 			var best *omadaPort
+			// พอร์ตที่เราเตอร์เสียบอยู่ = พอร์ตที่มีเครื่อง IP ลงท้าย .1 (เกตเวย์) ต่ออยู่
+			gw := false
+			for _, c := range site.Clients {
+				if !c.Wireless && c.Port > 0 && c.Via == d.Name && strings.HasSuffix(c.IP, ".1") {
+					for i := range d.Ports {
+						if d.Ports[i].Port == c.Port && d.Ports[i].Up {
+							best, gw = &d.Ports[i], true
+						}
+					}
+				}
+			}
 			for i := range d.Ports {
+				if gw {
+					break
+				}
 				p := &d.Ports[i]
 				if !p.Up || p.Peer != "" {
 					continue

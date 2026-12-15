@@ -1215,3 +1215,15 @@ body.npg-open #netDrawer{display:none}
 .nmore #nmorec{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 @media (max-width:1300px){.nrow2{grid-template-columns:minmax(0,1fr) 340px}.nsts{gap:16px}}
 @media (max-width:1150px){.nrow3{grid-template-columns:1fr}.nst{grid-template-columns:auto 1fr}.nsts{grid-column:1/-1;justify-content:flex-start}}
+/* v8.1 รายละเอียดมากขึ้น */
+.nrow2{grid-template-columns:minmax(0,1fr) 470px}.npan{max-height:760px}
+.pkv3{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:12px 16px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pkv3>div{background:var(--s1);padding:7px 10px;min-width:0}.pkv3 span{display:block;font-size:11px;color:var(--t3)}.pkv3 b{display:block;font-size:12.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.ptbl{width:calc(100% - 32px);margin:4px 16px 8px;border-collapse:collapse;font-size:12px}.ptbl th{text-align:left;font-weight:500;color:var(--t3);padding:5px 6px;border-bottom:1px solid var(--line);font-size:11px}.ptbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.ptbl td small{display:block;color:var(--t4);font-size:10.5px}.ptbl tr.off td{color:var(--t4)}.ptbl tr.clk:hover td{background:var(--s2)}.ptbl tr.sel td{background:var(--acc-d)}.ptbl .mono{font-size:11.5px;white-space:nowrap}
+.pwarn.w{background:var(--warn-d);color:var(--warn)}
+.pev{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:6px 16px;font-size:12.5px;border-top:1px solid var(--line)}.pev .d{width:8px;height:8px;border-radius:50%}
+.omnot{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px}.omnot b{font-size:13.5px}
+@media (max-width:1300px){.nrow2{grid-template-columns:minmax(0,1fr) 420px}}
+@media (max-width:1150px){.nrow2{grid-template-columns:1fr}.npan{max-height:none}}
+.itc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.itc button{font:inherit;font-size:12px;border:1px solid var(--acc-b);background:var(--acc-d);color:var(--acc);border-radius:99px;padding:2px 10px;cursor:pointer}.itc button:hover{background:var(--acc);color:#fff}
+.pcl .pp.bad{background:var(--bad-d);color:var(--bad)}.pcl .go{color:var(--t4)}.pcl .go .i{width:14px;height:14px}
