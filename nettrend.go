@@ -16,15 +16,17 @@ import (
 )
 
 type trendB struct {
-	N    int                `json:"n"`             // จำนวนรอบที่วัด
-	D    float64            `json:"d"`             // ผลรวม bytes/s ขาลง
-	U    float64            `json:"u"`             // ผลรวม bytes/s ขาขึ้น
-	C    int                `json:"c"`             // ผลรวมจำนวนเครื่องที่ต่อ
-	Off  int                `json:"off"`           // รอบที่อุปกรณ์ Omada หลุดพร้อมกันทั้งหมด
-	PN   int                `json:"pn,omitempty"`  // รอบที่ ping เครื่องที่โรงเรียนได้
-	PS   float64            `json:"ps,omitempty"`  // ผลรวม ms
-	PX   int                `json:"px,omitempty"`  // รอบที่ ping ไม่ตอบเลย (มีเครื่องออนไลน์แต่ไม่ตอบ)
-	Dev  map[string]float64 `json:"dev,omitempty"` // MAC อุปกรณ์ → ผลรวม bytes/s
+	N   int                   `json:"n"`             // จำนวนรอบที่วัด
+	D   float64               `json:"d"`             // ผลรวม bytes/s ขาลง
+	U   float64               `json:"u"`             // ผลรวม bytes/s ขาขึ้น
+	C   int                   `json:"c"`             // ผลรวมจำนวนเครื่องที่ต่อ
+	Off int                   `json:"off"`           // รอบที่อุปกรณ์ Omada หลุดพร้อมกันทั้งหมด
+	PN  int                   `json:"pn,omitempty"`  // รอบที่ ping เครื่องที่โรงเรียนได้
+	PS  float64               `json:"ps,omitempty"`  // ผลรวม ms
+	PX  int                   `json:"px,omitempty"`  // รอบที่ ping ไม่ตอบเลย (มีเครื่องออนไลน์แต่ไม่ตอบ)
+	Dev map[string]float64    `json:"dev,omitempty"` // MAC อุปกรณ์ → ผลรวม bytes/s
+	P   map[string][2]float64 `json:"p,omitempty"`   // "MAC|พอร์ต" → ผลรวม [รับ, ส่ง] bytes/s (มุมมอง Switch)
+	CL  map[string][2]float64 `json:"cl,omitempty"`  // MAC เครื่องที่ต่อ → ผลรวม [ลง, ขึ้น] bytes/s
 }
 
 const slotMs = 30 * 60 * 1000
@@ -205,9 +207,32 @@ func trendRecord(sites []omadaSite, ms int64) {
 		if b.Dev == nil {
 			b.Dev = map[string]float64{}
 		}
+		if b.P == nil {
+			b.P = map[string][2]float64{}
+		}
+		if b.CL == nil {
+			b.CL = map[string][2]float64{}
+		}
 		for _, d := range s.Devices {
 			if d.Online {
 				b.Dev[d.MAC] += devRate(s, d)
+				for _, pt := range d.Ports {
+					if pt.Up {
+						k := d.MAC + "|" + strconv.Itoa(pt.Port)
+						v := b.P[k]
+						v[0] += float64(pt.RxRate)
+						v[1] += float64(pt.TxRate)
+						b.P[k] = v
+					}
+				}
+			}
+		}
+		for _, c := range s.Clients {
+			if c.DRate > 0 || c.URate > 0 {
+				v := b.CL[c.MAC]
+				v[0] += float64(c.DRate)
+				v[1] += float64(c.URate)
+				b.CL[c.MAC] = v
 			}
 		}
 	}
@@ -247,13 +272,15 @@ func init() { datasets = append(datasets, trendDataset()) }
 // ---------- API ----------
 
 type trSlot struct {
-	At   int64              `json:"at"`
-	D    *float64           `json:"d"` // null = ไม่มีข้อมูลช่วงนี้ (ไม่มีเครื่องผู้ดูแลเปิดอยู่)
-	U    *float64           `json:"u"`
-	C    *float64           `json:"c"`
-	Ping *float64           `json:"ping"`
-	St   string             `json:"st"` // none | ok | slow | down
-	Dev  map[string]float64 `json:"dev,omitempty"`
+	At   int64                 `json:"at"`
+	D    *float64              `json:"d"` // null = ไม่มีข้อมูลช่วงนี้ (ไม่มีเครื่องผู้ดูแลเปิดอยู่)
+	U    *float64              `json:"u"`
+	C    *float64              `json:"c"`
+	Ping *float64              `json:"ping"`
+	St   string                `json:"st"` // none | ok | slow | down
+	Dev  map[string]float64    `json:"dev,omitempty"`
+	P    map[string][2]float64 `json:"p,omitempty"`
+	CL   map[string][2]float64 `json:"cl,omitempty"`
 }
 
 // GET /api/nettrend?site=ID&range=24|7
@@ -294,6 +321,20 @@ func apiNetTrend(w http.ResponseWriter, r *http.Request) {
 		for m, v := range b.Dev {
 			a.Dev[m] += v
 		}
+		if a.P == nil {
+			a.P = map[string][2]float64{}
+		}
+		for m, v := range b.P {
+			x := a.P[m]
+			a.P[m] = [2]float64{x[0] + v[0], x[1] + v[1]}
+		}
+		if a.CL == nil {
+			a.CL = map[string][2]float64{}
+		}
+		for m, v := range b.CL {
+			x := a.CL[m]
+			a.CL[m] = [2]float64{x[0] + v[0], x[1] + v[1]}
+		}
 	}
 	trMu.Unlock()
 	f := func(v float64) *float64 { return &v }
@@ -310,6 +351,13 @@ func apiNetTrend(w http.ResponseWriter, r *http.Request) {
 			s.Dev = map[string]float64{}
 			for m, v := range a.Dev {
 				s.Dev[m] = v / fn
+			}
+			s.P, s.CL = map[string][2]float64{}, map[string][2]float64{}
+			for m, v := range a.P {
+				s.P[m] = [2]float64{v[0] / fn, v[1] / fn}
+			}
+			for m, v := range a.CL {
+				s.CL[m] = [2]float64{v[0] / fn, v[1] / fn}
 			}
 			switch {
 			case a.Off*2 >= a.N:
