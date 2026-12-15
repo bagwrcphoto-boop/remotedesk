@@ -24,35 +24,89 @@ type omadaCfg struct {
 	Email    string `json:"email,omitempty"`
 	Password string `json:"password,omitempty"` // เก็บในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
 	Ctrl     string `json:"ctrl,omitempty"`     // https://aps1-api-omada-essential-controller.tplinkcloud.com/<omadacId>
+	NoDown   bool   `json:"noDown,omitempty"`   // ปิดแจ้ง LINE เมื่ออุปกรณ์หลุด/กลับมา
+	NoNew    bool   `json:"noNew,omitempty"`    // ปิดแจ้งเครื่องแปลกหน้า
+	NoMorn   bool   `json:"noMorn,omitempty"`   // ปิดสรุปทุกเช้า
 }
 
 type omadaDev struct {
+	Name     string       `json:"name"`
+	IP       string       `json:"ip"`
+	MAC      string       `json:"mac"`
+	Type     string       `json:"type"` // switch | ap | gateway
+	Model    string       `json:"model"`
+	Online   bool         `json:"online"`
+	Clients  int          `json:"clients"`
+	CPU      int          `json:"cpu"`
+	Mem      int          `json:"mem"`
+	Uptime   string       `json:"uptime,omitempty"`
+	FW       string       `json:"fw,omitempty"`
+	LastSeen int64        `json:"lastSeen,omitempty"`
+	Upgrade  bool         `json:"upgrade,omitempty"`
+	UpPort   string       `json:"upPort,omitempty"`  // พอร์ตต้นทางที่ต่ออยู่
+	UpSpeed  int          `json:"upSpeed,omitempty"` // Mbps
+	Ports    []omadaPort  `json:"ports,omitempty"`
+	Radios   []omadaRadio `json:"radios,omitempty"`
+	PoEW     float64      `json:"poeW,omitempty"`
+}
+
+type omadaPort struct {
+	Port   int     `json:"port"`
+	Name   string  `json:"name,omitempty"`
+	Up     bool    `json:"up"`
+	Speed  int     `json:"speed"` // Mbps
+	PoE    float64 `json:"poe,omitempty"`
+	RxRate int64   `json:"rxRate,omitempty"`
+	TxRate int64   `json:"txRate,omitempty"`
+	Rx     int64   `json:"rx,omitempty"`
+	Tx     int64   `json:"tx,omitempty"`
+	Peer   string  `json:"peer,omitempty"` // เครื่อง/อุปกรณ์ที่ต่ออยู่
+}
+
+type omadaRadio struct {
+	Band  string `json:"band"`
+	Ch    int    `json:"ch"`
+	Width string `json:"width,omitempty"`
+	Power int    `json:"power"`
+	On    bool   `json:"on"`
+}
+
+type omadaClient struct {
 	Name     string `json:"name"`
-	IP       string `json:"ip"`
+	IP       string `json:"ip,omitempty"`
 	MAC      string `json:"mac"`
-	Type     string `json:"type"` // switch | ap | gateway
-	Model    string `json:"model"`
-	Online   bool   `json:"online"`
-	Clients  int    `json:"clients"`
-	CPU      int    `json:"cpu"`
-	Mem      int    `json:"mem"`
-	Uptime   string `json:"uptime,omitempty"`
-	FW       string `json:"fw,omitempty"`
-	LastSeen int64  `json:"lastSeen,omitempty"`
-	Upgrade  bool   `json:"upgrade,omitempty"`
+	Wireless bool   `json:"wifi"`
+	Via      string `json:"via"` // ชื่อ AP / Switch
+	Port     int    `json:"port,omitempty"`
+	SSID     string `json:"ssid,omitempty"`
+	RSSI     int    `json:"rssi,omitempty"`
+	Ch       int    `json:"ch,omitempty"`
+	Rate     int    `json:"rate,omitempty"` // Mbps
+	Down     int64  `json:"down"`
+	Up       int64  `json:"up"`
+	Uptime   int64  `json:"uptime"`
+	Kind     string `json:"kind,omitempty"`
 }
 
 type omadaNode struct {
 	MAC      string       `json:"mac"`
 	Port     string       `json:"port,omitempty"`
+	Speed    int          `json:"speed,omitempty"`
+	Rx       int64        `json:"rx,omitempty"`
+	Tx       int64        `json:"tx,omitempty"`
 	Children []*omadaNode `json:"kids,omitempty"`
 }
 
 type omadaSite struct {
-	ID      string       `json:"id"`
-	Name    string       `json:"name"`
-	Devices []omadaDev   `json:"devices"`
-	Tree    []*omadaNode `json:"tree"`
+	ID      string        `json:"id"`
+	Name    string        `json:"name"`
+	Devices []omadaDev    `json:"devices"`
+	Tree    []*omadaNode  `json:"tree"`
+	Clients []omadaClient `json:"clients"`
+	Ports   [2]int        `json:"ports"` // ใช้ / ทั้งหมด
+	PoEW    float64       `json:"poeW"`
+	ChUtil  int           `json:"chUtil"`
+	Wan     [2]int64      `json:"wan"` // อัตราข้อมูลที่พอร์ตต่อเราเตอร์ (ลง, ขึ้น) bytes/s ประมาณ
 }
 
 type omadaSnap struct {
@@ -272,6 +326,8 @@ type rawTopo struct {
 	MAC        string     `json:"mac"`
 	UpperPort  any        `json:"upperPort"`
 	Successors []*rawTopo `json:"successors"`
+	DevRxRate  int64      `json:"devRxRate"`
+	DevTxRate  int64      `json:"devTxRate"`
 }
 
 // upperPort อาจเป็นเลข หรือ {port:{port:9}, linkSpeed:…} → คืนเฉพาะเลขพอร์ต
@@ -292,14 +348,52 @@ func portOf(v any) string {
 	return ""
 }
 
+// รหัสความเร็วลิงก์ของ Omada → Mbps
+func linkMbps(c int) int {
+	switch c {
+	case 1:
+		return 10
+	case 2:
+		return 100
+	case 3:
+		return 1000
+	case 4:
+		return 2500
+	case 5:
+		return 10000
+	case 6:
+		return 5000
+	}
+	return 0
+}
+
+func freqCh(f int) int {
+	switch {
+	case f >= 2412 && f <= 2472:
+		return (f-2412)/5 + 1
+	case f == 2484:
+		return 14
+	case f >= 5000 && f < 5900:
+		return (f - 5000) / 5
+	case f >= 5955:
+		return (f - 5950) / 5
+	}
+	return 0
+}
+
 func convTopo(in []*rawTopo, depth int) []*omadaNode {
 	var out []*omadaNode
 	for _, r := range in {
 		if r == nil || depth > 12 {
 			continue
 		}
-		n := &omadaNode{MAC: r.MAC, Children: convTopo(r.Successors, depth+1)}
+		n := &omadaNode{MAC: r.MAC, Children: convTopo(r.Successors, depth+1), Rx: r.DevRxRate, Tx: r.DevTxRate}
 		n.Port = portOf(r.UpperPort)
+		if m, ok := r.UpperPort.(map[string]any); ok {
+			if v, ok := m["linkSpeed"].(float64); ok {
+				n.Speed = linkMbps(int(v))
+			}
+		}
 		out = append(out, n)
 	}
 	return out
@@ -335,12 +429,14 @@ func omFetch(cl *http.Client, csrf, ctrl string) ([]omadaSite, error) {
 			site.Devices = append(site.Devices, omadaDev{Name: d.Name, IP: d.IP, MAC: d.MAC, Type: d.Type, Model: d.ShowModel,
 				Online: d.StatusCategory == 1, Clients: d.ClientNum, CPU: d.CPUUtil, Mem: d.MemUtil, Uptime: d.Uptime, FW: d.FirmwareVersion, LastSeen: d.LastSeen, Upgrade: d.NeedUpgrade})
 		}
+		sp := "/sites/" + url.PathEscape(s.ID)
 		var tp struct {
 			TopologyArray []*rawTopo `json:"topologyArray"`
 		}
-		if omGet(cl, csrf, base, "/sites/"+url.PathEscape(s.ID)+"/topology", &tp) == nil {
+		if omGet(cl, csrf, base, sp+"/topology", &tp) == nil {
 			site.Tree = convTopo(tp.TopologyArray, 0)
 		}
+		omExtras(cl, csrf, base, sp, &site)
 		out = append(out, site)
 	}
 	return out, nil
@@ -385,6 +481,7 @@ func omRound(force bool) {
 	omSnap = omadaSnap{At: nowMs(), Sites: sites}
 	b, _ := json.Marshal(omSnap)
 	os.WriteFile(omPath(), b, 0o600)
+	go omTrack(sites, c)
 }
 
 func omLoop() {
@@ -398,7 +495,7 @@ func omLoop() {
 		select {
 		case <-omKick:
 			omRound(true)
-		case <-time.After(60 * time.Second):
+		case <-time.After(30 * time.Second):
 		}
 	}
 }
@@ -409,12 +506,18 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Email, Password, Ctrl string
 			Refresh, Clear        bool
+			Notify                *struct{ Down, New, Morn bool }
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
 			return
 		}
 		switch {
+		case b.Notify != nil:
+			cfgMu.Lock()
+			cfg.Omada.NoDown, cfg.Omada.NoNew, cfg.Omada.NoMorn = !b.Notify.Down, !b.Notify.New, !b.Notify.Morn
+			saveCfg()
+			cfgMu.Unlock()
 		case b.Clear:
 			cfgMu.Lock()
 			cfg.Omada = omadaCfg{}
@@ -449,5 +552,388 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 	omMu.Lock()
 	snap := omSnap
 	omMu.Unlock()
-	writeJSON(w, map[string]any{"email": c.Email, "ctrl": c.Ctrl, "hasPw": c.Password != "", "snap": snap})
+	writeJSON(w, map[string]any{"email": c.Email, "ctrl": c.Ctrl, "hasPw": c.Password != "", "snap": snap,
+		"notify": map[string]bool{"down": !c.NoDown, "new": !c.NoNew, "morn": !c.NoMorn}})
+}
+
+// omExtras ดึงข้อมูลเสริม: พอร์ต Switch, วิทยุ AP, เครื่องที่ต่อ, ภาพรวม (ส่วนที่ดึงไม่ได้ข้ามไป)
+func omExtras(cl *http.Client, csrf, base, sp string, site *omadaSite) {
+	up := map[string]*omadaNode{}
+	var walk func(ns []*omadaNode)
+	walk = func(ns []*omadaNode) {
+		for _, n := range ns {
+			up[n.MAC] = n
+			walk(n.Children)
+		}
+	}
+	walk(site.Tree)
+	name := map[string]string{}
+	for _, d := range site.Devices {
+		name[d.MAC] = d.Name
+	}
+	// เครื่องที่ต่อ
+	var cs struct {
+		Data []struct {
+			Name, IP, MAC, ApName, SwitchName, SwitchMac, Ssid, DeviceType string
+			Wireless                                                       bool
+			Port, Rssi, Channel, RxRate                                    int
+			TrafficDown, TrafficUp, Uptime                                 int64
+		} `json:"data"`
+	}
+	if omGet(cl, csrf, base, sp+"/clients?currentPage=1&currentPageSize=500&filters.active=true", &cs) == nil {
+		for _, c := range cs.Data {
+			oc := omadaClient{Name: c.Name, IP: c.IP, MAC: c.MAC, Wireless: c.Wireless, SSID: c.Ssid, RSSI: c.Rssi, Ch: c.Channel, Rate: c.RxRate / 1000, Down: c.TrafficDown, Up: c.TrafficUp, Uptime: c.Uptime, Kind: c.DeviceType}
+			if oc.Name == "" {
+				oc.Name = c.MAC
+			}
+			if c.Wireless {
+				oc.Via = c.ApName
+			} else {
+				oc.Via, oc.Port = name[c.SwitchMac], c.Port
+				if oc.Via == "" {
+					oc.Via = c.SwitchName
+				}
+			}
+			site.Clients = append(site.Clients, oc)
+		}
+	}
+	peers := map[string]string{} // "switchMAC/port" → ชื่อที่ต่อ
+	for _, c := range site.Clients {
+		if !c.Wireless && c.Port > 0 {
+			for _, d := range site.Devices {
+				if d.Name == c.Via {
+					peers[d.MAC+"/"+fmt.Sprint(c.Port)] = c.Name
+				}
+			}
+		}
+	}
+	for mac, n := range up {
+		for _, k := range n.Children {
+			peers[mac+"/"+k.Port] = name[k.MAC]
+		}
+	}
+	var used, total int
+	for i := range site.Devices {
+		d := &site.Devices[i]
+		if n := up[d.MAC]; n != nil {
+			d.UpPort, d.UpSpeed = n.Port, n.Speed
+		}
+		if !d.Online {
+			continue
+		}
+		switch d.Type {
+		case "switch":
+			var ps []struct {
+				Port       int    `json:"port"`
+				Name       string `json:"name"`
+				PortStatus struct {
+					LinkStatus, LinkSpeed  int
+					PoePower               float64
+					Rx, Tx, RxRate, TxRate int64
+				} `json:"portStatus"`
+			}
+			if omGet(cl, csrf, base, sp+"/switches/"+url.PathEscape(d.MAC)+"/ports", &ps) != nil {
+				continue
+			}
+			for _, p := range ps {
+				st := p.PortStatus
+				op := omadaPort{Port: p.Port, Name: p.Name, Up: st.LinkStatus == 1, Speed: linkMbps(st.LinkSpeed), PoE: st.PoePower, Rx: st.Rx, Tx: st.Tx, RxRate: st.RxRate, TxRate: st.TxRate, Peer: peers[d.MAC+"/"+fmt.Sprint(p.Port)]}
+				if op.Up {
+					used++
+				}
+				total++
+				d.PoEW += st.PoePower
+				d.Ports = append(d.Ports, op)
+			}
+			site.PoEW += d.PoEW
+		case "ap":
+			var ap struct {
+				RadioSetting2g, RadioSetting5g struct {
+					Freq, TxPower int
+					ChannelWidth  string
+					RadioEnable   bool
+				}
+			}
+			if omGet(cl, csrf, base, sp+"/eaps/"+url.PathEscape(d.MAC), &ap) == nil {
+				add := func(b string, f, pw int, w string, on bool) {
+					if f > 0 {
+						d.Radios = append(d.Radios, omadaRadio{Band: b, Ch: freqCh(f), Width: w, Power: pw, On: on})
+					}
+				}
+				add("2.4G", ap.RadioSetting2g.Freq, ap.RadioSetting2g.TxPower, ap.RadioSetting2g.ChannelWidth, ap.RadioSetting2g.RadioEnable)
+				add("5G", ap.RadioSetting5g.Freq, ap.RadioSetting5g.TxPower, ap.RadioSetting5g.ChannelWidth, ap.RadioSetting5g.RadioEnable)
+			}
+		}
+	}
+	site.Ports = [2]int{used, total}
+	var ws struct {
+		ChannelUtilization int `json:"channelUtilization"`
+	}
+	if omGet(cl, csrf, base, sp+"/dashboard/wifiSummary", &ws) == nil {
+		site.ChUtil = ws.ChannelUtilization
+	}
+	// ประมาณการใช้เน็ต: พอร์ตของ Switch ตัวบนสุดที่ไม่ได้ต่ออุปกรณ์ Omada/เครื่องที่รู้จัก และมีข้อมูลผ่านมากสุด
+	if len(site.Tree) > 0 {
+		root := site.Tree[0].MAC
+		for _, d := range site.Devices {
+			if d.MAC != root {
+				continue
+			}
+			var best *omadaPort
+			for i := range d.Ports {
+				p := &d.Ports[i]
+				if !p.Up || p.Peer != "" {
+					continue
+				}
+				if best == nil || p.Rx+p.Tx > best.Rx+best.Tx {
+					best = p
+				}
+			}
+			if best != nil {
+				site.Wan = [2]int64{best.TxRate, best.RxRate} // มุมมองของ Switch: ส่งออก = ข้อมูลที่ลงมาจากเน็ต
+			}
+		}
+	}
+}
+
+// ---------- ประวัติ / uptime / เครื่องแปลกหน้า / แจ้งเตือน (แอปเก็บเอง) ----------
+
+type omEvent struct {
+	At   int64  `json:"at"`
+	Site string `json:"site"`
+	Dev  string `json:"dev"`
+	Kind string `json:"kind"` // down | up | slow | fast | new
+	Note string `json:"note,omitempty"`
+}
+
+type omHist struct {
+	Events    []omEvent           `json:"events"`
+	Online    map[string]bool     `json:"online"`
+	Speed     map[string]int      `json:"speed"`
+	DownSince map[string]int64    `json:"downSince"`
+	Notified  map[string]bool     `json:"notified"`
+	Days      map[string][2]int   `json:"days"`  // "2006-01-02|mac" → [รอบที่ออนไลน์, รอบทั้งหมด]
+	Known     map[string]int64    `json:"known"` // MAC เครื่องที่เคยเห็น → ครั้งแรก
+	Hours     map[string][2]int64 `json:"hours"` // "2006-01-02 15|siteID" → [ลง, ขึ้น] (หน่วยตาม Omada × วินาที)
+	MornDay   string              `json:"mornDay"`
+	LastAt    int64               `json:"lastAt"`
+}
+
+var (
+	ohMu sync.Mutex
+	oh   omHist
+	ohOK bool
+)
+
+func ohPath() string { return filepath.Join(filepath.Dir(cfgPath()), "omada-hist.json") }
+
+// ต้องถือ ohMu
+func ohLoad() {
+	if ohOK {
+		return
+	}
+	ohOK = true
+	if b, err := os.ReadFile(ohPath()); err == nil {
+		json.Unmarshal(b, &oh)
+	}
+	if oh.Online == nil {
+		oh.Online = map[string]bool{}
+	}
+	if oh.Speed == nil {
+		oh.Speed = map[string]int{}
+	}
+	if oh.DownSince == nil {
+		oh.DownSince = map[string]int64{}
+	}
+	if oh.Notified == nil {
+		oh.Notified = map[string]bool{}
+	}
+	if oh.Days == nil {
+		oh.Days = map[string][2]int{}
+	}
+	if oh.Known == nil {
+		oh.Known = map[string]int64{}
+	}
+	if oh.Hours == nil {
+		oh.Hours = map[string][2]int64{}
+	}
+}
+
+// amLeader: ส่ง LINE จากเครื่องผู้ดูแลเครื่องเดียว (IP VPN น้อยสุดในบรรดาที่ซิงก์กันอยู่) กันแจ้งซ้ำ
+func amLeader() bool {
+	me := myVPNIP()
+	syncMu.Lock()
+	defer syncMu.Unlock()
+	sstLoad()
+	for ip, p := range sst.Peers {
+		if nowMs()-p.LastOK < 90*1000 && adminIPRe.MatchString(ip) && ipLess(ip, me) {
+			return false
+		}
+	}
+	return true
+}
+
+func ipLess(a, b string) bool {
+	pa, pb := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < 4 && i < len(pa) && i < len(pb); i++ {
+		var x, y int
+		fmt.Sscan(pa[i], &x)
+		fmt.Sscan(pb[i], &y)
+		if x != y {
+			return x < y
+		}
+	}
+	return false
+}
+
+func omTrack(sites []omadaSite, c omadaCfg) {
+	ohMu.Lock()
+	ohLoad()
+	now := time.Now()
+	ms := now.UnixMilli()
+	dt := int64(30)
+	if oh.LastAt > 0 {
+		if d := (ms - oh.LastAt) / 1000; d >= 1 && d <= 300 {
+			dt = d
+		}
+	}
+	oh.LastAt = ms
+	day := now.Format("2006-01-02")
+	hour := now.Format("2006-01-02 15")
+	first := len(oh.Online) == 0
+	var msgs []string
+	add := func(e omEvent) { oh.Events = append(oh.Events, e) }
+	for _, s := range sites {
+		for _, d := range s.Devices {
+			k := day + "|" + d.MAC
+			v := oh.Days[k]
+			v[1]++
+			if d.Online {
+				v[0]++
+			}
+			oh.Days[k] = v
+			was, seen := oh.Online[d.MAC]
+			if seen && was != d.Online {
+				if d.Online {
+					note := ""
+					if t := oh.DownSince[d.MAC]; t > 0 {
+						note = fmt.Sprint((ms - t) / 1000)
+					}
+					add(omEvent{At: ms, Site: s.Name, Dev: d.Name, Kind: "up", Note: note})
+					if oh.Notified[d.MAC] && !c.NoDown {
+						msgs = append(msgs, fmt.Sprintf("✅ %s กลับมาออนไลน์แล้ว (%s)", d.Name, s.Name))
+					}
+					delete(oh.DownSince, d.MAC)
+					delete(oh.Notified, d.MAC)
+				} else {
+					add(omEvent{At: ms, Site: s.Name, Dev: d.Name, Kind: "down"})
+					oh.DownSince[d.MAC] = ms
+				}
+			}
+			if !d.Online {
+				if _, ok := oh.DownSince[d.MAC]; !ok {
+					oh.DownSince[d.MAC] = ms
+				}
+				if t := oh.DownSince[d.MAC]; ms-t >= 3*60*1000 && !oh.Notified[d.MAC] && !first {
+					oh.Notified[d.MAC] = true
+					if !c.NoDown {
+						msgs = append(msgs, fmt.Sprintf("🔴 %s หลุด (%s) · IP %s", d.Name, s.Name, d.IP))
+					}
+				}
+			}
+			oh.Online[d.MAC] = d.Online
+			if d.Online && d.UpSpeed > 0 {
+				if p := oh.Speed[d.MAC]; p > 0 && p != d.UpSpeed {
+					kind := "slow"
+					if d.UpSpeed > p {
+						kind = "fast"
+					}
+					add(omEvent{At: ms, Site: s.Name, Dev: d.Name, Kind: kind, Note: fmt.Sprintf("%d→%d", p, d.UpSpeed)})
+				}
+				oh.Speed[d.MAC] = d.UpSpeed
+			}
+		}
+		for _, cl := range s.Clients {
+			if _, ok := oh.Known[cl.MAC]; ok {
+				continue
+			}
+			oh.Known[cl.MAC] = ms
+			if !first {
+				add(omEvent{At: ms, Site: s.Name, Dev: cl.Name, Kind: "new", Note: cl.Via})
+				if !c.NoNew {
+					msgs = append(msgs, fmt.Sprintf("🆕 เครื่องใหม่เข้าวง %s: %s (ผ่าน %s)", s.Name, cl.Name, cl.Via))
+				}
+			}
+		}
+		h := oh.Hours[hour+"|"+s.ID]
+		h[0] += s.Wan[0] * dt
+		h[1] += s.Wan[1] * dt
+		oh.Hours[hour+"|"+s.ID] = h
+	}
+	if now.Hour() == 8 && oh.MornDay != day && !c.NoMorn {
+		oh.MornDay = day
+		var lines []string
+		for _, s := range sites {
+			on := 0
+			for _, d := range s.Devices {
+				if d.Online {
+					on++
+				}
+			}
+			lines = append(lines, fmt.Sprintf("• %s: อุปกรณ์ออนไลน์ %d/%d · เครื่องที่ต่อ %d", s.Name, on, len(s.Devices), len(s.Clients)))
+		}
+		msgs = append(msgs, "☀️ สรุปเครือข่ายเช้านี้\n"+strings.Join(lines, "\n"))
+	}
+	cut := now.AddDate(0, 0, -31).Format("2006-01-02")
+	for k := range oh.Days {
+		if k[:10] < cut {
+			delete(oh.Days, k)
+		}
+	}
+	hcut := now.Add(-48 * time.Hour).Format("2006-01-02 15")
+	for k := range oh.Hours {
+		if k[:13] < hcut {
+			delete(oh.Hours, k)
+		}
+	}
+	ecut := now.AddDate(0, 0, -30).UnixMilli()
+	for len(oh.Events) > 0 && (oh.Events[0].At < ecut || len(oh.Events) > 800) {
+		oh.Events = oh.Events[1:]
+	}
+	b, _ := json.Marshal(oh)
+	os.WriteFile(ohPath(), b, 0o600)
+	ohMu.Unlock()
+	if len(msgs) > 0 && amLeader() {
+		linePush(strings.Join(msgs, "\n"))
+	}
+}
+
+// GET /api/omadahist?site=ID → เหตุการณ์ 7 วัน, uptime 30 วัน, ข้อมูลรายชั่วโมง, เวลาที่เห็นเครื่องครั้งแรก
+func apiOmadaHist(w http.ResponseWriter, r *http.Request) {
+	site := r.URL.Query().Get("site")
+	ohMu.Lock()
+	ohLoad()
+	ev := []omEvent{}
+	wk := time.Now().AddDate(0, 0, -7).UnixMilli()
+	for i := len(oh.Events) - 1; i >= 0; i-- {
+		if oh.Events[i].At >= wk {
+			ev = append(ev, oh.Events[i])
+		}
+	}
+	days := map[string][2]int{}
+	for k, v := range oh.Days {
+		days[k] = v
+	}
+	hours := map[string][2]int64{}
+	for k, v := range oh.Hours {
+		if strings.HasSuffix(k, "|"+site) {
+			hours[k[:13]] = v
+		}
+	}
+	firstSeen := map[string]int64{}
+	for k, v := range oh.Known {
+		firstSeen[k] = v
+	}
+	ohMu.Unlock()
+	writeJSON(w, map[string]any{"events": ev, "days": days, "hours": hours, "firstSeen": firstSeen})
 }

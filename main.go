@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.5.6"
+const appVersion = "1.6.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -852,6 +852,7 @@ func main() {
 		"/api/auth":       apiAuth,
 		"/api/merge":      apiMerge,
 		"/api/omada":      apiOmada,
+		"/api/omadahist":  apiOmadaHist,
 		"/api/syncstat":   apiSyncStat,
 	}
 	needSession = true
