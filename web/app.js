@@ -49,6 +49,12 @@ const T = {
     mg_tag: (n) => `ลงใหม่ · รวม ${n} IP`, mg_title: "IP ที่เคยใช้ (รวมเข้าเครื่องนี้แล้ว)", mg_help: "ลง Tailscale ใหม่แล้วได้ IP ใหม่ — ระบบรวมให้เพราะชื่อเครื่องตรงกัน ถ้ารวมผิดกดแยกออก",
     mg_seen: (a) => `เห็นล่าสุด ${a}`, mg_cnt: (r, h) => `งานซ่อม ${r} · รีโมท ${h}`, mg_split: "แยกออก", mg_split2: "กดอีกครั้งเพื่อแยก", mg_split_ok: "แยกออกแล้ว",
     mg_ban: (n) => `รวมเครื่องที่ลงใหม่ให้แล้ว ${n} เครื่อง`, mg_ban2: (n) => `(IP เก่า ${n} อัน ซ่อนไว้)`, mg_del: "ลบ node เก่าใน Tailscale",
+    nav_net: "เครือข่าย", net_open: "เปิด Omada", om_title: "Monitor เครือข่าย Omada", om_help: "ล็อกอินด้วยบัญชี TP-Link ID ที่ใช้เข้า Omada · อ่านข้อมูลอย่างเดียว ไม่แก้ค่าใน Omada · รหัสเก็บเฉพาะในเครื่องของคุณ (ซิงก์ไปเครื่องผู้ดูแลของคุณ) · ถ้าเปิดยืนยันตัวตน 2 ชั้นไว้จะใช้ไม่ได้",
+    om_email: "อีเมล TP-Link ID", om_pw: "รหัสผ่าน TP-Link ID", om_pw_keep: "(บันทึกไว้แล้ว — เว้นว่างถ้าไม่เปลี่ยน)", om_ctrl: "ที่อยู่ controller", om_save: "บันทึกและเชื่อมต่อ", om_clear: "ลบการเชื่อมต่อ", om_saving: "กำลังเชื่อมต่อ…",
+    om_ok: (n, a) => `เชื่อมแล้ว · ${n} ไซต์ · อัปเดต ${a}`, om_err: (e) => `เชื่อมไม่สำเร็จ: ${e}`, om_none: "ยังไม่ได้เชื่อม Omada", om_cleared: "ลบการเชื่อมต่อ Omada แล้ว",
+    net_setup: "ยังไม่ได้เชื่อม Omada — ไปที่ ตั้งค่า → Monitor เครือข่าย Omada", net_k_dev: "อุปกรณ์ออนไลน์", net_k_cli: "เครื่องที่ต่ออยู่", net_k_sw: "Switch", net_k_ap: "AP", net_k_upd: "อัปเดตล่าสุด",
+    nd_down: (n) => `หลุด ${n}`, net_ok: "ปกติ", net_topo: "ผังเครือข่าย", net_list: "อุปกรณ์", net_clients: (n) => `${n} เครื่อง`, net_off_since: (a) => `หลุด ${a}`, net_up: (u) => `ออนไลน์ ${u}`,
+    net_ban: (n, names) => `อุปกรณ์เครือข่ายหลุด ${n} ตัว · ${names}`, net_go: "ดูเครือข่าย", net_err_old: (e) => `ดึงข้อมูลล่าสุดไม่สำเร็จ (${e}) — แสดงข้อมูลเดิม`, net_cpu: "CPU", net_mem: "RAM", net_fw: "เฟิร์มแวร์", net_upg: "มีเฟิร์มแวร์ใหม่",
     inst_title: "ตัวติดตั้งสำหรับเครื่องลูกค้า",
     inst_help: "สร้างไฟล์ RemoteDesk-Setup.exe ไฟล์เดียว: ลง Tailscale + เข้าเครือข่ายของคุณ, ลง RustDesk, ตั้งรหัส และเปิด Direct IP ใช้ไฟล์เดิมได้ทุกเครื่อง แค่ดับเบิลคลิกแล้วกด Yes",
     inst_pw: "รหัสผ่าน RustDesk ของเครื่องลูกค้า (อย่างน้อย 8 ตัว)", inst_getkey: "สร้าง Auth key", inst_make: "สร้างไฟล์ติดตั้ง",
@@ -207,6 +213,12 @@ const T = {
     mg_tag: (n) => `Reinstalled · ${n} old IP`, mg_title: "Previous IPs (merged into this PC)", mg_help: "Tailscale was reinstalled and got a new IP — merged because the PC name matches. Split if wrong",
     mg_seen: (a) => `last seen ${a}`, mg_cnt: (r, h) => `repairs ${r} · remotes ${h}`, mg_split: "Split", mg_split2: "Click again to split", mg_split_ok: "Split",
     mg_ban: (n) => `Merged ${n} reinstalled PC(s)`, mg_ban2: (n) => `(${n} old IPs hidden)`, mg_del: "Delete old nodes in Tailscale",
+    nav_net: "Network", net_open: "Open Omada", om_title: "Omada network monitor", om_help: "Sign in with the TP-Link ID you use for Omada · read-only, changes nothing in Omada · password stays on your PCs (synced to your admin PCs) · accounts with 2-step verification are not supported",
+    om_email: "TP-Link ID email", om_pw: "TP-Link ID password", om_pw_keep: "(saved — leave blank to keep)", om_ctrl: "Controller address", om_save: "Save & connect", om_clear: "Remove connection", om_saving: "Connecting…",
+    om_ok: (n, a) => `Connected · ${n} site(s) · updated ${a}`, om_err: (e) => `Could not connect: ${e}`, om_none: "Omada not connected", om_cleared: "Omada connection removed",
+    net_setup: "Omada not connected — go to Settings → Omada network monitor", net_k_dev: "Devices online", net_k_cli: "Clients", net_k_sw: "Switches", net_k_ap: "APs", net_k_upd: "Last update",
+    nd_down: (n) => `${n} down`, net_ok: "OK", net_topo: "Topology", net_list: "Devices", net_clients: (n) => `${n} clients`, net_off_since: (a) => `down ${a}`, net_up: (u) => `up ${u}`,
+    net_ban: (n, names) => `${n} network device(s) down · ${names}`, net_go: "View network", net_err_old: (e) => `Latest refresh failed (${e}) — showing last data`, net_cpu: "CPU", net_mem: "RAM", net_fw: "Firmware", net_upg: "Firmware update available",
     inst_title: "Customer installer",
     inst_help: "Builds one RemoteDesk-Setup.exe: installs Tailscale and joins your network, installs RustDesk, sets the password and turns on Direct IP. Reuse it on every PC — double-click and approve UAC",
     inst_pw: "RustDesk password for the customer PC (8+ characters)", inst_getkey: "Create auth key", inst_make: "Build installer",
@@ -745,6 +757,81 @@ async function connect(target, label, mode) {
   try { await api("/api/connect", { target, mode: mode || "" }); toast((mode === "file" ? t("go_file_open") : t("opening")) + (label || target)); loadLast(); }
   catch (e) { toast(e.message, true); }
 }
+
+// ---------- เครือข่าย (Omada) ----------
+let om = { snap: {} }, netSite = ls("rd.netsite", "");
+const omSites = () => (om.snap && om.snap.sites) || [];
+const omDown = () => omSites().flatMap((s) => s.devices.filter((d) => !d.online).map((d) => ({ ...d, site: s.name })));
+async function loadOmada() {
+  try { om = await api("/api/omada"); } catch { return; }
+  const down = omDown(); const nb = $("#nbNet"); nb.textContent = down.length || ""; nb.className = "nb" + (down.length ? "" : " n0");
+  const b = $("#netBanner");
+  if (down.length) { b.hidden = false; b.innerHTML = `${ic("alert")}<span><b>${esc(t("net_ban", down.length, down.slice(0, 3).map((d) => d.name).join(", ")))}</b></span><span class="sp"></span><a href="#" id="netBanGo">${t("net_go")} ›</a>`; $("#netBanGo").onclick = (e) => { e.preventDefault(); setView("net"); }; }
+  else b.hidden = true;
+  renderOmSet();
+  if (curView === "net") renderNet();
+}
+function renderOmSet() {
+  if (!$("#omEmail")) return;
+  if (document.activeElement !== $("#omEmail")) $("#omEmail").value = om.email || "";
+  if (document.activeElement !== $("#omCtrl")) $("#omCtrl").value = om.ctrl || "https://aps1-api-omada-essential-controller.tplinkcloud.com/";
+  $("#omPw").placeholder = om.hasPw ? t("om_pw_keep") : "";
+  const s = om.snap || {}, st = $("#omStat");
+  st.className = "fine" + (s.err && (!s.at || s.errAt > s.at) ? " bad-t" : "");
+  st.textContent = !om.email ? t("om_none") : s.err && (!s.at || s.errAt > s.at) ? t("om_err", s.err) : s.at ? t("om_ok", omSites().length, ago(new Date(s.at).toISOString())) : "";
+}
+$("#omSave").addEventListener("click", async () => {
+  const b = $("#omSave"), txt = b.textContent; b.disabled = true; b.textContent = t("om_saving");
+  try { om = await api("/api/omada", { email: $("#omEmail").value.trim(), password: $("#omPw").value, ctrl: $("#omCtrl").value.trim() }); $("#omPw").value = ""; await loadOmada(); }
+  catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = txt;
+});
+$("#omClear").addEventListener("click", async () => { try { await api("/api/omada", { clear: true }); toast(t("om_cleared")); loadOmada(); } catch (e) { toast(e.message, true); } });
+$("#netReload").addEventListener("click", async () => { const b = $("#netReload"); b.disabled = true; try { om = await api("/api/omada", { refresh: true }); await loadOmada(); } catch (e) { toast(e.message, true); } b.disabled = false; });
+$("#netOpen").addEventListener("click", () => api("/api/open", { what: "omada" }).catch((e) => toast(e.message, true)));
+const devIcon = (ty) => ({ switch: '<rect x="-15" y="-7" width="30" height="14" rx="3"/><path d="M-9 0h3M-3 0h3M3 0h3M9 0h1"/>', ap: '<circle r="10"/><circle r="3" fill="currentColor"/>', gateway: '<rect x="-13" y="-8" width="26" height="16" rx="4"/><path d="M-5 0h.01M1 0h.01"/>' }[ty] || '<circle r="9"/>');
+function topoSvg(site) {
+  const byMac = Object.fromEntries(site.devices.map((d) => [d.mac, d]));
+  const placed = new Set();
+  const roots = (site.tree || []).slice();
+  const mark = (n) => { placed.add(n.mac); (n.kids || []).forEach(mark); };
+  roots.forEach(mark);
+  site.devices.filter((d) => !placed.has(d.mac)).forEach((d) => roots.push({ mac: d.mac, loose: true }));
+  if (!roots.length) return "";
+  const W = 150, H = 128; let leaf = 0; const nodes = [], links = [];
+  const lay = (n, depth) => {
+    const kids = n.kids || []; let x;
+    if (!kids.length) { x = leaf++ * W; } else { const xs = kids.map((k) => lay(k, depth + 1)); x = (xs[0] + xs[xs.length - 1]) / 2; kids.forEach((k, i) => links.push({ x1: x, y1: depth * H, x2: xs[i], y2: (depth + 1) * H, mac: k.mac, port: k.port })); }
+    nodes.push({ n, x, y: depth * H }); return x;
+  };
+  roots.forEach((r) => lay(r, 0));
+  const w = Math.max(leaf, 1) * W, h = (Math.max(...nodes.map((n) => n.y)) || 0) + H;
+  const L = links.map((l) => { const d = byMac[l.mac], down = d && !d.online, my = (l.y1 + l.y2) / 2;
+    return `<path d="M${l.x1} ${l.y1 + 24}V${my}H${l.x2}V${l.y2 - 24}" class="tl${down ? " down" : ""}"/>${l.port ? `<text x="${l.x2 + 5}" y="${l.y2 - 30}" class="tp">${esc(t("dv_port") || "port")} ${esc(l.port)}</text>` : ""}`; }).join("");
+  const N = nodes.map(({ n, x, y }) => { const d = byMac[n.mac] || { name: n.mac, online: false, type: "" }; const st = d.online ? "on" : "off";
+    return `<g class="tn ${st}" transform="translate(${x},${y})" data-netdev="${esc(n.mac)}"><title>${esc(d.name)} · ${esc(d.ip || "")}</title><circle r="24" class="tc"/><g class="ti">${devIcon(d.type)}</g><circle cx="18" cy="-18" r="6" class="td"/>
+      <text y="40" class="tt">${esc(d.name.length > 22 ? d.name.slice(0, 21) + "…" : d.name)}</text><text y="54" class="ts">${esc(d.online ? (d.type === "ap" || d.clients ? t("net_clients", d.clients) : d.ip || "") : t("net_off_since", d.lastSeen ? ago(new Date(d.lastSeen).toISOString()) : "—"))}</text></g>`; }).join("");
+  return `<svg viewBox="${-W / 2} -36 ${w} ${h}" width="${w}" height="${h}" class="topo" style="width:${w}px">${L}${N}</svg>`;
+}
+function renderNet() {
+  const sites = omSites(), body = $("#netBody"), snap = om.snap || {};
+  if (!om.email || (!sites.length && !snap.err)) { body.innerHTML = `<div class="empty-state"><b>${t("net_setup")}</b></div>`; $("#netSites").innerHTML = ""; $("#netSub").textContent = ""; return; }
+  if (!sites.length) { body.innerHTML = `<div class="empty-state"><b>${esc(t("om_err", snap.err))}</b></div>`; return; }
+  if (!sites.some((s) => s.id === netSite)) netSite = (sites.find((s) => s.devices.some((d) => !d.online)) || sites[0]).id;
+  $("#netSites").innerHTML = sites.map((s) => { const dn = s.devices.filter((d) => !d.online).length; return `<button type="button" class="fchip ${s.id === netSite ? "sel" : ""} ${dn ? "bad" : ""}" data-netsite="${esc(s.id)}"><i style="background:${dn ? "var(--bad)" : "#16a34a"}"></i>${esc(s.name)}${dn ? ` <b>${dn}</b>` : ""}</button>`; }).join("");
+  const s = sites.find((x) => x.id === netSite), ds = s.devices, on = ds.filter((d) => d.online).length;
+  $("#netSub").textContent = `Omada · ${t("net_k_upd")} ${snap.at ? ago(new Date(snap.at).toISOString()) : "—"}`;
+  const kpi = (lab, val, sub, cls) => `<div class="nkpi"><span>${lab}</span><b class="${cls || ""}">${val}</b><small>${sub || ""}</small></div>`;
+  const cnt = (ty) => { const a = ds.filter((d) => d.type === ty); return `${a.filter((d) => d.online).length}/${a.length}`; };
+  const stale = snap.err && snap.errAt > snap.at ? `<div class="mgban netban">${ic("alert")}<span>${esc(t("net_err_old", snap.err))}</span></div>` : "";
+  const rows = ds.slice().sort((a, b) => a.online - b.online || a.name.localeCompare(b.name)).map((d) => `<div class="nrow ${d.online ? "" : "down"}"><span class="sdot ${d.online ? "on" : ""}"></span><div><b>${esc(d.name)}</b><small>${esc([d.model, d.ip, d.mac].filter(Boolean).join(" · "))}</small></div>
+    <div class="nmeta">${d.online ? `${t("net_cpu")} ${d.cpu}% · ${t("net_mem")} ${d.mem}%${d.type === "ap" || d.clients ? ` · ${t("net_clients", d.clients)}` : ""}` : ""}${d.upgrade ? ` · <span class="acc-t">${t("net_upg")}</span>` : ""}</div>
+    <div class="nst ${d.online ? "" : "bad-t"}">${d.online ? esc(t("net_up", d.uptime || "")) : esc(t("net_off_since", d.lastSeen ? ago(new Date(d.lastSeen).toISOString()) : "—"))}</div></div>`).join("");
+  body.innerHTML = `${stale}<div class="nkpis">${kpi(t("net_k_dev"), `${on}/${ds.length}`, on < ds.length ? t("nd_down", ds.length - on) : t("net_ok"), on < ds.length ? "bad-t" : "ok-t")}${kpi(t("net_k_cli"), ds.reduce((a, d) => a + (d.online ? d.clients : 0), 0), "")}${kpi(t("net_k_sw"), cnt("switch"), "")}${kpi(t("net_k_ap"), cnt("ap"), "")}</div>
+    <section class="pcard"><div class="pc-h"><h3>${t("net_topo")}</h3><span class="fine">${esc(s.name)}</span></div><div class="topowrap">${topoSvg(s)}</div></section>
+    <section class="pcard"><div class="pc-h"><h3>${t("net_list")}</h3></div><div class="nlist">${rows}</div></section>`;
+}
+$("#netSites").addEventListener("click", (e) => { const b = e.target.closest("[data-netsite]"); if (!b) return; netSite = b.dataset.netsite; lsSet("rd.netsite", netSite); renderNet(); });
 
 // ---------- รวมเครื่องซ้ำ ----------
 function mergeBanner() {
@@ -1517,12 +1604,12 @@ $("#updBtn").addEventListener("click", async () => {
 let curView = ls("rd.view2", "today"), tks = [], tkSel = "";
 if (curView === "tickets") curView = "today";
 function setView(v) {
-  if (v !== "today" && v !== "fleet") v = "today";
+  if (v !== "today" && v !== "fleet" && v !== "net") v = "today";
   curView = v; lsSet("rd.view2", v);
-  $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet";
+  $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet"; $("#vNet").hidden = v !== "net";
   $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v && !(v === "fleet" && sel)));
   renderTree();
-  if (v === "today") renderToday(); else renderPeers();
+  if (v === "today") renderToday(); else if (v === "net") renderNet(); else renderPeers();
 }
 $("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "fleet") { sel = ""; lsSet("rd.sel", sel); } setView(b.dataset.v); });
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
@@ -1891,5 +1978,5 @@ authGate().then(() => {
   api("/api/ping", {}).catch(() => {});
   applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets).then(loadLast); checkUpdate(); loadAI(); setView(curView); loadSync();
   setInterval(loadTickets, 30000);
-  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000);
+  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 60000);
 });

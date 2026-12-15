@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.5.4"
+const appVersion = "1.5.5"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -64,7 +64,8 @@ type config struct {
 	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
 	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
 	AI        aiCfg               `json:"ai"`
-	Merged    map[string]mergeRec `json:"merged,omitempty"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
+	Merged    map[string]mergeRec `json:"merged,omitempty"`
+	Omada     omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
 }
 
 func cfgPath() string {
@@ -634,6 +635,8 @@ func apiOpen(w http.ResponseWriter, r *http.Request) {
 		d := recvDir()
 		os.MkdirAll(d, 0o755)
 		openURL(d)
+	case "omada":
+		openURL("https://omada.tplinkcloud.com/")
 	case "ts-admin":
 		openURL("https://login.tailscale.com/admin/machines")
 	case "ts-keys":
@@ -848,6 +851,7 @@ func main() {
 		"/api/ai":         apiAI,
 		"/api/auth":       apiAuth,
 		"/api/merge":      apiMerge,
+		"/api/omada":      apiOmada,
 		"/api/syncstat":   apiSyncStat,
 	}
 	needSession = true
@@ -858,6 +862,7 @@ func main() {
 	go watcher()
 	go mobileLoop()
 	go syncLoop()
+	go omLoop()
 
 	// ปิดตัวเองเมื่อหน้าต่างแอปถูกปิด (ไม่มี ping 60 วิ) — ยกเว้นเปิดแจ้งเตือน LINE ไว้
 	go func() {

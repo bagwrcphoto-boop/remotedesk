@@ -68,6 +68,7 @@
     <nav class="mainnav" id="mainNav">
       <button type="button" data-v="today"><i data-i="grid"></i><span data-t="nav_overview"></span><b class="nb" id="nbToday"></b></button>
       <button type="button" data-v="fleet"><i data-i="monitor"></i><span data-t="nav_fleet"></span><b class="nb n0" id="nbFleet"></b></button>
+      <button type="button" data-v="net"><i data-i="wifi"></i><span data-t="nav_net"></span><b class="nb" id="nbNet"></b></button>
     </nav>
 
     <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
@@ -80,6 +81,7 @@
     <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_overview"></h1><div class="count" style="display:block" id="todaySub"></div></div>
       <div class="tools"><input id="ovSearch" data-tp="ov_search" type="search"></div></div>
     <div class="mgban" id="mgBanner" hidden></div>
+    <div class="mgban netban" id="netBanner" hidden></div>
     <div class="dash" id="dash1"></div>
     <div class="dash d2" id="dash2"></div>
     <div class="ovgrid">
@@ -88,6 +90,13 @@
         <section class="pcard"><div class="pc-h"><h3 data-t="recent_t"></h3><span class="fine" id="recentSub"></span></div><div id="recent"></div><button type="button" class="pc-foot" id="recentAll" data-t="hist_all"></button></section>
       </div>
     </div>
+  </main>
+
+  <!-- เครือข่าย (Omada) -->
+  <main class="fleet view" id="vNet" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_net"></h1><div class="count" style="display:block" id="netSub"></div></div>
+      <div class="tools"><div class="netsites" id="netSites"></div><button class="ghost sm reload" id="netReload" type="button" aria-label="refresh" title="ดึงข้อมูลใหม่"><i data-i="refresh"></i></button><button class="ghost sm" id="netOpen" type="button" data-t="net_open"></button></div></div>
+    <div id="netBody"></div>
   </main>
 
   <!-- เครื่องอื่น -->
@@ -197,6 +206,15 @@
       <label class="fld"><span data-t="inst_pw"></span><input id="instPw" type="password" autocomplete="new-password" spellcheck="false"></label>
       <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
       <div class="result" id="instResult" hidden></div>
+    </section>
+    <section class="sect" id="omSect">
+      <h3 style="margin:0" data-t="om_title"></h3>
+      <p class="fine" data-t="om_help"></p>
+      <label class="fld"><span data-t="om_email"></span><input id="omEmail" type="email" autocomplete="off" spellcheck="false"></label>
+      <label class="fld"><span data-t="om_pw"></span><input id="omPw" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <label class="fld"><span data-t="om_ctrl"></span><input id="omCtrl" autocomplete="off" spellcheck="false" placeholder="https://aps1-api-omada-essential-controller.tplinkcloud.com/…"></label>
+      <p class="fine" id="omStat"></p>
+      <div class="line end"><button class="ghost" type="button" id="omClear" data-t="om_clear"></button><button class="primary" type="button" id="omSave" data-t="om_save"></button></div>
     </section>
     <section class="sect" id="aiSect">
       <div class="line"><h3 style="flex:1;margin:0"><span data-t="ai_title"></span></h3><label class="tog"><input type="checkbox" id="aiOn"><i></i></label></div>
