@@ -1340,7 +1340,7 @@ body.npg-open #netDrawer{display:none}
 .ovhealth .dhero b{font-size:22px}
 .ovhealth .fine,.ovhealth .linkrow{font-size:12px}
 .ovall{margin-bottom:8px}
-@media (max-width:1300px){.ovstat{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth .hcell:nth-child(4){border-left:0}.ovhealth .hcell:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:1300px){.ovhealth{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth .hcell:nth-child(4){border-left:0}.ovhealth .hcell:nth-child(n+4){border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){.ovstat .seg i,#ovTodo .odet{animation:none}.ovstat .sc{transition:none}}
 /* a11y: สีปุ่มหลัก/ลิงก์แถบรวมเครื่องให้ผ่าน 4.5:1 (ธีมสว่าง) */
 :root:not([data-theme=dark]) .primary{background:#2f5ced}
@@ -1356,3 +1356,23 @@ body.npg-open #netDrawer{display:none}
 #recent .r1 .x{color:var(--t2)}
 :root:not([data-theme=dark]) #vToday .pc-foot,:root:not([data-theme=dark]) #vToday .linkrow:not(.bad-t):not(.warn-t){color:#2f55d4}
 :root:not([data-theme=dark]) #vToday .wchip.ok{color:#166534}
+/* v1.14.2 ปรับตามผลให้คะแนน */
+.ovstat .sc{padding:13px 14px}
+.ovstat .n{font-size:26px}
+.ovstat .top{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ovstat .slg button{font-size:12px}
+@media (max-width:1100px){.ovstat{grid-template-columns:repeat(2,minmax(0,1fr))}.ovstat .sc.first{grid-column:1/-1}}
+#ovRemote .dhero{display:none}
+#vToday #recentSub{display:none}
+#ovTodo .probs{flex-wrap:nowrap;overflow:hidden}
+#ovTodo .probs .wchip{flex:0 1 auto;min-width:0;max-width:240px}
+#ovTodo .probs .wchip.more{flex:none}
+#ovTodo .go [data-go]:not(:disabled),#ovTodo .go [data-go]:not(:disabled)+.gocar{color:var(--acc);border-color:var(--acc-b);background:var(--s1)}
+#ovTodo .go [data-go]:not(:disabled):hover,#ovTodo .go [data-go]:not(:disabled)+.gocar:hover{background:var(--acc-d);border-color:var(--acc)}
+:root:not([data-theme=dark]) #ovTodo .go [data-go]:not(:disabled),:root:not([data-theme=dark]) #ovTodo .go [data-go]:not(:disabled)+.gocar{color:#2f55d4}
+#ovTodo .wchip.more{color:var(--t2)}
+@media (max-width:1400px){.ovstat{grid-template-columns:1.15fr repeat(4,minmax(0,1fr));gap:10px}.ovstat .top{gap:6px}.ovstat .ib{width:24px!important;height:24px!important}}
+.ovstat .d{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+#ovTodo .probs .wchip{display:inline-block;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ovTodo .probs .wchip::before{display:inline-block;margin-right:6px;vertical-align:1px}
+#ovTodo .probs .wchip.more::before{display:none}
