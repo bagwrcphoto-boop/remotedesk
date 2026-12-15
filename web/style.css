@@ -1967,3 +1967,22 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 :root[data-theme=dark] .linkbtn{color:var(--acc)}
 :has(.mapfull){transform:none!important;animation:none!important;filter:none!important}
 .mapfull .omvp{align-self:stretch}
+/* v1.24 ตารางอุปกรณ์ */
+.dvt .pc-h{gap:10px;flex-wrap:wrap}.dvt .dvq{width:230px}
+.dvtabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.dvtabs button{border:0;background:none;font:inherit;font-size:13.5px;padding:10px 12px;cursor:pointer;color:var(--t3);border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.dvtabs button:hover{color:var(--t1)}
+.dvtabs button.on{color:var(--t1);border-bottom-color:var(--acc);font-weight:600}
+.dvtabs b{font-size:11.5px;background:var(--s3);color:var(--t2);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.dvtabs em{font-style:normal;font-size:11.5px;color:var(--bad);font-weight:600}
+.dvtbl td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dvtbl th button{white-space:nowrap}
+.dvtbl tr.off td{background:var(--bad-d)}
+.dvst{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ok)}
+.dvst i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.dvst.off{color:var(--bad)}.dvst.warn{color:var(--warn)}
+.dvty{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--s3);color:var(--t2)}
+.dvbar{display:inline-block;width:44px;height:5px;background:var(--s3);border-radius:3px;vertical-align:middle;margin-right:6px;overflow:hidden}.dvbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.dvempty{text-align:center;color:var(--t3);padding:22px!important}
+@media (max-width:760px){.dvt .dvq{width:100%;order:9}}
+:root:not([data-theme=dark]) .dvst{color:#166534}:root:not([data-theme=dark]) .dvst.warn{color:#8a3a06}:root:not([data-theme=dark]) .dvst.off{color:#a61b1b}

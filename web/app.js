@@ -1017,6 +1017,7 @@ function renderNet() {
     body.innerHTML = `<div id="nstale"></div><div id="nstat"></div>
       <div class="nrow2"><section class="pcard nmapc"><div class="pc-h"><h3>ผังเครือข่าย</h3><span class="fine">กดอุปกรณ์เพื่อดูข้อมูล</span><span class="sp" style="flex:1"></span>${mapToolbar("om")}</div><div class="topowrap" id="nmap"></div></section><section class="pcard npan" id="npan"></section></div>
       <section class="pcard ndetail" id="ndetail" hidden></section>
+      <section class="pcard dvt" id="omDvt"></section>
       <section class="pcard nuse"><div class="pc-h"><h3>${ic("download")} การใช้อินเทอร์เน็ต</h3><span class="fine" id="nuseSub"></span></div>
         <div class="nusetop"><div class="nkp" id="nkp"></div><div class="nchart" id="nwan"></div></div>
         <div class="nuseth"><h3>${ic("pin")} เครื่องที่ต่ออยู่ <span class="cnt" id="ntN"></span></h3><span class="sp" style="flex:1"></span><span class="cltools" id="omClT"></span><input id="ntq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อที่" autocomplete="off" aria-label="ค้นหาเครื่องที่ต่อ"></div>
@@ -1028,6 +1029,7 @@ function renderNet() {
   }
   $("#nstale").innerHTML = stale;
   $("#nstat").innerHTML = netStatusHtml(s);
+  dvPaint("om", s);
   const nm = $("#nmap"); if (!$("#omvp")) { nm.innerHTML = `<div class="rtvp omvp" id="omvp" aria-label="ผังเครือข่าย ลากเพื่อเลื่อน เลื่อนล้อเมาส์เพื่อซูม"><div class="rtcv" id="omcv"></div><div id="omOv"></div></div>`; omV.fit = false; }
   $("#omcv").innerHTML = topoSvg(s); { const ds2 = s.devices, prob = (d) => !d.online || (d.upSpeed && d.upSpeed < 1000); $("#omOv").innerHTML = mapOverlay("om", { bad: ds2.filter(prob).length, off: ds2.filter((d) => !d.online).length, gw: ds2.filter((d) => d.type === "gateway").length, sw: ds2.filter((d) => d.type === "switch").length, ap: ds2.filter((d) => d.type === "ap").length }); mapClasses("om"); } pzWire(omV); if (omV.site !== String(s.id) || !omV.fit) { omV.site = String(s.id); omV.fit = true; requestAnimationFrame(() => pzFit(omV)); } else pzApply(omV);
   $("#nkp").innerHTML = netKpiHtml(s); $("#nuseSub").textContent = `${s.name} · อัปเดตทุก 30 วิ`;
@@ -1272,7 +1274,7 @@ function netPaintPanel() {
   const sv = $("#ndAliasSave"); if (sv && c) sv.onclick = async () => { try { om = await api("/api/omada", { alias: { mac: c.mac, name: $("#ndAlias").value.trim() } }); toast("บันทึกชื่อแล้ว"); renderNet(); } catch (x) { toast(x.message, true); } };
   const hm = d ? d.mac : c ? ((s.devices.find((x) => x.name === c.via) || {}).mac || "") : "";
   $$("#nmap [data-netdev]").forEach((g) => g.classList.toggle("nsel", g.dataset.netdev === hm));
-  $$("#npan [data-ndev]").forEach((r) => r.classList.toggle("sel", r.dataset.ndev === hm));
+  $$("#npan [data-ndev], #omDvt [data-ndev]").forEach((r) => r.classList.toggle("sel", r.dataset.ndev === hm));
   $$("#ntb tr[data-ncl]").forEach((r) => r.classList.toggle("sel", !!((c && siblingsOf(s, c).some((x) => x.mac === r.dataset.ncl)) || (d && r.dataset.via === d.name))));
 }
 function netPanVis() { const p = $("#ndetail"); if (!p || p.hidden) return; const r = p.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight - 200) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -2941,16 +2943,17 @@ function renderRj() {
   const tree = s.devices.length ? rjTreeSec(s) : rjTopo(s), cut = tree.indexOf('<section class="pcard ndetail'), mapH = cut > 0 ? tree.slice(0, cut) : tree, detH = cut > 0 ? tree.slice(cut) : "";
   const npanH = `<section class="pcard" id="npan"><div class="nptabs" role="group" aria-label="มุมมองแผงขวา"><button type="button" data-rjptab="iss" class="${rjPTab === "iss" ? "on" : ""}">ต้องดูแล <b class="${iss.length ? "bad" : ""}">${iss.length}</b></button><button type="button" data-rjptab="dev" class="${rjPTab === "dev" ? "on" : ""}">อุปกรณ์ <b>${ds.length}</b></button><button type="button" data-rjptab="ev" class="${rjPTab === "ev" ? "on" : ""}">เหตุการณ์ <b>${rEvs.length}</b></button><span class="sp"></span></div><div class="npb">${rjPTab === "dev" ? devList : rjPTab === "ev" ? (rEvs.slice(0, 80).map((e) => evRow(e.at, e.kind, e.dev, e.kind === "up" && e.note ? `หลุดไป ${Math.max(1, Math.round(+e.note / 60))} นาที` : "", `data-rjdev="${esc(e.sn)}"`)).join("") || `<div class="dempty">${ic("check")}<span>ยังไม่มีเหตุการณ์ (เริ่มเก็บตั้งแต่อัปเวอร์ชันนี้)</span></div>`) : issH}</div></section>`;
   body.innerHTML = `<div id="rjBody">${kp}
-    <div class="nrow2 rjmaprow">${mapH}${npanH}</div>${detH}
+    <div class="nrow2 rjmaprow">${mapH}${npanH}</div>${detH}<section class="pcard dvt" id="rjDvt"></section>
     <section class="pcard nuse" id="rjCl"><div class="nuseth"><h3>${ic("pin")} เครื่องที่ต่ออยู่ <span class="cnt">${cl.length} เครื่อง</span></h3>${rjDevF ? `<button type="button" class="fchip sel" data-rjclr>เฉพาะ ${esc((ds.find((d) => d.sn === rjDevF) || {}).name || rjDevF)} ✕</button>` : ""}<span class="sp" style="flex:1"></span><span class="cltools" id="rjClT">${clTools("Ruijie", s.clients)}</span><input id="rjq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อกับ" autocomplete="off" aria-label="ค้นหาเครื่องที่ต่อ" value="${esc(rjQ)}"></div>
       <div class="ntbw"><table class="ntbl"><thead><tr><th class="rk">#</th><th class=""><button type="button" data-rjsort="name">เครื่อง</button></th><th class=""><button type="button" data-rjsort="ip">IP</button></th><th class=""><button type="button" data-rjsort="loc">ต่อกับ</button></th><th class=""><button type="button" data-rjsort="sig">สัญญาณ</button></th><th class="r"><button type="button" data-rjsort="use">ใช้เน็ตตอนนี้</button></th><th class="r"><button type="button" data-rjsort="tot">ใช้ไปแล้ว</button></th><th class="r"><button type="button" data-rjsort="on">ออนไลน์มา</button></th></tr></thead><tbody id="rjtb">${rjRows(s)}</tbody></table></div><div class="clpg" id="rjPg"></div>
       <div class="nusef fine">กดหัวคอลัมน์เพื่อเปลี่ยนการเรียง · ข้อมูลจาก Ruijie Cloud อัปเดตทุก 3 นาที</div></section></div>`;
+  dvPaint("rj", s);
   $$("#rjCl [data-rjsort]").forEach((b) => b.addEventListener("click", () => { rjSort = b.dataset.rjsort; lsSet("rd.rjsort", rjSort); clPage = 0; $("#rjtb").innerHTML = rjRows(rjSites().find((x) => String(x.id) === rjSite)); }));
   { const sc0 = rjSites().find((x) => String(x.id) === rjSite); if (sc0) $("#rjtb").innerHTML = rjRows(sc0); }
   $("#rjq").addEventListener("input", (e) => { rjQ = e.target.value.trim(); clPage = 0; const sc = rjSites().find((x) => String(x.id) === rjSite); if (sc) $("#rjtb").innerHTML = rjRows(sc); });
   if (s.devices.length) { rtWire(s); mapClasses("rt"); requestAnimationFrame(() => mmUpdate("rt")); }
 }
-let rjPTab = "iss", rjTF = "all", rjDet = "", rjDetC = {}, rjZ = Math.min(1.5, Math.max(0.4, +ls("rd.rjzoom", "1") || 1));
+let rjPortSel = "", rjPTab = "iss", rjTF = "all", rjDet = "", rjDetC = {}, rjZ = Math.min(1.5, Math.max(0.4, +ls("rd.rjzoom", "1") || 1));
 const rjZSet = (z) => { rjZ = Math.round(Math.min(1.5, Math.max(0.4, z)) * 20) / 20; lsSet("rd.rjzoom", String(rjZ)); const tp = $("#rjTopo .rqtp"), l = $("#rjZl"); if (tp) tp.style.zoom = rjZ; if (l) l.textContent = Math.round(rjZ * 100) + "%"; };
 function rjZFit() { const tp = $("#rjTopo .rqtp"); if (!tp) return; const room = Math.max(320, innerHeight - 230); let z = 1; for (; z > 0.4; z -= 0.05) { tp.style.zoom = z; if (tp.getBoundingClientRect().height <= room) break; } rjZSet(z); }
 const rjQual = (r) => (!r ? "" : r >= -65 ? "g" : r >= -75 ? "m" : "w");
@@ -2980,7 +2983,7 @@ function rjTopo(s) {
     <section class="pcard ndetail rjdet2" id="rjDet" ${rjDet ? "" : "hidden"}>${rjDet ? rjDetHtml(s) : ""}</section>`;
 }
 function rjOpenDet(sn) {
-  rjDet = rjDet === sn ? "" : sn; renderRj(); if (!rjDet) return;
+  rjDet = rjDet === sn ? "" : sn; rjPortSel = ""; renderRj(); if (!rjDet) return;
   const el = $("#rjDet"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   const s = rjSites().find((x) => String(x.id) === rjSite), c = rjDetC[sn];
   if (s && (!c || Date.now() - c.at > 60000)) rjLoadDet(s, sn);
@@ -3033,14 +3036,17 @@ function rjDetHtml(s) {
     chart = `<h4>ทราฟฟิกที่ผ่าน <span class="fine">24 ชม. · รับ ${fmtBytes(trx)} · ส่ง ${fmtBytes(ttx)}</span></h4><div class="lcw"><svg class="rjlc" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟทราฟฟิก 24 ชั่วโมง">${g}</svg></div>`; }
   // พอร์ต (หน้าตาแบบ Omada)
   const ps = (s.ports || {})[d.sn] || [], pk = (x) => String(x || "").replace(/-\d+$/, "").replace(/\s+/g, "").toLowerCase(), kb = {};
-  if (f) (f.n.kids || []).forEach((k) => { if (k.pp) kb[pk(k.pp)] = k.name; }); if (f && f.n.up && par) kb[pk(f.n.up)] = "↑ " + parName;
+  const kbs = {}; if (f) (f.n.kids || []).forEach((k) => { if (k.pp) { kb[pk(k.pp)] = k.name; kbs[pk(k.pp)] = k.sn || ""; } }); if (f && f.n.up && par) { kb[pk(f.n.up)] = "↑ " + parName; kbs[pk(f.n.up)] = par.sn || ""; }
   const short = (n) => String(n || "").replace(/^Port\s*/i, "").replace(/^Gi/i, "");
   const spd = (x) => { const m = String(x || "").match(/(\d+)\s*([MG])/i); return m ? +m[1] * (m[2].toUpperCase() === "G" ? 1000 : 1) : 0; };
   let mid = "";
   if (d.type !== "ap" && ps.length) {
     const od = { model: d.model, mac: "rj", online: d.online, poeW: 0, ports: ps.map((p) => ({ port: short(p.name), up: p.up, speed: spd(p.speed), peer: kb[pk(p.name)] || "" })) };
-    mid = `<h4>พอร์ต <span class="fine">ใช้ ${ps.filter((p) => p.up).length}/${ps.length}</span></h4>${swPanel(od).replace(/minmax\(44px,54px\)/, ps.length > 12 ? "minmax(26px,32px)" : "minmax(44px,54px)").replace(/data-nport="[^"]*"/g, "").replace(/<span class="fine">ไฟกะพริบ[^<]*<\/span>/, "").replace(/<span>[^<]*<svg[^>]*>[\s\S]*?<\/svg>[^<]*จ่ายไฟ PoE<\/span>/, "").replace(/<br>PoE [\d.]+ W/, "")}
-      <div class="dtbl"><table class="ptbl"><thead><tr><th>พอร์ต</th><th>ต่อกับ</th><th>ลิงก์</th><th>สถานะ</th></tr></thead><tbody>${ps.filter((p) => p.up || kb[pk(p.name)]).map((p) => `<tr class="${p.up ? "" : "off"}"><td class="mono">${esc(short(p.name))}</td><td><b>${esc(kb[pk(p.name)] || "มีอุปกรณ์ (ไม่รู้ชื่อ)")}</b></td><td class="mono ${p.up && spd(p.speed) && spd(p.speed) < 1000 ? "warn-t" : ""}">${p.up ? esc(p.speed || "—") : "—"}</td><td>${p.up ? `<span class="wchip ok">เชื่อมต่อ</span>` : `<span class="wchip bad">ไม่ได้เชื่อม</span>`}</td></tr>`).join("") || `<tr><td colspan="4" class="fine">ไม่มีพอร์ตที่ใช้งาน</td></tr>`}</tbody></table></div>`;
+    mid = `<h4>พอร์ต <span class="fine">ใช้ ${ps.filter((p) => p.up).length}/${ps.length}</span></h4>${swPanel(od).replace(/minmax\(44px,54px\)/, ps.length > 12 ? "minmax(26px,32px)" : "minmax(44px,54px)").replace(/data-nport="rj\|([^"]*)"/g, (m, n) => `data-rjport="${n}"`).replace(/class="swpt ([^"]*)"([^>]*data-rjport="([^"]*)")/g, (m, c, rest, n) => `class="swpt ${c} ${n === rjPortSel ? "sel" : ""}"${rest}`).replace(/<span class="fine">ไฟกะพริบ[^<]*<\/span>/, "").replace(/<span>[^<]*<svg[^>]*>[\s\S]*?<\/svg>[^<]*จ่ายไฟ PoE<\/span>/, "").replace(/<br>PoE [\d.]+ W/, "")}
+      ${(() => { const p = ps.find((x) => short(x.name) === rjPortSel); if (!p) return `<p class="fine swp-hint">กดพอร์ตบนหน้าเครื่องหรือในตารางเพื่อดูรายละเอียด</p>`; const k = pk(p.name), nm = kb[k], sn = kbs[k], od = sn && s.devices.find((x) => x.sn === sn), sp = spd(p.speed), ncl = od ? (s.clients || []).filter((c) => c.devSn === od.sn).length : 0, md = /fib|opt|sfp/i.test(p.medium || "") ? "ไฟเบอร์ (SFP)" : p.medium ? "สาย LAN (ทองแดง)" : "";
+        return `<div class="pinfo"><span class="pn ${p.up ? (sp >= 1000 || !sp ? "g" : "m") : ""}">${esc(short(p.name))}</span><div class="pkv"><div><span>ต่อกับ</span><b>${od ? `<a href="#" data-rjdev="${esc(od.sn)}">${esc(od.name)}</a>` : nm ? esc(nm) : p.up ? "มีอุปกรณ์ (ไม่รู้ชื่อ)" : "ว่าง"}</b></div><div><span>ความเร็วลิงก์</span><b class="mono">${p.up ? esc(p.speed || "—") : "—"}</b></div><div><span>สถานะ</span><b>${!p.enable ? '<span class="bad-t">ปิดพอร์ตไว้</span>' : p.up ? '<span class="ok-t">เชื่อมต่อ</span>' : "ไม่ได้เสียบสาย"}</b></div>${md ? `<div><span>ชนิดสาย</span><b>${md}</b></div>` : ""}${od ? `<div><span>เครื่องที่ต่อผ่านพอร์ตนี้</span><b class="mono">${(od.clients ?? ncl) || 0}</b></div>` : ""}<div><span>ชื่อพอร์ตใน Ruijie</span><b class="mono">${esc(p.name)}</b></div></div>
+          ${p.up && sp && sp < 1000 ? `<span class="wchip mid">ช้ากว่า 1G · เช็กสาย / หัว RJ45</span>` : ""}${od && !od.online ? `<span class="wchip bad">${esc(od.name)} หลุดอยู่</span>` : ""}</div>`; })()}
+      <div class="dtbl"><table class="ptbl"><thead><tr><th>พอร์ต</th><th>ต่อกับ</th><th>ลิงก์</th><th>สถานะ</th></tr></thead><tbody>${ps.filter((p) => p.up || kb[pk(p.name)] || short(p.name) === rjPortSel).map((p) => `<tr class="clk ${p.up ? "" : "off"} ${short(p.name) === rjPortSel ? "sel" : ""}" data-rjport="${esc(short(p.name))}" tabindex="0"><td class="mono">${esc(short(p.name))}</td><td><b>${esc(kb[pk(p.name)] || "มีอุปกรณ์ (ไม่รู้ชื่อ)")}</b></td><td class="mono ${p.up && spd(p.speed) && spd(p.speed) < 1000 ? "warn-t" : ""}">${p.up ? esc(p.speed || "—") : "—"}</td><td>${p.up ? `<span class="wchip ok">เชื่อมต่อ</span>` : `<span class="wchip bad">ไม่ได้เชื่อม</span>`}</td></tr>`).join("") || `<tr><td colspan="4" class="fine">ไม่มีพอร์ตที่ใช้งาน</td></tr>`}</tbody></table></div>`;
   } else if (d.type === "ap") {
     const wq = cs.filter((c) => c.wifi && c.rssi), qn = (k) => wq.filter((c) => rjQual(c.rssi) === k).length, b5 = cs.filter((c) => /5/.test(c.band || "")).length, b2 = cs.filter((c) => c.wifi && /2\.?4/.test(c.band || "")).length;
     const ss = [...new Set(cs.map((c) => c.ssid).filter(Boolean))];
@@ -3190,6 +3196,7 @@ $("#netBody").addEventListener("click", (e) => {
   const pt2 = e.target.closest("[data-rjptab]"); if (pt2) { rjPTab = pt2.dataset.rjptab; return renderRj(); }
   const tf = e.target.closest("[data-rjtf]"); if (tf) { rjTF = tf.dataset.rjtf; return renderRj(); }
   if (e.target.closest("[data-rjdetx]")) { rjDet = ""; return renderRj(); }
+  { const rp = e.target.closest("[data-rjport]"); if (rp) { rjPortSel = rjPortSel === rp.dataset.rjport ? "" : rp.dataset.rjport; return renderRj(); } }
   if (e.target.closest("[data-rjopenweb]")) { api("/api/open", { what: "ruijie" }).catch((x) => toast(x.message, true)); return; }
   if (e.target.closest("[data-rjdetref]")) { const s = rjSites().find((x) => String(x.id) === rjSite); if (s && rjDet) rjLoadDet(s, rjDet); return; }
   const d = e.target.closest("[data-rjdev]"); if (d) return rjOpenDet(d.dataset.rjdev);
@@ -3202,4 +3209,75 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-om
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && omFull) { omFull = false; const c = document.querySelector(".nmapc.omfull"); if (c) c.classList.remove("omfull"); requestAnimationFrame(() => pzFit(omV)); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && rtFull && $("#rjTopo")) { rtFull = false; setTimeout(() => { renderRj(); requestAnimationFrame(rtFit); }, 0); } });
 $("#netBody").addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey) || !e.target.closest("#rjTopo .rqtp")) return; e.preventDefault(); rjZSet(rjZ + (e.deltaY < 0 ? 0.05 : -0.05)); }, { passive: false });
-$("#netBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#rjBody [data-rjdev]")) { e.preventDefault(); e.target.click(); } });
+$("#netBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#rjBody [data-rjdev],#rjBody tr[data-rjport]")) { e.preventDefault(); e.target.click(); } });
+
+/* ---- v1.24: ตารางอุปกรณ์ทั้งหมด (แท็บตามประเภท) ---- */
+let dvT = { om: ls("rd.dvt.om", "all"), rj: ls("rd.dvt.rj", "all") }, dvQ = "", dvS = { k: "name", d: 1 }, dvLast = { kind: "", rows: [], cols: [] };
+const DVTL = { gateway: "เราเตอร์", switch: "Switch", ap: "AP" };
+const upTh = (u) => (u ? String(u).replace(/(\d+)\s*day\(s\)/, "$1 วัน").replace(/(\d+)h/, "$1 ชม.").replace(/\s*\d+m$/, "") : "");
+function dvRowsOm(s) {
+  return s.devices.map((d) => { const par = s.devices.find((x) => (x.ports || []).some((q) => q.peer === d.name)), ps = d.ports || [];
+    return { id: d.mac, attr: `data-ndev="${esc(d.mac)}"`, sel: netSel === "dev:" + d.mac, name: d.name, type: d.type, model: d.model, ip: d.ip, mac: d.mac, online: d.online, warn: d.online && d.upSpeed && d.upSpeed < 1000 ? `ต่อแค่ ${d.upSpeed} Mbps` : d.upgrade ? "มีเฟิร์มแวร์ใหม่" : "", offAt: d.lastSeen,
+      cl: d.clients, cpu: d.cpu, mem: d.mem, up: par ? `${par.name}${d.upPort ? " · พอร์ต " + d.upPort : ""}` : "", spd: d.upSpeed ? (d.upSpeed >= 1000 ? d.upSpeed / 1000 + "G" : d.upSpeed + "M") : "",
+      ports: ps.length ? `${ps.filter((p) => p.up).length}/${ps.length}` : "", poe: d.poeW ? d.poeW.toFixed(1) + " W" : "", ch: (d.radios || []).filter((r) => r.on).map((r) => `${r.band} ช่อง ${r.ch}`).join(" · "), upt: upTh(d.uptime), fw: d.fw, wan: "" }; });
+}
+function dvRowsRj(s) {
+  const tp = s.devices.length ? rjTopoOf(s) : null;
+  return s.devices.map((d) => { const f = tp && rtFind(tp, d.sn), p = f && f.par, pd = p && s.devices.find((x) => x.sn === p.sn), pn = p ? (p.type === "out" ? "อินเทอร์เน็ต" : (pd && pd.name) || p.name) : "", ps = (s.ports || {})[d.sn] || [];
+    return { id: d.sn, attr: `data-rjdev="${esc(d.sn)}"`, sel: rjDet === d.sn, name: d.name, type: d.type, model: d.model, ip: d.ip, mac: d.sn, online: d.online, warn: "", offAt: d.lastSeen,
+      cl: d.clients, cpu: null, mem: null, up: pn ? `${pn}${f.n.pp ? " · " + f.n.pp : ""}` : "", spd: "", ports: ps.length ? `${ps.filter((q) => q.up).length}/${ps.length}` : "", poe: "", ch: "", upt: "", fw: d.fw, wan: d.wanIp || "" }; });
+}
+const DVC = {
+  st: ["สถานะ", (r) => (r.online ? (r.warn ? 1 : 2) : 0), (r) => (!r.online ? `<span class="dvst off"><i></i>หลุด${r.offAt ? " " + hhmm(r.offAt) : ""}</span>` : r.warn ? `<span class="dvst warn" title="${esc(r.warn)}"><i></i>${esc(r.warn)}</span>` : `<span class="dvst"><i></i>ออนไลน์</span>`)],
+  name: ["ชื่อ", (r) => r.name || "", (r) => `<b>${esc(r.name)}</b>`],
+  type: ["ประเภท", (r) => r.type, (r) => `<span class="dvty">${DVTL[r.type] || esc(r.type)}</span>`],
+  model: ["รุ่น", (r) => r.model || "", (r) => esc(r.model || "")],
+  ip: ["IP", (r) => (r.ip || "").split(".").map((n) => n.padStart(3, "0")).join("."), (r) => `<span class="mono">${esc(r.ip || "")}</span>`],
+  mac: ["MAC / SN", (r) => r.mac || "", (r) => `<span class="mono">${esc(r.mac || "")}</span>`],
+  up: ["ต่อขึ้นไปที่", (r) => r.up, (r) => esc(r.up)],
+  spd: ["ลิงก์", (r) => parseFloat(r.spd) * (/G/.test(r.spd) ? 1000 : 1) || 0, (r) => esc(r.spd)],
+  cl: ["เครื่องที่ต่อ", (r) => (r.online ? r.cl || 0 : -1), (r) => (r.online && r.cl != null ? String(r.cl) : "")],
+  cpu: ["CPU", (r) => (r.online ? r.cpu ?? -1 : -1), (r) => (r.online && r.cpu != null ? `<span class="dvbar"><i style="width:${Math.min(100, r.cpu)}%"></i></span>${r.cpu}%` : "")],
+  mem: ["RAM", (r) => (r.online ? r.mem ?? -1 : -1), (r) => (r.online && r.mem != null ? `${r.mem}%` : "")],
+  ports: ["พอร์ตใช้งาน", (r) => parseInt(r.ports) || 0, (r) => esc(r.ports)],
+  poe: ["PoE", (r) => parseFloat(r.poe) || 0, (r) => esc(r.poe)],
+  ch: ["ช่องสัญญาณ", (r) => r.ch, (r) => esc(r.ch)],
+  wan: ["WAN IP", (r) => r.wan, (r) => `<span class="mono">${esc(r.wan)}</span>`],
+  upt: ["ออนไลน์มา", (r) => r.upt, (r) => esc(r.upt)],
+  fw: ["เฟิร์มแวร์", (r) => r.fw || "", (r) => `<span class="fine">${esc(r.fw || "")}</span>`],
+};
+const DVCOLS = { all: ["st", "name", "type", "model", "ip", "up", "cl", "cpu"], gateway: ["st", "name", "model", "ip", "wan", "cl", "cpu", "upt", "fw"], switch: ["st", "name", "model", "ip", "ports", "poe", "up", "spd", "cpu", "upt"], ap: ["st", "name", "model", "ip", "ch", "cl", "up", "spd", "upt"] };
+function dvFilter(rows) { const q = dvQ.toLowerCase(); return rows.filter((r) => !q || [r.name, r.ip, r.mac, r.model, r.up].some((v) => String(v || "").toLowerCase().includes(q))); }
+function dvBody(kind, all) {
+  const tab = dvT[kind], base = all.filter((r) => tab === "all" || r.type === tab), rows = dvFilter(base);
+  const cols = DVCOLS[tab].filter((c) => c === "st" || c === "name" || base.some((r) => { const v = DVC[c][2](r); return v && v.replace(/<[^>]+>/g, "").trim(); }));
+  const sk = cols.includes(dvS.k) ? dvS.k : "name", g = DVC[sk][1];
+  rows.sort((a, b) => { const x = g(a), y = g(b); return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "th", { numeric: true })) * dvS.d; });
+  dvLast = { kind, rows, cols };
+  const th = cols.map((c) => `<th ${c === sk ? `aria-sort="${dvS.d > 0 ? "ascending" : "descending"}"` : ""}><button type="button" data-dvsort="${c}" class="${c === sk ? "on" : ""}">${DVC[c][0]}${c === sk ? (dvS.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
+  const tb = rows.map((r) => `<tr class="clk ${r.sel ? "sel" : ""} ${r.online ? "" : "off"}" ${r.attr} tabindex="0">${cols.map((c) => `<td>${DVC[c][2](r) || '<span class="fine">—</span>'}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="dvempty">${dvQ ? "ไม่พบอุปกรณ์ที่ค้นหา" : "ไม่มีอุปกรณ์ประเภทนี้"}</td></tr>`;
+  return `<thead><tr>${th}</tr></thead><tbody>${tb}</tbody>`;
+}
+function dvtHtml(kind, all) {
+  const n = (t) => (t === "all" ? all.length : all.filter((r) => r.type === t).length), bad = (t) => all.filter((r) => (t === "all" || r.type === t) && !r.online).length;
+  const tabs = ["all", "gateway", "switch", "ap"].filter((t) => t === "all" || n(t)).map((t) => `<button type="button" data-dvtab="${t}" class="${dvT[kind] === t ? "on" : ""}" aria-pressed="${dvT[kind] === t}">${t === "all" ? "ทั้งหมด" : DVTL[t]}<b>${n(t)}</b>${bad(t) ? `<em>${bad(t)} หลุด</em>` : ""}</button>`).join("");
+  if (dvT[kind] !== "all" && !n(dvT[kind])) dvT[kind] = "all";
+  return `<div class="pc-h"><h3>${ic("lan")} อุปกรณ์ทั้งหมด</h3><span class="fine">กดแถวเพื่อดูรายละเอียด</span><span class="sp" style="flex:1"></span><input class="ntq dvq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / รุ่น" autocomplete="off" aria-label="ค้นหาอุปกรณ์" value="${esc(dvQ)}"><button type="button" class="mtg" data-dvcsv title="ส่งออกเป็นไฟล์ CSV">${ic("download")} CSV</button></div>
+    <div class="dvtabs" role="group" aria-label="ประเภทอุปกรณ์" data-dvkind="${kind}">${tabs}</div>
+    <div class="ntbw dvw"><table class="ntbl dvtbl">${dvBody(kind, all)}</table></div>`;
+}
+let dvAll = { om: [], rj: [] };
+function dvPaint(kind, s) { const sec = $(kind === "om" ? "#omDvt" : "#rjDvt"); if (!sec) return; dvAll[kind] = kind === "om" ? dvRowsOm(s) : dvRowsRj(s);
+  const q = sec.querySelector(".dvq"); if (q && document.activeElement === q) { sec.querySelector(".dvtbl").innerHTML = dvBody(kind, dvAll[kind]); return; }
+  sec.innerHTML = dvtHtml(kind, dvAll[kind]); }
+document.addEventListener("click", (e) => {
+  const sec = e.target.closest("#omDvt,#rjDvt"); if (!sec) return; const kind = sec.id === "omDvt" ? "om" : "rj";
+  const tb = e.target.closest("[data-dvtab]"); if (tb) { dvT[kind] = tb.dataset.dvtab; lsSet("rd.dvt." + kind, dvT[kind]); sec.innerHTML = dvtHtml(kind, dvAll[kind]); return; }
+  const so = e.target.closest("[data-dvsort]"); if (so) { dvS = { k: so.dataset.dvsort, d: dvS.k === so.dataset.dvsort ? -dvS.d : 1 }; sec.querySelector(".dvtbl").innerHTML = dvBody(kind, dvAll[kind]); return; }
+  if (e.target.closest("[data-dvcsv]")) { const { rows, cols } = dvLast; if (!rows.length) return toast("ไม่มีข้อมูล", true); const q = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const txt = (c, r) => (c === "st" ? (r.online ? r.warn || "ออนไลน์" : "หลุด") : DVC[c][2](r).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim());
+    const csv = "﻿" + [cols.map((c) => q(DVC[c][0])).join(","), ...rows.map((r) => cols.map((c) => q(txt(c, r))).join(","))].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `อุปกรณ์-${kind === "om" ? "Omada" : "Ruijie"}-${dvT[kind]}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+});
+document.addEventListener("input", (e) => { if (!e.target.matches("#omDvt .dvq,#rjDvt .dvq")) return; dvQ = e.target.value.trim(); const sec = e.target.closest("section"), kind = sec.id === "omDvt" ? "om" : "rj"; sec.querySelector(".dvtbl").innerHTML = dvBody(kind, dvAll[kind]); });
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#omDvt tr[data-ndev],#rjDvt tr[data-rjdev]")) { e.preventDefault(); e.target.click(); } });
