@@ -1242,3 +1242,6 @@ body.npg-open #netDrawer{display:none}
 .ndetail .pcl{padding:8px 0;border-top:1px solid var(--line)}.ndetail .pev{padding:6px 0}.ndetail .pren{padding:0}
 @media (max-width:1400px){.dgrid{grid-template-columns:1fr 1.4fr}.dgrid>.dcol:last-child{grid-column:1/-1;border-top:1px solid var(--line)}}
 @media (max-width:1000px){.dgrid,.dgrid.two{grid-template-columns:1fr}.dcol{border-right:0;border-top:1px solid var(--line)}}
+
+.dtbl{max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important}.dtbl .ptbl th{position:static}
+.linkbtn{border:0;background:none;color:var(--acc);font:inherit;font-size:12.5px;padding:6px 0;cursor:pointer}.linkbtn:hover{text-decoration:underline}
