@@ -105,7 +105,19 @@ func rjCfg() ruijieCfg {
 var errRjToken = errors.New("token หมดอายุ")
 
 // rjCall เรียก API แล้วแปลงผล · code 4 = token หมดอายุ
+// เว้นระยะระหว่างคำขอ (Ruijie จำกัด 20 ครั้ง/วินาที)
+var (
+	rjThMu   sync.Mutex
+	rjThLast time.Time
+)
+
 func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) error {
+	rjThMu.Lock()
+	if w := 150*time.Millisecond - time.Since(rjThLast); w > 0 {
+		time.Sleep(w)
+	}
+	rjThLast = time.Now()
+	rjThMu.Unlock()
 	u := strings.TrimSuffix(c.URL, "/") + path
 	if q != nil {
 		u += "?" + q.Encode()
@@ -315,7 +327,9 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 			if err == errRjToken {
 				return s, err
 			}
-			rjModeSet("all", "none")
+			if strings.Contains(err.Error(), "HTTP 404") {
+				rjModeSet("all", "none")
+			}
 		} else {
 			rjModeSet("all", "plain")
 			allOK = true
@@ -355,7 +369,7 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 			if err2 := try("product"); err2 == nil {
 				err = nil
 				rjModeSet(t.ct, "product")
-			} else {
+			} else if strings.Contains(err.Error(), "HTTP 404") && strings.Contains(err2.Error(), "HTTP 404") {
 				rjModeSet(t.ct, "none")
 			}
 		}

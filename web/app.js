@@ -346,6 +346,7 @@ const ICONS = {
   chev: '<path d="m6 9 6 6 6-6"/>',
   chevr: '<path d="m9 6 6 6-6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -2806,7 +2807,9 @@ function renderRj() {
       <div class="nusef fine">เรียงจากใช้เน็ตตอนนี้มากสุด · ข้อมูลจาก Ruijie Cloud อัปเดตทุก 3 นาที</div></section></div>`;
   $("#rjq").addEventListener("input", (e) => { rjQ = e.target.value.trim(); const sc = rjSites().find((x) => String(x.id) === rjSite); if (sc) $("#rjtb").innerHTML = rjRows(sc); });
 }
-let rjTF = "all", rjDet = "", rjDetC = {};
+let rjTF = "all", rjDet = "", rjDetC = {}, rjZ = Math.min(1.5, Math.max(0.4, +ls("rd.rjzoom", "1") || 1));
+const rjZSet = (z) => { rjZ = Math.round(Math.min(1.5, Math.max(0.4, z)) * 20) / 20; lsSet("rd.rjzoom", String(rjZ)); const tp = $("#rjTopo .rqtp"), l = $("#rjZl"); if (tp) tp.style.zoom = rjZ; if (l) l.textContent = Math.round(rjZ * 100) + "%"; };
+function rjZFit() { const tp = $("#rjTopo .rqtp"); if (!tp) return; const room = Math.max(320, innerHeight - 230); let z = 1; for (; z > 0.4; z -= 0.05) { tp.style.zoom = z; if (tp.getBoundingClientRect().height <= room) break; } rjZSet(z); }
 const rjQual = (r) => (!r ? "" : r >= -65 ? "g" : r >= -75 ? "m" : "w");
 const rjQb = (cl) => { const q = cl.filter((c) => c.wifi && c.rssi).map((c) => rjQual(c.rssi)); if (!q.length) return `<div class="rqb"></div>`; const n = q.length, k = (x) => (q.filter((v) => v === x).length / n) * 100; return `<div class="rqb" aria-hidden="true"><i class="g" style="width:${k("g")}%"></i><i class="m" style="width:${k("m")}%"></i><i class="w" style="width:${k("w")}%"></i></div>`; };
 const rjUse = (c) => (c.downRate || 0) + (c.upRate || 0);
@@ -2828,8 +2831,8 @@ function rjTopo(s) {
   const coreH = core.length ? core.map((d) => `<button type="button" class="rqnd rqcore ${d.online ? "" : "off"} ${rjDet === d.sn ? "sel" : ""}" data-rjdev="${esc(d.sn)}"><span class="rqhd"><span class="rqic">${ic("lan")}</span><span><b>${esc(d.name)}</b><small>${esc(rjTypeL[d.type] || d.type)} · ${esc(d.model)}</small></span></span><span class="rqkv"><span>สถานะ</span><span class="${d.online ? "" : "bad-t"}">${d.online ? "ออนไลน์" : "หลุด"}</span><span>IP</span><span>${esc(d.ip || "—")}</span><span>เครื่องที่ต่อ</span><span>${d.online ? cOf(d.sn).length : "—"}</span></span></button>`).join("")
     : `<div class="rqnd ghost"><span class="rqhd"><span class="rqic">${ic("lan")}</span><span><b>เราเตอร์ / Switch</b><small>ไม่มีข้อมูล</small></span></span><p>Ruijie ไม่ส่งรายชื่อให้บัญชีนี้</p></div>`;
   const lanesH = lanes.map(lane).join("") || `<div class="fine" style="padding:8px 0">ไม่มี AP ที่มีปัญหา</div>`;
-  return `<section class="pcard" id="rjTopo"><div class="rqth"><h3>${ic("globe")} แผนผัง</h3><div class="rqsum"><span>AP <b>${aps.filter((d) => d.online).length}/${aps.length}</b></span>${core.length ? `<span>เราเตอร์/Switch <b>${core.filter((d) => d.online).length}/${core.length}</b></span>` : ""}<span>เครื่องที่ต่อ <b>${cl.length}</b></span><span>ใช้เน็ตตอนนี้ <b>${rx + tx ? fmtRate(rx + tx) : "0"}</b></span><span>สัญญาณอ่อน <b class="${wk ? "warn-t" : ""}">${wk}</b></span></div><span class="sp"></span><div class="rqseg" role="group" aria-label="ตัวกรองแผนผัง"><button type="button" data-rjtf="all" class="${rjTF === "all" ? "on" : ""}" aria-pressed="${rjTF === "all"}">ทั้งหมด</button><button type="button" data-rjtf="bad" class="${rjTF === "bad" ? "on" : ""}" aria-pressed="${rjTF === "bad"}">มีปัญหา${nBad ? `<b>${nBad}</b>` : ""}</button></div></div>
-    <div class="rqtp"><div class="rqc1"><div class="rqnd"><span class="rqhd"><span class="rqic">${ic("globe")}</span><span><b>อินเทอร์เน็ต</b><small>${wan ? "WAN " + esc(wan) : "—"}</small></span></span><span class="rqkv"><span>↓ รับตอนนี้</span><span>${fmtRate(rx)}</span><span>↑ ส่งตอนนี้</span><span>${fmtRate(tx)}</span></span></div></div><div class="rqc2">${coreH}</div><div class="rqlanes">${lanesH}</div></div>
+  return `<section class="pcard" id="rjTopo"><div class="rqth"><h3>${ic("globe")} แผนผัง</h3><div class="rqsum"><span>AP <b>${aps.filter((d) => d.online).length}/${aps.length}</b></span>${core.length ? `<span>เราเตอร์/Switch <b>${core.filter((d) => d.online).length}/${core.length}</b></span>` : ""}<span>เครื่องที่ต่อ <b>${cl.length}</b></span><span>ใช้เน็ตตอนนี้ <b>${rx + tx ? fmtRate(rx + tx) : "0"}</b></span><span>สัญญาณอ่อน <b class="${wk ? "warn-t" : ""}">${wk}</b></span></div><span class="sp"></span><div class="rqzm" role="group" aria-label="ย่อขยายแผนผัง"><button type="button" data-rjz="-" aria-label="ย่อ" title="ย่อ (Ctrl + เลื่อนล้อเมาส์)">${ic("minus")}</button><button type="button" data-rjz="1" id="rjZl" title="กลับ 100%">${Math.round(rjZ * 100)}%</button><button type="button" data-rjz="+" aria-label="ขยาย" title="ขยาย">${ic("plus")}</button><button type="button" data-rjz="fit" title="ย่อให้เห็นทั้งผังในจอเดียว">พอดีจอ</button></div><div class="rqseg" role="group" aria-label="ตัวกรองแผนผัง"><button type="button" data-rjtf="all" class="${rjTF === "all" ? "on" : ""}" aria-pressed="${rjTF === "all"}">ทั้งหมด</button><button type="button" data-rjtf="bad" class="${rjTF === "bad" ? "on" : ""}" aria-pressed="${rjTF === "bad"}">มีปัญหา${nBad ? `<b>${nBad}</b>` : ""}</button></div></div>
+    <div class="rqtp" style="zoom:${rjZ}"><div class="rqc1"><div class="rqnd"><span class="rqhd"><span class="rqic">${ic("globe")}</span><span><b>อินเทอร์เน็ต</b><small>${wan ? "WAN " + esc(wan) : "—"}</small></span></span><span class="rqkv"><span>↓ รับตอนนี้</span><span>${fmtRate(rx)}</span><span>↑ ส่งตอนนี้</span><span>${fmtRate(tx)}</span></span></div></div><div class="rqc2">${coreH}</div><div class="rqlanes">${lanesH}</div></div>
     <div class="rqtf"><span><i class="g"></i>ออนไลน์</span><span><i class="m"></i>มีเครื่องสัญญาณอ่อน</span><span><i class="w"></i>หลุด</span><span>แถบสี = คุณภาพสัญญาณของเครื่องที่ต่อ (ดี / พอใช้ / อ่อน)</span><span class="sp"></span><span>${hasFl ? "จัดกลุ่มตามชั้นจากชื่อ AP · " : ""}กดอุปกรณ์เพื่อดูรายละเอียด</span></div></section>
     <section class="pcard rqdet" id="rjDet" ${rjDet ? "" : "hidden"}>${rjDet ? rjDetHtml(s) : ""}</section>`;
 }
@@ -2898,6 +2901,7 @@ $("#netBrand").addEventListener("click", (e) => { const b = e.target.closest("[d
 $("#netSites").addEventListener("click", (e) => { const b = e.target.closest("[data-rjsite]"); if (!b) return; e.stopImmediatePropagation(); rjSite = b.dataset.rjsite; rjDevF = ""; rjDet = ""; lsSet("rd.rjsite", rjSite); renderNet(); }, true);
 $("#netBody").addEventListener("click", (e) => {
   if (!$("#rjBody")) return;
+  const zb = e.target.closest("[data-rjz]"); if (zb) { const v = zb.dataset.rjz; return v === "fit" ? rjZFit() : rjZSet(v === "+" ? rjZ + 0.1 : v === "-" ? rjZ - 0.1 : 1); }
   const tf = e.target.closest("[data-rjtf]"); if (tf) { rjTF = tf.dataset.rjtf; return renderRj(); }
   if (e.target.closest("[data-rjdetx]")) { rjDet = ""; return renderRj(); }
   if (e.target.closest("[data-rjdetref]")) { const s = rjSites().find((x) => String(x.id) === rjSite); if (s && rjDet) rjLoadDet(s, rjDet); return; }
@@ -2905,4 +2909,5 @@ $("#netBody").addEventListener("click", (e) => {
   if (e.target.closest("[data-rjclr]")) { rjDevF = ""; return renderRj(); }
   const j = e.target.closest("[data-rjjump]"); if (j) { const t2 = { iss: "#npan", dev: "#rjDevs", cl: "#rjCl" }[j.dataset.rjjump]; const el = $(t2); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
+$("#netBody").addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey) || !e.target.closest("#rjTopo .rqtp")) return; e.preventDefault(); rjZSet(rjZ + (e.deltaY < 0 ? 0.05 : -0.05)); }, { passive: false });
 $("#netBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#rjBody [data-rjdev]")) { e.preventDefault(); e.target.click(); } });
