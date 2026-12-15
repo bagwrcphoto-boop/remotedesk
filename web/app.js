@@ -908,18 +908,29 @@ function renderNet() {
   const stale = snap.err && snap.errAt > snap.at ? `<div class="mgban netban">${ic("alert")}<span>${esc(t("net_err_old", snap.err))}</span></div>` : "";
   const ports = s.ports || [0, 0], nb = iss.filter((i) => i.lv === "bad").length, nw = iss.filter((i) => i.lv === "warn").length;
   const issHtml = iss.length ? iss.map((i) => `<div class="iss clk" ${i.mac ? `data-ndev="${esc(i.mac)}"` : i.cmac ? `data-ncl="${esc(i.cmac)}"` : i.tab ? `data-ntab="${i.tab}"` : ""}><span class="isi ${i.lv}">${ic(i.lv === "info" ? "help" : "alert")}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span>${issTime(i)}<span class="go">${ic("chevr")}</span></div>`).join("") : `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`;
-  if (!$("#nlb")) {
-    body.innerHTML = `<div id="nstale"></div><div class="nsplit"><aside class="nlist"><div class="nlh"><input id="nlq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC" autocomplete="off"><div class="nseg">${[["all", "ทั้งหมด"], ["issue", "มีปัญหา"], ["sw", "Switch"], ["ap", "AP"], ["cl", "เครื่อง"]].map(([k, l]) => `<button type="button" data-nflt="${k}" class="${netFlt === k ? "on" : ""}">${l}</button>`).join("")}</div></div><div class="nlb" id="nlb"></div><div class="nlf"><kbd>↑</kbd><kbd>↓</kbd> เลื่อน · <kbd>←</kbd><kbd>→</kbd> ย่อ/ขยาย</div></aside><div class="ndet" id="ndet"></div></div>`;
-    $("#nlq").addEventListener("input", netDrawList);
-    netCur = { key: "", re: null };
+  if (!$("#npan")) {
+    body.innerHTML = `<div id="nstale"></div><div id="nstat"></div>
+      <div class="nrow2"><section class="pcard nmapc"><div class="pc-h"><h3>ผังเครือข่าย</h3><span class="fine">กดอุปกรณ์เพื่อดูข้อมูล</span><div class="lg2" style="margin-left:auto"><span><i class="g"></i>ปกติ</span><span><i class="m"></i>ช้ากว่า 1G</span><span><i class="b"></i>หลุด</span></div></div><div class="topowrap" id="nmap"></div></section><section class="pcard npan" id="npan"></section></div>
+      <div class="nrow3"><section class="pcard" id="ntop"></section><section class="pcard" id="nwan"></section></div>
+      <section class="pcard"><div class="pc-h"><h3>${ic("pin")} เครื่องทั้งหมด · ต่ออยู่ตรงไหน</h3><span class="sp"></span><input id="ntq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อที่" autocomplete="off"></div><div class="ntbw"><table class="ntbl"><thead><tr><th>เครื่อง</th><th>IP</th><th>ต่ออยู่ที่</th><th>สัญญาณ</th><th>เน็ตตอนนี้</th><th>ใช้ไปแล้ว</th></tr></thead><tbody id="ntb"></tbody></table></div></section>
+      <details class="nmore"><summary>${ic("chevr")} รายละเอียดเพิ่มเติม · เน็ตโรงเรียน, Uptime, แจ้งเตือน LINE, ประวัติ, เฟิร์มแวร์</summary><div id="nmorec"></div></details>`;
+    $("#ntq").addEventListener("input", (e) => { netTq = e.target.value.trim(); const sc = curSite(); if (sc) { $("#ntb").innerHTML = netTableRows(sc); netPaintPanel(); } });
   }
   $("#nstale").innerHTML = stale;
-  $$("#netBody [data-nflt]").forEach((b) => b.classList.toggle("on", b.dataset.nflt === netFlt));
-  netDrawList();
-  if (netCur.re) netCur.re(); else netShowOv();
+  $("#nstat").innerHTML = netStatusHtml(s);
+  $("#nmap").innerHTML = topoSvg(s);
+  $("#ntop").innerHTML = netTopHtml(s);
+  $("#nwan").innerHTML = netWanHtml();
+  $("#ntb").innerHTML = netTableRows(s);
+  const mo = $("#nmorec"); if (mo) mo.innerHTML = `<div id="netWatch">${watchCard(s)}</div><div class="npg-g2 ovtop">${uptimeCard(s)}<section class="pcard"><div class="pc-h"><h3>${ic("bell")} แจ้งเตือน LINE</h3></div><div class="nnot">
+      <label class="chk"><input type="checkbox" data-nn="down" ${om.notify && om.notify.down ? "checked" : ""}> อุปกรณ์หลุดเกิน 3 นาที และตอนกลับมา</label>
+      <label class="chk"><input type="checkbox" data-nn="new" ${om.notify && om.notify.new ? "checked" : ""}> มีเครื่องใหม่เข้าวง</label>
+      <label class="chk"><input type="checkbox" data-nn="morn" ${om.notify && om.notify.morn ? "checked" : ""}> สรุปทุกเช้า 08:00</label>
+      <p class="fine">ส่งผ่าน LINE ที่ตั้งไว้ในแอป · ส่งจากเครื่องผู้ดูแลเครื่องเดียว ไม่ซ้ำ</p></div></section></div>
+      <section class="pcard"><div class="ntabs">${[["hist", "clock", "ประวัติ 7 วัน"], ["fw", "download", "เฟิร์มแวร์"], ["aps", "wifi", "Access Point"]].map(([k, i, l]) => `<button type="button" data-ntab="${k}" class="${netTab === k ? "on" : ""}">${ic(i)}${l}</button>`).join("")}</div><div class="ntbody">${netTabBody(s)}</div></section>`;
+  netPaintPanel();
   body.classList.add("mot-in"); body.classList.toggle("mot-once", netAnimated); netAnimated = true;
-  $$("#netBody .h7s [data-nk]").forEach((k) => { const b = k.querySelector("b"), key = k.dataset.nk; if (netPrevK[key] != null && netPrevK[key] !== b.textContent) { b.classList.remove("numflash"); void b.offsetWidth; b.classList.add("numflash"); } netPrevK[key] = b.textContent; });
-  loadNetTrend().then(() => { if (netCur.key === "ov" && netCur.re) netCur.re(); });
+  loadNetTrend().then(() => { const sc = curSite(); if (!sc) return; $("#nwan") && ($("#nwan").innerHTML = netWanHtml()); $("#nstat") && ($("#nstat").innerHTML = netStatusHtml(sc)); const w = $("#netWatch"); if (w) w.innerHTML = watchCard(sc); if (netSel.startsWith("cl:")) netPaintPanel(); });
 }
 // ---------- แผงรายละเอียด (ใช้ร่วม: อุปกรณ์ / เครื่องที่ต่อ / พอร์ต / คะแนน) ----------
 const curSite = () => omSites().find((x) => x.id === netSite);
@@ -1043,6 +1054,77 @@ function openKpi(k) {
   if (k === "wifi") body = s.devices.filter((d) => d.type === "ap").map((d) => { const n = cl.filter((c) => c.wifi && c.via === d.name).length; return row(`data-ndev="${esc(d.mac)}"`, "wifi", d.name, `${d.online ? "" : '<span class="bad-t">หลุด</span> · '}${(d.radios || []).map((r) => `${esc(r.band)} ช่อง ${r.ch}${r.on ? "" : " (ปิด)"}`).join(" · ") || "—"} · ${n} เครื่อง`, d.online ? (n / Math.max(1, ...s.devices.filter((x) => x.type === "ap").map((x) => cl.filter((c) => c.wifi && c.via === x.name).length))) * 100 : 0); }).join("") + `<p class="fine">ใช้ช่องสัญญาณรวม ${s.chUtil || 0}% ${s.chUtil >= 60 ? "· หนาแน่น ลองเปลี่ยนช่องในเว็บ Omada" : "· ปกติ"}</p>`;
   const [ti, tt] = titles[k];
   netDrawer(`<div class="ndh"><span class="apic">${ic(ti)}</span><div><b>${tt}</b><small>${esc(s.name)}</small></div><span class="sp"></span><button class="ic" type="button" data-ndclose aria-label="close">${ic("x")}</button></div><div class="kdl">${body}</div>`, "kpi:" + k, () => openKpi(k));
+}
+// ================= v8: แบบเว็บ Omada · หน้าเดียวจบ =================
+let netSel = "", netTq = "";
+function netStatusHtml(s) {
+  const iss = netIssues(s), ds = s.devices, on = ds.filter((d) => d.online).length, cg = clientGroups(s), bad = iss.filter((i) => i.lv === "bad"), warn = iss.filter((i) => i.lv === "warn");
+  const down = siteAllOffJs(s), todayN = netTr ? netTr.todayN || 0 : 0;
+  const lv = down || bad.length ? "bad" : warn.length ? "warn" : "ok", main = down ? { t: "เน็ตหรือไฟที่โรงเรียนน่าจะล่ม", h: "อุปกรณ์ Omada หลุดพร้อมกันทั้งหมด · เช็กเราเตอร์ / ไฟ / ผู้ให้บริการเน็ต" } : bad[0] || warn[0];
+  const n = bad.length + warn.length;
+  return `<div class="nst ${lv}"><span class="nsti">${lv === "ok" ? ic("check") : "!"}</span><div class="nstt"><b>${lv === "ok" ? "ทุกอย่างปกติ" : `${n > 1 ? `มี ${n} อย่างต้องแก้ · ` : "ต้องแก้: "}${esc(main.t)}`}</b><small>${lv === "ok" ? `อุปกรณ์ออนไลน์ครบ ${on} ตัว · เน็ตใช้งานได้` : esc(main.h)}${main && main.at ? ` · ${esc(ago(new Date(main.at).toISOString()))}` : ""}</small></div>
+    <div class="nsts"><div><span>อุปกรณ์</span><b class="${on < ds.length ? "bad-t" : ""}">${on}/${ds.length}</b></div><div><span>เครื่องที่ต่อ</span><b>${cg.length}</b></div><div><span>เน็ตตอนนี้</span><b>${s.wan && (s.wan[0] || s.wan[1]) ? fmtRate(s.wan[0]) : "—"}</b></div><div><span>เน็ตหลุดวันนี้</span><b class="${todayN ? "bad-t" : ""}">${todayN}</b></div></div></div>`;
+}
+function panIss(s) {
+  const iss = netIssues(s), col = { bad: "var(--bad)", warn: "#f59e0b", info: "var(--acc)" };
+  return `<div class="pc-h"><h3>${ic("wrench")} ต้องดูแล ${iss.length ? `<span class="nbadge">${iss.length}</span>` : ""}</h3><span class="fine">กดเพื่อดูในผัง</span></div><div class="npb">${iss.map((i) => `<div class="it7 clk" ${i.mac ? `data-ndev="${esc(i.mac)}"` : i.cmac ? `data-ncl="${esc(i.cmac)}"` : ""}><i style="background:${col[i.lv]}"></i><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span class="tm">${i.at ? hhmm(i.at) + `<small>${esc(ago(new Date(i.at).toISOString()))}</small>` : ""}</span></div>`).join("") || `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`}</div>`;
+}
+function panDev(s, d) {
+  const kids = clientGroups(s).filter((c) => c.via === d.name), up = (() => { let a = 0, b = 0; Object.entries(omHist.days || {}).forEach(([k, v]) => { if (k.endsWith("|" + d.mac)) { a += v[0]; b += v[1]; } }); return b ? ((a / b) * 100).toFixed(1) + "%" : "—"; })();
+  const par = s.devices.find((x) => (x.ports || []).some((q) => q.peer === d.name && String(q.port) === String(d.upPort)));
+  const st = !d.online ? `<span class="wchip bad">หลุด${d.lastSeen ? " ตั้งแต่ " + hhmm(d.lastSeen) : ""}</span>` : d.upSpeed && d.upSpeed < 1000 ? `<span class="wchip mid">ต่อแค่ ${d.upSpeed} Mbps</span>` : `<span class="wchip ok">ปกติ</span>`;
+  return `<div class="pc-h"><h3>ข้อมูลอุปกรณ์</h3><button type="button" class="nx" data-nx aria-label="ปิด">${ic("x")}</button></div><div class="npb">
+    <div class="pdh"><span class="pic">${ic(d.type === "ap" ? "wifi" : "lan")}</span><div><b>${esc(d.name)}</b><small>${esc(d.model)} · ${esc(d.ip)}</small>${st}</div></div>
+    ${!d.online ? `<div class="pwarn">หลุดมา${d.lastSeen ? " " + esc(ago(new Date(d.lastSeen).toISOString())) : ""} · ไปเช็กปลั๊กไฟ / สาย LAN${par ? ` ที่ ${esc(par.name)} พอร์ต ${esc(d.upPort)}` : ""}</div>` : ""}
+    <div class="pkv2"><div><span>เครื่องที่ต่อ</span><b>${kids.length}</b></div><div><span>CPU / RAM</span><b>${d.online ? `${d.cpu}% / ${d.mem}%` : "—"}</b></div><div><span>Uptime 30 วัน</span><b>${up}</b></div><div><span>ต่อขึ้นไปที่</span><b class="sm">${par ? `${esc(par.name)} · พอร์ต ${esc(d.upPort)}${d.upOwn ? " ↔ " + esc(d.upOwn) : ""}` : "เราเตอร์"}</b></div>${(d.radios || []).length ? `<div class="w2"><span>Wi-Fi</span><b class="sm">${d.radios.map((r) => `${esc(r.band)} ช่อง ${r.ch}${r.on ? "" : " (ปิด)"}`).join(" · ")}</b></div>` : ""}</div>
+    ${d.type === "switch" && (d.ports || []).length ? `<div class="psub">พอร์ต · กดดูทีละพอร์ต</div>${swPanel(d)}${portInfo(s, d)}` : ""}
+    <div class="psub">เครื่องที่ต่ออยู่ ${kids.length}</div>${kids.map((c) => `<div class="pcl clk" data-ncl="${esc(c.mac)}"><span class="pp">${c.wifi ? (c.rssi ? c.rssi + " dBm" : "Wi-Fi") : "พอร์ต " + c.port}</span><span><b>${esc(c.name)}</b><small>${c.group ? c.group.length + " MAC" : esc(c.ip || c.mac)}${c.dRate ? " · ตอนนี้ " + fmtRate(c.dRate) : ""}</small></span><span class="mono">${fmtBytes(c.down + c.up)}</span></div>`).join("") || `<p class="fine pnone">ไม่มี</p>`}
+    <div class="pact"><button type="button" class="ghost sm" data-nomada>${ic("ext")}เปิดใน Omada</button></div></div>`;
+}
+function panCl(s, c) {
+  const sib = siblingsOf(s, c), g = sib.length > 1, dev = s.devices.find((d) => d.name === c.via), p = pcOf(c), fs = (omHist.firstSeen || {})[c.mac];
+  const name = g ? (clientGroups(s).find((x) => x.group && x.group.some((y) => y.mac === c.mac)) || c).name : c.name;
+  const chart = netTr && netTr.slots ? lineChart([{ n: "ดาวน์โหลด", c: "#3b6cff", area: 1, v: netTr.slots.map((x) => { const v = sib.reduce((a, y) => a + ((x.cl && x.cl[y.mac]) ? x.cl[y.mac][0] : 0), 0); return x.st === "none" ? null : (v * 8) / 1e6; }), fmt: (v) => v.toFixed(2) + " Mbps" }, { n: "อัปโหลด", c: "#0d9488", v: netTr.slots.map((x) => { const v = sib.reduce((a, y) => a + ((x.cl && x.cl[y.mac]) ? x.cl[y.mac][1] : 0), 0); return x.st === "none" ? null : (v * 8) / 1e6; }), fmt: (v) => v.toFixed(2) + " Mbps" }], { w: 380, h: 150 }) : "";
+  return `<div class="pc-h"><h3>ข้อมูลเครื่อง</h3><button type="button" class="nx" data-nx aria-label="ปิด">${ic("x")}</button></div><div class="npb">
+    <div class="pdh"><span class="pic">${ic(c.wifi ? "wifi" : g && /^เราเตอร์/.test(name) ? "globe" : p ? "monitor" : "lan")}</span><div><b>${esc(name)}</b><small>${esc(c.ip || "ไม่มี IP")} · <span class="mono">${esc(c.mac)}</span></small></div></div>
+    <div class="ploc">${ic("pin")}<span>ต่ออยู่ที่ ${dev ? `<a href="#" data-ndev="${esc(dev.mac)}">${esc(c.via)}</a>` : esc(c.via || "—")}${c.wifi ? ` · Wi-Fi ${esc(c.ssid || "")} · ${c.rssi} dBm (${c.rssi >= -65 ? "ดี" : c.rssi >= -75 ? "พอใช้" : "อ่อน"})` : c.port ? ` · <b>พอร์ต ${c.port}</b>` : ""}</span></div>
+    <div class="pkv2"><div><span>เน็ตตอนนี้</span><b>${c.dRate || c.uRate ? `↓${fmtRate(c.dRate)}` : "—"}</b></div><div><span>ใช้ไปแล้ว</span><b>↓${fmtBytes(c.down)} ↑${fmtBytes(c.up)}</b></div><div><span>ต่อมาแล้ว</span><b>${fmtSec(c.uptime) || "—"}</b></div><div><span>เห็นครั้งแรก</span><b class="sm">${fs ? new Date(fs).toLocaleDateString("th-TH", { day: "numeric", month: "short" }) + " " + hhmm(fs) : "—"}</b></div></div>
+    ${chart ? `<div class="psub">การใช้เน็ต ${netRange === "7" ? "7 วัน" : "24 ชม."}</div><div class="lcw">${chart}</div>` : ""}
+    ${g ? `<div class="psub">MAC บนพอร์ตเดียวกัน ${sib.length} · น่าจะเป็นอุปกรณ์ตัวเดียว</div>${sib.map((x) => `<div class="pcl"><span class="pp">${x.mac === c.mac ? "หลัก" : "MAC"}</span><span><b class="mono">${esc(x.mac)}</b><small>${esc(x.ip || "ไม่มี IP")}</small></span><span class="mono">${fmtBytes(x.down + x.up)}</span></div>`).join("")}` : ""}
+    <div class="psub">ตั้งชื่อเครื่องนี้</div><div class="pren"><input id="ndAlias" value="${esc(isMacName(c.name) ? "" : c.name)}" placeholder="เช่น ปริ้นเตอร์ห้องธุรการ" maxlength="60"><button class="primary sm" type="button" id="ndAliasSave">บันทึก</button></div>
+    ${p ? `<div class="pact"><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="ghost sm" type="button" data-ninfo="${esc(p.ip)}">ดูข้อมูลเครื่อง</button></div>` : ""}</div>`;
+}
+function netPanVis() { const p = $("#npan"); if (!p) return; const r = p.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight - 120) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function netPaintPanel() {
+  const s = curSite(), el = $("#npan"); if (!s || !el) return;
+  if (document.activeElement && document.activeElement.id === "ndAlias") return;
+  const [k, id] = [netSel.split(":")[0], netSel.slice(netSel.indexOf(":") + 1)];
+  const d = k === "dev" && s.devices.find((x) => x.mac === id), c = k === "cl" && (s.clients || []).find((x) => x.mac === id);
+  if (!d && !c) netSel = "";
+  const key = netSel || "iss", same = el.dataset.k === key;
+  el.dataset.k = key; el.innerHTML = d ? panDev(s, d) : c ? panCl(s, c) : panIss(s);
+  if (!same) { el.classList.remove("pin"); void el.offsetWidth; el.classList.add("pin"); }
+  const sv = $("#ndAliasSave"); if (sv && c) sv.onclick = async () => { try { om = await api("/api/omada", { alias: { mac: c.mac, name: $("#ndAlias").value.trim() } }); toast("บันทึกชื่อแล้ว"); renderNet(); } catch (x) { toast(x.message, true); } };
+  // ไฮไลต์ในผัง + ตาราง
+  const hm = d ? d.mac : c ? ((s.devices.find((x) => x.name === c.via) || {}).mac || "") : "";
+  $$("#nmap [data-netdev]").forEach((g) => g.classList.toggle("nsel", g.dataset.netdev === hm));
+  $$("#ntb tr[data-ncl]").forEach((r) => r.classList.toggle("sel", (c && siblingsOf(s, c).some((x) => x.mac === r.dataset.ncl)) || (d && r.dataset.via === d.name)));
+}
+function netTopHtml(s) {
+  const cg = clientGroups(s), live = cg.some((c) => c.dRate || c.uRate), top = cg.slice().sort((a, b) => (live ? (b.dRate || 0) + (b.uRate || 0) - ((a.dRate || 0) + (a.uRate || 0)) : b.down + b.up - (a.down + a.up))).slice(0, 8), mx = Math.max(1, ...top.map((c) => (live ? (c.dRate || 0) + (c.uRate || 0) : c.down + c.up)));
+  return `<div class="pc-h"><h3>${ic("flame")} ใครใช้เน็ตเยอะ${live ? "ตอนนี้" : ""}</h3><span class="fine">${live ? "อัปเดตทุก 30 วิ" : "ยอดตั้งแต่ต่อรอบนี้ · ความเร็วตอนนี้จะขึ้นในรอบถัดไป"}</span></div>
+    ${top.map((c, i) => { const v = live ? (c.dRate || 0) + (c.uRate || 0) : c.down + c.up; return `<div class="ntr clk" data-ncl="${esc(c.mac)}"><span class="fine">${i + 1}</span><span class="nm"><b>${esc(c.name)}</b><small>${esc(c.via || "")}${c.wifi ? " · Wi-Fi" : c.port ? " · พอร์ต " + c.port : ""}</small></span><span class="kbar"><i style="width:${Math.max(2, (v / mx) * 100)}%"></i></span><span class="mono">${live ? fmtRate(v) : fmtBytes(v)}</span></div>`; }).join("") || `<p class="fine pnone">ยังไม่มีเครื่องต่อ</p>`}`;
+}
+function netWanHtml() {
+  const sl = netTr && netTr.slots;
+  return `<div class="pc-h"><h3>${ic("download")} ความเร็วอินเทอร์เน็ต</h3><span class="lgd"><span><i style="background:#3b6cff"></i>ลง</span><span><i style="background:#0d9488"></i>ขึ้น</span></span>${rangeSeg()}</div>
+    <div class="lcw">${sl ? lineChart([{ n: "ดาวน์โหลด", c: "#3b6cff", area: 1, v: sl.map((x) => (x.d == null ? null : (x.d * 8) / 1e6)), fmt: (v) => v.toFixed(1) + " Mbps" }, { n: "อัปโหลด", c: "#0d9488", v: sl.map((x) => (x.u == null ? null : (x.u * 8) / 1e6)), fmt: (v) => v.toFixed(1) + " Mbps" }], { w: 640, h: 200 }) : `<div class="lcempty" style="height:140px"><span>กำลังโหลด…</span><i></i></div>`}</div>
+    ${sl ? `<div class="nstrip sm">${sl.map((x) => `<i class="${x.st}" title="${esc(slotLab(x.at))} · ${({ ok: "ปกติ", slow: "ช้า", down: "หลุด", none: "ไม่มีข้อมูล" })[x.st]}"></i>`).join("")}</div><p class="fine wanlg">แถบล่าง = สถานะเน็ตโรงเรียน · เขียว ปกติ · เหลือง ช้า · แดง หลุด · ลาย ไม่มีข้อมูล</p>` : ""}`;
+}
+function netTableRows(s) {
+  const q = netTq.toLowerCase();
+  return clientGroups(s).filter((c) => !q || [c.name, c.ip, c.mac, c.via, ...(c.group || []).map((g) => g.mac)].join(" ").toLowerCase().includes(q)).sort((a, b) => String(a.via).localeCompare(String(b.via)) || (a.port || 0) - (b.port || 0))
+    .map((c) => `<tr class="clk" data-ncl="${esc(c.mac)}" data-via="${esc(c.via || "")}"><td><b>${esc(c.name)}</b>${c.group ? `<small class="fine"> · ${c.group.length} MAC</small>` : ""}</td><td class="mono">${esc(c.ip || "—")}</td><td><span class="nloc">${esc(c.via || "—")}${c.wifi ? " · Wi-Fi" : c.port ? ` · พอร์ต ${c.port}` : ""}</span></td><td class="mono">${c.wifi ? (c.rssi ? `${c.rssi} dBm` : "—") : "สาย"}</td><td class="mono">${c.dRate || c.uRate ? fmtRate(c.dRate) : "—"}</td><td class="mono">${fmtBytes(c.down + c.up)}</td></tr>`).join("") || `<tr><td colspan="6" class="fine">ไม่พบ</td></tr>`;
 }
 function netGoTab(tab) { netTab = tab; lsSet("rd.nettab", netTab); renderNet(); const el = document.querySelector("#netBody .ntabs"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 // ---------- v6: ซ้ายเลือก · ขวาดู (ไม่มีหน้าซ้อน ไม่ต้องกดย้อนกลับ) ----------
@@ -1209,6 +1291,10 @@ function openNetDev(mac, keep) {
 }
 function npgInk() { const t = document.querySelector("#ndet .npg-tabs"); if (!t) return; const on = t.querySelector(".on"), i = t.querySelector(".ink"); if (on && i) { i.style.left = on.offsetLeft + "px"; i.style.width = on.offsetWidth + "px"; } }
 function netClick(e) {
+  if (e.target.closest("[data-nx]")) { netSel = ""; return netPaintPanel(); }
+  { const nd = e.target.closest("[data-ndev],[data-netdev]"); if (nd && $("#npan")) { e.preventDefault(); const m = nd.dataset.ndev || nd.dataset.netdev; if (netSel !== "dev:" + m) netSelPort = ""; netSel = "dev:" + m; netPaintPanel(); netPanVis(); return; } }
+  { const cl = e.target.closest("[data-ncl]"); if (cl && $("#npan")) { e.preventDefault(); netSel = "cl:" + cl.dataset.ncl; netPaintPanel(); netPanVis(); return; } }
+  { const pt = e.target.closest("[data-nport]"); if (pt && $("#npan")) { const [m, n] = pt.dataset.nport.split("|"); if (netSel !== "dev:" + m) { netSel = "dev:" + m; netSelPort = n; } else netSelPort = netSelPort === n ? "" : n; return netPaintPanel(); } }
   const tw = e.target.closest("[data-ntw]"); if (tw) { e.stopPropagation(); const m = tw.dataset.ntw; netOpen[m] = !netOpen[m]; lsSet("rd.netopen", JSON.stringify(netOpen)); return netDrawList(); }
   const ns = e.target.closest("[data-nsel]"); if (ns) return netSelect(ns.dataset.nsel);
   const nf = e.target.closest("[data-nflt]"); if (nf) { netFlt = nf.dataset.nflt; lsSet("rd.netflt", netFlt); $$("#netBody [data-nflt]").forEach((b) => b.classList.toggle("on", b === nf)); netDrawList(); return; }
@@ -1220,14 +1306,14 @@ function netClick(e) {
   const dt = e.target.closest("[data-ndtab]"); if (dt) { netDevTab = dt.dataset.ndtab; openNetDev(netDev, true); const tp = $("#ndet .npg-tp"); if (tp) tp.classList.add("tpin"); return; }
   if (e.target.closest("[data-nrefresh]")) { const b = $("#netReload"); b && b.click(); return; }
   if (e.target.closest("[data-nomada]")) return api("/api/open", { what: "omada" }).catch((x) => toast(x.message, true));
-  const t0 = e.target.closest("[data-ntab]"); if (t0) { e.preventDefault(); netTab = t0.dataset.ntab; lsSet("rd.nettab", netTab); if (netCur.key !== "ov") netShowOv(); else { const tb = $("#ndet .ntbody"), s = curSite(); if (tb && s) { tb.innerHTML = netTabBody(s); $$("#ndet .ntabs [data-ntab]").forEach((b) => b.classList.toggle("on", b.dataset.ntab === netTab)); } } $("#ndet .ntabs") && $("#ndet .ntabs").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  const t0 = e.target.closest("[data-ntab]"); if (t0) { e.preventDefault(); netTab = t0.dataset.ntab; lsSet("rd.nettab", netTab); const sc = curSite(), d = $("#netBody details.nmore"); if (d && !d.open) d.open = true; const tb = $("#netBody .ntbody"); if (tb && sc) { tb.innerHTML = netTabBody(sc); $$("#netBody .ntabs [data-ntab]").forEach((x) => x.classList.toggle("on", x.dataset.ntab === netTab)); tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); } return; }
   const cf = e.target.closest("[data-cf]"); if (cf) { lsSet("rd.netcf", cf.dataset.cf); renderNet(); return; }
   const pt = e.target.closest("[data-nport]"); if (pt) { const [m, n] = pt.dataset.nport.split("|"); return openNetPort(m, n); }
   const cl = e.target.closest("[data-ncl]"); if (cl) { e.preventDefault(); return openNetClient(cl.dataset.ncl); }
   const nd = e.target.closest("[data-ndev],[data-netdev]"); if (nd) { e.preventDefault(); return openNetDev(nd.dataset.ndev || nd.dataset.netdev); }
   const hl = e.target.closest("[data-nhealth]"); if (hl) return openNetHealth();
   const kp = e.target.closest("[data-nkpi]"); if (kp) return openKpi(kp.dataset.nkpi);
-  const rg = e.target.closest("[data-nrange]"); if (rg) { $("#netBody").classList.remove("mot-once"); netRange = rg.dataset.nrange; lsSet("rd.netrange", netRange); return loadNetTrend(true).then(() => { if (netCur.re) netCur.re(); }); }
+  const rg = e.target.closest("[data-nrange]"); if (rg) { netRange = rg.dataset.nrange; lsSet("rd.netrange", netRange); return loadNetTrend(true).then(() => { const sc = curSite(); if (!sc) return; if ($("#nwan")) $("#nwan").innerHTML = netWanHtml(); const w = $("#netWatch"); if (w) w.innerHTML = watchCard(sc); netPaintPanel(); }); }
   const cg = e.target.closest("[data-nclose-go]"); if (cg) { netCloseAll(); const el = $("#ndet .ovtop"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const ni = e.target.closest("[data-ninfo]"); if (ni) { netCloseAll(); return openInfo(ni.dataset.ninfo); }
   const g = e.target.closest("[data-go]"); if (g) return connect(g.dataset.go, g.dataset.name);
