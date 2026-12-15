@@ -1457,3 +1457,30 @@ body.npg-open #netDrawer{display:none}
 #histDlg .hist td:last-child,#histDlg .hist th:last-child{white-space:nowrap;min-width:110px}
 #histDlg .hist td:last-child{overflow:visible;text-overflow:clip}
 #peerList .peer .warns .wchip.more::before{display:none}
+.settabs{flex-wrap:nowrap}
+/* จอมือถือ: แถบซ้ายเหลือแค่เมนูหลักแนวนอน เนื้อหาขึ้นทันที */
+@media (max-width:760px){
+  .side{flex-direction:row;padding:8px 10px!important;gap:6px;overflow-x:auto;overflow-y:hidden}
+  .side .self-mini,.side .tree-head,.side .tree,.side .add-grp,.side .callout{display:none!important}
+  .mainnav{flex-direction:row;margin:0;gap:4px;flex:1}
+  .mainnav button{height:36px;padding:0 10px;white-space:nowrap;flex:1;justify-content:center}
+  header .lastbtn small,header #lastName,header .lago{display:none}
+  #ovTodo .go{grid-column:1/-1;justify-content:stretch}#ovTodo .go .gosplit{width:100%}#ovTodo .go [data-go]{flex:1}
+  .ovstat .sc.first .slg{flex-wrap:wrap}
+  #vFleet .fbar{flex-wrap:wrap}#vFleet .fbar #peerSearch{flex:1 1 100%}
+  #vFleet .fleet-head .fright{margin-left:0}
+  .ptable-wrap{overflow-x:auto}
+  dialog{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;margin:auto}
+  dialog .dlg{width:100%!important;min-width:0!important;max-width:100%!important;padding-left:14px!important;padding-right:14px!important}
+  dialog .dlg *{max-width:100%}
+  #ihTabs,.settabs{overflow-x:auto;flex-wrap:nowrap}#ihTabs button,.settabs button{white-space:nowrap}
+  .fleet-head{flex-direction:column;align-items:stretch!important;gap:10px}
+  .fleet-head h1{white-space:nowrap}
+  .fleet-head .fh-main{align-self:flex-start;text-align:left;margin:0}
+  .fleet-head .tools,.fleet-head .ntools{width:100%;flex-wrap:wrap;justify-content:flex-start}
+  .netsites{justify-content:flex-start}
+  #vNet .nrow2,#vNet .ng3,#vNet .ng2,#vNet .dgrid,#vNet .nst{grid-template-columns:minmax(0,1fr)!important}
+  #vNet .nst{display:grid;gap:10px}
+  .pc-h{flex-wrap:wrap}.pc-h h3{white-space:nowrap}
+  #ovTable,.hist-wrap,#vNet .pcard:has(> .ntbl),#vNet .pcard:has(.ntbl){overflow-x:auto}
+}
