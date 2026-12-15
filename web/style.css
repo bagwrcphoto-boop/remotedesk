@@ -656,9 +656,9 @@ label.chk input{margin-top:3px}
 .dash{display:grid;grid-template-columns:1fr 1fr 2fr;gap:14px;margin-bottom:14px}
 .dash .pcard{display:flex;flex-direction:column}
 .dbody{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px}
-.hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hero b{font:600 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--t1)}.hero span{font-size:12.5px;color:var(--t3)}
+.dhero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dhero b{font:600 26px var(--mono);font-variant-numeric:tabular-nums;color:var(--t1)}.dhero span{font-size:12.5px;color:var(--t3)}
 .stk{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;background:var(--s3)}.stk i{display:block;height:100%}
-.s-ok{background:var(--ok)}.s-warn{background:var(--warn)}i.s-off,.stk .s-off{background:var(--t4)}
+.d-ok{background:var(--ok)}.d-warn{background:var(--warn)}.d-off{background:var(--t4)}
 .lg{display:flex;flex-direction:column;gap:4px}
 .lg button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:3px 4px;border-radius:6px;font:inherit;font-size:13px;color:var(--t2);cursor:pointer;text-align:left}
 .lg button:hover{background:var(--s2)}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg b{margin-left:auto;font:600 13px var(--mono);color:var(--t1)}

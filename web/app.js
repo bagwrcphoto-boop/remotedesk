@@ -1357,9 +1357,9 @@ function renderDash() {
   peers.forEach((p) => st[stateOf(p)]++);
   const seg = (k, cls) => (st[k] ? `<i class="${cls}" style="flex:${st[k]}" title="${esc(t("ds_" + k))} ${st[k]}"></i>` : "");
   const card = (title, body, hint) => `<section class="pcard"><div class="pc-h"><h3>${title}</h3>${hint ? `<span class="fine">${hint}</span>` : ""}</div><div class="dbody">${body}</div></section>`;
-  const status = `<div class="hero"><b>${st.ok + st.warn}/${n}</b><span>${t("ds_usable")}</span></div>
-    <div class="stk" role="img" aria-label="${esc(`${t("ds_ok")} ${st.ok}, ${t("ds_warn")} ${st.warn}, ${t("ds_off")} ${st.off}`)}">${seg("ok", "s-ok")}${seg("warn", "s-warn")}${seg("off", "s-off")}${n ? "" : `<i class="s-off" style="flex:1"></i>`}</div>
-    <div class="lg"><button type="button" data-fl="on"><i class="s-ok"></i>✓ ${t("ds_ok")}<b>${st.ok}</b></button><button type="button" data-fl="warn"><i class="s-warn"></i>! ${t("ds_warn")}<b>${st.warn}</b></button><button type="button" data-fl="off"><i class="s-off"></i>○ ${t("ds_off")}<b>${st.off}</b></button></div>`;
+  const status = `<div class="dhero"><b>${st.ok + st.warn}/${n}</b><span>${t("ds_usable")}</span></div>
+    <div class="stk" role="img" aria-label="${esc(`${t("ds_ok")} ${st.ok}, ${t("ds_warn")} ${st.warn}, ${t("ds_off")} ${st.off}`)}">${seg("ok", "d-ok")}${seg("warn", "d-warn")}${seg("off", "d-off")}${n ? "" : `<i class="d-off" style="flex:1"></i>`}</div>
+    <div class="lg"><button type="button" data-fl="on"><i class="d-ok"></i>✓ ${t("ds_ok")}<b>${st.ok}</b></button><button type="button" data-fl="warn"><i class="d-warn"></i>! ${t("ds_warn")}<b>${st.warn}</b></button><button type="button" data-fl="off"><i class="d-off"></i>○ ${t("ds_off")}<b>${st.off}</b></button></div>`;
   const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
   peers.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
   const imax = Math.max(1, ...Object.values(cnt));
@@ -1368,7 +1368,7 @@ function renderDash() {
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
   const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
   const tot = by.reduce((a, x) => a + x.n, 0), totM = by.reduce((a, x) => a + x.m, 0), vmax = Math.max(4, ...by.map((x) => x.n));
-  const remote = `<div class="hero"><b>${tot}</b><span>${t("ds_rm_sum", totM, by[13].n)}</span></div>
+  const remote = `<div class="dhero"><b>${tot}</b><span>${t("ds_rm_sum", totM, by[13].n)}</span></div>
     <div class="vb"><span class="gl" style="bottom:100%">${vmax}</span><span class="gl" style="bottom:50%">${Math.round(vmax / 2)}</span>${by.map((x, i) => `<div class="c ${i === 13 ? "t" : ""}" tabindex="0" aria-label="${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}"><span class="tt">${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}</span><i style="height:${(x.n / vmax) * 100}%"></i></div>`).join("")}</div>
     <div class="vx">${by.map((x) => `<span>${x.d.getDate()}</span>`).join("")}</div>`;
   $("#dash1").innerHTML = card(t("ds_status"), status) + card(t("ds_issues"), issues, t("ds_all_pc")) + card(t("ds_remote"), remote, t("ds_rm_h"));
@@ -1381,9 +1381,9 @@ function renderDash() {
   // ปริ้นเตอร์ + แบต
   let pr = 0, prOk = 0; const bats = [];
   Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); const b = d.dev.battery; if (b && b.design > 0) bats.push(Math.min(100, Math.round((b.full / b.design) * 100))); });
-  const prB = pr ? `<div class="hero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<p class="fine bad-t">${t("ds_pr_bad", pr - prOk)}</p>` : ""}` : `<div class="hero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const prB = pr ? `<div class="dhero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<p class="fine bad-t">${t("ds_pr_bad", pr - prOk)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   const avg = bats.length ? Math.round(bats.reduce((a, x) => a + x, 0) / bats.length) : 0, weak = bats.filter((x) => x < 60).length;
-  const batB = bats.length ? `<div class="hero"><b>${avg}%</b><span>${t("ds_bat_avg", bats.length)}</span></div>${weak ? `<p class="fine bad-t">${t("ds_bat_weak", weak)}</p>` : ""}` : `<div class="hero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const batB = bats.length ? `<div class="dhero"><b>${avg}%</b><span>${t("ds_bat_avg", bats.length)}</span></div>${weak ? `<p class="fine bad-t">${t("ds_bat_weak", weak)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
   $("#dash2").innerHTML = card("Windows", win) + card(t("ds_pr"), prB) + card(t("ds_bat"), batB);
 }
 const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
