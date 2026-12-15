@@ -1,6 +1,6 @@
 {
-  "version": "1.18.1",
-  "sha256": "503ece05c08fa690fb73cc0209f1931f834f1cce394bc4bd7bd5e151ef0eeadb",
+  "version": "1.18.2",
+  "sha256": "73d3f8c07ed2f1424ad23ab5f223ac2c520790262eea93eeb8fec1ce3d9ccf71",
   "size": 8692224,
-  "notes": "Ruijie: บอกจุดที่ผิดพลาดชัดขึ้น (API ไหน, HTTP status, ข้อความที่ได้กลับมา)"
+  "notes": "Ruijie: อ่านข้อมูลแบบยืดหยุ่น (code/ตัวเลขเป็นข้อความได้), token ไม่ถูกต้องให้ขอใหม่อัตโนมัติ"
 }

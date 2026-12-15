@@ -5,6 +5,7 @@ package main
 // โควตา API 5,000 ครั้ง/วัน → ดึงทุก 3 นาที, รายชื่อโครงการทุก 1 ชม.
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -115,11 +117,8 @@ func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) e
 		}
 		return fmt.Errorf("ต่อ Ruijie Cloud ไม่ได้: %v", err)
 	}
-	var head struct {
-		Code *int   `json:"code"`
-		Msg  string `json:"msg"`
-	}
-	if json.Unmarshal(b, &head) != nil {
+	tb := bytes.TrimSpace(b)
+	if len(tb) == 0 || (tb[0] != '{' && tb[0] != '[') {
 		snip := strings.Join(strings.Fields(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(string(b), " ")), " ")
 		snip = regexp.MustCompile(`[A-Za-z0-9]{20,}`).ReplaceAllString(snip, "…") // ไม่ให้ token หลุดมาในข้อความ
 		if len([]rune(snip)) > 80 {
@@ -131,14 +130,31 @@ func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) e
 		}
 		return fmt.Errorf("Ruijie ตอบกลับไม่ใช่ JSON ที่ %s (HTTP %d) %s", where, res.StatusCode, snip)
 	}
-	if head.Code != nil && *head.Code == 4 {
-		return errRjToken
-	}
-	if head.Code != nil && *head.Code != 0 {
-		return fmt.Errorf("Ruijie: %s (%d)", strings.TrimSpace(head.Msg), *head.Code)
+	var head map[string]json.RawMessage
+	if tb[0] == '{' && json.Unmarshal(tb, &head) == nil {
+		code, has := 0, false
+		if raw, ok := head["code"]; ok {
+			s := strings.Trim(string(raw), `" `)
+			if n, e := strconv.Atoi(s); e == nil {
+				code, has = n, true
+			}
+		}
+		msg := ""
+		if raw, ok := head["msg"]; ok {
+			json.Unmarshal(raw, &msg)
+		}
+		if has && (code == 3 || code == 4) { // 3 = token ไม่ถูกต้อง, 4 = หมดอายุ
+			return errRjToken
+		}
+		if has && code != 0 {
+			return fmt.Errorf("Ruijie: %s (%d)", strings.TrimSpace(msg), code)
+		}
 	}
 	if out != nil {
-		return json.Unmarshal(b, out)
+		if err := json.Unmarshal(tb, out); err != nil {
+			return fmt.Errorf("อ่านข้อมูลจาก %s ไม่ได้: %v", path, err)
+		}
+		return nil
 	}
 	return nil
 }
@@ -160,29 +176,45 @@ func rjGetToken(c ruijieCfg) (string, error) {
 	return r.AccessToken, nil
 }
 
-// เดินต้นไม้กลุ่ม เก็บเฉพาะโครงการ (BUILDING)
-type rjGroup struct {
-	GroupID   int64      `json:"groupId"`
-	Name      string     `json:"name"`
-	Type      string     `json:"type"`
-	SubGroups []*rjGroup `json:"subGroups"`
+// อ่านค่าแบบยืดหยุ่น (Ruijie บางช่องส่งเป็นตัวเลขหรือข้อความสลับกัน)
+func rjStr(v any) string {
+	switch x := v.(type) {
+	case string:
+		return x
+	case float64:
+		return strconv.FormatFloat(x, 'f', -1, 64)
+	case bool:
+		return strconv.FormatBool(x)
+	}
+	return ""
 }
-
-func rjBuildings(g *rjGroup, out *[]struct {
+func rjNum(v any) int64 {
+	switch x := v.(type) {
+	case float64:
+		return int64(x)
+	case string:
+		n, _ := strconv.ParseFloat(strings.TrimSpace(x), 64)
+		return int64(n)
+	}
+	return 0
+}
+func rjWalk(v any, out *[]struct {
 	ID   int64
 	Name string
 }) {
-	if g == nil {
-		return
-	}
-	if g.Type == "BUILDING" {
-		*out = append(*out, struct {
-			ID   int64
-			Name string
-		}{g.GroupID, g.Name})
-	}
-	for _, s := range g.SubGroups {
-		rjBuildings(s, out)
+	switch x := v.(type) {
+	case []any:
+		for _, e := range x {
+			rjWalk(e, out)
+		}
+	case map[string]any:
+		if strings.EqualFold(rjStr(x["type"]), "BUILDING") {
+			*out = append(*out, struct {
+				ID   int64
+				Name string
+			}{rjNum(x["groupId"]), rjStr(x["name"])})
+		}
+		rjWalk(x["subGroups"], out)
 	}
 }
 
@@ -209,37 +241,31 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 	s := rjSite{ID: id, Name: name, Devices: []rjDev{}, Clients: []rjClient{}}
 	for _, ct := range []string{"AP", "Switch", "Gateway"} {
 		var r struct {
-			DeviceList []struct {
-				SerialNumber, ProductClass, CommonType, OnlineStatus, Name, AliasName, LocalIP, CpeIP, MAC, SoftwareVersion string
-				LastOnline                                                                                                  int64
-			} `json:"deviceList"`
+			DeviceList []map[string]any `json:"deviceList"`
 		}
 		q := url.Values{"access_token": {tok}, "common_type": {ct}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
 		if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
 			return s, err
 		}
 		for _, d := range r.DeviceList {
-			nm := d.AliasName
+			sn, model, lip, cip := rjStr(d["serialNumber"]), rjStr(d["productClass"]), rjStr(d["localIp"]), rjStr(d["cpeIp"])
+			nm := rjStr(d["aliasName"])
 			if nm == "" {
-				nm = d.Name
+				nm = rjStr(d["name"])
 			}
 			if nm == "" {
-				nm = d.ProductClass + " " + d.SerialNumber
+				nm = model + " " + sn
 			}
 			wan := ""
-			if d.CpeIP != d.LocalIP {
-				wan = d.CpeIP
+			if cip != lip {
+				wan = cip
 			}
-			s.Devices = append(s.Devices, rjDev{SN: d.SerialNumber, Name: nm, Model: d.ProductClass, Type: rjType(ct), Online: d.OnlineStatus == "ON",
-				IP: d.LocalIP, WanIP: wan, MAC: rjMAC(d.MAC), FW: d.SoftwareVersion, LastSeen: d.LastOnline})
+			s.Devices = append(s.Devices, rjDev{SN: sn, Name: nm, Model: model, Type: rjType(ct), Online: strings.EqualFold(rjStr(d["onlineStatus"]), "ON"),
+				IP: lip, WanIP: wan, MAC: rjMAC(rjStr(d["mac"])), FW: rjStr(d["softwareVersion"]), LastSeen: rjNum(d["lastOnline"])})
 		}
 	}
 	var cr struct {
-		List []struct {
-			MAC, IP, UserName, LinkedDevice, DeviceName, Band, SSID, ConnectType, StaCategoryName, StaModel string
-			RSSI                                                                                            int
-			FlowUp, FlowDown, UpRate, DownRate, OnlineTime                                                  int64
-		} `json:"list"`
+		List []map[string]any `json:"list"`
 	}
 	q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(id)}, "page_index": {"1"}, "page_size": {"500"}}
 	if err := rjCall(c, http.MethodGet, "/service/api/open/v1/dev/user/current-user", q, nil, &cr); err != nil {
@@ -250,17 +276,18 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 	}
 	cnt := map[string]int{}
 	for _, x := range cr.List {
-		nm := strings.TrimSpace(x.UserName)
+		nm := strings.TrimSpace(rjStr(x["userName"]))
 		if nm == "" {
-			nm = strings.TrimSpace(x.StaModel)
+			nm = strings.TrimSpace(rjStr(x["staModel"]))
 		}
 		if nm == "" {
-			nm = rjMAC(x.MAC)
+			nm = rjMAC(rjStr(x["mac"]))
 		}
-		wifi := !strings.EqualFold(x.ConnectType, "wired")
-		s.Clients = append(s.Clients, rjClient{MAC: rjMAC(x.MAC), IP: x.IP, Name: nm, DevSN: x.LinkedDevice, DevName: x.DeviceName, Wifi: wifi, SSID: x.SSID, Band: x.Band, RSSI: x.RSSI,
-			Up: x.FlowUp, Down: x.FlowDown, UpRate: x.UpRate, DownRate: x.DownRate, Since: x.OnlineTime, Kind: x.StaCategoryName})
-		cnt[x.LinkedDevice]++
+		dev := rjStr(x["linkedDevice"])
+		wifi := !strings.EqualFold(rjStr(x["connectType"]), "wired")
+		s.Clients = append(s.Clients, rjClient{MAC: rjMAC(rjStr(x["mac"])), IP: rjStr(x["ip"]), Name: nm, DevSN: dev, DevName: rjStr(x["deviceName"]), Wifi: wifi, SSID: rjStr(x["ssid"]), Band: rjStr(x["band"]), RSSI: int(rjNum(x["rssi"])),
+			Up: rjNum(x["flowUp"]), Down: rjNum(x["flowDown"]), UpRate: rjNum(x["upRate"]), DownRate: rjNum(x["downRate"]), Since: rjNum(x["onlineTime"]), Kind: rjStr(x["staCategoryName"])})
+		cnt[dev]++
 	}
 	for i := range s.Devices {
 		s.Devices[i].Clients = cnt[s.Devices[i].SN]
@@ -306,12 +333,13 @@ func rjRound(force bool) {
 			}
 		}
 		if groups == nil || time.Since(gat) > time.Hour {
-			var tr struct {
-				Groups *rjGroup `json:"groups"`
-			}
+			var tr map[string]any
 			if err = rjCall(c, http.MethodGet, "/service/api/group/single/tree", url.Values{"depth": {"BUILDING"}, "access_token": {tok}}, nil, &tr); err == nil {
 				groups = nil
-				rjBuildings(tr.Groups, &groups)
+				rjWalk(tr["groups"], &groups)
+				if groups == nil {
+					rjWalk(tr["data"], &groups)
+				}
 				gat = time.Now()
 			}
 		}
