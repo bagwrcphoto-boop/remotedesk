@@ -747,3 +747,8 @@ button.hb{border:0;background:none;font:inherit;text-align:left;padding:3px 6px;
 dialog#drillDlg{width:min(640px,96vw)}.drilllist{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .drow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.drow:first-child{border-top:0}.drow:hover{background:var(--s2)}
 .drow .dmain b{display:block;font-weight:600}.drow .dmain small{display:block;font-size:12px;color:var(--t3)}.drow .dd{display:block;font-size:12.5px;color:var(--t2);margin-top:2px}
+
+dialog#appsDlg{width:min(900px,96vw)}#appsQ{flex:1;height:36px}#appsSort{flex:none}#appsSort button{padding:0 12px}
+.appslist{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.apt th{position:sticky;top:0;z-index:1}.apt td{font-size:13px}.apt .r{text-align:right}.apt td.mono{font-size:12px;color:var(--t2)}
+#appsSort button{white-space:nowrap}

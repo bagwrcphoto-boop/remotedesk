@@ -117,6 +117,8 @@ const T = {
     g_addpc: "เพิ่มเครื่องเข้ากลุ่ม", g_addpc_t: (g) => `เพิ่มเครื่องเข้า “${g}”`, g_addpc_none: "ทุกเครื่องอยู่ในกลุ่มนี้แล้ว", g_addpc_go: (n) => `เพิ่ม ${n} เครื่อง`, g_addpc_pick: "เลือกเครื่องที่จะเพิ่ม", g_addpc_q: "ค้นหาเครื่อง",
     w_actexp: (a, n) => n > 0 ? `${a} Activate จะหมดใน ${n} วัน` : `${a} Activate หมดอายุแล้ว`, is_actexp: "Activate ใกล้หมดอายุ (≤30 วัน)", act_left: (n) => `เหลือ ${n} วัน`, act_perm: "ถาวร", act_grace: (n) => `ช่วงทดลองเหลือ ${n} วัน`, ds_act_exp: (n) => `ใกล้หมดอายุ ${n} เครื่อง (30 วันหรือน้อยกว่า)`,
     n_pc: (n) => `${n} เครื่อง`, ds_pr_bad2: (n) => `ไม่พร้อม ${n} ตัว — ดูว่าเครื่องไหน`, ds_pr_all: "ดูปริ้นเตอร์ทุกเครื่อง",
+    apps_n: (n) => `${n} โปรแกรม`, apps_t: (n) => `โปรแกรมที่ติดตั้ง · ${n}`, apps_q: "ค้นหาโปรแกรม / ผู้ผลิต", apps_h_name: "โปรแกรม", apps_h_ver: "เวอร์ชัน", apps_h_pub: "ผู้ผลิต", apps_h_date: "วันที่ติดตั้ง", apps_h_size: "ขนาด", apps_new: "เพิ่งลง", apps_rt: "โปรแกรมรีโมท",
+    apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -265,6 +267,8 @@ const T = {
     g_addpc: "Add PCs", g_addpc_t: (g) => `Add PCs to “${g}”`, g_addpc_none: "Every PC is already in this group", g_addpc_go: (n) => `Add ${n} PC(s)`, g_addpc_pick: "Pick PCs to add", g_addpc_q: "Search PCs",
     w_actexp: (a, n) => n > 0 ? `${a} activation expires in ${n} days` : `${a} activation expired`, is_actexp: "Activation expiring (≤30 days)", act_left: (n) => `${n} days left`, act_perm: "permanent", act_grace: (n) => `grace period ${n} days left`, ds_act_exp: (n) => `${n} PC(s) expiring within 30 days`,
     n_pc: (n) => `${n} PC(s)`, ds_pr_bad2: (n) => `${n} not ready — see which PC`, ds_pr_all: "See printers on every PC",
+    apps_n: (n) => `${n} programs`, apps_t: (n) => `Installed programs · ${n}`, apps_q: "Search program / publisher", apps_h_name: "Program", apps_h_ver: "Version", apps_h_pub: "Publisher", apps_h_date: "Installed", apps_h_size: "Size", apps_new: "New", apps_rt: "Remote tool",
+    apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -846,7 +850,7 @@ function secHtml(d) {
       ${kv(t("s_av"), av)}${kv(t("s_patch"), d.lastPatch ? `${fmtWhen(d.lastPatch).slice(0, 10)} (${t("ago_d", daysAgo(d.lastPatch))})` : "—")}
       ${kv(t("s_disk_h"), disks)}${kv(t("s_err"), d.errors24h != null ? String(d.errors24h) : "")}
       ${(d.crack || []).length ? kv(t("w_crack", ""), d.crack.join(", ")) : ""}
-      ${kv(t("s_apps"), d.apps ? String(d.apps.length) : "")}
+      ${d.apps ? kv(t("s_apps"), `<button type="button" class="link" data-apps>${t("apps_n", d.apps.length)} ›</button>`, { html: 1 }) : ""}
     </div></section>
     ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
 }
@@ -1096,6 +1100,31 @@ $("#infoBody").addEventListener("click", async (e) => {
     saveFile(`RemoteDesk-${(p ? disp(p) : infoIp).replace(/[^\w฀-๿-]+/g, "_")}-history-${stamp()}.csv`, "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
   }
 });
+// รายชื่อโปรแกรมที่ติดตั้ง
+function appRows(d) {
+  const x = arr(d.appsx);
+  if (x.length) return x.map((a) => ({ n: a.n, v: a.v, p: a.p, d: /^\d{8}$/.test(a.d || "") ? `${a.d.slice(6, 8)}/${a.d.slice(4, 6)}/${+a.d.slice(0, 4) + (lang === "th" ? 543 : 0)}` : "", ds: a.d || "", mb: a.mb || 0 }));
+  return arr(d.apps).map((n) => ({ n, v: "", p: "", d: "", ds: "", mb: 0 }));
+}
+let appSort = "name";
+function renderApps() {
+  const d = inv[infoIp] || {}, q = $("#appsQ").value.trim().toLowerCase();
+  const added = new Set((d.chg && d.chg.added) || []);
+  let l = appRows(d).filter((a) => !q || [a.n, a.p, a.v].some((v) => String(v || "").toLowerCase().includes(q)));
+  l.sort(appSort === "new" ? (a, b) => (b.ds || "").localeCompare(a.ds || "") || a.n.localeCompare(b.n) : appSort === "size" ? (a, b) => b.mb - a.mb : (a, b) => a.n.localeCompare(b.n));
+  $("#appsN").textContent = t("apps_n", l.length);
+  $$("#appsSort [data-as]").forEach((b) => b.classList.toggle("on", b.dataset.as === appSort));
+  $("#appsList").innerHTML = l.length ? `<table class="ovt apt"><thead><tr><th>${t("apps_h_name")}</th><th>${t("apps_h_ver")}</th><th>${t("apps_h_pub")}</th><th>${t("apps_h_date")}</th><th class="r">${t("apps_h_size")}</th></tr></thead><tbody>${l.map((a) => `<tr><td><b>${esc(a.n)}</b>${added.has(a.n) ? ` <span class="wchip mid">${t("apps_new")}</span>` : ""}${RT_RE.test(a.n) ? ` <span class="wchip act">${t("apps_rt")}</span>` : ""}</td><td class="mono">${esc(a.v || "—")}</td><td>${esc(a.p || "—")}</td><td class="nowrap">${esc(a.d || "—")}</td><td class="r mono">${a.mb ? (a.mb >= 1024 ? (a.mb / 1024).toFixed(1) + " GB" : a.mb + " MB") : "—"}</td></tr>`).join("")}</tbody></table>` : `<p class="fine">${t("no_match")}</p>`;
+}
+function openApps() { const p = peers.find((x) => x.ip === infoIp); $("#appsTitle").textContent = t("apps_t", p ? disp(p) : infoIp); $("#appsQ").value = ""; renderApps(); $("#appsDlg").showModal(); $("#appsQ").focus(); }
+$("#appsQ").addEventListener("input", renderApps);
+$("#appsSort").addEventListener("click", (e) => { const b = e.target.closest("[data-as]"); if (b) { appSort = b.dataset.as; renderApps(); } });
+$("#appsCsv").addEventListener("click", () => {
+  const p = peers.find((x) => x.ip === infoIp), cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [[t("apps_h_name"), t("apps_h_ver"), t("apps_h_pub"), t("apps_h_date"), "MB"], ...appRows(inv[infoIp] || {}).map((a) => [a.n, a.v, a.p, a.d, a.mb || ""])];
+  saveFile(`RemoteDesk-${(p ? disp(p) : infoIp).replace(/[^\w\u0E00-\u0E7F-]+/g, "_")}-programs-${stamp()}.csv`, "\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+});
+$("#infoBody").addEventListener("click", (e) => { if (e.target.closest("[data-apps]")) openApps(); });
 $("#ihTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { infoTab = b.dataset.tab; renderInfo(); } });
 $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[data-copyv]"); if (c) navigator.clipboard.writeText(c.dataset.copyv).then(() => toast(t("copied"))); });
 let inv = {};

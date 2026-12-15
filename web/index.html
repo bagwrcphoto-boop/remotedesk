@@ -263,6 +263,17 @@
   </form>
 </dialog>
 
+<!-- โปรแกรมที่ติดตั้ง -->
+<dialog id="appsDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 id="appsTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="line"><input id="appsQ" type="search" data-tp="apps_q"><span class="seg2" id="appsSort"><button type="button" data-as="name" data-t="apps_s_name"></button><button type="button" data-as="new" data-t="apps_s_new"></button><button type="button" data-as="size" data-t="apps_s_size"></button></span></div>
+    <div class="line"><span class="fine" id="appsN"></span><span style="flex:1"></span><button class="ghost sm" type="button" id="appsCsv" data-t="apps_csv"></button></div>
+    <div class="appslist" id="appsList"></div>
+    <p class="fine" data-t="apps_note"></p>
+  </form>
+</dialog>
+
 <!-- รายชื่อเครื่องจากแดชบอร์ด -->
 <dialog id="drillDlg">
   <form method="dialog" class="dlg">

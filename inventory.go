@@ -40,6 +40,7 @@ $cv   = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $ts   = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
 $tsip = (& $ts ip -4 | Select-Object -First 1)
 $apps = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | ForEach-Object { "$($_.DisplayName)".Trim() } | Sort-Object -Unique | Select-Object -First 400)
+$appsx = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | Sort-Object DisplayName -Unique | Select-Object -First 400 | ForEach-Object { [ordered]@{ n = "$($_.DisplayName)".Trim(); v = "$($_.DisplayVersion)"; p = "$($_.Publisher)"; d = "$($_.InstallDate)"; mb = $(if ($_.EstimatedSize) { [math]::Round($_.EstimatedSize / 1024) } else { 0 }) } })
 $mp = Get-MpComputerStatus
 $avs = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object { $_.displayName } | Sort-Object -Unique)
 $hf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
@@ -112,7 +113,7 @@ $o = [ordered]@{
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
   dev = $dev; lic = $lic; officeIds = $c2r
-  apps = $apps; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
+  apps = $apps; appsx = $appsx; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
 }
