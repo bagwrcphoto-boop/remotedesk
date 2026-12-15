@@ -89,6 +89,18 @@ const T = {
     cls_Mouse: "เมาส์", cls_Keyboard: "คีย์บอร์ด", cls_HIDClass: "อุปกรณ์ HID", cls_DiskDrive: "แฟลชไดรฟ์ / ดิสก์", cls_WPD: "อุปกรณ์พกพา", cls_Image: "สแกนเนอร์ / กล้อง", cls_Camera: "กล้อง", cls_SmartCardReader: "เครื่องอ่านบัตร", cls_Printer: "ปริ้นเตอร์", cls_MEDIA: "อุปกรณ์เสียง", cls_Net: "การ์ดเครือข่าย", cls_Bluetooth: "Bluetooth", cls_Biometric: "สแกนลายนิ้วมือ", cls_Ports: "พอร์ตอนุกรม",
     dl_add_printer: (a) => `ปริ้นเตอร์ใหม่: ${a}`, dl_rem_printer: (a) => `ถอดปริ้นเตอร์: ${a}`, dl_add_monitor: (a) => `ต่อจอเพิ่ม: ${a}`, dl_rem_monitor: (a) => `ถอดจอ: ${a}`, dl_chg_monitor: (a, b) => `จอเปลี่ยน: ${a} → ${b}`, dl_bat: (a, b) => `สุขภาพแบตลดลง ${a}% → ${b}%`, dl_t_dev: "อุปกรณ์", dl_t_bat: "แบต",
     tk_devs: "อุปกรณ์ ณ ตอนแจ้ง",
+    ai_title: "AI วิเคราะห์ใบงาน", ai_help: "ใบงานเข้าแล้ว AI สรุปสาเหตุที่น่าจะเป็น + ขั้นตอนแก้ให้ทันที · อ่านข้อมูลอย่างเดียว ไม่สั่งงานเครื่องลูกค้า", ai_model: "รุ่นโมเดล", ai_m_sonnet: "Claude Sonnet — คุ้มสุด (แนะนำ)", ai_m_opus: "Claude Opus — ละเอียดสุด แพงกว่า", ai_m_haiku: "Claude Haiku — เร็วและถูกสุด",
+    ai_auto: "วิเคราะห์เองทุกใบงานที่ลูกค้าส่งมา (ใบที่สร้างเองกดวิเคราะห์ทีละใบ)", ai_shot: "ส่งภาพหน้าจอลูกค้าให้ AI ด้วย (แม่นขึ้น แต่ภาพจะถูกส่งไป Anthropic)", ai_use: (n, k) => `ใช้ไปเดือนนี้ ${n} ครั้ง · ประมาณ ${k}k tokens (ดูค่าใช้จ่ายจริงที่ console.anthropic.com)`,
+    ai_privacy: "ข้อมูลที่ส่งไปวิเคราะห์: ข้อความลูกค้า ข้อมูลที่ระบบเก็บ อุปกรณ์ ประวัติซ่อม และบันทึกใบงานเก่าที่คล้ายกัน — ไม่ส่งรหัสผ่านหรือ key ใด ๆ · key เก็บในเครื่องนี้เท่านั้น", ai_getkey: "ขอ API key", ai_test: "ทดสอบ key", ai_test_ok: (m) => `ใช้งานได้ · ${m}`, ai_saved: "บันทึกการตั้งค่า AI แล้ว",
+    ai_card: "AI วิเคราะห์", ai_setup_h: "ยังไม่ได้เปิดใช้", ai_setup: "ตั้งค่า AI", ai_busy: "กำลังวิเคราะห์… (ประมาณ 5–20 วินาที)", ai_none: "ยังไม่ได้วิเคราะห์ใบงานนี้", ai_run: "ให้ AI วิเคราะห์", ai_rerun: "วิเคราะห์ใหม่", ai_secs: (n) => `ใช้เวลา ${n} วิ`,
+    ai_causes: "สาเหตุที่น่าจะเป็น", ai_steps: "ขั้นตอนแก้ที่แนะนำ", ai_caution: "ระวัง:", ai_c_hi: "น่าจะใช่มาก", ai_c_md: "เป็นไปได้", ai_c_lo: "น้อย", ai_disc: "AI อ่านข้อมูลอย่างเดียว ไม่สั่งงานเครื่องลูกค้า · อาจผิดได้ ตรวจก่อนทำ",
+    ai_selffix: (b) => `ลองให้ลูกค้ากดปุ่ม “${b}” ในหน้าต่าง “แจ้งปัญหาคอม” ก่อน — อาจจบได้โดยไม่ต้องรีโมท`, fx_printer: "ปริ้นเตอร์ค้าง", fx_network: "เน็ตไม่ได้", fx_cleanup: "เครื่องช้า / ดิสก์เต็ม", fx_audio: "เสียงไม่ออก",
+    cc_btn: "ให้ Claude แก้", cc_title: (id) => `ให้ Claude แก้ใบงาน ${id}`, cc_fix: "แก้เลย แล้วปิดใบงาน", cc_report: "ตรวจแล้วรายงานก่อน ค่อยแก้", cc_ai: "แนบผล AI วิเคราะห์", cc_copy: "คัดลอกอีกครั้ง", cc_copied: "คัดลอกแล้ว ✓ — วางในแชท Claude ได้เลย", cc_copyfail: "คัดลอกอัตโนมัติไม่ได้ — เลือกข้อความด้านบนแล้วกด Ctrl+C",
+    cc_h1: "เปิดแชท Claude ที่ต่อกับเครื่องนี้ (โปรเจกต์ Remote Desktop) แล้ววางข้อความ", cc_h2: "Claude จะรีโมทผ่าน RustDesk ไปแก้ และถามก่อนทำสิ่งที่ย้อนกลับไม่ได้", cc_h3: "ถ้า RustDesk ถามรหัสผ่าน ต้องมีคนใส่ — ติ๊ก Remember password ไว้ครั้งเดียว",
+    cc_l_job: (id, t) => `งาน: แก้ใบงาน ${id} “${t}”`, cc_l_pc: (n, ip, g, u, s) => `เครื่อง: ${n} (VPN ${ip}) · ${g} · ผู้ใช้ ${u} · ตอนนี้ ${s}`, cc_l_contact: (c) => `ติดต่อหน้างาน: ${c}`, cc_l_text: (x) => `ลูกค้าเขียน: ${x}`, cc_l_diag: (h) => `ข้อมูล ณ ตอนแจ้ง (${h})`, cc_l_inv: (x) => `เครื่อง: ${x}`,
+    cc_l_ai: "AI วิเคราะห์ไว้:", cc_l_self: (b) => `AI แนะนำปุ่มแก้เองฝั่งลูกค้า: ${b}`, cc_l_sim: (id, t, x) => `เคยเจอคล้ายกัน: ${id} “${t}” — แก้โดย: ${x}`, cc_l_log: "บันทึกที่ทำไปแล้ว:",
+    cc_l_how: "วิธีทำงาน", cc_l_h1: (n) => `1. เปิด RemoteDesk กด “รีโมท” เครื่อง ${n} แล้วแก้ใน RustDesk`, cc_l_h2f: "2. แก้จนใช้งานได้ ถามก่อนทำสิ่งที่ย้อนกลับไม่ได้ (ลบไฟล์ ถอนโปรแกรม รีสตาร์ท)", cc_l_h2r: "2. ตรวจหาสาเหตุแล้วรายงานก่อน ยังไม่ต้องแก้", cc_l_h3: "3. ระหว่างทำ ลูกค้าเห็นหน้าจอ อย่าเปิดดูไฟล์ส่วนตัวเกินจำเป็น", cc_l_h4: (id) => `4. เสร็จแล้วบันทึกงานในใบงาน ${id} (by: claude) ลงประวัติซ่อม แล้วตั้งสถานะให้เหมาะสม`,
+    by_claude: "Claude แก้",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -209,6 +221,18 @@ const T = {
     cls_Mouse: "Mouse", cls_Keyboard: "Keyboard", cls_HIDClass: "HID device", cls_DiskDrive: "Flash drive / disk", cls_WPD: "Portable device", cls_Image: "Scanner / camera", cls_Camera: "Camera", cls_SmartCardReader: "Card reader", cls_Printer: "Printer", cls_MEDIA: "Audio device", cls_Net: "Network adapter", cls_Bluetooth: "Bluetooth", cls_Biometric: "Fingerprint reader", cls_Ports: "Serial port",
     dl_add_printer: (a) => `New printer: ${a}`, dl_rem_printer: (a) => `Printer removed: ${a}`, dl_add_monitor: (a) => `Monitor added: ${a}`, dl_rem_monitor: (a) => `Monitor removed: ${a}`, dl_chg_monitor: (a, b) => `Monitor changed: ${a} → ${b}`, dl_bat: (a, b) => `Battery health dropped ${a}% → ${b}%`, dl_t_dev: "Device", dl_t_bat: "Battery",
     tk_devs: "Devices at time of request",
+    ai_title: "AI ticket analysis", ai_help: "When a ticket arrives, AI summarises likely causes + fix steps · read-only, never runs anything on customer PCs", ai_model: "Model", ai_m_sonnet: "Claude Sonnet — best value (recommended)", ai_m_opus: "Claude Opus — most thorough, pricier", ai_m_haiku: "Claude Haiku — fastest, cheapest",
+    ai_auto: "Analyse every ticket customers send (tickets you create: click to analyse)", ai_shot: "Send the customer's screenshot to AI too (more accurate, image goes to Anthropic)", ai_use: (n, k) => `This month: ${n} calls · about ${k}k tokens (see actual cost at console.anthropic.com)`,
+    ai_privacy: "Sent for analysis: customer text, collected diagnostics, devices, repair history and similar closed tickets — never passwords or keys · the key stays on this PC", ai_getkey: "Get an API key", ai_test: "Test key", ai_test_ok: (m) => `Works · ${m}`, ai_saved: "AI settings saved",
+    ai_card: "AI analysis", ai_setup_h: "Not enabled", ai_setup: "Set up AI", ai_busy: "Analysing… (about 5–20 s)", ai_none: "Not analysed yet", ai_run: "Analyse with AI", ai_rerun: "Re-analyse", ai_secs: (n) => `${n}s`,
+    ai_causes: "Likely causes", ai_steps: "Suggested steps", ai_caution: "Caution:", ai_c_hi: "Likely", ai_c_md: "Possible", ai_c_lo: "Unlikely", ai_disc: "AI only reads data and never runs anything on customer PCs · it can be wrong, check before acting",
+    ai_selffix: (b) => `Ask the customer to press “${b}” in the “Report a PC problem” window first — may fix it without remoting`, fx_printer: "Printer stuck", fx_network: "No internet", fx_cleanup: "Slow / disk full", fx_audio: "No sound",
+    cc_btn: "Let Claude fix", cc_title: (id) => `Let Claude fix ${id}`, cc_fix: "Fix it, then close the ticket", cc_report: "Diagnose and report first", cc_ai: "Include AI analysis", cc_copy: "Copy again", cc_copied: "Copied ✓ — paste it in your Claude chat", cc_copyfail: "Couldn't copy automatically — select the text above and press Ctrl+C",
+    cc_h1: "Open the Claude chat linked to this PC (Remote Desktop project) and paste", cc_h2: "Claude remotes in via RustDesk and asks before anything irreversible", cc_h3: "If RustDesk asks for a password, a person must type it — tick Remember password once",
+    cc_l_job: (id, t) => `Task: fix ticket ${id} “${t}”`, cc_l_pc: (n, ip, g, u, s) => `PC: ${n} (VPN ${ip}) · ${g} · user ${u} · now ${s}`, cc_l_contact: (c) => `On-site contact: ${c}`, cc_l_text: (x) => `Customer wrote: ${x}`, cc_l_diag: (h) => `Collected at request (${h})`, cc_l_inv: (x) => `PC: ${x}`,
+    cc_l_ai: "AI analysis:", cc_l_self: (b) => `AI suggests customer self-fix: ${b}`, cc_l_sim: (id, t, x) => `Similar before: ${id} “${t}” — fixed by: ${x}`, cc_l_log: "Already done:",
+    cc_l_how: "How to work", cc_l_h1: (n) => `1. Open RemoteDesk, click “Remote” on ${n} and work in RustDesk`, cc_l_h2f: "2. Fix until it works; ask before anything irreversible (deleting, uninstalling, restarting)", cc_l_h2r: "2. Find the cause and report first, don't fix yet", cc_l_h3: "3. The customer sees the screen; don't open personal files beyond what's needed", cc_l_h4: (id) => `4. When done, log the work on ${id} (by: claude), add a repair entry, and set the status`,
+    by_claude: "Claude fixed",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -827,6 +851,76 @@ $("#devCsv").addEventListener("click", () => {
   const rows = [[t("dv_h_pc"), "VPN IP", t("dv_h_site"), t("dv_h_type"), t("dv_h_dev"), t("dv_h_detail"), t("dv_h_id"), t("dv_h_st")], ...devAll().map((x) => [x.pc, x.ip, x.site, t("dv_c_" + x.cat), x.name, x.desc, x.v1, x.s])];
   saveFile(`RemoteDesk-devices-${stamp()}.csv`, "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
 });
+// ---------- AI วิเคราะห์ใบงาน + ให้ Claude แก้ ----------
+let aiSet = { on: false };
+const FIX_NAME = { printer: "fx_printer", network: "fx_network", cleanup: "fx_cleanup", audio: "fx_audio" };
+async function loadAI() { try { aiSet = await api("/api/ai"); } catch {} }
+const aiBusy = (a) => a && a.busy && Date.now() - new Date(a.at) < 180000;
+function aiCard(k) {
+  const a = k.ai;
+  const head = (extra) => `<div class="ai-h"><span class="spark">✦</span><b>${t("ai_card")}</b>${extra || ""}</div>`;
+  if (!aiSet.on || !aiSet.key) return k.source === "fix" ? "" : `<div class="ai ai-off">${head(`<span class="fine">${t("ai_setup_h")}</span><span style="flex:1"></span><button type="button" class="ghost sm" data-ai-setup>${t("ai_setup")}</button>`)}</div>`;
+  if (aiBusy(a)) return `<div class="ai">${head(`<span class="fine">${t("ai_busy")}</span>`)}<div class="ai-skel"><i></i><i></i><i style="width:60%"></i></div></div>`;
+  if (!a || (!a.causes && !a.err)) return `<div class="ai">${head(`<span class="fine">${t("ai_none")}</span><span style="flex:1"></span><button type="button" class="primary sm" data-ai-run>${t("ai_run")}</button>`)}</div>`;
+  if (a.err) return `<div class="ai">${head(`<span style="flex:1"></span><button type="button" class="ghost sm" data-ai-run>${t("ai_rerun")}</button>`)}<div class="result warn">${esc(a.err)}</div></div>`;
+  const conf = { hi: ["c-hi", "ai_c_hi"], md: ["c-md", "ai_c_md"], lo: ["c-lo", "ai_c_lo"] };
+  return `<div class="ai">${head(`<span class="fine">· ${fmtWhen(a.at).slice(-5)}${a.ms ? ` · ${t("ai_secs", Math.max(1, Math.round(a.ms / 1000)))}` : ""}</span><span style="flex:1"></span><button type="button" class="ghost sm" data-ai-run>${t("ai_rerun")}</button>`)}
+    ${a.selfFix && FIX_NAME[a.selfFix] ? `<div class="ai-self">${ic("phone")}<span>${t("ai_selffix", t(FIX_NAME[a.selfFix]))}</span></div>` : ""}
+    ${(a.causes || []).length ? `<div><h5>${t("ai_causes")}</h5>${a.causes.map((c, i) => { const cf = conf[c.conf] || conf.md; return `<div class="cause"><span class="n">${i + 1}</span><div><b>${esc(c.title)}</b><small>${esc(c.why || "")}</small></div><span class="conf ${cf[0]}">${t(cf[1])}</span></div>`; }).join("")}</div>` : ""}
+    ${(a.steps || []).length ? `<div><h5>${t("ai_steps")}</h5><ol class="ai-steps">${a.steps.map((x) => `<li>${esc(x.text)}${x.note ? ` <small>(${esc(x.note)})</small>` : ""}</li>`).join("")}</ol></div>` : ""}
+    ${a.caution ? `<div class="ai-warn">${t("ai_caution")} ${esc(a.caution)}</div>` : ""}
+    ${(a.refs || []).length ? `<div class="refs">${a.refs.map((r) => `<span>${esc(r)}</span>`).join("")}</div>` : ""}
+    <div class="fine">${t("ai_disc")}</div></div>`;
+}
+function briefOf(k, mode, withAI) {
+  const p = peerBy(k.ip), g = p ? pathOf(grpOf(p)) : [], site = [...g].reverse().find((x) => x.contact || x.phone) || {}, d = k.diag || {}, iv = (p && inv[p.ip]) || {};
+  const L = [];
+  L.push(t("cc_l_job", k.id, k.title));
+  if (p) L.push(t("cc_l_pc", disp(p), p.ip, g.map((x) => x.name).join(" / ") || t("ungrouped"), String(d.user || iv.user || "").split("\\").pop() || "—", p.online ? t("online") : t("offline")));
+  const ct = k.contact || [site.contact, site.phone].filter(Boolean).join(" ");
+  if (ct) L.push(t("cc_l_contact", ct));
+  if (k.text) L.push(t("cc_l_text", k.text.replace(/\s+/g, " ")));
+  if (k.diag) {
+    L.push("", t("cc_l_diag", fmtWhen(k.created).slice(-5)));
+    for (const x of arr(d.printers).filter((x) => !isVirtualPr(x))) { const [, s] = prState(x); L.push(`- ${t("dv_c_printers")} ${x.name}${x.def ? ` (${t("dv_default")})` : ""}: ${s}${x.jobs > 0 ? ` · ${t("dv_jobs", x.jobs)}` : ""}`); }
+    if (d.ssid) L.push(`- Wi-Fi ${d.ssid}${d.signal ? ` ${t("dv_sig")} ${d.signal}%` : ""}`);
+    for (const x of arr(d.badDevs)) L.push(`- ${x.name}: ${errTxt(x.err)}`);
+    L.push(`- ${t("s_disk")} ${d.diskGB ? t("free_pct", Math.round((d.diskFreeGB / d.diskGB) * 100)) : "—"} · RAM ${d.ramUsedGB}/${d.ramGB} GB · ${d.net === false ? t("net_down") : d.dns === false ? t("dns_down") : t("net_ok")}${d.crashes1h ? ` · ${t("crash_1h")} ${d.crashes1h}` : ""}`);
+    for (const e of arr(d.errors).slice(0, 4)) L.push(`- ${fmtWhen(e.at).slice(-5)} ${e.src}: ${String(e.msg).slice(0, 140)}`);
+  }
+  if (iv.model) L.push("", t("cc_l_inv", [modelOf(iv), winShort(iv), iv.ramGB && `RAM ${iv.ramGB} GB`].filter(Boolean).join(" · ")));
+  const a = k.ai;
+  if (withAI && a && a.causes) { L.push("", t("cc_l_ai")); a.causes.forEach((c, i) => L.push(`${i + 1}. ${c.title}${c.why ? ` — ${c.why}` : ""}`)); if (a.selfFix && FIX_NAME[a.selfFix]) L.push(t("cc_l_self", t(FIX_NAME[a.selfFix]))); }
+  const sim = similar(k); if (sim) L.push("", t("cc_l_sim", sim.id, sim.title, sim.log[sim.log.length - 1].text));
+  const logs = (k.log || []).filter((l) => !/^ส่งให้ Claude แก้$/.test(l.text)).slice(-4); if (logs.length) { L.push("", t("cc_l_log")); logs.forEach((l) => L.push(`- ${fmtWhen(l.at).slice(-5)} ${l.text}`)); }
+  L.push("", t("cc_l_how"), t("cc_l_h1", p ? disp(p) : "—"), t(mode === "report" ? "cc_l_h2r" : "cc_l_h2f"), t("cc_l_h3"), t("cc_l_h4", k.id));
+  return L.join("\n");
+}
+let ccK = null, ccMode = "fix";
+function renderBrief() { $("#ccBrief").textContent = briefOf(ccK, ccMode, $("#ccAI").checked); $$("#ccMode [data-ccm]").forEach((b) => b.classList.toggle("on", b.dataset.ccm === ccMode)); }
+async function ccCopy() { try { await navigator.clipboard.writeText($("#ccBrief").textContent); $("#ccDone").textContent = t("cc_copied"); } catch { $("#ccDone").textContent = t("cc_copyfail"); } }
+async function openClaude(k) {
+  ccK = k; ccMode = "fix"; $("#ccAI").checked = true; $("#ccDone").textContent = "";
+  $("#ccTitle").textContent = t("cc_title", k.id); renderBrief(); $("#ccDlg").showModal(); await ccCopy();
+  if (!k.claude) { await tkPost({ id: k.id, claude: true }); renderTickets(); }
+}
+$("#ccMode").addEventListener("click", (e) => { const b = e.target.closest("[data-ccm]"); if (b) { ccMode = b.dataset.ccm; renderBrief(); ccCopy(); } });
+$("#ccAI").addEventListener("change", () => { renderBrief(); ccCopy(); });
+$("#ccCopy").addEventListener("click", ccCopy);
+// ตั้งค่า AI
+function paintAI() {
+  $("#aiOn").checked = !!aiSet.on; $("#aiBox").classList.toggle("dim", !aiSet.on);
+  $("#aiKey").value = aiSet.key || ""; $("#aiModel").value = aiSet.model || "claude-sonnet-5-5";
+  $("#aiAuto").checked = aiSet.auto !== false && (aiSet.auto || !aiSet.key); $("#aiShot").checked = !!aiSet.shot;
+  const u = aiSet.use || {}; $("#aiUse").textContent = t("ai_use", u.calls || 0, Math.round(((u.in || 0) + (u.out || 0)) / 1000));
+}
+async function aiSave(extra) {
+  try { await api("/api/ai", { save: { on: $("#aiOn").checked, key: $("#aiKey").value.trim(), model: $("#aiModel").value, auto: $("#aiAuto").checked, shot: $("#aiShot").checked } }); await loadAI(); paintAI(); if (!extra) toast(t("ai_saved")); return true; }
+  catch (e) { toast(e.message, true); return false; }
+}
+$("#aiOn").addEventListener("change", () => { $("#aiBox").classList.toggle("dim", !$("#aiOn").checked); if (!$("#aiOn").checked || aiSet.key) aiSave(); });
+$("#aiSave").addEventListener("click", () => aiSave());
+$("#aiTest").addEventListener("click", async () => { if (!(await aiSave(1))) return; $("#aiTest").disabled = true; try { const r = await api("/api/ai", { test: true }); toast(t("ai_test_ok", r.model)); await loadAI(); paintAI(); } catch (e) { toast(e.message, true); } $("#aiTest").disabled = false; });
 // ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
 let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0;
 const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
@@ -837,7 +931,7 @@ function rpEvents(ip) {
     const tk = tks.find((k) => (k.sessions || []).includes(h.id));
     ev.push({ at: h.at, type: "rem", tags: [[t("w_remote") + (h.done && h.dur > 0 ? " · " + fmtDur(h) : ""), "rem"], ...(tk ? [[tk.id, "auto"]] : [])], title: h.note || t("rp_nonote"), dim: !h.note, f: ["sw"] });
   }
-  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : [])], title: r.text, part: r.part, id: r.id, f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
+  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : []), ...(r.by === "claude" ? [[t("by_claude"), "cl"]] : [])], title: r.text, part: r.part, id: r.id, f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
   for (const k of tks.filter((x) => x.ip === ip && x.source === "fix")) ev.push({ at: k.created, type: "self", tags: [[t("src_fix"), "self"]], title: k.title.replace(/^[^:]+:\s*/, "") + (k.text ? " — " + k.text : ""), f: ["self"] });
   for (const c of d.applog || []) ev.push({ at: c.at, type: "auto", tags: [[t("rp_auto"), "auto"]], title: [(c.added || []).length ? t("rp_add", c.added.join(", ")) : "", (c.removed || []).length ? t("rp_rem", c.removed.join(", ")) : ""].filter(Boolean).join(" · "), f: ["sw"] });
   for (const x of arr(d.devlog)) {
@@ -1033,7 +1127,7 @@ function openSettings() {
   $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
   $("#instSaved").hidden = !settings.instKey;
   $("#setDlg").showModal();
-  loadMobile();
+  loadMobile(); loadAI().then(paintAI);
 }
 $("#setBtn").addEventListener("click", openSettings);
 // ---------- ดูบนมือถือ ----------
@@ -1264,6 +1358,7 @@ function tkDevs(d) {
     ${d.ssid ? row("wifi", `Wi-Fi “${d.ssid}”`, d.signal ? `${t("dv_sig")} ${d.signal}%` : "", d.signal && d.signal < 50 ? "warn" : "ok", d.signal && d.signal < 50 ? t("dv_weak") : t("dv_conn")) : ""}
     ${bad.map((x) => row("usb", x.name, t("cls_" + x.cls) === "cls_" + x.cls ? x.cls : t("cls_" + x.cls), "bad", t("dv_drvbad"), errTxt(x.err))).join("")}</div>`;
 }
+let aiPoll = 0;
 function renderTicket() {
   const k = tks.find((x) => x.id === tkSel), box = $("#tkDetail");
   if (!k) { box.innerHTML = `<div class="empty-q">${ic("ticket")}<b>${t("tk_pick")}</b></div>`; return; }
@@ -1281,13 +1376,15 @@ function renderTicket() {
   box.innerHTML = `<div><div class="fine">${esc(k.id)} · ${t("src_" + k.source)} · ${fmtWhen(k.created)}</div><h2>${esc(k.title)}</h2>
       <div class="fine">${esc([tkDev(k), g.map((x) => x.name).join(" / "), d.user || "", k.contact || [site.contact, site.phone].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></div>
     <div class="steps">${["new", "doing", "wait", "done"].map((st) => `<button type="button" class="${k.status === st ? "on" : ""}" data-tk-st="${st}">${t("st_" + st)}</button>`).join("")}</div>
-    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button><button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span></div>
+    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button>${k.status !== "done" ? `<button class="claude" type="button" data-tk-cc><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span></div>
+    ${aiCard(k)}
     ${k.text ? `<div><h4>${t(k.source === "help" ? "tk_cust" : "tk_detail")}</h4><div class="note full">${esc(k.text)}</div></div>` : ""}
     ${diag}
     ${sim ? `<div class="hint">${t("tk_sim", fmtWhen(sim.created).slice(0, 10), tkDev(sim))} <b>${esc(sim.log[sim.log.length - 1].text)}</b></div>` : ""}
     ${k.shot ? `<div><h4>${t("tk_shot")}</h4><img class="shotimg" id="tkShot" alt=""></div>` : ""}
-    <div><h4>${t("tk_log")}</h4>${(k.log || []).map((l) => `<div class="tl-i"><time class="mono">${fmtWhen(l.at).slice(-5)}</time><div class="log">${esc(l.text)}</div></div>`).join("")}
+    <div><h4>${t("tk_log")}</h4>${(k.log || []).map((l) => `<div class="tl-i"><time class="mono">${fmtWhen(l.at).slice(-5)}</time><div class="log">${l.by === "claude" ? `<span class="who w-c">${t("by_claude")}</span>` : ""}${esc(l.text)}</div></div>`).join("")}
       <div class="line" style="margin-top:8px"><input id="tkNote" data-tp="tk_note_ph" placeholder="${esc(t("tk_note_ph"))}"><button class="ghost" type="button" id="tkNoteSave">${t("save")}</button></div></div>`;
+  clearTimeout(aiPoll); if (aiBusy(k.ai)) aiPoll = setTimeout(loadTickets, 3000);
   if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
 }
 async function tkPost(body) { try { const r = await api("/api/tickets", body); const i = tks.findIndex((x) => x.id === r.id); if (i >= 0) tks[i] = r; else tks.unshift(r); renderNav(); return r; } catch (e) { toast(e.message, true); } }
@@ -1302,6 +1399,9 @@ $("#tkDetail").addEventListener("click", async (e) => {
     try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); openWorkLog(r.hid, disp(p), k.id); renderTickets(); } catch (err) { toast(err.message, true); }
     return;
   }
+  if (e.target.closest("[data-tk-cc]")) return openClaude(k);
+  if (e.target.closest("[data-ai-setup]")) { openSettings(); setTimeout(() => $("#aiSect").scrollIntoView({ block: "start" }), 50); return; }
+  if (e.target.closest("[data-ai-run]")) { try { await api("/api/ai", { analyze: k.id }); k.ai = { busy: true, at: new Date().toISOString() }; renderTicket(); } catch (err) { toast(err.message, true); } return; }
   if (e.target.closest("#tkNoteSave")) { const v = $("#tkNote").value.trim(); if (!v) return $("#tkNote").focus(); await tkPost({ id: k.id, note: v }); renderTickets(); }
 });
 document.addEventListener("click", (e) => {
@@ -1404,6 +1504,6 @@ $("#shieldSw").addEventListener("change", async (e) => {
 
 setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
 api("/api/ping", {}).catch(() => {});
-applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); setView(curView);
+applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); loadAI(); setView(curView);
 setInterval(loadTickets, 30000);
 setInterval(refresh, 15000); setInterval(loadPeers, 30000);

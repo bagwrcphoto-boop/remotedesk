@@ -22,6 +22,7 @@ type repair struct {
 	Text   string `json:"text"`
 	Part   string `json:"part,omitempty"`
 	Ticket string `json:"ticket,omitempty"`
+	By     string `json:"by,omitempty"` // claude = Claude แก้
 }
 
 var (
@@ -81,12 +82,15 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 				c.At = time.Now().Format(time.RFC3339)
 			}
 			c.ID, c.Part = time.Now().UnixMicro(), strings.TrimSpace(c.Part)
+			if c.By != "claude" {
+				c.By = ""
+			}
 			repairs = append(repairs, c)
 			if c.Ticket != "" { // ผูกใบงาน → ใส่ในบันทึกการทำงานของใบงานด้วย
 				tkMu.Lock()
 				tkLoad()
 				if t := tkFind(c.Ticket); t != nil {
-					t.Log = append(t.Log, tlog{time.Now().Format(time.RFC3339), c.Text})
+					t.Log = append(t.Log, tlog{time.Now().Format(time.RFC3339), c.Text, c.By})
 					t.Updated = time.Now().Format(time.RFC3339)
 					tkSave()
 				}

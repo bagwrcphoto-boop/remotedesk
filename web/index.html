@@ -190,6 +190,19 @@
       <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
       <div class="result" id="instResult" hidden></div>
     </section>
+    <section class="sect" id="aiSect">
+      <div class="line"><h3 style="flex:1;margin:0"><span data-t="ai_title"></span></h3><label class="tog"><input type="checkbox" id="aiOn"><i></i></label></div>
+      <p class="fine" data-t="ai_help"></p>
+      <div id="aiBox">
+        <label class="fld"><span>Anthropic API key</span><input id="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-ant-…"></label>
+        <label class="fld"><span data-t="ai_model"></span><select id="aiModel"><option value="claude-sonnet-5-5" data-t="ai_m_sonnet"></option><option value="claude-opus-5-5" data-t="ai_m_opus"></option><option value="claude-haiku-5-5" data-t="ai_m_haiku"></option></select></label>
+        <label class="chk"><input type="checkbox" id="aiAuto"><span data-t="ai_auto"></span></label>
+        <label class="chk"><input type="checkbox" id="aiShot"><span data-t="ai_shot"></span></label>
+        <p class="fine" id="aiUse"></p>
+        <p class="fine" data-t="ai_privacy"></p>
+        <div class="line end"><button class="ghost" type="button" data-open="ai-keys" data-t="ai_getkey"></button><button class="ghost" type="button" id="aiTest" data-t="ai_test"></button><button class="primary" type="button" id="aiSave" data-t="save"></button></div>
+      </div>
+    </section>
     <section class="sect">
       <div class="line"><h3 data-t="mob_title" style="flex:1;margin:0"></h3><label class="tog"><input type="checkbox" id="mobSw"><i></i></label></div>
       <p class="fine" data-t="mob_help"></p>
@@ -231,6 +244,20 @@
     <div class="dlg-head"><h2 data-t="manual"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
     <div class="line"><input id="manualTarget" data-tp="manual_ph"><button class="primary" type="button" id="manualGo" data-t="connect"></button></div>
     <p class="fine" data-t="manual_note"></p>
+  </form>
+</dialog>
+
+<!-- ให้ Claude แก้ -->
+<dialog id="ccDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2><span class="spark-i">✦</span> <span id="ccTitle"></span></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="cc-opt">
+      <span class="seg2" id="ccMode"><button type="button" data-ccm="fix" class="on" data-t="cc_fix"></button><button type="button" data-ccm="report" data-t="cc_report"></button></span>
+      <label class="chk"><input type="checkbox" id="ccAI" checked><span data-t="cc_ai"></span></label>
+    </div>
+    <pre class="cc-brief" id="ccBrief"></pre>
+    <div class="line"><button class="primary" type="button" id="ccCopy" data-t="cc_copy"></button><span class="fine" id="ccDone"></span></div>
+    <ol class="fine cc-how"><li data-t="cc_h1"></li><li data-t="cc_h2"></li><li data-t="cc_h3"></li></ol>
   </form>
 </dialog>
 

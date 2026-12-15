@@ -19,6 +19,7 @@ import (
 type tlog struct {
 	At   string `json:"at"`
 	Text string `json:"text"`
+	By   string `json:"by,omitempty"` // claude | ai | (ว่าง = ช่าง)
 }
 
 type ticket struct {
@@ -38,6 +39,8 @@ type ticket struct {
 	Sessions []int64        `json:"sessions,omitempty"`
 	Log      []tlog         `json:"log,omitempty"`
 	ReqID    string         `json:"reqId,omitempty"`
+	AI       *aiResult      `json:"ai,omitempty"`
+	Claude   string         `json:"claude,omitempty"` // เวลาที่ส่งให้ Claude แก้
 }
 
 var (
@@ -137,6 +140,7 @@ func ingestTicket(b []byte) {
 		if t.Title == "" {
 			t.Title = "แจ้งปัญหา (ไม่ได้ระบุอาการ)"
 		}
+		defer aiAuto(t.ID)
 		if r.Shot != "" {
 			if png, err := base64.StdEncoding.DecodeString(r.Shot); err == nil && len(png) < 3<<20 && strings.HasPrefix(string(png), "\x89PNG") {
 				os.MkdirAll(tkDir(), 0o700)
@@ -172,7 +176,9 @@ func apiTickets(w http.ResponseWriter, r *http.Request) {
 			ID     string
 			Status string
 			Note   *string
+			By     string
 			Link   int64
+			Claude bool
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
@@ -220,7 +226,15 @@ func apiTickets(w http.ResponseWriter, r *http.Request) {
 					fail(w, "บันทึกว่างหรือยาวเกิน")
 					return
 				}
-				t.Log = append(t.Log, tlog{now, string(n)})
+				by := map[string]string{"claude": "claude"}[b.By]
+				t.Log = append(t.Log, tlog{now, string(n), by})
+			}
+			if b.Claude {
+				t.Claude = now
+				if t.Status == "new" {
+					t.Status = "doing"
+				}
+				t.Log = append(t.Log, tlog{now, "ส่งให้ Claude แก้", "claude"})
 			}
 			if b.Link != 0 {
 				t.Sessions = append(t.Sessions, b.Link)

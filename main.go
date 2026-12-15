@@ -41,7 +41,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.4.2"
+const appVersion = "1.4.3"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -62,6 +62,7 @@ type config struct {
 	InstPw    string           `json:"instPw,omitempty"`
 	MobileOn  bool             `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
 	MobileKey string           `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
+	AI        aiCfg            `json:"ai"`
 }
 
 func cfgPath() string {
@@ -585,6 +586,8 @@ func apiOpen(w http.ResponseWriter, r *http.Request) {
 		openURL("https://login.tailscale.com/admin/machines")
 	case "ts-keys":
 		openURL("https://login.tailscale.com/admin/settings/keys")
+	case "ai-keys":
+		openURL("https://console.anthropic.com/settings/keys")
 	case "line-dev":
 		openURL("https://developers.line.biz/console/")
 	case "ts-download":
@@ -786,6 +789,7 @@ func main() {
 		"/api/tickets":    apiTickets,
 		"/api/ticketshot": apiTicketShot,
 		"/api/repairs":    apiRepairs,
+		"/api/ai":         apiAI,
 	}
 	for p, h := range api {
 		mux.HandleFunc(p, guard(h))
