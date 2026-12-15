@@ -1074,3 +1074,7 @@ body.npg-open #netDrawer{display:none}
 @media (max-width:1200px){.hstats{grid-template-columns:repeat(3,1fr);row-gap:10px}.npg-g2{grid-template-columns:1fr}}
 .gomenu[popover]{margin:0;inset:auto;border:1px solid var(--line2);overflow:visible}
 .swp-lg span{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.lcempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--t4);font-size:12.5px;text-align:center}
+.lcempty i,.spkwait i{display:block;width:140px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--line) 25%,var(--acc-b) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+.spkwait{height:34px;margin-top:4px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:11px;color:var(--t4)}.spkwait i{width:100%}
+@keyframes shimmer{to{background-position:-200% 0}}

@@ -45,6 +45,41 @@ func autoMerge(list []mPeer) map[string]string {
 		}
 		return ""
 	}
+	macs := func(ip string) map[string]bool {
+		out := map[string]bool{}
+		if r, ok := inv[ip]; ok {
+			var add func(v any)
+			add = func(v any) {
+				switch x := v.(type) {
+				case string:
+					m := strings.ToUpper(strings.NewReplacer(":", "", "-", "").Replace(strings.TrimSpace(x)))
+					if len(m) == 12 && m != "000000000000" {
+						out[m] = true
+					}
+				case []any:
+					for _, y := range x {
+						add(y)
+					}
+				}
+			}
+			add(r["mac"])
+		}
+		return out
+	}
+	// เครื่องเดียวกันจริงต้องมีหลักฐานฮาร์ดแวร์: SN ตรงกัน หรือ (ไม่มี SN) MAC การ์ดแลนตรงกันอย่างน้อย 1 ตัว
+	// ชื่อเครื่องตรงกันอย่างเดียวไม่พอ เพราะเครื่องที่โคลน OS มาจะชื่อซ้ำกัน
+	same := func(a, b string) bool {
+		if sa, sb := serial(a), serial(b); sa != "" && sb != "" {
+			return sa == sb
+		}
+		ma, mb := macs(a), macs(b)
+		for m := range ma {
+			if mb[m] {
+				return true
+			}
+		}
+		return false
+	}
 	by := map[string][]mPeer{}
 	for _, p := range list {
 		if p.Name != "" && p.IP != "" {
@@ -61,6 +96,13 @@ func autoMerge(list []mPeer) map[string]string {
 		cfg.Labels = map[string]label{}
 	}
 	changed := false
+	// ตรวจของที่รวมไว้แล้ว (รวมตามกติกาเก่า) ถ้าพิสูจน์ไม่ได้ว่าเครื่องเดียวกัน → แยกคืน
+	for old, m := range cfg.Merged {
+		if m.To != "" && !same(old, m.To) {
+			delete(cfg.Merged, old)
+			changed = true
+		}
+	}
 	for _, g := range by {
 		if len(g) < 2 {
 			continue
@@ -79,7 +121,7 @@ func autoMerge(list []mPeer) map[string]string {
 			if p.IP == cur.IP || p.Online || cfg.Merged[p.IP].No {
 				continue
 			}
-			if a, b := serial(p.IP), serial(cur.IP); a != "" && b != "" && a != b {
+			if !same(p.IP, cur.IP) {
 				continue
 			}
 			if cfg.Merged[p.IP].To != cur.IP {

@@ -46,7 +46,7 @@ const T = {
     go_cp_ip_ok: (v) => `คัดลอก IP ${v} แล้ว`, go_cp_id_ok: (v) => `คัดลอก RustDesk ID ${v} แล้ว`, go_pinging: (n) => `กำลังเช็ก ${n}…`, go_ping_ok: (n, ms) => `${n} ตอบกลับ ${ms} ms`, go_ping_bad: (n) => `${n} ไม่ตอบ`,
     go_file_open: "เปิดหน้าโอนไฟล์ ", go_last: "ต่อเครื่องล่าสุด", go_last_tip: "รีโมทเครื่องที่ต่อล่าสุด (Ctrl+R)",
     drill_none: "ไม่มีเครื่องในรายการนี้แล้ว",
-    mg_tag: (n) => `ลงใหม่ · รวม ${n} IP`, mg_title: "IP ที่เคยใช้ (รวมเข้าเครื่องนี้แล้ว)", mg_help: "ลง Tailscale ใหม่แล้วได้ IP ใหม่ — ระบบรวมให้เพราะชื่อเครื่องตรงกัน ถ้ารวมผิดกดแยกออก",
+    mg_tag: (n) => `ลงใหม่ · รวม ${n} IP`, mg_title: "IP ที่เคยใช้ (รวมเข้าเครื่องนี้แล้ว)", mg_help: "ลง Tailscale ใหม่แล้วได้ IP ใหม่ — ระบบรวมให้เพราะเป็นเครื่องเดียวกันจริง (SN หรือ MAC การ์ดแลนตรงกัน ไม่ได้ดูแค่ชื่อ) ถ้ารวมผิดกดแยกออก",
     mg_seen: (a) => `เห็นล่าสุด ${a}`, mg_cnt: (r, h) => `งานซ่อม ${r} · รีโมท ${h}`, mg_split: "แยกออก", mg_split2: "กดอีกครั้งเพื่อแยก", mg_split_ok: "แยกออกแล้ว",
     mg_ban: (n) => `รวมเครื่องที่ลงใหม่ให้แล้ว ${n} เครื่อง`, mg_ban2: (n) => `(IP เก่า ${n} อัน ซ่อนไว้)`, mg_del: "ลบ node เก่าใน Tailscale",
     nav_net: "เครือข่าย", net_open: "เปิด Omada", om_title: "Monitor เครือข่าย Omada", om_help: "ล็อกอินด้วยบัญชี TP-Link ID ที่ใช้เข้า Omada · อ่านข้อมูลอย่างเดียว ไม่แก้ค่าใน Omada · รหัสเก็บเฉพาะในเครื่องของคุณ (ซิงก์ไปเครื่องผู้ดูแลของคุณ) · ถ้าเปิดยืนยันตัวตน 2 ชั้นไว้จะใช้ไม่ได้",
@@ -976,7 +976,7 @@ function lineChart(sets, o = {}) {
     if (s.area) { s.v.forEach((v, i) => {}); const segs = d.split("M").filter(Boolean); segs.forEach((sg) => { const pts = sg.split("L"), x0 = pts[0].split(" ")[0], x1 = pts[pts.length - 1].split(" ")[0]; g += `<path d="M${sg}L${x1} ${Y(0)}L${x0} ${Y(0)}Z" fill="${s.c}" class="lcarea"/>`; }); }
     g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" class="lcline"/>`;
   });
-  if (!all.length) g += `<text x="${(W + L) / 2}" y="${H / 2}" text-anchor="middle" class="lct">ยังไม่มีข้อมูล · จะเริ่มเก็บเมื่อแอปเปิดอยู่</text>`;
+  if (all.length < 3) return `<div class="lcempty" style="height:${Math.round(H * 0.7)}px"><span>กำลังเก็บข้อมูล · กราฟจะขึ้นเมื่อมีข้อมูลพอ (ประมาณ 1–2 ชม. ที่แอปเปิดอยู่)</span><i></i></div>`;
   const id = "lc" + Math.random().toString(36).slice(2, 8);
   window.__lc = window.__lc || {}; window.__lc[id] = { sets, X, Y, n, L, W, H, T, B };
   return `<svg class="lc" viewBox="0 0 ${W} ${H}" data-lc="${id}">${g}<line class="lcx" y1="${T}" y2="${H - B}" style="display:none"/><g class="lcm"></g><rect x="${L}" y="0" width="${W - L}" height="${H}" fill="transparent" class="lchit"/></svg>`;
@@ -1000,7 +1000,7 @@ function trendCards(s) {
   const sp = s.devices.map((d) => {
     const v = sl.map((x) => (x.dev && x.dev[d.mac] != null ? (x.dev[d.mac] * 8) / 1e6 : null)), vv = v.filter((x) => x != null), m = Math.max(0.001, ...vv), last = v[v.length - 1];
     const path = v.map((x, i) => (x == null ? "" : (i && v[i - 1] != null ? "L" : "M") + ((i * 200) / (v.length - 1)).toFixed(1) + " " + (32 - (x / m) * 28).toFixed(1))).join("");
-    return `<div class="nspk clk" data-ndev="${esc(d.mac)}"><b>${esc(d.name)}</b><small>${vv.length ? `สูงสุด ${m.toFixed(1)} Mbps · ${d.online ? `ตอนนี้ ${last == null ? "—" : last.toFixed(1) + " Mbps"}` : "หลุดอยู่"}` : "ยังไม่มีข้อมูล"}</small><svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="${d.online ? "#3b6cff" : "#c62828"}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg></div>`;
+    return `<div class="nspk clk" data-ndev="${esc(d.mac)}"><b>${esc(d.name)}</b><small>${vv.length >= 3 ? `สูงสุด ${m.toFixed(1)} Mbps · ${d.online ? `ตอนนี้ ${last == null ? "—" : last.toFixed(1) + " Mbps"}` : "หลุดอยู่"}` : "ยังไม่มีข้อมูล"}</small>${vv.length < 3 ? `<div class="spkwait">กำลังเก็บข้อมูล<i></i></div>` : `<svg viewBox="0 0 200 34" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="${d.online ? "#3b6cff" : "#c62828"}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}</div>`;
   }).join("");
   return `<div class="ng3 ng2e"><section class="pcard"><div class="pc-h"><h3>${ic("download")} ความเร็วอินเทอร์เน็ต</h3><span class="lgd"><span><i style="background:#3b6cff"></i>ดาวน์โหลด</span><span><i style="background:#0d9488"></i>อัปโหลด</span></span>${rangeSeg()}</div><div class="lcw">${wan}</div></section>
     <section class="pcard"><div class="pc-h"><h3>${ic("user")} จำนวนเครื่องที่ต่อ</h3><span class="fine">สาย + Wi-Fi</span>${rangeSeg()}</div><div class="lcw">${cli}</div></section></div>
