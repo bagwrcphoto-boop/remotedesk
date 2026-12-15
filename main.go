@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.5.1"
+const appVersion = "1.5.2"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -267,6 +267,9 @@ func fail(w http.ResponseWriter, msg string) {
 	json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
+// needSession = ต้อง Login root ก่อน (เฉพาะโปรแกรมผู้ดูแล — ตัวติดตั้งเครื่องลูกไม่ต้อง)
+var needSession bool
+
 // guard กันเว็บอื่นในเครื่องยิงคำสั่งเข้ามา: ต้องเป็น 127.0.0.1 และมี token ถูก
 func guard(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -279,7 +282,7 @@ func guard(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "forbidden", 403)
 			return
 		}
-		if r.URL.Path != "/api/auth" && !sessValid(r.Header.Get("X-Session")) {
+		if needSession && r.URL.Path != "/api/auth" && !sessValid(r.Header.Get("X-Session")) {
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.WriteHeader(401)
 			w.Write([]byte(`{"error":"login"}`))
@@ -811,6 +814,7 @@ func main() {
 		"/api/auth":       apiAuth,
 		"/api/syncstat":   apiSyncStat,
 	}
+	needSession = true
 	for p, h := range api {
 		mux.HandleFunc(p, guard(h))
 	}
