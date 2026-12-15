@@ -71,7 +71,7 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     <h1 id="ovText">กำลังเริ่ม…</h1>
     <p id="ovSub">ใช้เวลาประมาณ 3–5 นาที</p>
     <span class="sp"></span>
-    <div class="su-note" id="lpNote">ⓘ <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span></div>
+    <div class="su-note" id="lpNote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span></div>
   </aside>
   <main class="rp">
     <div id="runView">
@@ -81,7 +81,7 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     </div>
     <div id="okBox" hidden style="display:flex;flex-direction:column;gap:12px;flex:1">
       <h2>ติดตั้งเรียบร้อย</h2>
-      <div class="su-tip"><span class="ico">✅</span><div><b>ไม่ต้องทำอะไรเพิ่ม</b><br><span>เปิดเครื่องและต่อเน็ตไว้ตามปกติ ช่างจะรีโมทเข้ามาช่วยได้ทุกเมื่อ</span></div></div>
+      <div class="su-tip"><span class="ico" style="color:var(--ok)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>ไม่ต้องทำอะไรเพิ่ม</b><br><span>เปิดเครื่องและต่อเน็ตไว้ตามปกติ ช่างจะรีโมทเข้ามาช่วยได้ทุกเมื่อ</span></div></div>
       <div class="su-box"><div class="kv2">
         <span>ชื่อเครื่อง</span><code id="rName">—</code><button class="ic" data-c="rName" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span>IP VPN</span><code id="rIp">—</code><button class="ic" data-c="rIp" aria-label="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
@@ -141,7 +141,7 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     const left = cur ? Math.max(1, Math.round((steps.length - doneN) * 0.6)) : 0;
     $("#ovText").textContent = s.done ? "พร้อมใช้งานแล้ว" : s.failed ? "ติดตั้งไม่สำเร็จ" : cur ? "กำลังติดตั้ง…" : "กำลังเริ่ม…";
     $("#ovSub").textContent = s.done ? "ช่างรีโมทเข้ามาช่วยเหลือเครื่องนี้ได้แล้ว" : s.failed ? "ดูสาเหตุด้านขวา แล้วกดลองอีกครั้ง" : cur ? `ขั้นที่ ${steps.indexOf(cur) + 1} จาก ${steps.length} · เหลือประมาณ ${left} นาที` : "ใช้เวลาประมาณ 3–5 นาที";
-    $("#lpNote").innerHTML = s.done ? "🔒 <span>ไฟล์ติดตั้งจะลบตัวเองเมื่อปิดหน้าต่างนี้</span>" : "ⓘ <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span>";
+    $("#lpNote").innerHTML = s.done ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span>ไฟล์ติดตั้งจะลบตัวเองเมื่อปิดหน้าต่างนี้</span>' : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span>';
     $("#okBox").hidden = !s.done;
     $("#badBox").hidden = !s.failed;
     $("#runView").hidden = s.done && !showDetail;
