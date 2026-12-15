@@ -143,8 +143,9 @@ const T = {
     s_hw: "ฮาร์ดแวร์", s_net: "ผู้ใช้และเครือข่าย", s_edition: "รุ่น", s_ver: "เวอร์ชัน", s_arch: "สถาปัตยกรรม", i_sys_none_t: "ยังไม่มีข้อมูลระบบ", i_sys_na: "ข้อมูลระบบรองรับเฉพาะเครื่อง Windows",
     w_setup: "ยังไม่ได้ลงตัวใหม่ — กดเพื่อติดตั้ง", push_new: "ติดตั้งตัวใหม่บนเครื่องนี้", push_upd: "ติดตั้งซ้ำ / อัปเดต", push_again: "ส่งอีกครั้ง", push_sending: "กำลังส่ง…",
     push_help: "ส่งไฟล์ติดตั้งไปที่เครื่องนี้ แล้วเปิดหน้าจอรีโมทให้", push_off: "เครื่องต้องออนไลน์ก่อน",
-    push_done: "ส่งไฟล์แล้ว และกำลังเปิดหน้าจอรีโมท<br><b>ในหน้าจอรีโมท:</b> เปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → กด <b>Yes</b><br>ถ้าไม่เจอไฟล์: กด <b>Win+R</b> พิมพ์ <code>cmd</code> แล้วพิมพ์ <code>tailscale file get %USERPROFILE%\\Desktop</code> ไฟล์จะมาอยู่บนหน้าจอ<br>ติดตั้งเสร็จ ไฟล์จะลบตัวเอง และข้อมูลระบบจะขึ้นที่นี่ภายใน 1–2 นาที",
-    push_done_norc: "ส่งไฟล์แล้ว แต่เปิด RustDesk ไม่ได้ — กดปุ่มรีโมทเอง แล้วเปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    push_done: "ลิงก์พร้อมแล้ว (คัดลอกให้แล้ว) และกำลังเปิดหน้าจอรีโมท<br><b>ในหน้าจอรีโมท:</b> เปิดเบราว์เซอร์ → วางลิงก์ (Ctrl+V) ในช่องที่อยู่ → Enter → เปิดไฟล์ <b>RemoteDesk-Setup.exe</b> → กด <b>Yes</b><br>ลิงก์ใช้ได้ครั้งเดียว หมดอายุใน 15 นาที · ติดตั้งเสร็จ ข้อมูลระบบจะขึ้นที่นี่ภายใน 1–2 นาที",
+    push_done_norc: "ลิงก์พร้อมแล้ว (คัดลอกให้แล้ว) แต่เปิด RustDesk ไม่ได้ — กดปุ่มรีโมทเอง แล้วในหน้าจอรีโมท เปิดเบราว์เซอร์ → วางลิงก์ → เปิดไฟล์ <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    push_copy: "คัดลอกลิงก์",
     i_warn: "ต้องดูแล", w_off: (n) => `ขาดการเชื่อมต่อ ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
     w_w10: "Windows 10 หมดอัปเดตแล้ว (ต่อได้ถ้าลง ESU)", w_eos: (v) => `Windows ${v} หมดอัปเดตแล้ว`, w_eos_soon: (v, n) => `Windows ${v} หมดอัปเดตใน ${n} วัน`,
     i_device: "เครื่อง", i_status: "สถานะ", i_os: "ระบบ", i_link: "การเชื่อมต่อ", i_site: "ไซต์งาน", i_hist: "รีโมทล่าสุด",
@@ -293,8 +294,9 @@ const T = {
     s_hw: "Hardware", s_net: "User & network", s_edition: "Edition", s_ver: "Version", s_arch: "Architecture", i_sys_none_t: "No system info yet", i_sys_na: "System info is available for Windows devices only",
     w_setup: "Not on the new version — click to install", push_new: "Install on this device", push_upd: "Reinstall / update", push_again: "Send again", push_sending: "Sending…",
     push_help: "Sends the setup file to this device and opens a remote session", push_off: "The device must be online",
-    push_done: "File sent and the remote session is opening<br><b>In the remote screen:</b> open <b>Downloads</b> → double-click <b>RemoteDesk-Setup.exe</b> → <b>Yes</b><br>When done the file deletes itself and system info appears here within 1–2 minutes",
-    push_done_norc: "File sent but RustDesk couldn't open — press Remote yourself, then open <b>Downloads</b> → double-click <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    push_done: "Link ready (copied) and the remote session is opening<br><b>In the remote screen:</b> open a browser → paste the link (Ctrl+V) → Enter → open <b>RemoteDesk-Setup.exe</b> → <b>Yes</b><br>One-time link, expires in 15 minutes",
+    push_done_norc: "Link ready (copied) but RustDesk couldn't open — press Remote yourself, then in the remote screen open a browser → paste the link → open <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
+    push_copy: "Copy link",
     i_warn: "Needs attention", w_off: (n) => `Offline for ${n} days`, w_disk: (p, f) => `Drive C: ${p}% free (${f} GB)`, w_boot: (n) => `No restart for ${n} days`,
     w_w10: "Windows 10 out of updates (OK only with ESU)", w_eos: (v) => `Windows ${v} out of updates`, w_eos_soon: (v, n) => `Windows ${v} updates end in ${n} days`,
     i_device: "Device", i_status: "Status", i_os: "System", i_link: "Connection", i_site: "Site", i_hist: "Recent sessions",
@@ -709,7 +711,7 @@ $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[da
 
 
 async function connect(target, label) {
-  try { const r = await api("/api/connect", { target }); toast(t("opening") + (label || target)); openWorkLog(r.hid, label || target); }
+  try { const r = await api("/api/connect", { target }); toast(t("opening") + (label || target)); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -1137,8 +1139,10 @@ $("#pushGo").addEventListener("click", async () => {
   const b = $("#pushGo"); b.disabled = true; b.textContent = t("push_sending");
   try {
     const r = await api("/api/pushsetup", { ip: infoIp });
-    const box = $("#pushRes"); box.hidden = false; box.innerHTML = t(r.connected ? "push_done" : "push_done_norc");
-    if (r.hid) openWorkLog(r.hid, $("#infoTitle").textContent);
+    try { await navigator.clipboard.writeText(r.link); } catch {}
+    const box = $("#pushRes"); box.hidden = false; box.innerHTML = t(r.connected ? "push_done" : "push_done_norc") +
+      `<div class="pushlink"><code>${esc(r.link)}</code><button class="btn" type="button" id="pushCopy">${t("push_copy")}</button></div>`;
+    $("#pushCopy").onclick = async () => { try { await navigator.clipboard.writeText(r.link); toast(t("push_copy") + " ✓"); } catch {} };
     b.textContent = t("push_again");
   } catch (err) { toast(err.message, true); b.textContent = t("push_new"); }
   b.disabled = false;

@@ -4,8 +4,12 @@ package main
 
 import (
 	"bytes"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -302,13 +306,74 @@ func apiPushSetup(w http.ResponseWriter, r *http.Request) {
 		fail(w, err.Error())
 		return
 	}
-	if o, err := ts(3*time.Minute, "file", "cp", out, b.IP+":"); err != nil {
-		fail(w, "ส่งไฟล์ไม่สำเร็จ (เครื่องปลายทางต้องออนไลน์): "+strings.TrimSpace(o))
+	link, err := serveSetupOnce(out)
+	if err != nil {
+		fail(w, err.Error())
 		return
 	}
 	connected, hid := false, int64(0)
 	if c := rustdeskCmd(); c != nil && startDetached(c[0], append(c[1:], "--connect", b.IP)...) == nil {
 		connected, hid = true, recordConnect(b.IP)
 	}
-	writeJSON(w, map[string]any{"ok": true, "connected": connected, "hid": hid})
+	writeJSON(w, map[string]any{"ok": true, "connected": connected, "hid": hid, "link": link})
+}
+
+// serveSetupOnce เปิดลิงก์ดาวน์โหลดตัวติดตั้งบน IP VPN ของเครื่องนี้ (พอร์ต 47802)
+// ใช้ได้ครั้งเดียว หมดอายุ 15 นาที แล้วปิดตัวฟังเอง — วง LAN เข้าไม่ได้ ต้องอยู่ใน VPN และมีรหัสในลิงก์
+const dlPort = "47802"
+
+var (
+	dlMu sync.Mutex
+	dlLn net.Listener
+)
+
+func serveSetupOnce(file string) (string, error) {
+	st, err := tailscaleStatus()
+	if err != nil || st.Self == nil {
+		return "", fmt.Errorf("เครื่องนี้ยังไม่ได้เชื่อม VPN")
+	}
+	ip := ipv4(st.Self.TailscaleIPs)
+	if !adminIPRe.MatchString(ip) {
+		return "", fmt.Errorf("ไม่พบ IP VPN ของเครื่องนี้")
+	}
+	rb := make([]byte, 16)
+	rand.Read(rb)
+	tok := hex.EncodeToString(rb)
+	dlMu.Lock()
+	defer dlMu.Unlock()
+	if dlLn != nil {
+		dlLn.Close()
+		dlLn = nil
+	}
+	ln, err := net.Listen("tcp", net.JoinHostPort(ip, dlPort))
+	if err != nil {
+		return "", fmt.Errorf("เปิดลิงก์ดาวน์โหลดไม่ได้: %v", err)
+	}
+	dlLn = ln
+	var once sync.Once
+	stop := func() {
+		once.Do(func() {
+			dlMu.Lock()
+			if dlLn == ln {
+				dlLn = nil
+			}
+			dlMu.Unlock()
+			ln.Close()
+		})
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if subtle.ConstantTimeCompare([]byte(r.URL.Path), []byte("/"+tok)) != 1 {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Disposition", `attachment; filename="RemoteDesk-Setup.exe"`)
+		w.Header().Set("Cache-Control", "no-store")
+		http.ServeFile(w, r, file)
+		go func() { time.Sleep(3 * time.Second); stop() }()
+	})
+	go http.Serve(ln, mux)
+	go func() { time.Sleep(15 * time.Minute); stop() }()
+	return "http://" + net.JoinHostPort(ip, dlPort) + "/" + tok, nil
 }

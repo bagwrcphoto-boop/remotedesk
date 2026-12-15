@@ -752,3 +752,5 @@ dialog#appsDlg{width:min(900px,96vw)}#appsQ{flex:1;height:36px}#appsSort{flex:no
 .appslist{max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .apt th{position:sticky;top:0;z-index:1}.apt td{font-size:13px}.apt .r{text-align:right}.apt td.mono{font-size:12px;color:var(--t2)}
 #appsSort button{white-space:nowrap}
+.pushlink{display:flex;gap:8px;align-items:center;margin-top:8px}
+.pushlink code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px;border:1px solid var(--line,#e3e6ee);border-radius:8px;font-size:12px}
