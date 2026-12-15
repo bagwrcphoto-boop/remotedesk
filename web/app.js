@@ -2733,11 +2733,16 @@ function paintRjSet() {
   if (document.activeElement !== $("#rjUrl")) $("#rjUrl").value = rj.url || "";
   if (document.activeElement !== $("#rjApp")) $("#rjApp").value = rj.appid || "";
   $("#rjSec").placeholder = rj.hasSecret ? "เก็บไว้แล้ว · เว้นว่างถ้าไม่เปลี่ยน" : "";
-  $("#rjClear").hidden = !rj.appid;
+  $("#rjClear").hidden = !rj.appid; $("#rjProbe").hidden = !rj.appid;
   const s = rj.snap || {}, st = $("#rjStat"), bad = s.err && (!s.at || s.errAt > s.at);
   st.className = "fine" + (bad ? " bad-t" : "");
   st.textContent = !rj.appid ? "ยังไม่ได้ตั้งค่า" : bad ? "ดึงข้อมูลไม่ได้: " + s.err : s.at ? `ใช้งานอยู่ · ${rjSites().length} โครงการ · อัปเดต ${ago(new Date(s.at).toISOString())}` : "กำลังดึงข้อมูล…";
 }
+$("#rjProbe").addEventListener("click", async () => {
+  const b = $("#rjProbe"), o = $("#rjProbeOut"), tx = b.textContent; b.disabled = true; b.textContent = "กำลังทดสอบ…"; o.hidden = false; o.textContent = "";
+  try { const r = await api("/api/ruijie", { probe: true }); o.textContent = r.probe; } catch (e) { o.textContent = e.message; }
+  b.disabled = false; b.textContent = tx;
+});
 $("#rjSave").addEventListener("click", async () => {
   const b = $("#rjSave"), tx = b.textContent; b.disabled = true; b.textContent = "กำลังตรวจ…";
   try { rj = await api("/api/ruijie", { url: $("#rjUrl").value.trim(), appid: $("#rjApp").value.trim(), secret: $("#rjSec").value }); $("#rjSec").value = ""; toast("เชื่อม Ruijie Cloud แล้ว"); netBadge(); paintRjSet(); if (curView === "net") renderNet(); }

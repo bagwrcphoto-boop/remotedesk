@@ -403,6 +403,58 @@ func rjLoop() {
 	}
 }
 
+// รายละเอียดอุปกรณ์ตัวเดียว (เรียกตอนกดดูเท่านั้น ไม่กินโควตามาก)
+type rjPart struct {
+	OK   bool   `json:"ok"`
+	Err  string `json:"err,omitempty"`
+	Data any    `json:"data,omitempty"`
+}
+
+func rjDevDetail(sn string, gid int64) map[string]rjPart {
+	c := rjCfg()
+	out := map[string]rjPart{}
+	rjMu.Lock()
+	tok := rjToken
+	rjMu.Unlock()
+	if tok == "" {
+		t, err := rjGetToken(c)
+		if err != nil {
+			out["token"] = rjPart{Err: err.Error()}
+			return out
+		}
+		tok = t
+		rjMu.Lock()
+		rjToken = tok
+		rjMu.Unlock()
+	}
+	do := func(key, method, path string, q url.Values, body any, pick func(map[string]any) any) {
+		q.Set("access_token", tok)
+		var r map[string]any
+		if err := rjCall(c, method, path, q, body, &r); err != nil {
+			out[key] = rjPart{Err: err.Error()}
+			return
+		}
+		out[key] = rjPart{OK: true, Data: pick(r)}
+	}
+	do("cpu", http.MethodGet, "/logbizagent/logbiz/api/sys/current_performance", url.Values{"sn": {sn}}, nil, func(r map[string]any) any { return r["data"] })
+	do("logs", http.MethodGet, "/service/api/apmgt/apinfo/"+url.PathEscape(sn)+"/devicemgtlogs", url.Values{"group_id": {fmt.Sprint(gid)}, "days": {"7"}, "page": {"1"}, "per_page": {"20"}}, nil, func(r map[string]any) any {
+		if d, ok := r["data"].(map[string]any); ok {
+			return d["list"]
+		}
+		return r["list"]
+	})
+	now := nowMs()
+	do("flow", http.MethodPost, "/logbizagent/logbiz/api/flow/show/hour", url.Values{}, map[string]any{"sn": sn, "startDate": now - 24*3600*1000, "endDate": now}, func(r map[string]any) any {
+		for _, k := range []string{"list", "data", "flowList"} {
+			if v, ok := r[k]; ok {
+				return v
+			}
+		}
+		return nil
+	})
+	return out
+}
+
 var rjURLRe = regexp.MustCompile(`^https://[a-z0-9.-]+\.ruijienetworks\.com$`)
 
 // GET → ข้อมูลล่าสุด · POST {url,appid,secret} ตรวจกับ Ruijie แล้วบันทึก · {refresh:true} · {clear:true}
@@ -411,12 +463,46 @@ func apiRuijie(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			URL, AppID, Secret string
 			Refresh, Clear     bool
+			Dev                string
+			Group              int64
+			Probe              bool
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
 			return
 		}
 		switch {
+		case b.Dev != "":
+			writeJSON(w, rjDevDetail(b.Dev, b.Group))
+			return
+		case b.Probe:
+			rjMu.Lock()
+			sites := rjSnapV.Sites
+			rjMu.Unlock()
+			for _, s := range sites {
+				for _, d := range s.Devices {
+					if d.Online {
+						res := rjDevDetail(d.SN, s.ID)
+						lab := map[string]string{"cpu": "CPU/RAM", "logs": "เหตุการณ์", "flow": "กราฟ 24 ชม."}
+						var parts []string
+						for _, k := range []string{"cpu", "logs", "flow", "token"} {
+							p, ok := res[k]
+							if !ok {
+								continue
+							}
+							if p.OK {
+								parts = append(parts, lab[k]+" ✓")
+							} else {
+								parts = append(parts, lab[k]+" ✗ ("+p.Err+")")
+							}
+						}
+						writeJSON(w, map[string]any{"probe": "ทดสอบกับ " + d.Name + ": " + strings.Join(parts, " · "), "raw": res})
+						return
+					}
+				}
+			}
+			fail(w, "ยังไม่มีอุปกรณ์ออนไลน์ให้ทดสอบ")
+			return
 		case b.Clear:
 			cfgMu.Lock()
 			cfg.Ruijie = ruijieCfg{}
