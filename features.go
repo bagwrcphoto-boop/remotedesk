@@ -279,6 +279,15 @@ func buildSetup(key, pw string) (string, error) {
 	if !adminIPRe.MatchString(admin) {
 		return "", fmt.Errorf("เปิด VPN ของเครื่องนี้ก่อน แล้วค่อยสร้างไฟล์ติดตั้ง (เครื่องลูกต้องรู้ที่อยู่เครื่องนี้เพื่อส่งข้อมูลระบบกลับมา)")
 	}
+	// ใส่เครื่องผู้ดูแลอื่นในวงด้วย เครื่องลูกจะส่งข้อมูลให้ทุกเครื่อง
+	syncMu.Lock()
+	sstLoad()
+	for ip := range sst.Peers {
+		if adminIPRe.MatchString(ip) && ip != admin && len(admin) < 150 {
+			admin += "," + ip
+		}
+	}
+	syncMu.Unlock()
 	data := append(append([]byte{}, self...), overlayBytes(setupCfg{key, pw, admin})...)
 	if err := os.WriteFile(out, data, 0o700); err != nil {
 		return "", fmt.Errorf("บันทึกไฟล์ไม่ได้: %v", err)

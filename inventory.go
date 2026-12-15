@@ -121,8 +121,9 @@ $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null
 $f = Join-Path $d ('rdinfo-' + $env:COMPUTERNAME + '.json')
 [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Depth 6 -Compress), (New-Object Text.UTF8Encoding $false))
-& $ts file cp $f 'ADMIN_IP:'
-exit $LASTEXITCODE
+$ok = $false
+foreach ($a in ('ADMIN_IP'.Split(','))) { & $ts file cp $f ($a + ':'); if ($LASTEXITCODE -eq 0) { $ok = $true } }
+if ($ok) { exit 0 } else { exit 1 }
 `
 
 const invTaskScript = `$ErrorActionPreference = 'Stop'
@@ -140,10 +141,17 @@ func stepInventory(admin string) {
 		ss.set("inv", "skip", "ใช้ได้เฉพาะ Windows")
 		return
 	}
-	if !adminIPRe.MatchString(admin) {
+	var ips []string // เครื่องผู้ดูแลทุกเครื่อง (คั่นด้วย ,) — ส่งให้ทุกเครื่องที่เปิดอยู่
+	for _, a := range strings.Split(admin, ",") {
+		if a = strings.TrimSpace(a); adminIPRe.MatchString(a) {
+			ips = append(ips, a)
+		}
+	}
+	if len(ips) == 0 {
 		ss.set("inv", "warn", "ไฟล์ติดตั้งรุ่นเก่า ไม่มีที่อยู่เครื่องผู้ดูแล — สร้างไฟล์ติดตั้งใหม่")
 		return
 	}
+	admin = strings.Join(ips, ",")
 	ss.progress(-1, "กำลังตั้งค่า…", "inv")
 	os.MkdirAll(invDir, 0o755)
 	// สคริปต์รันด้วยสิทธิ์ SYSTEM: ให้เฉพาะ SYSTEM/Administrators แก้ไฟล์ในโฟลเดอร์นี้ได้

@@ -356,12 +356,18 @@ const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS
 document.querySelectorAll("[data-i]").forEach((e) => (e.outerHTML = ic(e.dataset.i)));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+let SESS = (() => { try { return localStorage.getItem("rd.sess") || sessionStorage.getItem("rd.sess") || ""; } catch { return ""; } })();
+function setSess(s, remember) {
+  SESS = s || "";
+  try { localStorage.removeItem("rd.sess"); sessionStorage.removeItem("rd.sess"); if (SESS) (remember ? localStorage : sessionStorage).setItem("rd.sess", SESS); } catch {}
+}
 async function api(path, body) {
-  const opt = { headers: { "X-Token": TOKEN } };
+  const opt = { headers: { "X-Token": TOKEN, "X-Session": SESS } };
   if (body instanceof FormData) { opt.method = "POST"; opt.body = body; }
   else if (body !== undefined) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
   const r = await fetch(path, opt);
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "/api/auth") { authGate().then(() => location.reload()); return new Promise(() => {}); }
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
@@ -1141,7 +1147,7 @@ $("#pushGo").addEventListener("click", async () => {
     const r = await api("/api/pushsetup", { ip: infoIp });
     try { await navigator.clipboard.writeText(r.link); } catch {}
     const box = $("#pushRes"); box.hidden = false; box.innerHTML = t(r.connected ? "push_done" : "push_done_norc") +
-      `<div class="pushlink"><code>${esc(r.link)}</code><button class="btn" type="button" id="pushCopy">${t("push_copy")}</button></div>`;
+      `<div class="pushlink"><code>${esc(r.link)}</code><button class="ghost" type="button" id="pushCopy">${t("push_copy")}</button></div>`;
     $("#pushCopy").onclick = async () => { try { await navigator.clipboard.writeText(r.link); toast(t("push_copy") + " ✓"); } catch {} };
     b.textContent = t("push_again");
   } catch (err) { toast(err.message, true); b.textContent = t("push_new"); }
@@ -1621,7 +1627,7 @@ function renderTicket() {
     <div><h4>${t("tk_log")}</h4>${(k.log || []).map((l) => `<div class="tl-i"><time class="mono">${fmtWhen(l.at).slice(-5)}</time><div class="log">${l.by === "claude" ? `<span class="who w-c">${t("by_claude")}</span>` : ""}${esc(l.text)}</div></div>`).join("")}
       <div class="line" style="margin-top:8px"><input id="tkNote" data-tp="tk_note_ph" placeholder="${esc(t("tk_note_ph"))}"><button class="ghost" type="button" id="tkNoteSave">${t("save")}</button></div></div>`;
   clearTimeout(aiPoll); if (aiBusy(k.ai)) aiPoll = setTimeout(loadTickets, 3000);
-  if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
+  if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN, "X-Session": SESS } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
 }
 async function tkPost(body) { try { const r = await api("/api/tickets", body); const i = tks.findIndex((x) => x.id === r.id); if (i >= 0) tks[i] = r; else tks.unshift(r); renderNav(); return r; } catch (e) { toast(e.message, true); } }
 $("#tkDetail").addEventListener("click", async (e) => {
@@ -1716,8 +1722,65 @@ $("#shieldSw").addEventListener("change", async (e) => {
   refresh();
 });
 
-setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
-api("/api/ping", {}).catch(() => {});
-applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); loadAI(); setView(curView);
-setInterval(loadTickets, 30000);
-setInterval(refresh, 15000); setInterval(loadPeers, 30000);
+// ---------- Login (root) ----------
+let gateP = null;
+function authGate() {
+  if (gateP) return gateP;
+  gateP = new Promise(async (done) => {
+    const g = $("#authGate"), err = $("#aErr");
+    let st = {}, mode = "login", pick = "";
+    const load = async (rescan) => { try { st = await api("/api/auth" + (rescan ? "?rescan=1" : "")); } catch (e) { st = {}; } };
+    await load();
+    if (st.loggedIn) { gateP = null; return done(); }
+    const draw = () => {
+      const found = st.found || [];
+      $("#aSeg").hidden = st.joined;
+      $$("#aSeg button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+      $("#aPeers").hidden = mode !== "join";
+      $("#aPeers").innerHTML = found.length ? found.map((f) => `<button type="button" class="apeer${f.ip === pick ? " on" : ""}" data-ip="${esc(f.ip)}"><i class="d"></i><b>${esc(f.name)}</b><small>${esc(f.ip)}</small><span class="sp"></span></button>`).join("")
+        : `<div class="anote">ยังไม่เจอเครื่องของคุณที่เปิด RemoteDesk อยู่ในวง VPN<br><a href="#" id="aRescan">ค้นหาอีกครั้ง</a></div>`;
+      $("#aPw2F").hidden = mode !== "setup";
+      $("#aTitle").textContent = mode === "setup" ? "ตั้งรหัสผ่าน" : mode === "join" ? "เข้าร่วมกับเครื่องของคุณ" : "RemoteDesk";
+      $("#aSub").innerHTML = mode === "setup" ? "ผู้ใช้ของโปรแกรมนี้คือ <b>root</b>" : mode === "join" ? "ดึงข้อมูลทั้งหมดมาเก็บไว้ในเครื่องนี้" : "เข้าสู่ระบบ · " + esc(st.me || "");
+      $("#aPwLbl").textContent = mode === "setup" ? "รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)" : mode === "join" ? "รหัสผ่าน root" : "รหัสผ่าน";
+      $("#aGo").textContent = mode === "setup" ? "ตั้งรหัสและเข้าใช้งาน" : mode === "join" ? "เข้าร่วมและดึงข้อมูล" : "เข้าสู่ระบบ";
+      $("#aGo").disabled = mode === "join" && !pick;
+      $("#aNote").textContent = mode === "setup" ? "ใช้รหัสนี้กับทุกเครื่องของคุณ · ทำบนเครื่องแรกเท่านั้น" : mode === "join" ? "ทำครั้งเดียวตอนลงเครื่องใหม่ · ครั้งต่อไป Login ได้เลย ไม่ต้องรอเครื่องไหน" : "";
+    };
+    if (!st.joined) { mode = (st.found || []).length ? "join" : "setup"; pick = (st.found || [])[0]?.ip || ""; }
+    draw(); err.hidden = true; g.hidden = false; setTimeout(() => $("#aPw").focus(), 50);
+    $("#aSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.m; err.hidden = true; draw(); };
+    $("#aPeers").onclick = async (e) => {
+      const b = e.target.closest(".apeer"); if (b) { pick = b.dataset.ip; draw(); return; }
+      if (e.target.id === "aRescan") { e.preventDefault(); $("#aPeers").innerHTML = `<div class="anote">กำลังค้นหา…</div>`; await load(true); pick = (st.found || [])[0]?.ip || ""; draw(); }
+    };
+    $("#authForm").onsubmit = async (e) => {
+      e.preventDefault(); err.hidden = true;
+      const pw = $("#aPw").value, rem = $("#aRem").checked;
+      if (mode === "setup" && pw !== $("#aPw2").value) { err.textContent = "รหัสผ่านสองช่องไม่ตรงกัน"; err.hidden = false; return; }
+      const b = $("#aGo"), txt = b.textContent; b.disabled = true; b.textContent = mode === "join" ? "กำลังดึงข้อมูล…" : "กำลังตรวจ…";
+      try {
+        const r = await api("/api/auth", { action: mode, pw, ip: pick, remember: rem });
+        setSess(r.session, rem); $("#aPw").value = $("#aPw2").value = ""; g.hidden = true; gateP = null; done();
+      } catch (x) { err.textContent = x.message; err.hidden = false; b.textContent = txt; b.disabled = false; }
+    };
+  });
+  return gateP;
+}
+async function loadSync() {
+  try {
+    const r = await api("/api/syncstat"); const c = $("#syncChip"); c.hidden = false;
+    c.classList.toggle("solo", !r.online);
+    $("#syncTxt").textContent = r.online ? `ซิงก์แล้ว · ${r.online + 1} เครื่อง` : (r.peers || []).length ? `ทำงานเครื่องเดียว${r.pending ? ` · รอซิงก์ ${r.pending} รายการ` : ""}` : "เครื่องเดียว";
+    c.title = (r.peers || []).map((p) => `${p.name || p.ip} · ซิงก์ล่าสุด ${p.lastOK ? new Date(p.lastOK).toLocaleString("th-TH") : "-"}`).join("\n");
+  } catch {}
+}
+$("#mLogout").addEventListener("click", async () => { try { await api("/api/auth", { action: "logout" }); } catch {} setSess(""); location.reload(); });
+
+authGate().then(() => {
+  setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
+  api("/api/ping", {}).catch(() => {});
+  applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets); checkUpdate(); loadAI(); setView(curView); loadSync();
+  setInterval(loadTickets, 30000);
+  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000);
+});

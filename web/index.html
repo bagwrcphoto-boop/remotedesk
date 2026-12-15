@@ -10,6 +10,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="authGate" hidden>
+  <form class="abox" id="authForm" autocomplete="off">
+    <div class="abrand"><svg class="logo" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0f172a"/><rect x="9" y="13" width="22" height="16" rx="3" fill="none" stroke="#93b4ff" stroke-width="3"/><rect x="33" y="35" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 29v6a6 6 0 0 0 6 6h7" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M30 37l4 4-4 4" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="20" r="6" fill="#3b6cff"/><path d="M41.5 20h5M44 17.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><div><h1 id="aTitle">RemoteDesk</h1><small id="aSub"></small></div></div>
+    <div class="aseg" id="aSeg" hidden><button type="button" data-m="join" class="on">ใช้ข้อมูลจากเครื่องของฉัน</button><button type="button" data-m="setup">เครื่องแรก (ตั้งรหัสใหม่)</button></div>
+    <div id="aPeers" hidden></div>
+    <label class="afld" id="aUserF">Username<input value="root" readonly tabindex="-1"></label>
+    <label class="afld"><span id="aPwLbl">รหัสผ่าน</span><input type="password" id="aPw" autocomplete="current-password"></label>
+    <label class="afld" id="aPw2F" hidden>พิมพ์ซ้ำอีกครั้ง<input type="password" id="aPw2" autocomplete="new-password"></label>
+    <label class="achk" id="aRemF"><input type="checkbox" id="aRem" checked> จำไว้บนเครื่องนี้ 30 วัน</label>
+    <div class="aerr" id="aErr" hidden></div>
+    <button class="primary" id="aGo" type="submit">เข้าสู่ระบบ</button>
+    <div class="anote" id="aNote"></div>
+  </form>
+</div>
 <header class="bar">
   <div class="brand">
     <svg class="logo " viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0f172a"/><rect x="9" y="13" width="22" height="16" rx="3" fill="none" stroke="#93b4ff" stroke-width="3"/><rect x="33" y="35" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 29v6a6 6 0 0 0 6 6h7" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M30 37l4 4-4 4" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="20" r="6" fill="#3b6cff"/><path d="M41.5 20h5M44 17.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
@@ -17,6 +31,7 @@
   </div>
   <div class="bar-mid"><button class="upd" id="updBtn" type="button" hidden></button></div>
   <div class="bar-right">
+    <span class="syncchip" id="syncChip" hidden><span class="vdot"></span><span id="syncTxt"></span></span>
     <label class="tog vpn" id="vpnLbl" title="VPN"><span class="vdot" id="vpnDot"></span><span data-t="vpn"></span><input type="checkbox" id="vpnSw"><i></i></label>
     <button class="ghost" id="histBtn" aria-label="history"><i data-i="clock"></i><span data-t="history"></span></button>
     <div class="menu-wrap">
@@ -31,6 +46,7 @@
         <button type="button" role="menuitem" id="themeBtn"><i data-i="moon"></i><span id="themeTxt"></span></button>
         <div class="menu-row"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button data-lang="th">TH</button><button data-lang="en">EN</button></div></div>
         <hr>
+        <button type="button" role="menuitem" id="mLogout"><i data-i="power"></i><span>ออกจากระบบ (root)</span></button>
         <button type="button" role="menuitem" id="mQuit" class="danger-txt"><i data-i="power"></i><span data-t="quit"></span></button>
       </div>
     </div>

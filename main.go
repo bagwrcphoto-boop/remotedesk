@@ -23,6 +23,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -41,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.4.17"
+const appVersion = "1.5.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -278,7 +279,16 @@ func guard(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "forbidden", 403)
 			return
 		}
+		if r.URL.Path != "/api/auth" && !sessValid(r.Header.Get("X-Session")) {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(401)
+			w.Write([]byte(`{"error":"login"}`))
+			return
+		}
 		next(w, r)
+		if r.Method == http.MethodPost {
+			kickSync()
+		}
 	}
 }
 
@@ -739,7 +749,11 @@ func main() {
 		saveCfg()
 	}
 	token = cfg.Token
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
+	p := port
+	if v, err := strconv.Atoi(os.Getenv("REMOTEDESK_PORT")); err == nil && v > 1024 { // ใช้ตอนทดสอบ
+		p = v
+	}
+	addr := fmt.Sprintf("127.0.0.1:%d", p)
 	appURL := fmt.Sprintf("http://%s/#t=%s", addr, token)
 
 	cleanupOldExe()
@@ -790,6 +804,8 @@ func main() {
 		"/api/ticketshot": apiTicketShot,
 		"/api/repairs":    apiRepairs,
 		"/api/ai":         apiAI,
+		"/api/auth":       apiAuth,
+		"/api/syncstat":   apiSyncStat,
 	}
 	for p, h := range api {
 		mux.HandleFunc(p, guard(h))
@@ -797,6 +813,7 @@ func main() {
 
 	go watcher()
 	go mobileLoop()
+	go syncLoop()
 
 	// ปิดตัวเองเมื่อหน้าต่างแอปถูกปิด (ไม่มี ping 60 วิ) — ยกเว้นเปิดแจ้งเตือน LINE ไว้
 	go func() {
