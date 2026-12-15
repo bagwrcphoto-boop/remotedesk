@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.25.0"
+const appVersion = "1.25.1"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -751,6 +751,7 @@ func openURL(u string) {
 func openApp(u string) { openAppSize(u, "1180,780") }
 
 func openAppSize(u, size string) {
+	appIconWatch()
 	arg := "--app=" + u
 	switch runtime.GOOS {
 	case "windows":
@@ -893,6 +894,7 @@ func main() {
 	if bg && !mobileOn() && !background() {
 		return
 	}
+	appIconWatch() // ไอคอนหน้าต่างแอปบน taskbar ให้คม (เฉพาะ Windows)
 	if bg {
 		log.Fatal(http.Serve(ln, mux))
 	}
