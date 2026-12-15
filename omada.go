@@ -45,7 +45,8 @@ type omadaDev struct {
 	FW       string       `json:"fw,omitempty"`
 	LastSeen int64        `json:"lastSeen,omitempty"`
 	Upgrade  bool         `json:"upgrade,omitempty"`
-	UpPort   string       `json:"upPort,omitempty"`  // พอร์ตต้นทางที่ต่ออยู่
+	UpPort   string       `json:"upPort,omitempty"`  // พอร์ตของตัวบนที่เสียบอุปกรณ์นี้
+	UpOwn    string       `json:"upOwn,omitempty"`   // พอร์ตของอุปกรณ์นี้เองที่ใช้ต่อขึ้น (เช่น SFP)
 	UpSpeed  int          `json:"upSpeed,omitempty"` // Mbps
 	Ports    []omadaPort  `json:"ports,omitempty"`
 	Radios   []omadaRadio `json:"radios,omitempty"`
@@ -646,16 +647,11 @@ func omExtras(cl *http.Client, csrf, base, sp string, site *omadaSite) {
 			}
 		}
 	}
-	for mac, n := range up {
-		for _, k := range n.Children {
-			peers[mac+"/"+k.Port] = name[k.MAC]
-		}
-	}
 	var used, total int
 	for i := range site.Devices {
 		d := &site.Devices[i]
 		if n := up[d.MAC]; n != nil {
-			d.UpPort, d.UpSpeed = n.Port, n.Speed
+			d.UpSpeed = n.Speed
 		}
 		if !d.Online {
 			continue
@@ -705,6 +701,7 @@ func omExtras(cl *http.Client, csrf, base, sp string, site *omadaSite) {
 		}
 	}
 	site.Ports = [2]int{used, total}
+	linkPorts(site, up)
 	var ws struct {
 		ChannelUtilization int `json:"channelUtilization"`
 	}
@@ -1004,4 +1001,66 @@ func apiOmadaHist(w http.ResponseWriter, r *http.Request) {
 	}
 	ohMu.Unlock()
 	writeJSON(w, map[string]any{"events": ev, "days": days, "hours": hours, "firstSeen": firstSeen})
+}
+
+// linkPorts: จับคู่พอร์ตที่อุปกรณ์ Omada ต่อถึงกัน
+// upperPort ใน topology เป็นเลขพอร์ตฝั่ง "ลูก" (เช่น SFP ของ Switch ตัวล่าง) ไม่ใช่ฝั่งตัวบน
+// → ฝั่งลูก: ใช้เลขนั้น · ฝั่งแม่: เลือกพอร์ตที่ลิงก์ขึ้นอยู่ ยังไม่มีเจ้าของ และทราฟฟิกสวนทางกันใกล้ที่สุด
+func linkPorts(site *omadaSite, up map[string]*omadaNode) {
+	dev := map[string]*omadaDev{}
+	for i := range site.Devices {
+		dev[site.Devices[i].MAC] = &site.Devices[i]
+	}
+	portN := func(d *omadaDev, n string) *omadaPort {
+		for i := range d.Ports {
+			if fmt.Sprint(d.Ports[i].Port) == n {
+				return &d.Ports[i]
+			}
+		}
+		return nil
+	}
+	abs := func(x int64) int64 {
+		if x < 0 {
+			return -x
+		}
+		return x
+	}
+	for pmac, pn := range up {
+		par := dev[pmac]
+		if par == nil {
+			continue
+		}
+		for _, k := range pn.Children {
+			ch := dev[k.MAC]
+			if ch == nil {
+				continue
+			}
+			// ทราฟฟิกฝั่งลูก (มองจากลูก): ส่ง/รับ
+			var ctx, crx int64 = k.Tx, k.Rx
+			if cp := portN(ch, k.Port); cp != nil && cp.Up {
+				cp.Peer = par.Name
+				ctx, crx = cp.TxRate, cp.RxRate
+				ch.UpOwn = k.Port
+			}
+			var best *omadaPort
+			var bestD int64 = -1
+			for i := range par.Ports {
+				pp := &par.Ports[i]
+				if !pp.Up || pp.Peer != "" || (k.Speed > 0 && pp.Speed > 0 && pp.Speed != k.Speed) {
+					continue
+				}
+				d := abs(pp.RxRate-ctx) + abs(pp.TxRate-crx)
+				if fmt.Sprint(pp.Port) == k.Port {
+					d -= d / 4 // เลขตรงกันได้แต้มต่อเล็กน้อย
+				}
+				if bestD < 0 || d < bestD {
+					best, bestD = pp, d
+				}
+			}
+			if best != nil {
+				best.Peer = ch.Name
+				ch.UpPort = fmt.Sprint(best.Port)
+			}
+		}
+	}
 }
