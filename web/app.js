@@ -784,6 +784,7 @@ async function loadOmada() {
   renderOmSet();
   if (curView === "today") renderOvStat();
   await loadOmHist();
+  if (curView === "today") renderOvNet();
   if (curView === "net") renderNet();
 }
 function renderOmSet() {
@@ -2447,7 +2448,7 @@ const needCare = (p) => issuesOf(p).size > 0;
 const stateOf = (p) => (!p.online ? "off" : needCare(p) ? "warn" : "ok");
 const hbar = (lab, n, max, cls, drill) => `<${drill && n ? `button type="button" data-drill="${esc(drill)}"` : "div"} class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></${drill && n ? "button" : "div"}>`;
 function renderDash() {
-  renderOvStat(); renderTodo();
+  renderOvStat(); renderTodo(); renderOvNet();
   // รีโมท 14 วัน
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
   const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
@@ -2879,6 +2880,7 @@ new MutationObserver(() => { if ($("#setDlg").open) paintSetTabs(); }).observe($
 async function loadRuijie() {
   try { rj = await api("/api/ruijie"); } catch { return; }
   netBadge(); paintRjSet();
+  if (curView === "today") renderOvNet();
   if (curView === "net" && (netBrand === "rj" || !om.email)) renderNet();
 }
 function paintRjSet() {
@@ -3295,3 +3297,61 @@ function topUseHtml(items, devAttr) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-dvjump]"); if (!b) return; const el = document.getElementById(b.dataset.dvjump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
 document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tu.clk")) { e.preventDefault(); e.target.click(); } });
+
+/* v1.26: การ์ดเครือข่ายในหน้าภาพรวม (Omada + Ruijie) */
+let ovNetF = "all";
+function siteCells(evs, devs) { // 24 ช่องรายชั่วโมง: "down" = มีอุปกรณ์หลุดในชั่วโมงนั้น, "none" = ยังไม่มีข้อมูล
+  const now = Date.now(), H = 3600000, cells = Array(24).fill("ok"); if (!devs.length) return cells.map(() => "none");
+  devs.forEach((d) => { const e = evs.filter((x) => x.dev === d.name && (x.kind === "down" || x.kind === "up")).sort((a, b) => b.at - a.at); let on = d.online, k = 0;
+    for (let i = 0; i < 24; i++) { const t1 = now - i * H, t0 = t1 - H; let off = !on; while (k < e.length && e[k].at > t0) { if (e[k].at <= t1) off = true; on = e[k].kind === "down"; k++; } if (off) cells[23 - i] = "down"; } });
+  return cells;
+}
+function ovNetData() {
+  const sites = [], alerts = [], evs = []; const now = Date.now(), D = 86400000;
+  if (om && om.email) omSites().forEach((s) => { const cl = s.clients || [], e = (omHist.events || []).filter((x) => x.site === s.name && now - x.at < D);
+    sites.push({ b: "Omada", key: "om:" + s.id, name: s.name, on: s.devices.filter((d) => d.online).length, all: s.devices.length, cl: cl.length, rate: cl.reduce((a, c) => a + (c.dRate || 0) + (c.uRate || 0), 0), cells: siteCells(e, s.devices) });
+    netIssues(s).forEach((i) => alerts.push({ ...i, b: "Omada", site: s.name, go: i.mac ? `om|${s.id}|${i.mac}` : `om|${s.id}|` }));
+    e.forEach((x) => evs.push({ ...x, b: "Omada", siteN: s.name })); });
+  if (rj && rj.appid) rjSites().forEach((s) => { const hs = ((rj.snap || {}).hist || {})[String(s.id)] || [], e = ((rj.snap || {}).events || []).filter((x) => x.site === s.id && now - x.at < D);
+    let cells = Array(24).fill("none"); hs.filter((p) => now - p.at < D).forEach((p) => { const i = 23 - Math.floor((now - p.at) / 3600000); if (i >= 0 && i < 24) cells[i] = p.on < p.all || cells[i] === "down" ? "down" : "ok"; });
+    const sc = siteCells(e, s.devices); cells = cells.map((c, i) => (sc[i] === "down" ? "down" : c)); if (s.devices.some((d) => !d.online)) cells[23] = "down"; else if (cells[23] === "none") cells[23] = "ok";
+    sites.push({ b: "Ruijie", key: "rj:" + s.id, name: s.name.trim(), on: s.devices.filter((d) => d.online).length, all: s.devices.length, cl: (s.clients || []).length, rate: (s.clients || []).reduce((a, c) => a + (c.downRate || 0) + (c.upRate || 0), 0), cells });
+    rjIssues(s).forEach((i) => { const le = i.sn && e.filter((x) => x.sn === i.sn && x.kind === "down").sort((a, b) => b.at - a.at)[0], dv = i.sn && s.devices.find((d) => d.sn === i.sn);
+      alerts.push({ ...i, at: i.at || (le && le.at) || (i.lv === "bad" && dv && dv.lastSeen) || 0, al: i.lv === "bad" ? "หลุดเมื่อ" : "", b: "Ruijie", site: s.name.trim(), go: i.sn ? `rj|${s.id}|${i.sn}` : `rj|${s.id}|` }); });
+    e.forEach((x) => evs.push({ ...x, b: "Ruijie", siteN: s.name.trim() })); });
+  const rank = { bad: 0, warn: 1, info: 2 }; alerts.sort((a, b) => rank[a.lv] - rank[b.lv] || (b.at || 0) - (a.at || 0));
+  return { sites, alerts, evs };
+}
+function renderOvNet() {
+  const el = $("#ovNet"); if (!el) return; const omOn = !!(om && om.email), rjOn = !!(rj && rj.appid);
+  if (!omOn && !rjOn) { el.hidden = false; el.innerHTML = `<div class="onh"><span class="ib acc">${ic("wifi")}</span><h3>เครือข่าย</h3><span class="sp"></span></div><div class="onempty"><div><b>ยังไม่ได้เชื่อม Omada / Ruijie</b><small>เชื่อมแล้วจะเห็นอุปกรณ์หลุด สัญญาณอ่อน และการใช้เน็ตของทุกไซต์ตรงนี้</small></div><span class="sp"></span><button type="button" class="lnk" data-ovnetset>ตั้งค่าเครือข่าย ›</button></div>`; return; }
+  const { sites, alerts, evs } = ovNetData(); el.hidden = false;
+  if (!sites.length) { el.innerHTML = `<div class="onh"><span class="ib acc">${ic("wifi")}</span><h3>เครือข่าย</h3><span class="olive"><i></i>กำลังดึงข้อมูล…</span></div>`; return; }
+  const n = (lv) => alerts.filter((a) => a.lv === lv).length, nb = n("bad"), nw = n("warn"), ni = n("info"), prob = nb + nw;
+  if (ovNetF !== "all" && !n(ovNetF)) ovNetF = "all";
+  const pill = (k, l, c, cls) => `<button type="button" class="opill ${cls} ${ovNetF === k ? "on" : ""}" data-ovnf="${k}" aria-pressed="${ovNetF === k}">${l}<span>${c}</span></button>`;
+  const allOn = sites.reduce((a, s) => a + s.on, 0), allN = sites.reduce((a, s) => a + s.all, 0);
+  const shown = alerts.filter((a) => ovNetF === "all" || a.lv === ovNetF);
+  const sev = { bad: ["bad", "alert"], warn: ["warn", "alert"], info: ["acc", "help"] };
+  const tm = (a) => { if (!a.at) return ""; const d = new Date(a.at), td = d.toDateString() === new Date().toDateString(); return `<span class="otm"><b>${td ? hhmm(a.at) : d.toLocaleDateString("th-TH", { day: "numeric", month: "short" }) + " " + hhmm(a.at)}</b><small>${esc(ago(d.toISOString()))}</small></span>`; };
+  const left = alerts.length ? `<div class="och"><span>แจ้งเตือนตอนนี้</span><span>เรียงจากสำคัญสุด</span></div>` + shown.slice(0, 6).map((a) => `<button type="button" class="oal ${a.lv}" data-ovgo="${esc(a.go)}"><span class="nib ${sev[a.lv][0]}">${ic(sev[a.lv][1])}</span><span class="oat"><b>${esc(a.t)}</b><small><span class="obr">${a.b}</span>${esc(a.site)} · ${esc(a.h || "")}</small></span>${tm(a)}<span class="ogo">${a.go.split("|")[2] ? "ดูในผัง ›" : "เปิด ›"}</span></button>`).join("") + (shown.length > 6 ? `<button type="button" class="omore" data-gonet="1">ดูอีก ${shown.length - 6} เรื่องในหน้าเครือข่าย ›</button>` : "")
+    : `<div class="ogood"><span class="ib ok">${ic("check")}</span><div><b>เครือข่ายปกติทุกไซต์</b><small>อุปกรณ์ออนไลน์ครบ ${allOn}/${allN} · ไม่มีอะไรต้องแก้ตอนนี้</small></div></div>`;
+  const right = `<div class="och"><span>ไซต์ (${sites.length})</span><span>ออนไลน์ · เครื่องที่ต่อ · ใช้เน็ต</span></div>` + sites.map((s) => { const lv = s.on < s.all ? "bad" : alerts.some((a) => a.go.startsWith(s.key.replace(":", "|") + "|") && a.lv === "warn") ? "warn" : "ok";
+      return `<button type="button" class="osite" data-ovgo="${esc(s.key.replace(":", "|"))}|"><span class="osn"><i class="odot ${lv}"></i><b>${esc(s.name)}</b><span class="obr">${s.b}</span></span><span class="osv">${s.rate ? fmtRate(s.rate) : "—"}</span><span class="osm"><span class="${s.on < s.all ? "bad-t" : ""}">อุปกรณ์ ${s.on}/${s.all}</span><span>${s.cl} เครื่องที่ต่อ</span></span><span class="ostr" role="img" aria-label="สถานะ 24 ชั่วโมงของ ${esc(s.name)}">${s.cells.map((c) => `<i class="${c === "down" ? "d" : c === "none" ? "n" : ""}"></i>`).join("")}</span><span class="osx"><span>24 ชม.ก่อน</span><span>ตอนนี้</span></span></button>`; }).join("");
+  const dn = evs.filter((e) => e.kind === "down"), up = evs.filter((e) => e.kind === "up");
+  const cur = sites.length && [...omSites().flatMap((s) => (om && om.email ? s.devices : [])), ...(rj && rj.appid ? rjSites().flatMap((s) => s.devices) : [])].filter((d) => !d.online && d.lastSeen).sort((a, b) => a.lastSeen - b.lastSeen)[0];
+  const lng = cur ? { n: cur.name, s: (Date.now() - cur.lastSeen) / 1000 } : up.filter((e) => +e.note > 0).sort((a, b) => +b.note - +a.note).map((e) => ({ n: e.dev, s: +e.note }))[0];
+  const dur = (s) => (s >= 3600 ? Math.round(s / 3600) + " ชม." : Math.max(1, Math.round(s / 60)) + " นาที");
+  const at = Math.max((om.snap && om.snap.at) || 0, (rj.snap && rj.snap.at) || 0);
+  el.innerHTML = `<div class="onh"><span class="ib ${nb ? "bad" : nw ? "warn" : "ok"}">${ic("wifi")}</span><h3>เครือข่าย</h3><span class="olive"><i class="${nb ? "bad" : ""}"></i>${sites.length} ไซต์ · ${prob ? `มีปัญหา ${prob} เรื่อง` : "ปกติ"}</span><span class="sp"></span>${alerts.length ? `<div class="opills" role="group" aria-label="กรองแจ้งเตือน">${pill("all", "ทั้งหมด", alerts.length, "")}${nb ? pill("bad", "วิกฤต", nb, "b") : ""}${nw ? pill("warn", "เตือน", nw, "w") : ""}${ni ? pill("info", "แจ้งให้ทราบ", ni, "") : ""}</div>` : ""}<button type="button" class="lnk" data-gonet="1">เปิดหน้าเครือข่าย ›</button></div>
+    <div class="ogrid"><div class="ocol">${left}</div><div class="ocol">${right}</div></div>
+    <div class="ofoot"><span>24 ชม. ที่ผ่านมา</span><span>หลุด <b>${dn.length}</b> ครั้ง</span><span>กลับมา <b>${up.length}</b></span>${lng ? `<span>หลุดนานสุด <b>${esc(lng.n)} ${dur(lng.s)}</b></span>` : ""}<span class="sp"></span><span>อัปเดต ${at ? hhmm(at) : "—"}${omOn ? " · Omada ทุก 30 วิ" : ""}${rjOn ? " · Ruijie ทุก 3 นาที" : ""}</span></div>`;
+}
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-ovnf]"); if (f) { ovNetF = f.dataset.ovnf; return renderOvNet(); }
+  if (e.target.closest("[data-ovnetset]")) { const b = $("#setBtn"); if (b) b.click(); return; }
+  const g = e.target.closest("[data-ovgo]"); if (!g) return; const [b, sid, id] = g.dataset.ovgo.split("|");
+  if (netBrand !== b) { netBrand = b; lsSet("rd.netbrand", b); netAnimated = false; $("#netBody").innerHTML = ""; }
+  if (b === "om") { netBrand = "om"; netSite = sid; lsSet("rd.netsite", netSite); netSel = id ? "dev:" + id : ""; netSelPort = ""; setView("net"); if (id) requestAnimationFrame(() => { netPaintPanel(); const d = $("#ndetail"); if (d && !d.hidden) d.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+  else { netBrand = "rj"; rjSite = String(sid); lsSet("rd.rjsite", rjSite); rjDet = id || ""; rjPortSel = ""; setView("net"); if (id) requestAnimationFrame(() => { const d = $("#rjDet"); if (d && !d.hidden) d.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+});

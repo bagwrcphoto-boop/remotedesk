@@ -87,6 +87,7 @@
     <div class="mgban" id="mgBanner" hidden></div>
     <div class="mgban netban" id="netBanner" hidden></div>
     <div class="ovstat" id="ovStat"></div>
+    <section class="pcard ovnet" id="ovNet" hidden></section>
     <div class="ovgrid">
       <section class="pcard ovtodo"><div class="pc-h"><h3><span data-t="ov_todo"></span><span class="cnt" id="ovTodoN"></span></h3><span class="fine" id="ovTodoSub"></span></div><div class="ovchips" id="ovChips"></div><div id="ovTodo"></div></section>
       <div class="tcol">
@@ -134,7 +135,7 @@
 <!-- รายละเอียดเครื่องนี้ -->
 <dialog id="selfDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="this_node"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="this_node"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="kv">
       <div class="kv-row"><span data-t="f_vpn"></span><code id="vVpn">—</code><button class="ic" type="button" data-copy="vVpn" aria-label="copy"><i data-i="copy"></i></button></div>
       <div class="kv-row"><span data-t="f_lan"></span><code id="vLan">—</code><button class="ic" type="button" data-copy="vLan" aria-label="copy"><i data-i="copy"></i></button></div>
@@ -155,7 +156,7 @@
 <!-- กลุ่ม -->
 <dialog id="grpDlg">
   <form method="dialog" class="dlg" id="grpForm">
-    <div class="dlg-head"><h2 id="grpDlgTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 id="grpDlgTitle"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <label class="fld"><span data-t="g_name"></span><input id="gName" maxlength="40" autocomplete="off" required></label>
     <label class="fld"><span data-t="g_parent"></span><select id="gParent"></select></label>
     <div class="fld"><span data-t="g_color"></span><div class="swatches" id="gColors"></div></div>
@@ -166,7 +167,7 @@
     </div>
     <div class="line between">
       <button class="ghost danger" type="button" id="gDelete" data-t="g_delete"></button>
-      <span class="line"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" type="submit" data-t="save"></button></span>
+      <span class="line"><button class="ghost" value="cancel" formnovalidate data-t="cancel"></button><button class="primary" type="submit" data-t="save"></button></span>
     </div>
   </form>
 </dialog>
@@ -174,29 +175,29 @@
 <!-- ส่งไฟล์ -->
 <dialog id="sendDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2><span data-t="send_to"></span> <code id="sendTo"></code></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2><span data-t="send_to"></span> <code id="sendTo"></code></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <label class="drop" id="drop"><input type="file" id="fileInput" multiple hidden><span data-t="drop"></span><b id="fileNames"></b></label>
-    <div class="line end"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" id="sendBtn" type="button" data-t="send_btn"></button></div>
+    <div class="line end"><button class="ghost" value="cancel" formnovalidate data-t="cancel"></button><button class="primary" id="sendBtn" type="button" data-t="send_btn"></button></div>
   </form>
 </dialog>
 
 <!-- ตั้งชื่อ / จัดกลุ่ม -->
 <dialog id="editDlg">
   <form method="dialog" class="dlg" id="editForm">
-    <div class="dlg-head"><h2 data-t="edit_title"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="edit_title"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="orig"><span data-t="orig_name"></span> <code id="editOrig"></code> · <code id="editIp"></code></div>
     <label class="fld"><span data-t="disp_name"></span><input id="editName" maxlength="40" autocomplete="off"></label>
     <label class="fld"><span data-t="group"></span><select id="editGroup"></select></label>
     <label class="fld"><span data-t="note"></span><textarea id="editNote" rows="4" maxlength="1000" data-tp="note_ph"></textarea></label>
     <div class="line between"><button class="ghost" type="button" id="editReset" data-t="reset"></button>
-      <span class="line"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" type="submit" id="editSave" data-t="save"></button></span></div>
+      <span class="line"><button class="ghost" value="cancel" formnovalidate data-t="cancel"></button><button class="primary" type="submit" id="editSave" data-t="save"></button></span></div>
   </form>
 </dialog>
 
 <!-- ตั้งค่า: LINE + ตัวติดตั้งลูกค้า -->
 <dialog id="setDlg">
   <form method="dialog" class="dlg wide" id="setForm">
-    <div class="dlg-head"><h2 data-t="settings"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="settings"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <section class="sect" hidden>
       <h3 data-t="line_title"></h3>
       <p class="fine" data-t="line_help"></p>
@@ -283,7 +284,7 @@
 <!-- เปิดใบงานใหม่ -->
 <dialog id="tkDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="tk_new"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="tk_new"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <label class="fld"><span data-t="tk_f_dev"></span><select id="tkDev"></select></label>
     <label class="fld"><span data-t="tk_f_title"></span><input id="tkTitle" data-tp="tk_f_title_ph"></label>
     <label class="fld"><span data-t="tk_f_contact"></span><input id="tkContact" data-tp="tk_f_contact_ph"></label>
@@ -295,7 +296,7 @@
 <!-- ต่อด้วย IP / ID -->
 <dialog id="manualDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="manual"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="manual"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="line"><input id="manualTarget" data-tp="manual_ph"><button class="primary" type="button" id="manualGo" data-t="connect"></button></div>
     <p class="fine" data-t="manual_note"></p>
   </form>
@@ -304,7 +305,7 @@
 <!-- รายละเอียดเรื่องที่ลูกค้าแจ้ง -->
 <dialog id="reqDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="req_detail"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="req_detail"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="tkd" id="tkDetail"></div>
   </form>
 </dialog>
@@ -312,7 +313,7 @@
 <!-- ให้ Claude แก้ -->
 <dialog id="ccDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2><span class="spark-i">✦</span> <span id="ccTitle"></span></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2><span class="spark-i">✦</span> <span id="ccTitle"></span></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="cc-opt">
       <span class="seg2" id="ccMode"><button type="button" data-ccm="fix" class="on" data-t="cc_fix"></button><button type="button" data-ccm="report" data-t="cc_report"></button></span>
       <label class="chk"><input type="checkbox" id="ccAI" checked><span data-t="cc_ai"></span></label>
@@ -326,7 +327,7 @@
 <!-- โปรแกรมที่ติดตั้ง -->
 <dialog id="appsDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 id="appsTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 id="appsTitle"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="line"><input id="appsQ" type="search" data-tp="apps_q"><span class="seg2" id="appsSort"><button type="button" data-as="name" data-t="apps_s_name"></button><button type="button" data-as="new" data-t="apps_s_new"></button><button type="button" data-as="size" data-t="apps_s_size"></button></span></div>
     <div class="line"><span class="fine" id="appsN"></span><span style="flex:1"></span><button class="ghost sm" type="button" id="appsCsv" data-t="apps_csv"></button></div>
     <div class="appslist" id="appsList"></div>
@@ -337,7 +338,7 @@
 <!-- รายชื่อเครื่องจากแดชบอร์ด -->
 <dialog id="drillDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 id="drillTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 id="drillTitle"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="drilllist" id="drillList"></div>
   </form>
 </dialog>
@@ -345,17 +346,17 @@
 <!-- เพิ่มหลายเครื่องเข้ากลุ่ม -->
 <dialog id="addDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 id="addTitle"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 id="addTitle"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <input id="addQ" type="search" data-tp="g_addpc_q">
     <div class="addlist" id="addList"></div>
-    <div class="line end"><button class="ghost" value="cancel" data-t="cancel"></button><button class="primary" type="button" id="addGo"></button></div>
+    <div class="line end"><button class="ghost" value="cancel" formnovalidate data-t="cancel"></button><button class="primary" type="button" id="addGo"></button></div>
   </form>
 </dialog>
 
 <!-- ค้นหาอุปกรณ์ข้ามทุกเครื่อง -->
 <dialog id="devDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="dv_find"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="dv_find"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="line"><input id="devQ" data-tp="dv_find_ph" autocomplete="off"><button class="ghost" type="button" id="devCsv" data-t="dv_csv"></button></div>
     <div id="devRes" class="dvres"></div>
     <p class="fine" data-t="dv_find_h"></p>
@@ -365,7 +366,7 @@
 <!-- กล่องรับไฟล์ -->
 <dialog id="inboxDlg">
   <form method="dialog" class="dlg">
-    <div class="dlg-head"><h2 data-t="inbox"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="inbox"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <p class="fine" data-t="inbox_help"></p>
     <div class="line"><button class="primary" type="button" id="recvBtn" data-t="recv_btn"></button><button class="ghost" type="button" id="openDl" data-t="open_folder"></button></div>
     <ul id="recvList" class="files"></ul>
@@ -386,7 +387,7 @@
       <span class="os big" id="ihOs"></span>
       <div class="ih-t"><h2 id="infoTitle"></h2><div class="ih-sub" id="ihSub"></div></div>
       <span class="ih-st" id="ihSt"></span>
-      <button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button>
+      <button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button>
     </header>
     <div class="ih-warn" id="ihWarn" hidden></div>
     <div class="facts" id="ihFacts"></div>
@@ -409,7 +410,7 @@
 <!-- ประวัติการรีโมท -->
 <dialog id="histDlg">
   <form method="dialog" class="dlg wide">
-    <div class="dlg-head"><h2 data-t="history"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="history"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <div class="hist-tools">
       <input id="histSearch" type="search" data-tp="hist_search">
       <span class="count" id="histCount"></span>
@@ -423,7 +424,7 @@
 <!-- ความปลอดภัย / ตั้งค่า -->
 <dialog id="secDlg">
   <form method="dialog" class="dlg wide">
-    <div class="dlg-head"><h2 data-t="sec_title"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="sec_title"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
     <ul class="checks">
       <li><span id="sTs"></span><div><b data-t="sec_ts"></b><small data-t="sec_ts_d"></small></div></li>
       <li><span id="sRd"></span><div><b data-t="sec_rd"></b><small data-t="sec_rd_d"></small></div></li>

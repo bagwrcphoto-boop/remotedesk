@@ -1998,3 +1998,49 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 .tun{min-width:0}.tun b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.tun small{display:block;color:var(--t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tub{display:block;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:5px}.tub i{display:block;height:100%;background:var(--acc);border-radius:3px}.tub.d i{background:#0d9488}
 .tuv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tuv b{display:block;font-size:13px}.tuv small{display:block;font-size:11.5px;color:var(--t3)}
+/* v1.26 การ์ดเครือข่ายในหน้าภาพรวม */
+.ovnet{margin-bottom:14px;overflow:hidden}
+.ovnet .onh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ovnet .onh h3{margin:0;font-size:15.5px}
+.ovnet .onh .ib{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}.ovnet .onh .ib svg{width:16px;height:16px}
+.ovnet .ib.ok,.ovnet .ogood .ib.ok{background:var(--ok-d);color:var(--ok)}
+.ovnet .olive{display:inline-flex;align-items:center;gap:6px;color:var(--t3);font-size:12.5px}.ovnet .olive i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-d)}.ovnet .olive i.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-d)}
+.ovnet .sp{flex:1}
+.ovnet .lnk{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px}.ovnet .lnk:hover{background:var(--acc-d)}
+:root:not([data-theme=dark]) .ovnet .lnk,:root:not([data-theme=dark]) .ovnet .ogo,:root:not([data-theme=dark]) .ovnet .omore{color:#2f55d4}
+.ovnet .opills{display:flex;gap:6px;flex-wrap:wrap}
+.ovnet .opill{font:inherit;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--s1);cursor:pointer;color:var(--t2)}
+.ovnet .opill span{margin-left:5px;font-variant-numeric:tabular-nums}.ovnet .opill.b span{color:var(--bad)}.ovnet .opill.w span{color:var(--warn)}
+.ovnet .opill.on{background:var(--t1);color:var(--s1);border-color:var(--t1)}.ovnet .opill.on span{color:inherit}
+.ovnet .ogrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.ovnet .ocol{min-width:0}.ovnet .ocol+.ocol{border-left:1px solid var(--line)}
+.ovnet .och{display:flex;justify-content:space-between;gap:10px;padding:12px 18px 6px;font-size:12px;font-weight:600;color:var(--t3)}
+.ovnet .oal,.ovnet .osite{display:grid;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);cursor:pointer}
+.ovnet .och+.oal,.ovnet .och+.osite{border-top:0}
+.ovnet .oal{grid-template-columns:30px minmax(0,1fr) 96px 64px;gap:12px;align-items:center;padding:11px 18px}
+.ovnet .oal:hover,.ovnet .osite:hover{background:var(--s2)}
+.ovnet .oal:focus-visible,.ovnet .osite:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ovnet .nib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}.ovnet .nib svg{width:16px;height:16px}
+.ovnet .nib.bad{background:var(--bad-d);color:var(--bad)}.ovnet .nib.warn{background:var(--warn-d);color:var(--warn)}.ovnet .nib.acc{background:var(--acc-d);color:var(--acc)}
+.ovnet .oat{min-width:0}.ovnet .oat b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovnet .oat small{display:block;color:var(--t3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovnet .obr{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--s3);color:var(--t2);margin-right:6px;vertical-align:1px}
+.ovnet .otm{text-align:right;font-size:12px;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}.ovnet .otm b{display:block;font-size:13px;color:var(--t2)}.ovnet .otm small{display:block}
+.ovnet .ogo{font-size:12.5px;color:var(--acc);font-weight:600;white-space:nowrap}
+.ovnet .omore{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
+.ovnet .osite{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 18px}
+.ovnet .osn{display:flex;align-items:center;gap:8px;min-width:0}.ovnet .osn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovnet .osn .obr{margin:0}
+.ovnet .odot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok)}.ovnet .odot.bad{background:var(--bad)}.ovnet .odot.warn{background:var(--warn)}
+.ovnet .osv{text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovnet .osm{grid-column:1/-1;display:flex;gap:14px;color:var(--t3);font-size:12.5px;flex-wrap:wrap}.ovnet .osm .bad-t{font-weight:600}
+.ovnet .ostr{grid-column:1/-1;display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:4px}
+.ovnet .ostr i{height:8px;border-radius:2px;background:var(--ok);opacity:.75}.ovnet .ostr i.d{background:var(--bad);opacity:1}.ovnet .ostr i.n{background:var(--s3);opacity:1}
+.ovnet .osx{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+.ovnet .ofoot{display:flex;align-items:center;gap:16px;padding:11px 18px;border-top:1px solid var(--line);background:var(--s2);font-size:12.5px;color:var(--t3);flex-wrap:wrap}
+.ovnet .ofoot b{color:var(--t1);font-variant-numeric:tabular-nums}
+.ovnet .ogood{display:flex;align-items:center;gap:14px;padding:22px 18px}.ovnet .ogood .ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.ovnet .ogood .ib svg{width:22px;height:22px}
+.ovnet .ogood b{font-size:16px;display:block}.ovnet .ogood small,.ovnet .onempty small{color:var(--t3);display:block}
+.ovnet .onempty{display:flex;gap:14px;align-items:center;padding:20px 18px;flex-wrap:wrap}
+@media (max-width:900px){.ovnet .ogrid{grid-template-columns:1fr}.ovnet .ocol+.ocol{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:560px){.ovnet .oal{grid-template-columns:30px minmax(0,1fr) 84px}.ovnet .oal .ogo{display:none}}
+.ovnet .ogo{text-align:right}
