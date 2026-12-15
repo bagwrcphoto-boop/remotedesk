@@ -935,3 +935,74 @@ svg.ntopo{display:block;max-width:100%;height:auto;margin:0 auto}
 .nfres div{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:8px;font-size:13px;cursor:pointer}.nfres div:hover{background:var(--s2)}.nfres small{color:var(--t3);font-size:11.5px;margin-left:auto}.nfres .i{width:14px;height:14px;color:var(--t3)}
 
 .istime{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;white-space:nowrap}.istime b{font:600 13px var(--mono);color:var(--t1)}.istime small{font-size:11px;color:var(--t3)}
+/* ---- หัวหน้าเครือข่าย: แถวเดียว ---- */
+#vNet .ntools{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.nfind{display:flex;align-items:center}.nfind>.i{position:absolute;left:10px;width:14px;height:14px;color:var(--t4);pointer-events:none}
+.nfind input{padding-left:30px!important;width:190px!important;transition:width .2s cubic-bezier(.23,1,.32,1)}.nfind input:focus{width:260px!important;outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-d)}
+.btngrp{display:inline-flex;border:1px solid var(--line2);border-radius:10px;background:var(--s1);overflow:hidden;flex:none}
+.btngrp button{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--t2);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.btngrp button:first-child{border-left:0}.btngrp button:hover{background:var(--s2);color:var(--t1)}.btngrp button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}.btngrp .i{width:15px;height:15px}
+@media (max-width:1300px){.btngrp button span{display:none}.nfind input{width:150px!important}}
+/* ---- กราฟ ---- */
+.lcw{padding:6px 14px 10px}svg.lc{width:100%;display:block;overflow:visible}
+.lcg{stroke:var(--line)}.lct{font:11px var(--mono);fill:var(--t4)}.lcarea{opacity:.1}.lcdown{fill:var(--bad);opacity:.08}.lcx{stroke:var(--t4);stroke-dasharray:3 3}
+.lctip{position:fixed;z-index:200;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;line-height:1.45;padding:6px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(15,23,42,.25)}.lctip b{font-family:var(--mono)}
+.lgd{display:inline-flex;gap:12px;font-size:12px;color:var(--t3)}.lgd i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:5px}
+.seg.nrng{display:inline-flex;gap:3px;background:var(--s2);border:1px solid var(--line);border-radius:9px;padding:2px;margin-left:auto}.seg.nrng button{border:0;background:transparent;padding:3px 10px;border-radius:7px;font:inherit;font-size:12px;color:var(--t3);cursor:pointer}.seg.nrng button.on{background:var(--s1);color:var(--t1);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.ng2e{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#netTrend{display:flex;flex-direction:column;gap:14px}
+.nspks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:12px 14px}
+.nspk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}.nspk small{display:block;color:var(--t3);font-size:11.5px}.nspk svg{width:100%;height:34px;display:block;margin-top:4px}.nspk:hover{border-color:var(--acc-b);background:var(--s2)}
+/* ---- เฝ้าเน็ต ---- */
+.nwatch .pc-h .sp{flex:1}.nwatch .pc-h .seg.nrng{margin-left:8px}
+.wchip.ok{background:var(--ok-d);color:var(--ok);border:1px solid var(--ok-b)}.wchip.bad{background:var(--bad-d);color:var(--bad);border:1px solid var(--bad-b)}
+.npk{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.npk>div{padding:12px 16px;border-right:1px solid var(--line)}.npk>div:last-child{border-right:0}
+.npk span{font-size:12px;color:var(--t3)}.npk b{display:block;font:600 20px var(--mono)}.npk b.sm{font-size:16px;padding:3px 0}.npk small{font-size:11.5px;color:var(--t3)}
+.nstrip{display:flex;height:24px;margin:12px 16px 4px;border-radius:7px;overflow:hidden;border:1px solid var(--line);gap:1px;background:var(--line)}.nstrip i{flex:1;cursor:help}
+.nstrip .ok,.nstripl .ok{background:#bfe6cc}.nstrip .slow,.nstripl .slow{background:#f6c97b}.nstrip .down,.nstripl .down{background:var(--bad)}.nstrip .none,.nstripl .none{background:repeating-linear-gradient(45deg,var(--s2) 0 3px,var(--line) 3px 5px)}
+.nstripl{padding:0 16px}.nstripl i{width:10px!important;height:10px!important;border-radius:3px!important}
+.nwev{padding:4px 16px 12px}
+/* ---- การ์ดตัวเลข → แผง ---- */
+.kdl{display:flex;flex-direction:column;gap:2px}.kdl h4{margin:12px 0 4px}
+.kdr{display:grid;grid-template-columns:32px 1fr 90px 16px;gap:10px;align-items:center;padding:8px;border-radius:10px}.kdr:hover{background:var(--s2)}
+.kdr small{display:block;color:var(--t3);font-size:12px}.kdr .kbar{height:6px}.kdr .go{color:var(--t4)}.kdr .go .i{width:14px;height:14px}
+
+/* ================= Motion ================= */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.view:not([hidden]){animation:viewIn .28s var(--ease-out) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}}
+.mot-in>*{animation:riseIn .38s var(--ease-out) both}
+.mot-in>*:nth-child(2){animation-delay:40ms}.mot-in>*:nth-child(3){animation-delay:80ms}.mot-in>*:nth-child(4){animation-delay:120ms}.mot-in>*:nth-child(5){animation-delay:160ms}.mot-in>*:nth-child(6){animation-delay:200ms}.mot-in>*:nth-child(n+7){animation-delay:240ms}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}}
+.nkpis>.nkpi{animation:riseIn .38s var(--ease-out) both}.nkpis>.nkpi:nth-child(2){animation-delay:40ms}.nkpis>.nkpi:nth-child(3){animation-delay:80ms}.nkpis>.nkpi:nth-child(4){animation-delay:120ms}.nkpis>.nkpi:nth-child(5){animation-delay:160ms}.nkpis>.nkpi:nth-child(6){animation-delay:200ms}
+.mot-once .nkpis>.nkpi,.mot-once.mot-in>*{animation:none}
+/* วงคะแนนวาดขึ้น */
+.nhealth svg circle:last-child{animation:ringIn .9s var(--ease-out) both}@keyframes ringIn{from{stroke-dashoffset:var(--c,300)}}
+/* เส้นกราฟลากขึ้น */
+svg.lc .lcline{stroke-dasharray:3000;animation:drawIn 1s var(--ease-out) both}@keyframes drawIn{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}
+svg.lc .lcarea{animation:fadeIn .6s .25s both}@keyframes fadeIn{from{opacity:0}}
+.mot-once svg.lc .lcline,.mot-once svg.lc .lcarea,.mot-once .nhealth svg circle:last-child{animation:none}
+/* แถบสถานะเน็ตไล่ขึ้น */
+.nstrip i{animation:stripIn .5s var(--ease-out) both;transform-origin:bottom}@keyframes stripIn{from{transform:scaleY(0)}}
+.mot-once .nstrip i{animation:none}
+/* แผงด้านขวาเลื่อนเข้า + เนื้อหาไล่ */
+#netDrawer{transition:transform .26s var(--ease-out),opacity .2s}
+#netDrawer.open>*{animation:riseIn .3s var(--ease-out) both}#netDrawer.open>*:nth-child(2){animation-delay:30ms}#netDrawer.open>*:nth-child(3){animation-delay:60ms}#netDrawer.open>*:nth-child(n+4){animation-delay:90ms}
+/* กดแล้วยุบนิดๆ */
+button:active:not(:disabled),.clk:active{transform:scale(.97)}
+button,.clk{transition:transform .12s var(--ease-out),background .15s,border-color .15s,box-shadow .15s}
+/* ปุ่มรีเฟรชหมุนขณะโหลด */
+.reload:disabled .i,.reload.spin .i{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* ตัวเลขเปลี่ยน → กะพริบเบาๆ */
+.numflash{animation:numFlash .7s var(--ease-out)}@keyframes numFlash{0%{color:var(--acc);transform:translateY(-2px)}}
+/* อุปกรณ์หลุดในผัง: เต้นเตือน */
+.ntopo .nd.bad rect,.ntopo g.bad>rect{animation:badPulse 1.6s ease-in-out infinite}@keyframes badPulse{50%{opacity:.55}}
+/* toast เด้งเข้า */
+.toast,#toast{animation:toastIn .3s var(--ease-out)}@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+/* การ์ดเครื่องในหน้าอื่น: ลอยเมื่อชี้ */
+.card:hover,.pcard .clk:hover{will-change:transform}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#vNet .fleet-head{flex-wrap:nowrap!important;align-items:center!important}#vNet .fleet-head .fh-main{flex:1;min-width:0}
+#vNet .fleet-head .ntools{flex-wrap:nowrap!important;flex:none}
+.nwev .ev .d{width:9px;height:9px;border-radius:50%;display:inline-block}
+.nwatch .pc-h{justify-content:flex-start}.nwatch .pc-h .wchip{margin-right:auto}

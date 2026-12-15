@@ -27,6 +27,7 @@ type omadaCfg struct {
 	NoDown   bool              `json:"noDown,omitempty"`   // ปิดแจ้ง LINE เมื่ออุปกรณ์หลุด/กลับมา
 	NoNew    bool              `json:"noNew,omitempty"`    // ปิดแจ้งเครื่องแปลกหน้า
 	NoMorn   bool              `json:"noMorn,omitempty"`   // ปิดสรุปทุกเช้า
+	NoNet    bool              `json:"noNet,omitempty"`    // ปิดแจ้งเน็ตโรงเรียนหลุด
 	Names    map[string]string `json:"names,omitempty"`    // MAC → ชื่อเล่นที่ตั้งเองในแอป
 }
 
@@ -87,6 +88,8 @@ type omadaClient struct {
 	Up       int64  `json:"up"`
 	Uptime   int64  `json:"uptime"`
 	Kind     string `json:"kind,omitempty"`
+	DRate    int64  `json:"dRate,omitempty"` // bytes/s ตอนนี้ (คำนวณจากรอบก่อน)
+	URate    int64  `json:"uRate,omitempty"`
 }
 
 type omadaNode struct {
@@ -479,6 +482,7 @@ func omRound(force bool) {
 		return
 	}
 	omClient, omCsrf, omPause = cl, csrf, time.Time{}
+	clientRates(omSnap, sites, nowMs())
 	omSnap = omadaSnap{At: nowMs(), Sites: sites}
 	b, _ := json.Marshal(omSnap)
 	os.WriteFile(omPath(), b, 0o600)
@@ -507,7 +511,7 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Email, Password, Ctrl string
 			Refresh, Clear        bool
-			Notify                *struct{ Down, New, Morn bool }
+			Notify                *struct{ Down, New, Morn, Net bool }
 			Alias                 *struct{ MAC, Name string }
 		}
 		if readBody(r, &b) != nil {
@@ -547,7 +551,7 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 			omMu.Unlock()
 		case b.Notify != nil:
 			cfgMu.Lock()
-			cfg.Omada.NoDown, cfg.Omada.NoNew, cfg.Omada.NoMorn = !b.Notify.Down, !b.Notify.New, !b.Notify.Morn
+			cfg.Omada.NoDown, cfg.Omada.NoNew, cfg.Omada.NoMorn, cfg.Omada.NoNet = !b.Notify.Down, !b.Notify.New, !b.Notify.Morn, !b.Notify.Net
 			saveCfg()
 			cfgMu.Unlock()
 		case b.Clear:
@@ -585,7 +589,7 @@ func apiOmada(w http.ResponseWriter, r *http.Request) {
 	snap := omSnap
 	omMu.Unlock()
 	writeJSON(w, map[string]any{"email": c.Email, "ctrl": c.Ctrl, "hasPw": c.Password != "", "snap": snap,
-		"notify": map[string]bool{"down": !c.NoDown, "new": !c.NoNew, "morn": !c.NoMorn}})
+		"notify": map[string]bool{"down": !c.NoDown, "new": !c.NoNew, "morn": !c.NoMorn, "net": !c.NoNet}})
 }
 
 // omExtras ดึงข้อมูลเสริม: พอร์ต Switch, วิทยุ AP, เครื่องที่ต่อ, ภาพรวม (ส่วนที่ดึงไม่ได้ข้ามไป)
@@ -751,6 +755,8 @@ type omHist struct {
 	Known     map[string]int64    `json:"known"` // MAC เครื่องที่เคยเห็น → ครั้งแรก
 	Hours     map[string][2]int64 `json:"hours"` // "2006-01-02 15|siteID" → [ลง, ขึ้น] (หน่วยตาม Omada × วินาที)
 	MornDay   string              `json:"mornDay"`
+	NetDown   map[string]int64    `json:"netDown"` // siteID → เริ่มหลุดเมื่อ (อุปกรณ์ Omada หลุดพร้อมกันทั้งหมด)
+	NetNoti   map[string]bool     `json:"netNoti"`
 	LastAt    int64               `json:"lastAt"`
 }
 
@@ -791,6 +797,12 @@ func ohLoad() {
 	}
 	if oh.Hours == nil {
 		oh.Hours = map[string][2]int64{}
+	}
+	if oh.NetDown == nil {
+		oh.NetDown = map[string]int64{}
+	}
+	if oh.NetNoti == nil {
+		oh.NetNoti = map[string]bool{}
 	}
 }
 
@@ -839,6 +851,26 @@ func omTrack(sites []omadaSite, c omadaCfg) {
 	var msgs []string
 	add := func(e omEvent) { oh.Events = append(oh.Events, e) }
 	for _, s := range sites {
+		allOff := siteAllOff(s)
+		if allOff {
+			if _, ok := oh.NetDown[s.ID]; !ok {
+				oh.NetDown[s.ID] = ms
+				add(omEvent{At: ms, Site: s.Name, Dev: "อินเทอร์เน็ต/ไฟที่โรงเรียน", Kind: "netdown"})
+			}
+			if t := oh.NetDown[s.ID]; ms-t >= 2*60*1000 && !oh.NetNoti[s.ID] && !first {
+				oh.NetNoti[s.ID] = true
+				if !c.NoNet {
+					msgs = append(msgs, fmt.Sprintf("🔴 เน็ต/ไฟที่ %s น่าจะล่ม: อุปกรณ์ Omada หลุดพร้อมกันทั้ง %d ตัว ตั้งแต่ %s", s.Name, len(s.Devices), time.UnixMilli(t).Format("15:04")))
+				}
+			}
+		} else if t, ok := oh.NetDown[s.ID]; ok {
+			add(omEvent{At: ms, Site: s.Name, Dev: "อินเทอร์เน็ต/ไฟที่โรงเรียน", Kind: "netup", Note: fmt.Sprint((ms - t) / 1000)})
+			if oh.NetNoti[s.ID] && !c.NoNet {
+				msgs = append(msgs, fmt.Sprintf("✅ เน็ตที่ %s กลับมาแล้ว · หลุดไป %d นาที", s.Name, (ms-t)/60000))
+			}
+			delete(oh.NetDown, s.ID)
+			delete(oh.NetNoti, s.ID)
+		}
 		for _, d := range s.Devices {
 			k := day + "|" + d.MAC
 			v := oh.Days[k]
@@ -855,7 +887,7 @@ func omTrack(sites []omadaSite, c omadaCfg) {
 						note = fmt.Sprint((ms - t) / 1000)
 					}
 					add(omEvent{At: ms, Site: s.Name, Dev: d.Name, Kind: "up", Note: note})
-					if oh.Notified[d.MAC] && !c.NoDown {
+					if oh.Notified[d.MAC] && !c.NoDown && !oh.NetNoti[s.ID] {
 						msgs = append(msgs, fmt.Sprintf("✅ %s กลับมาออนไลน์แล้ว (%s)", d.Name, s.Name))
 					}
 					delete(oh.DownSince, d.MAC)
@@ -871,7 +903,7 @@ func omTrack(sites []omadaSite, c omadaCfg) {
 				}
 				if t := oh.DownSince[d.MAC]; ms-t >= 3*60*1000 && !oh.Notified[d.MAC] && !first {
 					oh.Notified[d.MAC] = true
-					if !c.NoDown {
+					if !c.NoDown && !allOff {
 						msgs = append(msgs, fmt.Sprintf("🔴 %s หลุด (%s) · IP %s", d.Name, s.Name, d.IP))
 					}
 				}
@@ -938,6 +970,7 @@ func omTrack(sites []omadaSite, c omadaCfg) {
 	b, _ := json.Marshal(oh)
 	os.WriteFile(ohPath(), b, 0o600)
 	ohMu.Unlock()
+	trendRecord(sites, ms)
 	if len(msgs) > 0 && amLeader() {
 		linePush(strings.Join(msgs, "\n"))
 	}
