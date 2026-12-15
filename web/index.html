@@ -48,8 +48,7 @@
     <div class="callout" id="selfHint" hidden></div>
 
     <nav class="mainnav" id="mainNav">
-      <button type="button" data-v="today"><i data-i="pulse"></i><span data-t="nav_today"></span><b class="nb" id="nbToday"></b></button>
-      <button type="button" data-v="tickets"><i data-i="ticket"></i><span data-t="nav_tickets"></span><b class="nb" id="nbTickets"></b></button>
+      <button type="button" data-v="today"><i data-i="grid"></i><span data-t="nav_overview"></span><b class="nb" id="nbToday"></b></button>
       <button type="button" data-v="fleet"><i data-i="monitor"></i><span data-t="nav_fleet"></span><b class="nb n0" id="nbFleet"></b></button>
     </nav>
 
@@ -58,27 +57,18 @@
     <button class="ghost add-grp" id="grpAdd2" type="button"><i data-i="plus"></i><span data-t="new_group"></span></button>
   </aside>
 
-  <!-- งานวันนี้ -->
+  <!-- ภาพรวม + แดชบอร์ด -->
   <main class="fleet view" id="vToday" hidden>
-    <div class="fleet-head"><div class="fh-main"><h1 id="todayHi"></h1><div class="count" style="display:block" id="todaySub"></div></div>
-      <div class="tools"><button class="primary" type="button" id="newTk1"><i data-i="plus"></i><span data-t="tk_new"></span></button></div></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="tgrid">
-      <section class="pcard"><div class="pc-h"><h3 data-t="q_title"></h3><span class="fine" data-t="q_sort"></span></div><div id="queue"></div></section>
+    <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_overview"></h1><div class="count" style="display:block" id="todaySub"></div></div>
+      <div class="tools"><input id="ovSearch" data-tp="ov_search" type="search"></div></div>
+    <div class="dash" id="dash1"></div>
+    <div class="dash d2" id="dash2"></div>
+    <div class="ovgrid">
+      <section class="pcard"><div class="pc-h"><h3 data-t="ov_all"></h3><span class="fine" data-t="ov_all_h"></span></div><div id="ovTable"></div></section>
       <div class="tcol">
-        <section class="pcard"><div class="pc-h"><h3 data-t="sites_t"></h3><span class="fine" data-t="sites_h"></span></div><div id="siteList"></div></section>
-        <section class="pcard"><div class="pc-h"><h3 data-t="recent_t"></h3><span class="fine" data-t="today_s"></span></div><div class="tl" id="recent"></div></section>
+        <section class="pcard"><div class="pc-h"><h3><span data-t="req_t"></span> <span class="tn" id="reqN"></span></h3><span class="fine" data-t="req_h"></span></div><div id="reqList"></div></section>
+        <section class="pcard"><div class="pc-h"><h3 data-t="recent_t"></h3><span class="fine" id="recentSub"></span></div><div id="recent"></div><button type="button" class="pc-foot" id="recentAll" data-t="hist_all"></button></section>
       </div>
-    </div>
-  </main>
-
-  <!-- ใบงาน -->
-  <main class="fleet view" id="vTickets" hidden>
-    <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_tickets"></h1><div class="count" style="display:block" data-t="tk_sub"></div></div>
-      <div class="tools"><button class="primary" type="button" id="newTk2"><i data-i="plus"></i><span data-t="tk_new"></span></button></div></div>
-    <div class="tkwrap">
-      <section class="pcard"><div class="tkf" id="tkFilter"></div><div id="tkList"></div></section>
-      <section class="pcard tkd" id="tkDetail"></section>
     </div>
   </main>
 
@@ -91,17 +81,20 @@
         <div class="count" id="fleetCount">—</div>
       </div>
       <div class="tools">
-        <input id="peerSearch" data-tp="search" type="search">
         <button class="ghost" id="peerReload" aria-label="refresh"><i data-i="refresh"></i></button>
       </div>
     </div>
 
     <div class="ginfo" id="grpInfo" hidden></div>
 
-    <div class="sumbar">
-      <div class="sum" id="sumBar"></div>
+    <div class="fbar">
+      <input id="peerSearch" data-tp="search" type="search">
+      <label class="gfilter"><span data-t="f_group"></span><select id="gFilter"></select></label>
+      <div class="fchips" id="sumBar"></div>
+      <span class="sp"></span>
       <div class="seg sm view-seg" id="viewSeg"><button data-view="cards" data-t="v_cards"></button><button data-view="table" data-t="v_table"></button></div>
     </div>
+    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><label><select id="bulkGroup"></select></label><button class="ghost sm" type="button" id="bulkMove" data-t="bulk_move"></button><button class="ghost sm" type="button" id="bulkCancel" data-t="cancel"></button></div>
 
     <div id="peerList"></div>
 
@@ -245,6 +238,14 @@
     <div class="dlg-head"><h2 data-t="manual"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
     <div class="line"><input id="manualTarget" data-tp="manual_ph"><button class="primary" type="button" id="manualGo" data-t="connect"></button></div>
     <p class="fine" data-t="manual_note"></p>
+  </form>
+</dialog>
+
+<!-- รายละเอียดเรื่องที่ลูกค้าแจ้ง -->
+<dialog id="reqDlg">
+  <form method="dialog" class="dlg">
+    <div class="dlg-head"><h2 data-t="req_detail"></h2><button class="ic" value="cancel" aria-label="close"><i data-i="x"></i></button></div>
+    <div class="tkd" id="tkDetail"></div>
   </form>
 </dialog>
 

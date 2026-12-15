@@ -101,6 +101,14 @@ const T = {
     cc_l_ai: "AI วิเคราะห์ไว้:", cc_l_self: (b) => `AI แนะนำปุ่มแก้เองฝั่งลูกค้า: ${b}`, cc_l_sim: (id, t, x) => `เคยเจอคล้ายกัน: ${id} “${t}” — แก้โดย: ${x}`, cc_l_log: "บันทึกที่ทำไปแล้ว:",
     cc_l_how: "วิธีทำงาน", cc_l_h1: (n) => `1. เปิด RemoteDesk กด “รีโมท” เครื่อง ${n} แล้วแก้ใน RustDesk`, cc_l_h2f: "2. แก้จนใช้งานได้ ถามก่อนทำสิ่งที่ย้อนกลับไม่ได้ (ลบไฟล์ ถอนโปรแกรม รีสตาร์ท)", cc_l_h2r: "2. ตรวจหาสาเหตุแล้วรายงานก่อน ยังไม่ต้องแก้", cc_l_h3: "3. ระหว่างทำ ลูกค้าเห็นหน้าจอ อย่าเปิดดูไฟล์ส่วนตัวเกินจำเป็น", cc_l_h4: (id) => `4. เสร็จแล้วบันทึกงานในใบงาน ${id} (by: claude) ลงประวัติซ่อม แล้วตั้งสถานะให้เหมาะสม`,
     by_claude: "Claude แก้",
+    nav_overview: "ภาพรวม", ov_search: "ค้นหาเครื่อง ชื่อ / IP / ผู้ใช้ / SN", ov_all: "เครื่องทั้งหมด", ov_all_h: "แบ่งตามไซต์ · เครื่องที่ต้องดูแลขึ้นก่อน", ov_user: "ผู้ใช้ / รุ่น", ov_seen: "เห็นล่าสุด", h_status: "สถานะ",
+    ov_sub: (d, tm) => `${d} · อัปเดตล่าสุด ${tm}`, ds_status: "สถานะเครื่อง", ds_usable: "ใช้งานได้ตอนนี้", ds_ok: "ออนไลน์ ปกติ", ds_warn: "ออนไลน์ ต้องดูแล", ds_off: "ออฟไลน์", ds_ok_s: "ปกติ", ds_nopc: "ยังไม่มีเครื่อง",
+    ds_issues: "ปัญหาที่พบ", ds_all_pc: "ทุกเครื่อง", is_eos: "Windows หมดอายุ / ใกล้หมด", is_crack: "พบตัวแคร็ก", is_patch: "ไม่อัปเดต Windows 45+ วัน", is_av: "แอนตี้ไวรัสปิด", is_disk: "ดิสก์ใกล้เต็ม / ผิดปกติ", is_off: "ขาดการเชื่อมต่อ 7 วันขึ้นไป", is_pr: "ปริ้นเตอร์ไม่พร้อม", is_rtool: "มีโปรแกรมรีโมทใหม่",
+    ds_remote: "การรีโมท 14 วันล่าสุด", ds_rm_h: "ชี้ที่แท่งเพื่อดูรายละเอียด", ds_rm_sum: (m, n) => `ครั้ง · รวม ${m} นาที · วันนี้ ${n} ครั้ง`, ds_rm_tip: (d, n, m) => `วันที่ ${d} · ${n} ครั้ง · ${m} นาที`,
+    ds_nodata: "ยังไม่มีข้อมูล", ds_pr: "ปริ้นเตอร์", ds_pr_ok: "ตัวพร้อมใช้", ds_pr_bad: (n) => `ไม่พร้อม ${n} ตัว — ดูในแท็บอุปกรณ์ของเครื่องนั้น`, ds_dev_wait: "ยังไม่มีเครื่องส่งข้อมูลอุปกรณ์", ds_bat: "แบตโน้ตบุ๊ก", ds_bat_avg: (n) => `สุขภาพแบตเฉลี่ย · ${n} เครื่อง`, ds_bat_weak: (n) => `ควรเปลี่ยนแบต ${n} เครื่อง (ต่ำกว่า 60%)`,
+    req_t: "ลูกค้าแจ้งปัญหา", req_h: "จากปุ่ม “แจ้งปัญหาคอม”", req_none: "ไม่มีเรื่องค้าง", req_none_h: "ลูกค้ากดแจ้งจากเครื่องแล้วจะขึ้นที่นี่ พร้อมผล AI", req_done: "แก้แล้ว", req_closed: "แก้แล้ว", req_fix: "กดแก้เองไม่หาย", req_self: (b) => `ให้ลูกค้ากด “${b}”`, req_detail: "รายละเอียดเรื่องที่แจ้ง",
+    rc_sub: (n, m) => `วันนี้ ${n} ครั้ง · ${m} นาที`, rc_min: (m) => `รวม ${m} นาที`, rc_add: "+ บันทึก", hist_all: "ดูประวัติทั้งหมด",
+    f_group: "กลุ่ม", f_setup: "ยังไม่ลงตัวใหม่", bulk_n: (n) => `เลือก ${n} เครื่อง`, bulk_to: "ย้ายไปกลุ่ม…", bulk_move: "ย้าย", g_moved: (n, g) => `ย้าย ${n} เครื่องไป “${g}” แล้ว`,
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -127,7 +135,7 @@ const T = {
     push_help: "ส่งไฟล์ติดตั้งไปที่เครื่องนี้ แล้วเปิดหน้าจอรีโมทให้", push_off: "เครื่องต้องออนไลน์ก่อน",
     push_done: "ส่งไฟล์แล้ว และกำลังเปิดหน้าจอรีโมท<br><b>ในหน้าจอรีโมท:</b> เปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → กด <b>Yes</b><br>ถ้าไม่เจอไฟล์: กด <b>Win+R</b> พิมพ์ <code>cmd</code> แล้วพิมพ์ <code>tailscale file get %USERPROFILE%\\Desktop</code> ไฟล์จะมาอยู่บนหน้าจอ<br>ติดตั้งเสร็จ ไฟล์จะลบตัวเอง และข้อมูลระบบจะขึ้นที่นี่ภายใน 1–2 นาที",
     push_done_norc: "ส่งไฟล์แล้ว แต่เปิด RustDesk ไม่ได้ — กดปุ่มรีโมทเอง แล้วเปิดโฟลเดอร์ <b>Downloads</b> → ดับเบิลคลิก <b>RemoteDesk-Setup.exe</b> → <b>Yes</b>",
-    i_warn: "ต้องดูแล", w_off: (n) => `ออฟไลน์มา ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
+    i_warn: "ต้องดูแล", w_off: (n) => `ขาดการเชื่อมต่อ ${n} วัน`, w_disk: (p, f) => `ไดรฟ์ C: เหลือ ${p}% (${f} GB)`, w_boot: (n) => `ไม่ได้รีสตาร์ต ${n} วัน`,
     w_w10: "Windows 10 หมดอัปเดตแล้ว (ต่อได้ถ้าลง ESU)", w_eos: (v) => `Windows ${v} หมดอัปเดตแล้ว`, w_eos_soon: (v, n) => `Windows ${v} หมดอัปเดตใน ${n} วัน`,
     i_device: "เครื่อง", i_status: "สถานะ", i_os: "ระบบ", i_link: "การเชื่อมต่อ", i_site: "ไซต์งาน", i_hist: "รีโมทล่าสุด",
     i_hist_n: (n) => `รีโมทเครื่องนี้ทั้งหมด ${n} ครั้ง`, i_hist_none: "ยังไม่เคยรีโมทเครื่องนี้", i_sys: "ข้อมูลระบบ",
@@ -233,6 +241,14 @@ const T = {
     cc_l_ai: "AI analysis:", cc_l_self: (b) => `AI suggests customer self-fix: ${b}`, cc_l_sim: (id, t, x) => `Similar before: ${id} “${t}” — fixed by: ${x}`, cc_l_log: "Already done:",
     cc_l_how: "How to work", cc_l_h1: (n) => `1. Open RemoteDesk, click “Remote” on ${n} and work in RustDesk`, cc_l_h2f: "2. Fix until it works; ask before anything irreversible (deleting, uninstalling, restarting)", cc_l_h2r: "2. Find the cause and report first, don't fix yet", cc_l_h3: "3. The customer sees the screen; don't open personal files beyond what's needed", cc_l_h4: (id) => `4. When done, log the work on ${id} (by: claude), add a repair entry, and set the status`,
     by_claude: "Claude fixed",
+    nav_overview: "Overview", ov_search: "Search PCs by name / IP / user / SN", ov_all: "All PCs", ov_all_h: "By site · needing attention first", ov_user: "User / model", ov_seen: "Last seen", h_status: "Status",
+    ov_sub: (d, tm) => `${d} · updated ${tm}`, ds_status: "PC status", ds_usable: "usable now", ds_ok: "Online, healthy", ds_warn: "Online, needs attention", ds_off: "Offline", ds_ok_s: "OK", ds_nopc: "No PCs yet",
+    ds_issues: "Issues found", ds_all_pc: "All PCs", is_eos: "Windows out of / near end of support", is_crack: "Crack found", is_patch: "No Windows update 45+ days", is_av: "Antivirus off", is_disk: "Disk low / unhealthy", is_off: "Offline 7+ days", is_pr: "Printer not ready", is_rtool: "New remote tool",
+    ds_remote: "Remote sessions, last 14 days", ds_rm_h: "Hover a bar for details", ds_rm_sum: (m, n) => `sessions · ${m} min · ${n} today`, ds_rm_tip: (d, n, m) => `Day ${d} · ${n} sessions · ${m} min`,
+    ds_nodata: "No data yet", ds_pr: "Printers", ds_pr_ok: "ready", ds_pr_bad: (n) => `${n} not ready — see that PC's Devices tab`, ds_dev_wait: "No PC has sent device data yet", ds_bat: "Laptop batteries", ds_bat_avg: (n) => `average battery health · ${n} PCs`, ds_bat_weak: (n) => `${n} battery(ies) below 60% — replace`,
+    req_t: "Customer requests", req_h: "From the “Report a PC problem” button", req_none: "Nothing pending", req_none_h: "Requests from customers' PCs show here with AI analysis", req_done: "Resolved", req_closed: "Resolved", req_fix: "Self-fix didn't work", req_self: (b) => `ask customer to press “${b}”`, req_detail: "Request details",
+    rc_sub: (n, m) => `Today ${n} · ${m} min`, rc_min: (m) => `${m} min total`, rc_add: "+ Log", hist_all: "View full history",
+    f_group: "Group", f_setup: "Old installer", bulk_n: (n) => `${n} selected`, bulk_to: "Move to group…", bulk_move: "Move", g_moved: (n, g) => `Moved ${n} PC(s) to “${g}”`,
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -433,15 +449,18 @@ async function loadPeers() {
 
 // มุมมองตาราง: เรียงตามคอลัมน์ได้
 let tSort = ls("rd.tsort", { k: "name", d: 1 });
+const picked = new Set();
 function peerTable(list) {
   const gp = (p) => pathOf(grpOf(p)).map((g) => g.name).join(" / ");
   const val = { name: (p) => (p.online ? "0" : "1") + disp(p).toLowerCase(), group: gp, status: (p) => (p.online ? 0 : 1), user: (p) => ((inv[p.ip] || {}).user || "").toLowerCase(), model: (p) => (inv[p.ip] ? modelOf(inv[p.ip]) : ""), win: (p) => winShort(inv[p.ip]), ip: (p) => p.ip.split(".").map((x) => x.padStart(3, "0")).join("."), warn: (p) => -warnsOf(p).length };
   const rows = [...list].sort((a, b) => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); });
   const th = (k, lab) => `<th><button type="button" data-sort="${k}" class="${tSort.k === k ? "on" : ""}">${lab}${tSort.k === k ? (tSort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`;
-  return `<div class="ptable-wrap"><table class="ptable"><thead><tr>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
-    ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"}" data-row="${esc(p.ip)}">
-      <td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
-      <td class="cut" title="${esc(gp(p))}">${esc(gp(p) || "—")}</td><td class="mono">${esc(p.ip)}</td>
+  const gsel = (p) => `<select class="gsel" data-gset="${esc(p.ip)}" aria-label="${esc(t("h_group"))}"><option value="">${esc(t("none_group"))}</option>${groupOptions(new Set())}</select>`;
+  const allOn = rows.length && rows.every((p) => picked.has(p.ip));
+  return `<div class="ptable-wrap"><table class="ptable"><thead><tr><th class="ck"><input type="checkbox" data-pickall ${allOn ? "checked" : ""} aria-label="all"></th>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
+    ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"} ${picked.has(p.ip) ? "picked" : ""}" data-row="${esc(p.ip)}">
+      <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
+      <td>${gsel(p).replace(`value="${esc(grpOf(p))}"`, `value="${esc(grpOf(p))}" selected`)}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
       <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
       <td class="tact"><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`; }).join("")}
@@ -463,23 +482,23 @@ function eosOf(d) {
 }
 function warnsOf(p) {
   const w = [], d = inv[p.ip], now = Date.now();
-  if (!p.online && p.lastSeen) { const n = Math.floor((now - new Date(p.lastSeen)) / DAY); if (n >= 3) w.push({ lv: "bad", k: t("w_off", n) }); }
+  if (!p.online && p.lastSeen) { const n = Math.floor((now - new Date(p.lastSeen)) / DAY); if (n >= 30) w.push({ lv: "bad", c: "off", k: t("w_off", n) }); else if (n >= 7) w.push({ lv: "mid", c: "off", k: t("w_off", n) }); }
   if (!d) return w;
-  if (d.diskGB > 0 && d.diskFreeGB / d.diskGB < 0.1) w.push({ lv: "bad", k: t("w_disk", Math.round((d.diskFreeGB / d.diskGB) * 100), d.diskFreeGB) });
-  if (d.lastBoot) { const n = Math.floor((now - new Date(d.lastBoot)) / DAY); if (n >= 30) w.push({ lv: "mid", k: t("w_boot", n) }); }
+  if (d.diskGB > 0 && d.diskFreeGB / d.diskGB < 0.1) w.push({ lv: "bad", c: "disk", k: t("w_disk", Math.round((d.diskFreeGB / d.diskGB) * 100), d.diskFreeGB) });
+  if (d.lastBoot) { const n = Math.floor((now - new Date(d.lastBoot)) / DAY); if (n >= 30) w.push({ lv: "mid", c: "boot", k: t("w_boot", n) }); }
   const e = eosOf(d);
   if (e) {
     const left = Math.ceil((new Date(e.date + "T00:00:00") - now) / DAY);
-    if (left <= 0) w.push({ lv: "bad", k: e.w10 ? t("w_w10") : t("w_eos", d.displayVersion) });
-    else if (left <= 60) w.push({ lv: "mid", k: t("w_eos_soon", d.displayVersion, left) });
+    if (left <= 0) w.push({ lv: "bad", c: "eos", k: e.w10 ? t("w_w10") : t("w_eos", d.displayVersion) });
+    else if (left <= 60) w.push({ lv: "mid", c: "eos", k: t("w_eos_soon", d.displayVersion, left) });
   }
-  (d.crack || []).forEach((c) => w.push({ lv: "bad", k: t("w_crack", c) }));
+  (d.crack || []).forEach((c) => w.push({ lv: "bad", c: "crack", k: t("w_crack", c) }));
   const df = d.defender, others = (d.avs || []).filter((a) => !/defender/i.test(a));
-  if (df && !df.rt && !others.length) w.push({ lv: "bad", k: t("w_av") });
-  (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", k: t("w_smart", k.health) }); });
-  if (d.lastPatch) { const n = Math.floor((now - new Date(d.lastPatch)) / DAY); if (n >= 45) w.push({ lv: "mid", k: t("w_patch", n) }); }
+  if (df && !df.rt && !others.length) w.push({ lv: "bad", c: "av", k: t("w_av") });
+  (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", c: "disk", k: t("w_smart", k.health) }); });
+  if (d.lastPatch) { const n = Math.floor((now - new Date(d.lastPatch)) / DAY); if (n >= 45) w.push({ lv: "mid", c: "patch", k: t("w_patch", n) }); }
   const rt = ((d.chg && d.chg.added) || []).filter((a) => RT_RE.test(a));
-  if (rt.length) w.push({ lv: "mid", k: t("w_rtool", rt.join(", ")) });
+  if (rt.length) w.push({ lv: "mid", c: "rtool", k: t("w_rtool", rt.join(", ")) });
   return w;
 }
 const RT_RE = /anydesk|teamviewer|ultraviewer|splashtop|screenconnect|connectwise|remote ?utilities|supremo|ammyy|chrome remote/i;
@@ -572,9 +591,10 @@ function renderPeers() {
   renderTree(); renderHeader();
   const q = ($("#peerSearch").value || "").toLowerCase();
   const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, (gById(grpOf(p)) || {}).name || "", d.user, d.model, d.manufacturer, d.serial, d.host, (d.lan || []).join(" ")].some((v) => String(v || "").toLowerCase().includes(q)); };
-  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : warnsOf(p).length || needsSetup(p));
+  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : stF === "setup" ? needsSetup(p) : warnsOf(p).length);
   const list = peers.filter((p) => inSel(p) && match(p) && stOk(p));
   if (!list.length) { $("#peerList").innerHTML = `<div class="empty">${t(peers.length ? "no_match" : "no_peers")}</div>`; return; }
+  paintBulk();
   if (view === "table") { $("#peerList").innerHTML = peerTable(list); return; }
   const secs = [];
   if (sel === "__none__" || !groups.length) secs.push({ id: null, items: list });
@@ -599,11 +619,36 @@ function renderPeers() {
 let stF = "", view = ls("rd.view", "cards");
 function drawTopo() {
   const list = peers.filter(inSel);
-  const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length || needsSetup(p)).length;
-  const tile = (k, n, lab, cls) => `<button type="button" class="tile ${cls} ${stF === k ? "on" : ""}" data-st="${k}"><b>${n}</b><span>${lab}</span></button>`;
-  $("#sumBar").innerHTML = tile("", list.length, t("s_all"), "all") + tile("on", on, t("online_t"), "ok") + tile("off", list.length - on, t("offline_t"), "off") + tile("warn", need, t("need_t"), need ? "bad" : "");
+  const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length).length, setup = list.filter(needsSetup).length;
+  const chip = (k, n, lab, cls) => `<button type="button" class="fchip ${cls} ${stF === k ? "sel" : ""}" data-st="${k}">${cls === "c-on" || cls === "c-off" ? `<i></i>` : ""}${lab} <b>${n}</b></button>`;
+  $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "");
   $$("#viewSeg [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+  const opts = [`<option value="">${esc(t("all"))} (${peers.length})</option>`];
+  const walk = (pid, d) => kids(pid).forEach((g) => { opts.push(`<option value="${esc(g.id)}">${"\u00a0\u00a0".repeat(d)}${esc(g.name)} (${peers.filter((p) => subtree(g.id).has(grpOf(p))).length})</option>`); walk(g.id, d + 1); });
+  walk("", 0);
+  if (peers.some((p) => !grpOf(p))) opts.push(`<option value="__none__">${esc(t("ungrouped"))} (${peers.filter((p) => !grpOf(p)).length})</option>`);
+  $("#gFilter").innerHTML = opts.join(""); $("#gFilter").value = sel || "";
 }
+$("#gFilter").addEventListener("change", (e) => selectGroup(e.target.value));
+async function setGroups(ips, gid) {
+  try { for (const ip of ips) { const l = labels[ip] || {}; labels = await api("/api/labels", { ip, name: l.name || "", groupId: gid, note: l.note || "" }); } toast(t("g_moved", ips.length, gid ? (gById(gid) || {}).name : t("ungrouped"))); }
+  catch (e) { toast(e.message, true); }
+  renderPeers(); drawTopo(); renderTree();
+}
+function paintBulk() {
+  [...picked].forEach((ip) => { if (!peers.some((p) => p.ip === ip)) picked.delete(ip); });
+  $("#bulkBar").hidden = !picked.size || view !== "table";
+  $("#bulkN").textContent = t("bulk_n", picked.size);
+  $("#bulkGroup").innerHTML = `<option value="" disabled selected>${esc(t("bulk_to"))}</option><option value="__none__">${esc(t("none_group"))}</option>` + groupOptions(new Set());
+}
+$("#peerList").addEventListener("change", (e) => {
+  const g = e.target.closest("[data-gset]"); if (g) return setGroups([g.dataset.gset], g.value);
+  const pk = e.target.closest("[data-pick]"); if (pk) { pk.checked ? picked.add(pk.dataset.pick) : picked.delete(pk.dataset.pick); pk.closest("tr").classList.toggle("picked", pk.checked); return paintBulk(); }
+  const pa = e.target.closest("[data-pickall]"); if (pa) { $$("#peerList [data-pick]").forEach((c) => { c.checked = pa.checked; pa.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick); c.closest("tr").classList.toggle("picked", pa.checked); }); paintBulk(); }
+});
+$("#bulkMove").addEventListener("click", async () => { const v = $("#bulkGroup").value; if (!v) return $("#bulkGroup").focus(); const ips = [...picked]; picked.clear(); paintBulk(); await setGroups(ips, v === "__none__" ? "" : v); });
+$("#bulkGroup").addEventListener("change", () => $("#bulkMove").click());
+$("#bulkCancel").addEventListener("click", () => { picked.clear(); paintBulk(); renderPeers(); });
 $("#sumBar").addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (!b) return; stF = stF === b.dataset.st ? "" : b.dataset.st; renderPeers(); drawTopo(); });
 $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; lsSet("rd.view", view); renderPeers(); drawTopo(); });
 
@@ -641,6 +686,7 @@ $("#selfHint").addEventListener("click", (e) => {
 });
 
 $("#peerList").addEventListener("click", (e) => {
+  if (e.target.closest("[data-pick],[data-pickall],[data-gset],td.ck")) return; // ติ๊กเลือก / เปลี่ยนกลุ่ม ไม่ต้องเปิดข้อมูลเครื่อง
   const h = e.target.closest("[data-grp]");
   if (h) { const k = h.dataset.grp; closed.has(k) ? closed.delete(k) : closed.add(k); try { localStorage.setItem("rd.closed", JSON.stringify([...closed])); } catch {} return renderPeers(); }
   const pg = e.target.closest("[data-ping]");
@@ -902,7 +948,7 @@ async function ccCopy() { try { await navigator.clipboard.writeText($("#ccBrief"
 async function openClaude(k) {
   ccK = k; ccMode = "fix"; $("#ccAI").checked = true; $("#ccDone").textContent = "";
   $("#ccTitle").textContent = t("cc_title", k.id); renderBrief(); $("#ccDlg").showModal(); await ccCopy();
-  if (!k.claude) { await tkPost({ id: k.id, claude: true }); renderTickets(); }
+  if (!k.claude) { await tkPost({ id: k.id, claude: true }); if ($("#reqDlg").open) renderTicket(); renderToday(); }
 }
 $("#ccMode").addEventListener("click", (e) => { const b = e.target.closest("[data-ccm]"); if (b) { ccMode = b.dataset.ccm; renderBrief(); ccCopy(); } });
 $("#ccAI").addEventListener("change", () => { renderBrief(); ccCopy(); });
@@ -1268,80 +1314,141 @@ $("#updBtn").addEventListener("click", async () => {
 });
 
 // ---------- มุมมอง: งานวันนี้ / ใบงาน / เครื่อง ----------
-let curView = ls("rd.view2", "today"), tks = [], tkSel = "", tkF = "open";
+let curView = ls("rd.view2", "today"), tks = [], tkSel = "";
+if (curView === "tickets") curView = "today";
 function setView(v) {
+  if (v !== "today" && v !== "fleet") v = "today";
   curView = v; lsSet("rd.view2", v);
-  $("#vToday").hidden = v !== "today"; $("#vTickets").hidden = v !== "tickets"; $("#vFleet").hidden = v !== "fleet";
+  $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet";
   $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
   renderTree();
-  if (v === "today") renderToday(); else if (v === "tickets") renderTickets(); else renderPeers();
+  if (v === "today") renderToday(); else renderPeers();
 }
 $("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v); });
-const openTk = () => tks.filter((x) => x.status !== "done");
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
 const tkDev = (k) => { const p = peerBy(k.ip); return p ? disp(p) : k.host || k.ip || "—"; };
 const tkSite = (k) => { const p = peerBy(k.ip); return p ? pathOf(grpOf(p)).map((g) => g.name).join(" / ") : ""; };
 const tkMin = (k) => (k.sessions || []).reduce((a, id) => { const h = (hist || []).find((x) => x.id === id); return a + (h && h.dur > 0 ? h.dur : 0); }, 0) / 60;
-const SRC_IC = { help: "help", fix: "wrench", alert: "alert", phone: "phone", line: "phone" };
+// เรื่องที่ลูกค้าแจ้ง (จากปุ่ม "แจ้งปัญหาคอม" / กดแก้เองแล้วไม่หาย) ที่ยังไม่ได้กด "แก้แล้ว"
+const openReq = () => tks.filter((x) => x.status !== "done" && (x.source === "help" || x.source === "fix"));
 function renderNav() {
-  const ot = openTk().length, need = peers.filter((p) => warnsOf(p).length).length;
-  $("#nbToday").textContent = ot + need || ""; $("#nbToday").className = "nb" + (ot + need ? " bad" : "");
-  $("#nbTickets").textContent = ot || ""; $("#nbTickets").className = "nb" + (ot ? " bad" : "");
+  const r = openReq().length, need = peers.filter((p) => warnsOf(p).length).length;
+  $("#nbToday").textContent = r + need || ""; $("#nbToday").className = "nb" + (r + need ? " bad" : "");
   $("#nbFleet").textContent = peers.length || "";
 }
 async function loadTickets() {
   try { [tks, hist] = await Promise.all([api("/api/tickets"), api("/api/history")]); } catch { return; }
   renderNav();
-  if (curView === "today") renderToday(); else if (curView === "tickets") renderTickets();
+  if (curView === "today") renderToday();
+  if ($("#reqDlg").open) renderTicket();
 }
-function renderToday() {
-  const h = new Date().getHours();
-  $("#todayHi").textContent = t(h < 12 ? "hi_m" : h < 17 ? "hi_a" : "hi_e");
-  const ot = openTk(), wdev = peers.filter((p) => warnsOf(p).length), off = peers.filter((p) => !p.online);
+// ---------- ภาพรวม + แดชบอร์ด ----------
+const ISSUES = [["eos", "is_eos"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
+function issuesOf(p) {
+  const c = new Set(warnsOf(p).map((w) => w.c));
+  const d = inv[p.ip];
+  if (d && d.dev && arr(d.dev.printers).some((x) => !isVirtualPr(x) && prState(x)[0] === "bad")) c.add("printer");
+  return c;
+}
+const stateOf = (p) => (!p.online ? "off" : warnsOf(p).length ? "warn" : "ok");
+const hbar = (lab, n, max, cls) => `<div class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></div>`;
+function renderDash() {
+  const n = peers.length, st = { ok: 0, warn: 0, off: 0 };
+  peers.forEach((p) => st[stateOf(p)]++);
+  const seg = (k, cls) => (st[k] ? `<i class="${cls}" style="flex:${st[k]}" title="${esc(t("ds_" + k))} ${st[k]}"></i>` : "");
+  const card = (title, body, hint) => `<section class="pcard"><div class="pc-h"><h3>${title}</h3>${hint ? `<span class="fine">${hint}</span>` : ""}</div><div class="dbody">${body}</div></section>`;
+  const status = `<div class="hero"><b>${st.ok + st.warn}/${n}</b><span>${t("ds_usable")}</span></div>
+    <div class="stk" role="img" aria-label="${esc(`${t("ds_ok")} ${st.ok}, ${t("ds_warn")} ${st.warn}, ${t("ds_off")} ${st.off}`)}">${seg("ok", "s-ok")}${seg("warn", "s-warn")}${seg("off", "s-off")}${n ? "" : `<i class="s-off" style="flex:1"></i>`}</div>
+    <div class="lg"><button type="button" data-fl="on"><i class="s-ok"></i>✓ ${t("ds_ok")}<b>${st.ok}</b></button><button type="button" data-fl="warn"><i class="s-warn"></i>! ${t("ds_warn")}<b>${st.warn}</b></button><button type="button" data-fl="off"><i class="s-off"></i>○ ${t("ds_off")}<b>${st.off}</b></button></div>`;
+  const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
+  peers.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
+  const imax = Math.max(1, ...Object.values(cnt));
+  const issues = ISSUES.map(([k, l]) => ({ k, l, n: cnt[k] })).sort((a, b) => b.n - a.n).map((x) => hbar(t(x.l), x.n, imax)).join("");
+  // รีโมท 14 วัน
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
+  const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
+  const tot = by.reduce((a, x) => a + x.n, 0), totM = by.reduce((a, x) => a + x.m, 0), vmax = Math.max(4, ...by.map((x) => x.n));
+  const remote = `<div class="hero"><b>${tot}</b><span>${t("ds_rm_sum", totM, by[13].n)}</span></div>
+    <div class="vb"><span class="gl" style="bottom:100%">${vmax}</span><span class="gl" style="bottom:50%">${Math.round(vmax / 2)}</span>${by.map((x, i) => `<div class="c ${i === 13 ? "t" : ""}" tabindex="0" aria-label="${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}"><span class="tt">${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}</span><i style="height:${(x.n / vmax) * 100}%"></i></div>`).join("")}</div>
+    <div class="vx">${by.map((x) => `<span>${x.d.getDate()}</span>`).join("")}</div>`;
+  $("#dash1").innerHTML = card(t("ds_status"), status) + card(t("ds_issues"), issues, t("ds_all_pc")) + card(t("ds_remote"), remote, t("ds_rm_h"));
+  // Windows
+  const wv = {};
+  peers.forEach((p) => { const d = inv[p.ip]; const k = d ? winShort(d) || "—" : p.os === "windows" ? "" : null; if (k === null) return; wv[k] = (wv[k] || 0) + 1; });
+  const wmax = Math.max(1, ...Object.values(wv));
+  const eosK = new Set(peers.filter((p) => issuesOf(p).has("eos")).map((p) => winShort(inv[p.ip])));
+  const win = Object.entries(wv).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]).map(([k, v]) => hbar(k || t("ds_nodata"), v, wmax, k === "" ? "nodata" : eosK.has(k) ? "bad" : "")).join("") || `<p class="fine">${t("ds_nodata")}</p>`;
+  // ปริ้นเตอร์ + แบต
+  let pr = 0, prOk = 0; const bats = [];
+  Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); const b = d.dev.battery; if (b && b.design > 0) bats.push(Math.min(100, Math.round((b.full / b.design) * 100))); });
+  const prB = pr ? `<div class="hero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<p class="fine bad-t">${t("ds_pr_bad", pr - prOk)}</p>` : ""}` : `<div class="hero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  const avg = bats.length ? Math.round(bats.reduce((a, x) => a + x, 0) / bats.length) : 0, weak = bats.filter((x) => x < 60).length;
+  const batB = bats.length ? `<div class="hero"><b>${avg}%</b><span>${t("ds_bat_avg", bats.length)}</span></div>${weak ? `<p class="fine bad-t">${t("ds_bat_weak", weak)}</p>` : ""}` : `<div class="hero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  $("#dash2").innerHTML = card("Windows", win) + card(t("ds_pr"), prB) + card(t("ds_bat"), batB);
+}
+const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
+const offCls = (p) => { const n = offDays(p); return n >= 30 ? "off-red" : n >= 7 ? "off-org" : "fine"; };
+function ovRow(p) {
+  const d = inv[p.ip], w = warnsOf(p);
+  const stc = w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}</span>${w.length > 1 ? `<span class="wchip mid">+${w.length - 1}</span>` : ""}` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : `<span class="wchip ok">${t("ds_ok_s")}</span>`;
+  return `<tr class="${p.online ? "" : "off"}" data-info="${esc(p.ip)}"><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}"></span><div><b>${esc(disp(p))}</b><small class="mono">${esc(p.ip)}</small></div></div></td>
+    <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}<small>${esc(d ? modelOf(d) : "")}</small></td><td>${stc}</td>
+    <td class="nowrap ${offCls(p)}">${p.online ? `<span class="fine">${t("online")}</span>` : p.lastSeen ? ago(p.lastSeen) : "—"}</td>
+    <td class="tact"><button class="${p.online ? "primary" : "ghost"} sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`;
+}
+function renderOvTable() {
+  const q = ($("#ovSearch").value || "").toLowerCase();
+  const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, d.user, d.model, d.serial].some((v) => String(v || "").toLowerCase().includes(q)); };
+  const rank = (p) => (warnsOf(p).some((w) => w.lv === "bad") ? 0 : warnsOf(p).length ? 1 : 2) + (p.online ? 0 : 3);
+  const sort = (l) => [...l].sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)));
+  const secs = groups.filter((g) => !g.parent).map((g) => ({ g, ps: peers.filter((p) => subtree(g.id).has(grpOf(p))) }));
+  const un = peers.filter((p) => !grpOf(p)); if (un.length) secs.push({ g: null, ps: un });
+  let rows = "";
+  for (const { g, ps } of secs) {
+    const l = sort(ps.filter(match)); if (q && !l.length) continue;
+    rows += `<tr class="siteh"><td colspan="5"><button type="button" data-site="${g ? esc(g.id) : "__none__"}"><i style="background:${esc((g && gColor(g.id)) || "var(--t4)")}"></i>${esc(g ? g.name : t("ungrouped"))}</button><span class="mono">${l.length ? t("n_grp", l.filter((p) => p.online).length, l.length) : t("ds_nopc")}</span>${g && (g.contact || g.phone) ? `<span>${esc([g.contact, g.phone].filter(Boolean).join(" · "))}</span>` : ""}</td></tr>` + l.map(ovRow).join("");
+  }
+  $("#ovTable").innerHTML = rows ? `<table class="ptable ovt"><thead><tr><th>${t("h_device")}</th><th>${t("ov_user")}</th><th>${t("h_status")}</th><th>${t("ov_seen")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty-q"><b>${t(peers.length ? "no_match" : "no_peers")}</b></div>`;
+}
+function renderReq() {
+  const l = openReq().sort((a, b) => b.seq - a.seq);
+  $("#reqN").textContent = l.length || "";
+  $("#reqList").innerHTML = l.length ? l.slice(0, 8).map((k) => { const p = peerBy(k.ip), a = k.ai, c = a && a.causes && a.causes[0];
+    const aiL = c ? `${c.title}${a.selfFix && FIX_NAME[a.selfFix] ? ` — ${t("req_self", t(FIX_NAME[a.selfFix]))}` : ""}` : aiBusy(a) ? t("ai_busy") : "";
+    return `<div class="req" data-req="${esc(k.id)}"><div class="h"><span class="sdot ${p && p.online ? "on" : ""}"></span><b>${esc(tkDev(k))}</b>${k.source === "fix" ? `<span class="wchip mid">${t("req_fix")}</span>` : ""}<time class="mono">${new Date(k.created).toDateString() === new Date().toDateString() ? fmtWhen(k.created).slice(-5) : fmtWhen(k.created).slice(0, 5) + " " + fmtWhen(k.created).slice(-5)}</time></div>
+      <p>${esc(k.title)}</p>${aiL ? `<div class="ai1"><span class="spark">✦</span>${esc(aiL)}</div>` : ""}
+      <div class="a">${p ? `<button class="primary sm" type="button" data-rq-go="${esc(k.id)}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="claude sm" type="button" data-rq-cc="${esc(k.id)}"><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<span class="sp"></span><button class="ghost sm" type="button" data-rq-done="${esc(k.id)}">${ic("check")}${t("req_done")}</button></div></div>`; }).join("")
+    : `<div class="empty-q">${ic("check")}<b>${t("req_none")}</b><span class="fine">${t("req_none_h")}</span></div>`;
+}
+function renderRecent() {
   const day = new Date().toDateString(), todayH = (hist || []).filter((x) => new Date(x.at).toDateString() === day);
-  const mins = Math.round(todayH.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60);
-  $("#todaySub").textContent = t("today_sub", new Date().toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }), ot.length + wdev.length);
-  const kpi = (cls, lab, n, sub, go) => `<button type="button" class="kpi ${cls}" data-go-v="${go}"><span>${lab}</span><b>${n}</b><small>${esc(sub)}</small></button>`;
-  $("#kpis").innerHTML = kpi(ot.length ? "bad" : "", t("k_tk"), ot.length, t("k_tk_s", ot.filter((x) => x.status === "new").length), "tickets")
-    + kpi(wdev.length ? "warn" : "", t("need_t"), wdev.length, t("k_dev_s"), "fleet-warn")
-    + kpi("", t("offline_t"), off.length, off.slice(0, 2).map(disp).join(", ") || "—", "fleet-off")
-    + kpi("ok", t("k_work"), todayH.length, t("k_work_s", mins), "hist");
-  // คิวต้องดูแล: ใบงานที่ยังไม่เสร็จก่อน แล้วตามด้วยเครื่องที่มีป้ายแดง/ส้ม
-  const rank = { new: 0, doing: 1, wait: 2 };
-  const qt = [...ot].sort((a, b) => rank[a.status] - rank[b.status] || b.seq - a.seq).map((k) => ({ sev: k.status === "new" ? "bad" : "info", ic: SRC_IC[k.source] || "ticket", title: k.title, who: tkDev(k), where: [tkSite(k), t("st_" + k.status)].filter(Boolean).join(" · "), acts: `<button class="ghost sm" type="button" data-tk-open="${esc(k.id)}">${t("open")}</button>` }));
-  const qd = wdev.map((p) => { const w = warnsOf(p); const bad = w.some((x) => x.lv === "bad"); return { sev: bad ? "bad" : "warn", ic: "alert", title: w[0].k + (w.length > 1 ? ` +${w.length - 1}` : ""), who: disp(p), where: pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"),
-    acts: `${p.online ? `<button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}">${t("remote")}</button>` : ""}<button class="ghost sm" type="button" data-info="${esc(p.ip)}">${t("view")}</button><button class="ghost sm" type="button" data-mk-tk="${esc(p.ip)}" title="${t("to_tk")}">${ic("ticket")}</button>` }; })
-    .sort((a, b) => (a.sev === "bad" ? 0 : 1) - (b.sev === "bad" ? 0 : 1));
-  const q = [...qt, ...qd];
-  $("#queue").innerHTML = q.length ? q.map((x) => `<div class="q"><span class="sev ${x.sev}">${ic(x.ic)}</span><div><b>${esc(x.who)}</b> <span class="why">· ${esc(x.title)}</span><div class="where">${esc(x.where)}</div></div><div class="qa">${x.acts}</div></div>`).join("")
-    : `<div class="empty-q">${ic("check")}<b>${t("q_empty")}</b></div>`;
-  // ไซต์ลูกค้า + แถบสุขภาพ
-  const roots = groups.filter((g) => !g.parent);
-  const siteRow = (g) => { const ps = peers.filter((p) => g ? subtree(g.id).has(grpOf(p)) : !grpOf(p)); if (!ps.length && !g) return "";
-    const bars = ps.map((p) => `<i class="${!p.online ? "off" : warnsOf(p).some((x) => x.lv === "bad") ? "bad" : warnsOf(p).length ? "warn" : ""}" title="${esc(disp(p))}"></i>`).join("");
-    const c = g && (g.contact || g.phone) ? `${esc(g.contact || "")}${g.phone ? ` · <span class="mono">${esc(g.phone)}</span>` : ""}` : `<span class="fine">${t(g ? "no_contact" : "ungrouped")}</span>`;
-    return `<button type="button" class="site" data-site="${g ? esc(g.id) : "__none__"}"><b><i style="background:${esc((g && gColor(g.id)) || "var(--t4)")}"></i>${esc(g ? g.name : t("ungrouped"))}</b><span class="st mono">${ps.filter((p) => p.online).length}/${ps.length}</span><span class="c">${c}</span><span class="health">${bars || `<i class="off"></i>`}</span></button>`; };
-  $("#siteList").innerHTML = roots.map(siteRow).join("") + siteRow(null) || `<div class="empty-q"><b>${t("no_sites")}</b></div>`;
-  // งานล่าสุดวันนี้
-  $("#recent").innerHTML = todayH.length ? todayH.slice(0, 6).map((x) => `<div class="tl-i"><time class="mono">${fmtWhen(x.at).slice(-5)}</time><div><b>${esc(x.name || x.target)}</b> <span class="wchip ${x.done && x.dur > 0 ? "ok" : "info"}">${fmtDur(x)}</span>${x.note ? `<div class="log">${esc(x.note)}</div>` : `<div class="log empty">${t("no_note")}</div>`}</div></div>`).join("")
+  $("#recentSub").textContent = t("rc_sub", todayH.length, Math.round(todayH.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60));
+  // รวมรีโมทเครื่องเดิมติดกันภายใน 30 นาที
+  const groupsH = [];
+  for (const h of (hist || []).slice(0, 60)) { const g = groupsH[groupsH.length - 1]; if (g && g.target === h.target && new Date(g.first) - new Date(h.at) < 30 * 60000) { g.items.push(h); g.first = h.at; } else groupsH.push({ target: h.target, name: h.name, last: h.at, first: h.at, items: [h] }); }
+  $("#recent").innerHTML = groupsH.length ? groupsH.slice(0, 6).map((g) => { const m = Math.round(g.items.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60), note = g.items.find((x) => x.note), today = new Date(g.last).toDateString() === day;
+    return `<div class="r1"><time class="mono">${today ? fmtWhen(g.last).slice(-5) : fmtWhen(g.last).slice(0, 5)}</time><div><b>${esc(g.name || g.target)}</b>${g.items.length > 1 ? ` <span class="x">×${g.items.length}</span>` : ""}<small>${esc([g.items.length > 1 ? `${fmtWhen(g.first).slice(-5)}–${fmtWhen(g.last).slice(-5)}` : "", m ? t("rc_min", m) : "", note ? note.note : t("no_note")].filter(Boolean).join(" · "))}</small></div>${note ? "" : `<button type="button" class="link" data-wl="${g.items[0].id}" data-wln="${esc(g.name || g.target)}">${t("rc_add")}</button>`}</div>`; }).join("")
     : `<div class="empty-q"><b>${t("no_work")}</b></div>`;
 }
-$("#kpis").addEventListener("click", (e) => { const b = e.target.closest("[data-go-v]"); if (!b) return; const v = b.dataset.goV;
-  if (v === "hist") return $("#histBtn").click();
-  if (v.startsWith("fleet")) { sel = ""; stF = v === "fleet-warn" ? "warn" : "off"; return setView("fleet"); }
-  tkF = "open"; setView(v); });
-$("#siteList").addEventListener("click", (e) => { const b = e.target.closest("[data-site]"); if (b) { stF = ""; selectGroup(b.dataset.site === "__none__" ? "__none__" : b.dataset.site); } });
-
-// ---------- ใบงาน ----------
-const TK_F = [["open", (k) => k.status !== "done"], ["new", (k) => k.status === "new"], ["doing", (k) => k.status === "doing"], ["wait", (k) => k.status === "wait"], ["done", (k) => k.status === "done"]];
-function renderTickets() {
-  $("#tkFilter").innerHTML = TK_F.map(([k, f]) => `<button type="button" class="${tkF === k ? "on" : ""}" data-tkf="${k}">${t("tf_" + k)} <b>${tks.filter(f).length}</b></button>`).join("");
-  const list = tks.filter(TK_F.find((x) => x[0] === tkF)[1]);
-  if (!tkSel || !tks.some((k) => k.id === tkSel)) tkSel = (list[0] || {}).id || "";
-  $("#tkList").innerHTML = list.length ? list.map((k) => `<button type="button" class="tk ${k.id === tkSel ? "on" : ""}" data-tk="${esc(k.id)}"><span class="src ${esc(k.source)}">${ic(SRC_IC[k.source] || "ticket")}</span><span class="tkb"><b>${esc(k.title)}</b><small>${esc([tkDev(k), tkSite(k)].filter(Boolean).join(" · "))}</small><span class="stp ${esc(k.status)}">${t("st_" + k.status)}${tkMin(k) >= 1 ? ` · ${Math.round(tkMin(k))} ${t("min")}` : ""}</span></span><time class="mono">${fmtWhen(k.created).slice(-5)}</time></button>`).join("")
-    : `<div class="empty-q">${ic("check")}<b>${t("tk_none")}</b></div>`;
-  renderTicket();
+function renderToday() {
+  $("#todaySub").textContent = t("ov_sub", new Date().toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }), new Date().toLocaleTimeString(lang === "th" ? "th-TH" : "en-GB", { hour: "2-digit", minute: "2-digit" }));
+  renderDash(); renderOvTable(); renderReq(); renderRecent();
 }
+$("#ovSearch").addEventListener("input", renderOvTable);
+$("#vToday").addEventListener("click", async (e) => {
+  const el = (s) => e.target.closest(s);
+  const fl = el("[data-fl]"); if (fl) { sel = ""; lsSet("rd.sel", sel); stF = fl.dataset.fl; return setView("fleet"); }
+  const site = el("[data-site]"); if (site) { stF = ""; return selectGroup(site.dataset.site); }
+  const go = el("[data-go]"); if (go) return connect(go.dataset.go, go.dataset.name);
+  const wl = el("[data-wl]"); if (wl) return openWorkLog(+wl.dataset.wl, wl.dataset.wln, "");
+  if (el("#recentAll")) return $("#histBtn").click();
+  const rg = el("[data-rq-go]"); if (rg) { const k = tks.find((x) => x.id === rg.dataset.rqGo), p = k && peerBy(k.ip); if (!p) return; try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); openWorkLog(r.hid, disp(p), k.id); } catch (err) { toast(err.message, true); } return; }
+  const rc = el("[data-rq-cc]"); if (rc) { const k = tks.find((x) => x.id === rc.dataset.rqCc); if (k) openClaude(k); return; }
+  const rd = el("[data-rq-done]"); if (rd) { await tkPost({ id: rd.dataset.rqDone, status: "done" }); renderNav(); return renderToday(); }
+  const rq = el("[data-req]"); if (rq) { tkSel = rq.dataset.req; renderTicket(); return $("#reqDlg").showModal(); }
+  const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
+});
+
 function similar(k) {
   const srcs = new Set(((k.diag && k.diag.errors) || []).map((e) => e.src)), words = (k.title || "").toLowerCase().split(/\s+/).filter((w) => w.length > 2);
   const past = tks.filter((x) => x.id !== k.id && x.status === "done" && x.log && x.log.length);
@@ -1375,8 +1482,7 @@ function renderTicket() {
   const sim = similar(k);
   box.innerHTML = `<div><div class="fine">${esc(k.id)} · ${t("src_" + k.source)} · ${fmtWhen(k.created)}</div><h2>${esc(k.title)}</h2>
       <div class="fine">${esc([tkDev(k), g.map((x) => x.name).join(" / "), d.user || "", k.contact || [site.contact, site.phone].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></div>
-    <div class="steps">${["new", "doing", "wait", "done"].map((st) => `<button type="button" class="${k.status === st ? "on" : ""}" data-tk-st="${st}">${t("st_" + st)}</button>`).join("")}</div>
-    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button>${k.status !== "done" ? `<button class="claude" type="button" data-tk-cc><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span></div>
+    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button>${k.status !== "done" ? `<button class="claude" type="button" data-tk-cc><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span><span class="sp"></span>${k.status !== "done" ? `<button class="ghost" type="button" data-tk-st="done">${ic("check")}${t("req_done")}</button>` : `<span class="wchip ok">${t("req_closed")}</span>`}</div>
     ${aiCard(k)}
     ${k.text ? `<div><h4>${t(k.source === "help" ? "tk_cust" : "tk_detail")}</h4><div class="note full">${esc(k.text)}</div></div>` : ""}
     ${diag}
@@ -1388,42 +1494,20 @@ function renderTicket() {
   if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
 }
 async function tkPost(body) { try { const r = await api("/api/tickets", body); const i = tks.findIndex((x) => x.id === r.id); if (i >= 0) tks[i] = r; else tks.unshift(r); renderNav(); return r; } catch (e) { toast(e.message, true); } }
-$("#tkFilter").addEventListener("click", (e) => { const b = e.target.closest("[data-tkf]"); if (b) { tkF = b.dataset.tkf; tkSel = ""; renderTickets(); } });
-$("#tkList").addEventListener("click", (e) => { const b = e.target.closest("[data-tk]"); if (b) { tkSel = b.dataset.tk; renderTickets(); } });
 $("#tkDetail").addEventListener("click", async (e) => {
   const k = tks.find((x) => x.id === tkSel); if (!k) return;
   const st = e.target.closest("[data-tk-st]");
-  if (st) { await tkPost({ id: k.id, status: st.dataset.tkSt }); return renderTickets(); }
+  if (st) { await tkPost({ id: k.id, status: st.dataset.tkSt }); $("#reqDlg").close(); return renderToday(); }
   if (e.target.closest("[data-tk-go]")) {
     const p = peerBy(k.ip); if (!p) return;
-    try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); openWorkLog(r.hid, disp(p), k.id); renderTickets(); } catch (err) { toast(err.message, true); }
+    try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); $("#reqDlg").close(); openWorkLog(r.hid, disp(p), k.id); } catch (err) { toast(err.message, true); }
     return;
   }
   if (e.target.closest("[data-tk-cc]")) return openClaude(k);
   if (e.target.closest("[data-ai-setup]")) { openSettings(); setTimeout(() => $("#aiSect").scrollIntoView({ block: "start" }), 50); return; }
   if (e.target.closest("[data-ai-run]")) { try { await api("/api/ai", { analyze: k.id }); k.ai = { busy: true, at: new Date().toISOString() }; renderTicket(); } catch (err) { toast(err.message, true); } return; }
-  if (e.target.closest("#tkNoteSave")) { const v = $("#tkNote").value.trim(); if (!v) return $("#tkNote").focus(); await tkPost({ id: k.id, note: v }); renderTickets(); }
+  if (e.target.closest("#tkNoteSave")) { const v = $("#tkNote").value.trim(); if (!v) return $("#tkNote").focus(); await tkPost({ id: k.id, note: v }); renderTicket(); }
 });
-document.addEventListener("click", (e) => {
-  const o = e.target.closest("[data-tk-open]"); if (o) { tkSel = o.dataset.tkOpen; tkF = "open"; setView("tickets"); }
-  const m = e.target.closest("[data-mk-tk]"); if (m) { const p = peerBy(m.dataset.mkTk); openNewTk(p ? p.ip : "", p ? warnsOf(p).map((x) => x.k).join(" · ") : "", "alert"); }
-});
-$("#queue").addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) connect(g.dataset.go, g.dataset.name); const i = e.target.closest("[data-info]"); if (i) openInfo(i.dataset.info); });
-let newTkSrc = "phone";
-function openNewTk(ip, title, src) {
-  newTkSrc = src || "phone";
-  $("#tkDev").innerHTML = `<option value="">${esc(t("tk_nodev"))}</option>` + [...peers].sort((a, b) => disp(a).localeCompare(disp(b))).map((p) => `<option value="${esc(p.ip)}" ${p.ip === ip ? "selected" : ""}>${esc(disp(p))} · ${esc(pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"))}</option>`).join("");
-  $("#tkTitle").value = title || ""; $("#tkContact").value = ""; $("#tkText").value = "";
-  $("#tkDlg").showModal(); $("#tkTitle").focus();
-}
-$("#newTk1").addEventListener("click", () => openNewTk());
-$("#newTk2").addEventListener("click", () => openNewTk());
-$("#tkCreate").addEventListener("click", async () => {
-  const title = $("#tkTitle").value.trim(); if (!title) return $("#tkTitle").focus();
-  const r = await tkPost({ create: { ip: $("#tkDev").value, title, contact: $("#tkContact").value.trim(), text: $("#tkText").value.trim(), source: newTkSrc } });
-  if (r) { $("#tkDlg").close(); tkSel = r.id; tkF = "open"; toast(t("tk_made", r.id)); setView("tickets"); }
-});
-
 // ---------- เมนูเครื่องมือ ----------
 const menu = $("#toolMenu"), menuBtn = $("#toolBtn");
 function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); if (!open) quitArm = false, $("#mQuit span").textContent = t("quit"); }
