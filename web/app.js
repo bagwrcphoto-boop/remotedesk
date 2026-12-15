@@ -145,7 +145,7 @@ const T = {
     tk_f_dev: "เครื่อง", tk_nodev: "— ยังไม่ระบุเครื่อง —", tk_f_title: "เรื่อง", tk_f_title_ph: "เช่น ปริ้นเตอร์หน้าร้านไม่ออก", tk_f_contact: "ผู้แจ้ง / เบอร์", tk_f_contact_ph: "เช่น คุณเอ 08x-xxx-xxxx", tk_f_text: "รายละเอียด", tk_create: "เปิดใบงาน", tk_made: (id) => `เปิดใบงาน ${id} แล้ว`,
     w_crack: (c) => `พบตัวแคร็ก: ${c}`, w_av: "แอนตี้ไวรัสปิดอยู่", w_smart: (h) => `ดิสก์ผิดปกติ (${h})`, w_patch: (n) => `ไม่ได้อัปเดต Windows ${n} วัน`, w_rtool: (a) => `ติดตั้งโปรแกรมรีโมทใหม่: ${a}`,
     s_sec: "ความปลอดภัย", s_av: "แอนตี้ไวรัส", s_patch: "อัปเดตล่าสุด", s_disk_h: "สุขภาพดิสก์", s_apps: "โปรแกรมที่ติดตั้ง", s_chg: "เปลี่ยนแปลงล่าสุด", s_err: "error 24 ชม.",
-    upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้งเพื่ออัปเดตเป็น v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
+    upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้ง อัปเดต v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
     upd_done: "อัปเดตแล้ว — หน้าต่างเวอร์ชันใหม่จะเปิดเองในไม่กี่วินาที ปิดหน้าต่างนี้ได้เลย",
     tools: "เครื่องมือ", lang: "ภาษา", quit: "ปิดโปรแกรม", quit2: "กดอีกครั้งเพื่อปิด", bye: "ปิดโปรแกรมแล้ว — ปิดหน้าต่างนี้ได้เลย",
     exp_assets: "ส่งออกรายการเครื่อง (Excel)", exp_done: (n) => `ส่งออก ${n} เครื่องแล้ว (โฟลเดอร์ดาวน์โหลด)`, e_upd: "ข้อมูลระบบ ณ",
@@ -880,7 +880,7 @@ function uptimeCard(s) {
 }
 function topCard(s) {
   const top = (s.clients || []).slice().sort((a, b) => b.down + b.up - (a.down + a.up)).slice(0, 5), mx = top[0] ? top[0].down + top[0].up : 1;
-  return `<section class="pcard"><div class="pc-h"><h3>${ic("flame")} ใช้เน็ตมากสุด</h3><span class="fine">ตั้งแต่ต่อรอบนี้</span></div><div class="tops">${top.map((c) => `<div class="topr"><span>${esc(c.name)}</span><div class="bar"><i style="width:${Math.max(2, ((c.down + c.up) / mx) * 100)}%"></i></div><span class="mono">${fmtBytes(c.down + c.up)}</span></div>`).join("") || `<p class="fine">ยังไม่มีเครื่องต่อ</p>`}</div></section>`;
+  return `<section class="pcard"><div class="pc-h"><h3>${ic("flame")} ใช้เน็ตมากสุด</h3><span class="fine">ตั้งแต่ต่อรอบนี้</span></div><div class="tops">${top.map((c) => `<div class="topr"><span>${esc(c.name)}</span><div class="kbar"><i style="width:${Math.max(2, ((c.down + c.up) / mx) * 100)}%"></i></div><span class="mono">${fmtBytes(c.down + c.up)}</span></div>`).join("") || `<p class="fine">ยังไม่มีเครื่องต่อ</p>`}</div></section>`;
 }
 function heatCard() {
   const now = new Date(), cells = []; let mx = 1;
@@ -895,7 +895,7 @@ function renderNet() {
   $("#netSites").innerHTML = sites.map((s) => { const dn = s.devices.filter((d) => !d.online).length; return `<button type="button" class="fchip ${s.id === netSite ? "sel" : ""} ${dn ? "bad" : ""}" data-netsite="${esc(s.id)}"><i style="background:${dn ? "var(--bad)" : "#16a34a"}"></i>${esc(s.name)}${dn ? ` <b>${dn}</b>` : ""}</button>`; }).join("");
   const s = sites.find((x) => x.id === netSite), ds = s.devices, on = ds.filter((d) => d.online).length, iss = netIssues(s), hl = netHealth(s, iss), cl = s.clients || [];
   $("#netSub").innerHTML = `<span class="livedot"></span>สด · ทุก 30 วิ · ${snap.at ? ago(new Date(snap.at).toISOString()) : "—"}`;
-  const kpi = (icn, lab, val, sub, cls, bar) => `<div class="nkpi"><span class="nki">${ic(icn)}</span><span>${lab}</span><b class="${cls || ""}">${val}</b><small>${sub || ""}</small>${bar != null ? `<div class="bar"><i style="width:${Math.min(100, bar)}%"></i></div>` : ""}</div>`;
+  const kpi = (icn, lab, val, sub, cls, bar) => `<div class="nkpi"><span class="nki">${ic(icn)}</span><span>${lab}</span><b class="${cls || ""}">${val}</b><small>${sub || ""}</small>${bar != null ? `<div class="kbar"><i style="width:${Math.min(100, bar)}%"></i></div>` : ""}</div>`;
   const cnt = (ty) => { const a = ds.filter((d) => d.type === ty); return `${a.filter((d) => d.online).length}/${a.length}`; };
   const stale = snap.err && snap.errAt > snap.at ? `<div class="mgban netban">${ic("alert")}<span>${esc(t("net_err_old", snap.err))}</span></div>` : "";
   const ports = s.ports || [0, 0], nb = iss.filter((i) => i.lv === "bad").length, nw = iss.filter((i) => i.lv === "warn").length;
