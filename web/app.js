@@ -598,13 +598,12 @@ function renderTree() {
       ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
       <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
       ${isGroup ? `<span class="tm" data-gmenu="${esc(id)}" title="${esc(t("g_edit"))}">${ic("dots")}</span>` : ""}</div>`;
-  let html = row("", t("all"), 0, "", false, countIn(() => true), false);
+  let html = "";
   const walk = (pid, d) => kids(pid).forEach((g) => {
     const k = kids(g.id).length > 0;
     html += row(g.id, g.name, d, gColor(g.id), k, countIn((p) => subtree(g.id).has(grpOf(p))), true);
     if (k && !tclosed.has(g.id)) walk(g.id, d + 1);
   });
-  if (groups.length) html += `<div class="tsep"></div>`;
   walk("", 0);
   if (peers.some((p) => !grpOf(p)) && groups.length) html += row("__none__", t("ungrouped"), 0, "", false, countIn((p) => !grpOf(p)), false);
   $("#groupTree").innerHTML = html;
@@ -1402,11 +1401,11 @@ function setView(v) {
   if (v !== "today" && v !== "fleet") v = "today";
   curView = v; lsSet("rd.view2", v);
   $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet";
-  $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v && !(v === "fleet" && sel)));
   renderTree();
   if (v === "today") renderToday(); else renderPeers();
 }
-$("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v); });
+$("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "fleet") { sel = ""; lsSet("rd.sel", sel); } setView(b.dataset.v); });
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
 const tkDev = (k) => { const p = peerBy(k.ip); return p ? disp(p) : k.host || k.ip || "—"; };
 const tkSite = (k) => { const p = peerBy(k.ip); return p ? pathOf(grpOf(p)).map((g) => g.name).join(" / ") : ""; };
