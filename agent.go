@@ -162,7 +162,7 @@ foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Star
   try {
     $tmp = Join-Path $d 'RemoteDesk-Help.lnk'; $dst = Join-Path $d ($name + '.lnk')
     $l = $sh.CreateShortcut($tmp)
-    $l.TargetPath = '%s'; $l.Arguments = '--help'; $l.IconLocation = "$env:SystemRoot\System32\imageres.dll,94"; $l.Description = 'RemoteDesk Help'
+    $l.TargetPath = '%s'; $l.Arguments = '--help'; $l.IconLocation = '%s,0'; $l.Description = 'RemoteDesk Help'
     $l.Save()
     if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
     Rename-Item -LiteralPath $tmp -NewName ($name + '.lnk') -ErrorAction SilentlyContinue
@@ -173,7 +173,7 @@ $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInte
 $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName 'RemoteDesk Agent' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null
-if ($warn.Count) { 'warn: ' + ($warn -join '; ') } else { 'ok' }`, psStr(helpName), agentExe, agentExe)
+if ($warn.Count) { 'warn: ' + ($warn -join '; ') } else { 'ok' }`, psStr(helpName), agentExe, agentExe, agentExe)
 	out, err := ps(90*time.Second, script)
 	out = strings.TrimSpace(out)
 	if err != nil {

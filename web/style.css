@@ -721,3 +721,5 @@ select.gsel:hover,select.gsel:focus{border-color:var(--line2);background:var(--s
 .ovt{width:100%;border-collapse:collapse}.ovt th{padding:9px 12px;text-align:left;font-weight:500;font-size:12px;color:var(--t3);background:var(--s1);border-bottom:1px solid var(--line)}
 .ovt td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.ovt tr:last-child td{border-bottom:0}
 .ovt td.off-red,.ptable tr.off td.off-red{color:var(--bad)!important}.ovt td.off-org,.ptable tr.off td.off-org{color:var(--warn)!important}
+
+svg.logo{flex:none;stroke:none}.brand svg.logo{width:24px;height:24px}
