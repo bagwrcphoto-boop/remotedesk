@@ -1250,3 +1250,95 @@ body.npg-open #netDrawer{display:none}
 #vNet [role=button][tabindex]:focus{outline:none}#vNet [role=button][tabindex]:focus-visible,#vNet .npb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
 #vNet .sel small,#vNet .sel .fine,#vNet tr.sel .fine{color:#4b5563}
 #vNet .wchip.ok{color:#166534}.linkbtn{color:#2f55d4}
+/* ---------- ภาพรวม v1.14 ---------- */
+#vToday .netban{display:none!important}
+#vToday .pcard{border:0;box-shadow:0 0 0 1px rgba(15,23,42,.05),0 1px 2px -1px rgba(15,23,42,.06),0 6px 18px -6px rgba(15,23,42,.08);border-radius:14px}
+:root[data-theme=dark] #vToday .pcard{box-shadow:0 0 0 1px var(--line)}
+#vToday .pc-h h3{display:flex;align-items:center;gap:8px}
+#vToday .cnt{font:500 11.5px var(--mono);background:var(--s3);color:var(--t2);border-radius:99px;padding:1px 8px}
+#vToday .cnt:empty{display:none}
+#vToday .cnt.bad{background:var(--bad-d);color:var(--bad)}
+#vToday .ib{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+#vToday .ib .i{width:15px;height:15px}
+#vToday .ib.acc{background:var(--acc-d);color:var(--acc)}#vToday .ib.warn{background:var(--warn-d);color:var(--warn)}#vToday .ib.bad{background:var(--bad-d);color:var(--bad)}
+.ovstat{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ovstat .sc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:15px 17px;border:0;border-radius:14px;background:var(--s1);color:var(--t1);font:inherit;text-align:left;box-shadow:0 0 0 1px rgba(15,23,42,.05),0 1px 2px -1px rgba(15,23,42,.06),0 6px 18px -6px rgba(15,23,42,.08);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+:root[data-theme=dark] .ovstat .sc{box-shadow:0 0 0 1px var(--line)}
+.ovstat button.sc{cursor:pointer}
+.ovstat button.sc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--acc-b),0 10px 24px -10px rgba(59,108,255,.3)}
+.ovstat button.sc:active{transform:scale(.98)}
+.ovstat .top{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t3)}
+.ovstat .n{font:600 30px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ovstat .n small{font-size:15px;color:var(--t3);font-weight:500;letter-spacing:0;margin-left:2px}
+.ovstat .d{font-size:12px;color:var(--t3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovstat .sc.hot::after,.ovstat .sc.hotw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--bad)}
+.ovstat .sc.hotw::after{background:var(--warn)}
+.ovstat .seg{display:flex;gap:3px;width:100%;height:8px;padding:0;border:0;background:none;border-radius:0}
+.ovstat .seg i{border-radius:4px;transform-origin:left;animation:ovgrow .7s var(--ease) backwards}
+@keyframes ovgrow{from{transform:scaleX(0)}}
+.ovstat .slg{display:flex;gap:4px;flex-wrap:wrap;margin:-4px -6px}
+.ovstat .slg button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 6px;border-radius:6px;font:inherit;font-size:11.5px;color:var(--t3);cursor:pointer}
+.ovstat .slg button:hover{background:var(--s2);color:var(--t1)}
+.ovstat .slg i{width:8px;height:8px;border-radius:2px}
+.ovgrid{margin-bottom:16px}
+.ovchips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ovchips .chip{height:30px;padding:0 12px;gap:7px;font-size:12.5px;border-color:var(--line2);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.ovchips .chip i{width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.ovchips .chip i.bad{background:var(--bad)}.ovchips .chip i.mid{background:var(--t4)}
+.ovchips .chip b{font:500 11.5px var(--mono);color:var(--t3)}
+.ovchips .chip:hover{border-color:var(--t4)}
+.ovchips .chip.on{background:var(--t1);border-color:var(--t1);color:var(--bg)}
+.ovchips .chip.on b{color:var(--t4)}
+#ovTodo .trow{position:relative;display:grid;grid-template-columns:36px minmax(140px,1.1fr) minmax(0,2fr) 96px auto;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;outline-offset:-2px}
+#ovTodo .trow:last-child{border-bottom:0}
+#ovTodo .trow::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--sev)}
+#ovTodo .trow:hover{background:var(--s2)}
+#ovTodo .trow.sel{background:var(--acc-d)}
+#ovTodo .av{position:relative;width:36px;height:36px;border-radius:10px;background:var(--s2);display:grid;place-items:center;color:var(--t3)}
+#ovTodo .trow.sel .av{background:var(--s1)}
+#ovTodo .av .i{width:17px;height:17px}
+#ovTodo .av b{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--t4);border:2px solid var(--s1)}
+#ovTodo .av b.on{background:var(--ok)}
+#ovTodo .nm{min-width:0}
+#ovTodo .nm>b{font-weight:600}
+#ovTodo .nm small{display:block;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ovTodo .probs{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+#ovTodo .probs .wchip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ovTodo .wchip.more{color:var(--t3);background:var(--s3);border-color:var(--line2)}#ovTodo .wchip.more::before{display:none}
+#ovTodo .when{font-size:12.5px;white-space:nowrap}
+#ovTodo .go{display:flex;justify-content:flex-end}
+#ovTodo .odet{grid-column:2/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 16px;align-items:start;padding:12px 14px;background:var(--s1);border:1px solid var(--acc-b);border-radius:10px;cursor:default;animation:ovopen .25s var(--ease)}
+@keyframes ovopen{from{opacity:0;transform:translateY(-4px)}}
+#ovTodo .odet>div{font-size:11.5px;color:var(--t3);min-width:0}
+#ovTodo .odet>div b{display:block;font-size:13.5px;font-weight:500;color:var(--t1)}
+#ovTodo .odet>div small{display:block;font-size:12px;color:var(--t3)}
+#ovTodo .odet .full{grid-column:1/-1}
+#ovRemote .vb{height:84px}
+#recent .r1{grid-template-columns:42px 12px minmax(0,1fr) auto;align-items:start;border-top:0;position:relative}
+#recent .r1 time{padding-top:2px}
+#recent .r1 .nd{width:9px;height:9px;border-radius:50%;border:2px solid var(--acc);background:var(--s1);margin-top:6px;position:relative;z-index:1}
+#recent .r1 .nd.done{background:var(--acc)}
+#recent .r1:not(:last-child)::after{content:"";position:absolute;left:73px;top:22px;bottom:-10px;width:1px;background:var(--line2)}
+.ovhealth{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}
+.ovhealth .hcell{padding:14px 16px;border-left:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:6px}
+.ovhealth .hcell:first-child{border-left:0}
+.ovhealth h4{margin:0 0 4px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t1);white-space:nowrap;min-width:0}
+.ovhealth h4>span:not(.ib){overflow:hidden;text-overflow:ellipsis}
+.ovhealth h4 small{margin-left:auto;font-weight:400;font-size:11px;color:var(--t4);overflow:hidden;text-overflow:ellipsis}
+.ovhealth h4 .ib{width:24px!important;height:24px!important;border-radius:7px!important}
+.ovhealth h4 .ib .i{width:13px!important;height:13px!important}
+.ovhealth .hb{grid-template-columns:minmax(0,1fr) 44px auto;font-size:12.5px;border:0;background:none;font-family:inherit;text-align:left;padding:3px 6px;margin:0 -6px;border-radius:6px}
+.ovhealth button.hb{cursor:pointer}.ovhealth button.hb:hover{background:var(--s2)}
+.ovhealth .hb>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovhealth .hb .tr{height:6px}
+.ovhealth .mrow{grid-template-columns:44px minmax(0,1fr);gap:0 8px;font-size:12.5px}
+.ovhealth .mrow .mn{grid-column:1/-1}
+.ovhealth .mrow .mv{text-align:left}
+.ovhealth .mrow.two{grid-template-columns:auto 1fr;gap:0 10px}
+.ovhealth .mrow.two .mn{grid-column:1/-1}
+.ovhealth .mrow.two .mv{text-align:left}
+.ovhealth .dhero b{font-size:22px}
+.ovhealth .fine,.ovhealth .linkrow{font-size:12px}
+.ovall{margin-bottom:8px}
+@media (max-width:1300px){.ovstat{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth{grid-template-columns:repeat(3,minmax(0,1fr))}.ovhealth .hcell:nth-child(4){border-left:0}.ovhealth .hcell:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){.ovstat .seg i,#ovTodo .odet{animation:none}.ovstat .sc{transition:none}}

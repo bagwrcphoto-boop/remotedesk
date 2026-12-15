@@ -82,14 +82,16 @@
       <div class="tools"><input id="ovSearch" data-tp="ov_search" type="search"></div></div>
     <div class="mgban" id="mgBanner" hidden></div>
     <div class="mgban netban" id="netBanner" hidden></div>
-    <div class="dash" id="dash1"></div>
-    <div class="dash d2" id="dash2"></div>
+    <div class="ovstat" id="ovStat"></div>
     <div class="ovgrid">
-      <section class="pcard"><div class="pc-h"><h3 data-t="ov_all"></h3><span class="fine" data-t="ov_all_h"></span></div><div id="ovTable"></div></section>
+      <section class="pcard ovtodo"><div class="pc-h"><h3><span data-t="ov_todo"></span><span class="cnt" id="ovTodoN"></span></h3><span class="fine" data-t="ov_todo_h"></span></div><div class="ovchips" id="ovChips"></div><div id="ovTodo"></div></section>
       <div class="tcol">
+        <section class="pcard"><div class="pc-h"><h3 data-t="ds_remote"></h3><span class="fine" data-t="ds_rm_h"></span></div><div class="dbody" id="ovRemote"></div></section>
         <section class="pcard"><div class="pc-h"><h3 data-t="recent_t"></h3><span class="fine" id="recentSub"></span></div><div id="recent"></div><button type="button" class="pc-foot" id="recentAll" data-t="hist_all"></button></section>
       </div>
     </div>
+    <section class="pcard ovhealth" id="dash2"></section>
+    <section class="pcard ovall"><div class="pc-h"><h3><span data-t="ov_all"></span><span class="cnt" id="ovAllN"></span></h3><span class="fine" data-t="ov_all_h"></span></div><div id="ovTable"></div></section>
   </main>
 
   <!-- เครือข่าย (Omada) -->

@@ -134,7 +134,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องจัดการ", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูรายละเอียด", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องจัดการ", ov_none_f: "ไม่มีเครื่องที่ต้องจัดการเรื่องนี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ แต่ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "อุปกรณ์เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
@@ -298,7 +298,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs action", ov_todo_h: "Worst first · click a row for details", ov_all_c: "All", ov_none: "Nothing needs action", ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
@@ -774,6 +774,7 @@ async function loadOmada() {
   if (down.length) { b.hidden = false; b.innerHTML = `${ic("alert")}<span><b>${esc(t("net_ban", down.length, down.slice(0, 3).map((d) => d.name).join(", ")))}</b></span><span class="sp"></span><a href="#" id="netBanGo">${t("net_go")} ›</a>`; $("#netBanGo").onclick = (e) => { e.preventDefault(); setView("net"); }; }
   else b.hidden = true;
   renderOmSet();
+  if (curView === "today") renderOvStat();
   await loadOmHist();
   if (curView === "net") renderNet();
 }
@@ -2230,17 +2231,7 @@ function issuesOf(p) {
 const stateOf = (p) => (!p.online ? "off" : warnsOf(p).length ? "warn" : "ok");
 const hbar = (lab, n, max, cls, drill) => `<${drill && n ? `button type="button" data-drill="${esc(drill)}"` : "div"} class="hb ${n ? "" : "z"}"><span>${esc(lab)}</span><span class="tr"><i class="${cls || ""}" style="width:${max ? (n / max) * 100 : 0}%"></i></span><b>${n}</b></${drill && n ? "button" : "div"}>`;
 function renderDash() {
-  const n = peers.length, st = { ok: 0, warn: 0, off: 0 };
-  peers.forEach((p) => st[stateOf(p)]++);
-  const seg = (k, cls) => (st[k] ? `<i class="${cls}" style="flex:${st[k]}" title="${esc(t("ds_" + k))} ${st[k]}"></i>` : "");
-  const card = (title, body, hint) => `<section class="pcard"><div class="pc-h"><h3>${title}</h3>${hint ? `<span class="fine">${hint}</span>` : ""}</div><div class="dbody">${body}</div></section>`;
-  const status = `<div class="dhero"><b>${st.ok + st.warn}/${n}</b><span>${t("ds_usable")}</span></div>
-    <div class="stk" role="img" aria-label="${esc(`${t("ds_ok")} ${st.ok}, ${t("ds_warn")} ${st.warn}, ${t("ds_off")} ${st.off}`)}">${seg("ok", "d-ok")}${seg("warn", "d-warn")}${seg("off", "d-off")}${n ? "" : `<i class="d-off" style="flex:1"></i>`}</div>
-    <div class="lg"><button type="button" data-fl="on"><i class="d-ok"></i>✓ ${t("ds_ok")}<b>${st.ok}</b></button><button type="button" data-fl="warn"><i class="d-warn"></i>! ${t("ds_warn")}<b>${st.warn}</b></button><button type="button" data-fl="off"><i class="d-off"></i>○ ${t("ds_off")}<b>${st.off}</b></button></div>`;
-  const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
-  peers.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
-  const imax = Math.max(1, ...Object.values(cnt));
-  const issues = ISSUES.map(([k, l]) => ({ k, l, n: cnt[k] })).sort((a, b) => b.n - a.n).map((x) => hbar(t(x.l), x.n, imax, "", "issue:" + x.k)).join("");
+  renderOvStat(); renderTodo();
   // รีโมท 14 วัน
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
   const by = days.map((d) => { const l = (hist || []).filter((h) => new Date(h.at).toDateString() === d.toDateString()); return { d, n: l.length, m: Math.round(l.reduce((a, h) => a + (h.dur > 0 ? h.dur : 0), 0) / 60) }; });
@@ -2248,7 +2239,7 @@ function renderDash() {
   const remote = `<div class="dhero"><b>${tot}</b><span>${t("ds_rm_sum", totM, by[13].n)}</span></div>
     <div class="vb"><span class="gl" style="bottom:100%">${vmax}</span><span class="gl" style="bottom:50%">${Math.round(vmax / 2)}</span>${by.map((x, i) => `<div class="c ${i === 13 ? "t" : ""}" tabindex="0" aria-label="${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}"><span class="tt">${esc(t("ds_rm_tip", x.d.getDate(), x.n, x.m))}</span><i style="height:${(x.n / vmax) * 100}%"></i></div>`).join("")}</div>
     <div class="vx">${by.map((x) => `<span>${x.d.getDate()}</span>`).join("")}</div>`;
-  $("#dash1").innerHTML = card(t("ds_status"), status) + card(t("ds_issues"), issues, t("ds_all_pc")) + card(t("ds_remote"), remote, t("ds_rm_h"));
+  $("#ovRemote").innerHTML = remote;
   // Windows
   const wv = {};
   peers.forEach((p) => { const d = inv[p.ip]; const k = d ? winShort(d) || "—" : p.os === "windows" ? "" : null; if (k === null) return; wv[k] = (wv[k] || 0) + 1; });
@@ -2282,7 +2273,61 @@ function renderDash() {
   const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad", "issue:actwin").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad", "issue:actoff").replace('class="hb z"', 'class="hb"')}`
     + (probs.length ? "" : `<p class="fine">${t("ds_act_ok")}</p>`)
     + (expN ? `<button type="button" class="linkrow warn-t" data-drill="issue:actexp">${t("ds_act_exp", expN)} ›</button>` : "") : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
-  $("#dash2").innerHTML = card("Windows", win) + card(t("ds_act"), actB, t("ds_act_h")) + card(t("ds_pr"), prB) + card(t("ds_disk"), diskB, t("ds_disk_h")) + card(t("ds_up"), upB, t("ds_up_h"));
+  const cell = (icn, cls, title, hint, body) => `<div class="hcell"><h4><span class="ib ${cls}">${ic(icn)}</span><span>${title}</span>${hint ? `<small>${hint}</small>` : ""}</h4>${body}</div>`;
+  $("#dash2").innerHTML = cell("monitor", "acc", "Windows", "", win) + cell("shield", "warn", t("ds_act"), "", actB) + cell("printer", "bad", t("ds_pr"), "", prB) + cell("drive", "acc", t("ds_disk"), t("ds_disk_h"), diskB) + cell("refresh", "warn", t("ds_up"), "", upB);
+}
+// แถบสถานะบนสุด
+function renderOvStat() {
+  const n = peers.length, st = { ok: 0, warn: 0, off: 0 };
+  peers.forEach((p) => st[stateOf(p)]++);
+  const off30 = peers.filter((p) => !p.online && p.lastSeen && Date.now() - new Date(p.lastSeen) >= 30 * DAY).length;
+  const warnP = peers.filter((p) => stateOf(p) === "warn");
+  const down = omDown(), omSet = !!(om && om.email);
+  const day = new Date().toDateString(), todayH = (hist || []).filter((x) => new Date(x.at).toDateString() === day);
+  const tm = Math.round(todayH.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60), unlog = todayH.filter((x) => !x.note).length;
+  const seg = (k, c, d) => (st[k] ? `<i style="flex:${st[k]};background:${c};animation-delay:${d}s"></i>` : "");
+  const sc = (attr, cls, icn, icls, lab, num, desc) => `<button type="button" class="sc ${cls}" ${attr}><span class="top"><span class="ib ${icls}">${ic(icn)}</span>${lab}</span><b class="n">${num}</b><span class="d">${desc}</span></button>`;
+  $("#ovStat").innerHTML = `<div class="sc first"><span class="top"><span class="ib acc">${ic("monitor")}</span>${t("st_usable")}</span><b class="n">${st.ok + st.warn}<small>${t("st_of", n)}</small></b>
+      <span class="seg" role="img" aria-label="${esc(`${t("ds_ok")} ${st.ok}, ${t("ds_warn")} ${st.warn}, ${t("ds_off")} ${st.off}`)}">${seg("ok", "var(--ok)", 0)}${seg("warn", "var(--warn)", 0.08)}${seg("off", "var(--line2)", 0.16)}${n ? "" : `<i style="flex:1;background:var(--line2)"></i>`}</span>
+      <span class="slg"><button type="button" data-fl="on"><i style="background:var(--ok)"></i>${t("ds_ok_s")} ${st.ok}</button><button type="button" data-fl="warn"><i style="background:var(--warn)"></i>${t("i_warn")} ${st.warn}</button><button type="button" data-fl="off"><i style="background:var(--line2)"></i>${t("ds_off")} ${st.off}</button></span></div>`
+    + sc('data-fl="warn"', st.warn ? "hotw" : "", "alert", "warn", t("st_warn"), `<span class="${st.warn ? "warn-t" : ""}">${st.warn}</span>`, esc(warnP.slice(0, 3).map(disp).join(" · ") || t("st_none")))
+    + sc('data-fl="off"', off30 ? "hot" : "", "power", "bad", t("st_off"), `<span class="${st.off ? "bad-t" : ""}">${st.off}</span>`, t("st_off30", off30))
+    + sc('data-gonet="1"', down.length ? "hot" : "", "wifi", down.length ? "bad" : "acc", t("st_net"), omSet ? `<span class="${down.length ? "bad-t" : ""}">${down.length}</span>` : "—", esc(!omSet ? t("st_net_none") : down.length ? down.slice(0, 2).map((d) => d.name + (d.site ? " · " + d.site : "")).join(", ") : t("st_net_ok")))
+    + sc('data-rmall="1"', "", "clock", "acc", t("st_rm"), todayH.length, t("st_rm_d", tm, unlog));
+}
+// ต้องจัดการ: รายการเดียว กรองด้วยป้ายในที่
+let ovCf = "", ovSel = "";
+const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid" };
+function todoTags(p) {
+  const tg = warnsOf(p).map((w) => [w.lv === "bad" ? "bad" : "mid", w.k]);
+  const d = inv[p.ip];
+  if (d && d.dev) arr(d.dev.printers).filter((x) => !isVirtualPr(x) && prState(x)[0] === "bad").forEach((x) => tg.push(["mid", `${x.name}: ${prState(x)[1]}`]));
+  if (needsSetup(p)) tg.push(["act", t("w_setup_s")]);
+  return tg;
+}
+function renderTodo() {
+  const all = peers.filter((p) => issuesOf(p).size || needsSetup(p));
+  const cnt = Object.fromEntries(ISSUES.map(([k]) => [k, 0]));
+  all.forEach((p) => issuesOf(p).forEach((c) => { if (c in cnt) cnt[c]++; }));
+  if (ovCf && !cnt[ovCf]) ovCf = "";
+  $("#ovChips").innerHTML = `<button type="button" class="chip ${ovCf ? "" : "on"}" data-cf="">${t("ov_all_c")} <b>${all.length}</b></button>`
+    + ISSUES.filter(([k]) => cnt[k]).sort((a, b) => cnt[b[0]] - cnt[a[0]]).map(([k, l]) => `<button type="button" class="chip ${ovCf === k ? "on" : ""}" data-cf="${k}" title="${esc(t(l))}"><i class="${ISS_LV[k] || "mid"}"></i>${esc((t("ovc") || {})[k] || t(l))} <b>${cnt[k]}</b></button>`).join("");
+  const lvOf = (p) => (warnsOf(p).some((w) => w.lv === "bad") ? "bad" : issuesOf(p).size ? "warn" : "mid");
+  const rank = (p) => ({ bad: 0, warn: 1, mid: 2 })[lvOf(p)] + (p.online ? 0 : 3);
+  const l = all.filter((p) => !ovCf || issuesOf(p).has(ovCf)).sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)));
+  $("#ovTodoN").textContent = l.length; $("#ovTodoN").className = "cnt" + (l.length ? " bad" : "");
+  $("#ovTodo").innerHTML = l.length ? l.map((p) => {
+    const tg = todoTags(p), d = inv[p.ip], site = pathOf(grpOf(p)).map((g) => g.name).join(" / ") || t("ungrouped"), op = ovSel === p.ip;
+    const tag = ([c, k]) => `<span class="wchip ${c}">${esc(k)}</span>`;
+    return `<div class="trow ${op ? "sel" : ""}" style="--sev:var(--${{ bad: "bad", warn: "warn", mid: "line2" }[lvOf(p)]})" tabindex="0" data-tr="${esc(p.ip)}">
+      <span class="av">${ic("monitor")}<b class="${p.online ? "on" : ""}"></b></span>
+      <div class="nm"><b>${esc(disp(p))}</b>${mgTag(p)}<small>${esc(site)} · <span class="mono">${esc(p.ip)}</span></small></div>
+      <div class="probs">${tg.slice(0, 3).map(tag).join("")}${tg.length > 3 ? `<span class="wchip more">${t("ov_more", tg.length - 3)}</span>` : ""}</div>
+      <span class="when ${p.online ? "fine" : offCls(p)}">${p.online ? t("online") : p.lastSeen ? ago(p.lastSeen) : "—"}</span>
+      <div class="go">${goSplit(p, p.online ? "primary" : "ghost")}</div>
+      ${op ? `<div class="odet"><div>${t("ov_user")}<b>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</b><small>${esc(d ? modelOf(d) : "")}</small></div><div>${t("ov_site")}<b>${esc(site)}</b></div><div>${t("ov_probs")}<b>${t("ov_n_probs", tg.length)}</b></div><div class="oa"><button type="button" class="ghost sm" data-oi="${esc(p.ip)}">${ic("eye")}${t("ov_open")}</button></div><div class="probs full">${tg.map(tag).join("")}</div></div>` : ""}
+    </div>`; }).join("")
+    : `<div class="empty-q">${ic("check")}<b>${t(all.length ? "ov_none_f" : "ov_none")}</b></div>`;
 }
 const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
 const offCls = (p) => { const n = offDays(p); return n >= 30 ? "off-red" : n >= 7 ? "off-org" : "fine"; };
@@ -2325,12 +2370,12 @@ function renderRecent() {
   const groupsH = [];
   for (const h of (hist || []).slice(0, 60)) { const g = groupsH[groupsH.length - 1]; if (g && g.target === h.target && new Date(g.first) - new Date(h.at) < 30 * 60000) { g.items.push(h); g.first = h.at; } else groupsH.push({ target: h.target, name: h.name, last: h.at, first: h.at, items: [h] }); }
   $("#recent").innerHTML = groupsH.length ? groupsH.slice(0, 6).map((g) => { const m = Math.round(g.items.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60), note = g.items.find((x) => x.note), today = new Date(g.last).toDateString() === day;
-    return `<div class="r1"><time class="mono">${today ? fmtWhen(g.last).slice(-5) : fmtWhen(g.last).slice(0, 5)}</time><div><b>${esc(g.name || g.target)}</b>${g.items.length > 1 ? ` <span class="x">×${g.items.length}</span>` : ""}<small>${esc([g.items.length > 1 ? `${fmtWhen(g.first).slice(-5)}–${fmtWhen(g.last).slice(-5)}` : "", m ? t("rc_min", m) : "", note ? note.note : t("no_note")].filter(Boolean).join(" · "))}</small></div>${note ? "" : `<button type="button" class="link" data-wl="${g.items[0].id}" data-wln="${esc(g.name || g.target)}">${t("rc_add")}</button>`}</div>`; }).join("")
+    return `<div class="r1"><time class="mono">${today ? fmtWhen(g.last).slice(-5) : fmtWhen(g.last).slice(0, 5)}</time><span class="nd ${note ? "done" : ""}"></span><div><b>${esc(g.name || g.target)}</b>${g.items.length > 1 ? ` <span class="x">×${g.items.length}</span>` : ""}<small>${esc([g.items.length > 1 ? `${fmtWhen(g.first).slice(-5)}–${fmtWhen(g.last).slice(-5)}` : "", m ? t("rc_min", m) : "", note ? note.note : t("no_note")].filter(Boolean).join(" · "))}</small></div>${note ? "" : `<button type="button" class="link" data-wl="${g.items[0].id}" data-wln="${esc(g.name || g.target)}">${t("rc_add")}</button>`}</div>`; }).join("")
     : `<div class="empty-q"><b>${t("no_work")}</b></div>`;
 }
 function renderToday() {
   $("#todaySub").textContent = t("ov_sub", new Date().toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }), new Date().toLocaleTimeString(lang === "th" ? "th-TH" : "en-GB", { hour: "2-digit", minute: "2-digit" }));
-  renderDash(); renderOvTable(); renderRecent();
+  renderDash(); renderOvTable(); renderRecent(); $("#ovAllN").textContent = peers.length || "";
 }
 $("#ovSearch").addEventListener("input", renderOvTable);
 // กดบรรทัดในแดชบอร์ด → รายชื่อเครื่องที่เกี่ยวข้อง
@@ -2357,6 +2402,9 @@ $("#drillList").addEventListener("click", (e) => {
 });
 $("#vToday").addEventListener("click", async (e) => {
   const el = (s) => e.target.closest(s);
+  const cf = el("[data-cf]"); if (cf) { ovCf = cf.dataset.cf; ovSel = ""; return renderTodo(); }
+  if (el("[data-gonet]")) return setView("net");
+  if (el("[data-rmall]")) return $("#histBtn").click();
   const fl = el("[data-fl]"); if (fl) { sel = ""; lsSet("rd.sel", sel); stF = fl.dataset.fl; return setView("fleet"); }
   const site = el("[data-site]"); if (site) { stF = ""; return selectGroup(site.dataset.site); }
   const go = el("[data-go]"); if (go) return connect(go.dataset.go, go.dataset.name);
@@ -2369,7 +2417,9 @@ $("#vToday").addEventListener("click", async (e) => {
   const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
   const oi = el("[data-oi]"); if (oi) return openInfo(oi.dataset.oi);
   const dr = el("[data-drill]"); if (dr) return openDrill(dr.dataset.drill);
+  const tr = el("[data-tr]"); if (tr && !el("button") && !el(".odet")) { ovSel = ovSel === tr.dataset.tr ? "" : tr.dataset.tr; renderTodo(); const n = $(`#ovTodo [data-tr="${CSS.escape(ovSel || tr.dataset.tr)}"]`); if (n) n.focus({ preventScroll: true }); }
 });
+$("#ovTodo").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-tr]")) { e.preventDefault(); e.target.click(); } });
 
 function similar(k) {
   const srcs = new Set(((k.diag && k.diag.errors) || []).map((e) => e.src)), words = (k.title || "").toLowerCase().split(/\s+/).filter((w) => w.length > 2);
