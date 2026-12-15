@@ -1,0 +1,414 @@
+package main
+
+// Ruijie Cloud (Open API ทางการ · App ID + Secret จาก Ruijie Cloud ISP → การบริการ → การยืนยันตัวตน API)
+// อ่านอย่างเดียว: รายชื่อโครงการ, อุปกรณ์ (AP/Switch/Gateway) และเครื่องที่ต่อ
+// โควตา API 5,000 ครั้ง/วัน → ดึงทุก 3 นาที, รายชื่อโครงการทุก 1 ชม.
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+type ruijieCfg struct {
+	URL    string `json:"url,omitempty"`    // https://cloud-as.ruijienetworks.com
+	AppID  string `json:"appid,omitempty"`  // ไม่ใช่ความลับ
+	Secret string `json:"secret,omitempty"` // เก็บในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
+}
+
+type rjDev struct {
+	SN       string `json:"sn"`
+	Name     string `json:"name"`
+	Model    string `json:"model"`
+	Type     string `json:"type"` // ap / switch / gateway
+	Online   bool   `json:"online"`
+	IP       string `json:"ip"`
+	WanIP    string `json:"wanIp,omitempty"`
+	MAC      string `json:"mac"`
+	FW       string `json:"fw,omitempty"`
+	LastSeen int64  `json:"lastSeen,omitempty"`
+	Clients  int    `json:"clients"`
+}
+
+type rjClient struct {
+	MAC      string `json:"mac"`
+	IP       string `json:"ip"`
+	Name     string `json:"name"`
+	DevSN    string `json:"devSn"`
+	DevName  string `json:"devName"`
+	Wifi     bool   `json:"wifi"`
+	SSID     string `json:"ssid,omitempty"`
+	Band     string `json:"band,omitempty"`
+	RSSI     int    `json:"rssi,omitempty"`
+	Up       int64  `json:"up"`
+	Down     int64  `json:"down"`
+	UpRate   int64  `json:"upRate"`
+	DownRate int64  `json:"downRate"`
+	Since    int64  `json:"since,omitempty"`
+	Kind     string `json:"kind,omitempty"`
+}
+
+type rjSite struct {
+	ID      int64      `json:"id"`
+	Name    string     `json:"name"`
+	Devices []rjDev    `json:"devices"`
+	Clients []rjClient `json:"clients"`
+	Err     string     `json:"err,omitempty"`
+}
+
+type rjSnap struct {
+	At    int64    `json:"at"`
+	Err   string   `json:"err,omitempty"`
+	ErrAt int64    `json:"errAt,omitempty"`
+	Sites []rjSite `json:"sites"`
+}
+
+var (
+	rjMu     sync.Mutex
+	rjSnapV  rjSnap
+	rjToken  string
+	rjGroups []struct {
+		ID   int64
+		Name string
+	}
+	rjGroupAt time.Time
+	rjPause   time.Time
+	rjKick    = make(chan struct{}, 1)
+	rjHTTP    = &http.Client{Timeout: 25 * time.Second}
+)
+
+const rjFixedToken = "d63dss0a81e4415a889ac5b78fsc904a" // ค่าคงที่ตามเอกสาร Ruijie (ไม่ใช่ความลับ)
+
+func rjPath() string { return filepath.Join(filepath.Dir(cfgPath()), "ruijie.json") }
+
+func rjCfg() ruijieCfg {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	c := cfg.Ruijie
+	if c.URL == "" {
+		c.URL = "https://cloud-as.ruijienetworks.com"
+	}
+	return c
+}
+
+var errRjToken = errors.New("token หมดอายุ")
+
+// rjCall เรียก API แล้วแปลงผล · code 4 = token หมดอายุ
+func rjCall(c ruijieCfg, method, path string, q url.Values, body any, out any) error {
+	u := strings.TrimSuffix(c.URL, "/") + path
+	if q != nil {
+		u += "?" + q.Encode()
+	}
+	_, b, err := omDo(rjHTTP, method, u, nil, body)
+	if err != nil {
+		return fmt.Errorf("ต่อ Ruijie Cloud ไม่ได้: %v", err)
+	}
+	var head struct {
+		Code *int   `json:"code"`
+		Msg  string `json:"msg"`
+	}
+	if json.Unmarshal(b, &head) != nil {
+		return errors.New("Ruijie ตอบกลับไม่ใช่ JSON")
+	}
+	if head.Code != nil && *head.Code == 4 {
+		return errRjToken
+	}
+	if head.Code != nil && *head.Code != 0 {
+		return fmt.Errorf("Ruijie: %s (%d)", strings.TrimSpace(head.Msg), *head.Code)
+	}
+	if out != nil {
+		return json.Unmarshal(b, out)
+	}
+	return nil
+}
+
+func rjGetToken(c ruijieCfg) (string, error) {
+	var r struct {
+		AccessToken string `json:"accessToken"`
+	}
+	err := rjCall(c, http.MethodPost, "/service/api/oauth20/client/access_token", url.Values{"token": {rjFixedToken}}, map[string]string{"appid": c.AppID, "secret": c.Secret}, &r)
+	if err == errRjToken || (err == nil && r.AccessToken == "") {
+		return "", errors.New("App ID หรือ Secret ไม่ถูกต้อง")
+	}
+	if err != nil && strings.HasPrefix(err.Error(), "Ruijie:") {
+		return "", errors.New("App ID หรือ Secret ไม่ถูกต้อง · " + strings.TrimPrefix(err.Error(), "Ruijie: "))
+	}
+	if err != nil {
+		return "", err
+	}
+	return r.AccessToken, nil
+}
+
+// เดินต้นไม้กลุ่ม เก็บเฉพาะโครงการ (BUILDING)
+type rjGroup struct {
+	GroupID   int64      `json:"groupId"`
+	Name      string     `json:"name"`
+	Type      string     `json:"type"`
+	SubGroups []*rjGroup `json:"subGroups"`
+}
+
+func rjBuildings(g *rjGroup, out *[]struct {
+	ID   int64
+	Name string
+}) {
+	if g == nil {
+		return
+	}
+	if g.Type == "BUILDING" {
+		*out = append(*out, struct {
+			ID   int64
+			Name string
+		}{g.GroupID, g.Name})
+	}
+	for _, s := range g.SubGroups {
+		rjBuildings(s, out)
+	}
+}
+
+func rjType(t string) string {
+	switch strings.ToUpper(t) {
+	case "AP":
+		return "ap"
+	case "SWITCH":
+		return "switch"
+	default:
+		return "gateway"
+	}
+}
+
+func rjMAC(m string) string { // 5869.6ce9.100e → 58-69-6C-E9-10-0E
+	h := strings.ToUpper(regexp.MustCompile(`[^0-9A-Fa-f]`).ReplaceAllString(m, ""))
+	if len(h) != 12 {
+		return strings.ToUpper(m)
+	}
+	return h[0:2] + "-" + h[2:4] + "-" + h[4:6] + "-" + h[6:8] + "-" + h[8:10] + "-" + h[10:12]
+}
+
+func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error) {
+	s := rjSite{ID: id, Name: name, Devices: []rjDev{}, Clients: []rjClient{}}
+	for _, ct := range []string{"AP", "Switch", "Gateway"} {
+		var r struct {
+			DeviceList []struct {
+				SerialNumber, ProductClass, CommonType, OnlineStatus, Name, AliasName, LocalIP, CpeIP, MAC, SoftwareVersion string
+				LastOnline                                                                                                  int64
+			} `json:"deviceList"`
+		}
+		q := url.Values{"access_token": {tok}, "common_type": {ct}, "group_id": {fmt.Sprint(id)}, "page": {"0"}, "per_page": {"200"}}
+		if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
+			return s, err
+		}
+		for _, d := range r.DeviceList {
+			nm := d.AliasName
+			if nm == "" {
+				nm = d.Name
+			}
+			if nm == "" {
+				nm = d.ProductClass + " " + d.SerialNumber
+			}
+			wan := ""
+			if d.CpeIP != d.LocalIP {
+				wan = d.CpeIP
+			}
+			s.Devices = append(s.Devices, rjDev{SN: d.SerialNumber, Name: nm, Model: d.ProductClass, Type: rjType(ct), Online: d.OnlineStatus == "ON",
+				IP: d.LocalIP, WanIP: wan, MAC: rjMAC(d.MAC), FW: d.SoftwareVersion, LastSeen: d.LastOnline})
+		}
+	}
+	var cr struct {
+		List []struct {
+			MAC, IP, UserName, LinkedDevice, DeviceName, Band, SSID, ConnectType, StaCategoryName, StaModel string
+			RSSI                                                                                            int
+			FlowUp, FlowDown, UpRate, DownRate, OnlineTime                                                  int64
+		} `json:"list"`
+	}
+	q := url.Values{"access_token": {tok}, "group_id": {fmt.Sprint(id)}, "page_index": {"1"}, "page_size": {"500"}}
+	if err := rjCall(c, http.MethodGet, "/service/api/open/v1/dev/user/current-user", q, nil, &cr); err != nil {
+		s.Err = "ดึงรายชื่อเครื่องที่ต่อไม่ได้: " + err.Error()
+		if err == errRjToken {
+			return s, err
+		}
+	}
+	cnt := map[string]int{}
+	for _, x := range cr.List {
+		nm := strings.TrimSpace(x.UserName)
+		if nm == "" {
+			nm = strings.TrimSpace(x.StaModel)
+		}
+		if nm == "" {
+			nm = rjMAC(x.MAC)
+		}
+		wifi := !strings.EqualFold(x.ConnectType, "wired")
+		s.Clients = append(s.Clients, rjClient{MAC: rjMAC(x.MAC), IP: x.IP, Name: nm, DevSN: x.LinkedDevice, DevName: x.DeviceName, Wifi: wifi, SSID: x.SSID, Band: x.Band, RSSI: x.RSSI,
+			Up: x.FlowUp, Down: x.FlowDown, UpRate: x.UpRate, DownRate: x.DownRate, Since: x.OnlineTime, Kind: x.StaCategoryName})
+		cnt[x.LinkedDevice]++
+	}
+	for i := range s.Devices {
+		s.Devices[i].Clients = cnt[s.Devices[i].SN]
+	}
+	sort.SliceStable(s.Devices, func(i, j int) bool {
+		if s.Devices[i].Online != s.Devices[j].Online {
+			return !s.Devices[i].Online
+		}
+		return s.Devices[i].Name < s.Devices[j].Name
+	})
+	return s, nil
+}
+
+func rjRound(force bool) {
+	c := rjCfg()
+	if c.AppID == "" || c.Secret == "" {
+		return
+	}
+	rjMu.Lock()
+	if !force && time.Now().Before(rjPause) {
+		rjMu.Unlock()
+		return
+	}
+	tok := rjToken
+	groups, gat := rjGroups, rjGroupAt
+	rjMu.Unlock()
+	fail := func(err error) {
+		rjMu.Lock()
+		rjSnapV.Err, rjSnapV.ErrAt = err.Error(), nowMs()
+		rjPause = time.Now().Add(15 * time.Minute)
+		if strings.Contains(err.Error(), "ไม่ถูกต้อง") {
+			rjPause = time.Now().Add(24 * 365 * time.Hour)
+			rjToken = ""
+		}
+		rjMu.Unlock()
+	}
+	var err error
+	for try := 0; try < 2; try++ {
+		if tok == "" {
+			if tok, err = rjGetToken(c); err != nil {
+				fail(err)
+				return
+			}
+		}
+		if groups == nil || time.Since(gat) > time.Hour {
+			var tr struct {
+				Groups *rjGroup `json:"groups"`
+			}
+			if err = rjCall(c, http.MethodGet, "/service/api/group/single/tree", url.Values{"depth": {"BUILDING"}, "access_token": {tok}}, nil, &tr); err == nil {
+				groups = nil
+				rjBuildings(tr.Groups, &groups)
+				gat = time.Now()
+			}
+		}
+		var sites []rjSite
+		if err == nil {
+			for _, g := range groups {
+				var s rjSite
+				if s, err = rjFetchSite(c, tok, g.ID, g.Name); err != nil {
+					break
+				}
+				sites = append(sites, s)
+			}
+		}
+		if err == errRjToken {
+			tok = ""
+			continue
+		}
+		if err != nil {
+			fail(err)
+			return
+		}
+		rjMu.Lock()
+		rjToken, rjGroups, rjGroupAt, rjPause = tok, groups, gat, time.Time{}
+		rjSnapV = rjSnap{At: nowMs(), Sites: sites}
+		b, _ := json.Marshal(rjSnapV)
+		os.WriteFile(rjPath(), b, 0o600)
+		rjMu.Unlock()
+		return
+	}
+	fail(errors.New("token หมดอายุซ้ำ"))
+}
+
+func rjLoop() {
+	rjMu.Lock()
+	if b, err := os.ReadFile(rjPath()); err == nil {
+		json.Unmarshal(b, &rjSnapV)
+	}
+	rjMu.Unlock()
+	for {
+		rjRound(false)
+		select {
+		case <-rjKick:
+			rjRound(true)
+		case <-time.After(3 * time.Minute):
+		}
+	}
+}
+
+var rjURLRe = regexp.MustCompile(`^https://[a-z0-9.-]+\.ruijienetworks\.com$`)
+
+// GET → ข้อมูลล่าสุด · POST {url,appid,secret} ตรวจกับ Ruijie แล้วบันทึก · {refresh:true} · {clear:true}
+func apiRuijie(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		var b struct {
+			URL, AppID, Secret string
+			Refresh, Clear     bool
+		}
+		if readBody(r, &b) != nil {
+			fail(w, "bad request")
+			return
+		}
+		switch {
+		case b.Clear:
+			cfgMu.Lock()
+			cfg.Ruijie = ruijieCfg{}
+			saveCfg()
+			cfgMu.Unlock()
+			rjMu.Lock()
+			rjToken, rjGroups, rjSnapV = "", nil, rjSnap{}
+			os.Remove(rjPath())
+			rjMu.Unlock()
+		case b.Refresh:
+			rjRound(true)
+		default:
+			u := strings.TrimSuffix(strings.TrimSpace(b.URL), "/")
+			if u == "" {
+				u = "https://cloud-as.ruijienetworks.com"
+			}
+			if !rjURLRe.MatchString(u) && os.Getenv("REMOTEDESK_RJTEST") != "1" {
+				fail(w, "ที่อยู่ Ruijie Cloud ไม่ถูกต้อง")
+				return
+			}
+			old := rjCfg()
+			nc := ruijieCfg{URL: u, AppID: strings.TrimSpace(b.AppID), Secret: strings.TrimSpace(b.Secret)}
+			if nc.Secret == "" && nc.AppID == old.AppID {
+				nc.Secret = old.Secret
+			}
+			if nc.AppID == "" || nc.Secret == "" {
+				fail(w, "ใส่ App ID และ Secret")
+				return
+			}
+			tok, err := rjGetToken(nc)
+			if err != nil {
+				fail(w, err.Error())
+				return
+			}
+			cfgMu.Lock()
+			cfg.Ruijie = nc
+			saveCfg()
+			cfgMu.Unlock()
+			rjMu.Lock()
+			rjToken, rjGroups, rjPause = tok, nil, time.Time{}
+			rjMu.Unlock()
+			rjRound(true)
+		}
+	}
+	c := rjCfg()
+	rjMu.Lock()
+	snap := rjSnapV
+	rjMu.Unlock()
+	writeJSON(w, map[string]any{"url": c.URL, "appid": c.AppID, "hasSecret": c.Secret != "", "snap": snap})
+}

@@ -114,6 +114,7 @@ type sharedSettings struct {
 	Watch   map[string]bool `json:"watch,omitempty"`
 	AI      aiCfg           `json:"ai"`
 	Omada   omadaCfg        `json:"omada"`
+	Ruijie  ruijieCfg       `json:"ruijie"`
 }
 
 var datasets = []dataset{
@@ -134,7 +135,7 @@ var datasets = []dataset{
 	{"settings", func() map[string]json.RawMessage {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
-		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada})}
+		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada, cfg.Ruijie})}
 	}, func(m map[string]json.RawMessage) {
 		v := m["all"]
 		if v == nil {
@@ -146,6 +147,9 @@ var datasets = []dataset{
 		}
 		cfgMu.Lock()
 		cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada = s.InstKey, s.InstPw, s.TsOID, s.TsOSec, s.Line, s.Watch, s.AI, s.Omada
+		if s.Ruijie.AppID != "" || cfg.Ruijie.AppID == "" {
+			cfg.Ruijie = s.Ruijie
+		}
 		saveCfg()
 		cfgMu.Unlock()
 	}},

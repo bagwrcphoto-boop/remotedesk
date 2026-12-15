@@ -49,7 +49,7 @@ const T = {
     mg_tag: (n) => `ลงใหม่ · รวม ${n} IP`, mg_title: "IP ที่เคยใช้ (รวมเข้าเครื่องนี้แล้ว)", mg_help: "ลง Tailscale ใหม่แล้วได้ IP ใหม่ — ระบบรวมให้เพราะเป็นเครื่องเดียวกันจริง (SN หรือ MAC การ์ดแลนตรงกัน ไม่ได้ดูแค่ชื่อ) ถ้ารวมผิดกดแยกออก",
     mg_seen: (a) => `เห็นล่าสุด ${a}`, mg_cnt: (r, h) => `งานซ่อม ${r} · รีโมท ${h}`, mg_split: "แยกออก", mg_split2: "กดอีกครั้งเพื่อแยก", mg_split_ok: "แยกออกแล้ว",
     mg_ban: (n) => `รวมเครื่องที่ลงใหม่ให้แล้ว ${n} เครื่อง`, mg_ban2: (n) => `(IP เก่า ${n} อัน ซ่อนไว้)`, mg_del: "ลบ node เก่าใน Tailscale",
-    nav_net: "เครือข่าย", net_open: "เปิด Omada", om_title: "Monitor เครือข่าย Omada", om_help: "ล็อกอินด้วยบัญชี TP-Link ID ที่ใช้เข้า Omada · อ่านข้อมูลอย่างเดียว ไม่แก้ค่าใน Omada · รหัสเก็บเฉพาะในเครื่องของคุณ (ซิงก์ไปเครื่องผู้ดูแลของคุณ) · ถ้าเปิดยืนยันตัวตน 2 ชั้นไว้จะใช้ไม่ได้",
+    nav_net: "เครือข่าย", net_open: "เปิด Omada", rj_title: "Monitor เครือข่าย Ruijie Cloud", om_title: "Monitor เครือข่าย Omada", om_help: "ล็อกอินด้วยบัญชี TP-Link ID ที่ใช้เข้า Omada · อ่านข้อมูลอย่างเดียว ไม่แก้ค่าใน Omada · รหัสเก็บเฉพาะในเครื่องของคุณ (ซิงก์ไปเครื่องผู้ดูแลของคุณ) · ถ้าเปิดยืนยันตัวตน 2 ชั้นไว้จะใช้ไม่ได้",
     om_email: "อีเมล TP-Link ID", om_pw: "รหัสผ่าน TP-Link ID", om_pw_keep: "(บันทึกไว้แล้ว — เว้นว่างถ้าไม่เปลี่ยน)", om_ctrl: "ที่อยู่ controller", om_save: "บันทึกและเชื่อมต่อ", om_clear: "ลบการเชื่อมต่อ", om_saving: "กำลังเชื่อมต่อ…",
     om_ok: (n, a) => `เชื่อมแล้ว · ${n} ไซต์ · อัปเดต ${a}`, om_err: (e) => `เชื่อมไม่สำเร็จ: ${e}`, om_none: "ยังไม่ได้เชื่อม Omada", om_cleared: "ลบการเชื่อมต่อ Omada แล้ว",
     net_setup: "ยังไม่ได้เชื่อม Omada — ไปที่ ตั้งค่า → Monitor เครือข่าย Omada", net_k_dev: "อุปกรณ์ออนไลน์", net_k_cli: "เครื่องที่ต่ออยู่", net_k_sw: "Switch", net_k_ap: "AP", net_k_upd: "อัปเดตล่าสุด",
@@ -134,7 +134,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", ai_title: "AI วิเคราะห์", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", ai_title: "AI วิเคราะห์", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
@@ -213,7 +213,7 @@ const T = {
     mg_tag: (n) => `Reinstalled · ${n} old IP`, mg_title: "Previous IPs (merged into this PC)", mg_help: "Tailscale was reinstalled and got a new IP — merged because the PC name matches. Split if wrong",
     mg_seen: (a) => `last seen ${a}`, mg_cnt: (r, h) => `repairs ${r} · remotes ${h}`, mg_split: "Split", mg_split2: "Click again to split", mg_split_ok: "Split",
     mg_ban: (n) => `Merged ${n} reinstalled PC(s)`, mg_ban2: (n) => `(${n} old IPs hidden)`, mg_del: "Delete old nodes in Tailscale",
-    nav_net: "Network", net_open: "Open Omada", om_title: "Omada network monitor", om_help: "Sign in with the TP-Link ID you use for Omada · read-only, changes nothing in Omada · password stays on your PCs (synced to your admin PCs) · accounts with 2-step verification are not supported",
+    nav_net: "Network", net_open: "Open Omada", rj_title: "Ruijie Cloud network monitor", om_title: "Omada network monitor", om_help: "Sign in with the TP-Link ID you use for Omada · read-only, changes nothing in Omada · password stays on your PCs (synced to your admin PCs) · accounts with 2-step verification are not supported",
     om_email: "TP-Link ID email", om_pw: "TP-Link ID password", om_pw_keep: "(saved — leave blank to keep)", om_ctrl: "Controller address", om_save: "Save & connect", om_clear: "Remove connection", om_saving: "Connecting…",
     om_ok: (n, a) => `Connected · ${n} site(s) · updated ${a}`, om_err: (e) => `Could not connect: ${e}`, om_none: "Omada not connected", om_cleared: "Omada connection removed",
     net_setup: "Omada not connected — go to Settings → Omada network monitor", net_k_dev: "Devices online", net_k_cli: "Clients", net_k_sw: "Switches", net_k_ap: "APs", net_k_upd: "Last update",
@@ -298,7 +298,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", ai_title: "AI", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", ai_title: "AI", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
@@ -767,12 +767,16 @@ async function connect(target, label, mode) {
 }
 
 // ---------- เครือข่าย (Omada) ----------
+let rj = {}, netBrand = ls("rd.netbrand", "om"), rjSite = ls("rd.rjsite", ""), rjQ = "", rjDevF = "";
+const rjSites = () => (rj.snap && rj.snap.sites) || [];
+const rjDown = () => rjSites().flatMap((s) => s.devices.filter((d) => !d.online));
+function netBadge() { const n = omDown().length + rjDown().length, nb = $("#nbNet"); nb.textContent = n || ""; nb.className = "nb" + (n ? "" : " n0"); }
 let om = { snap: {} }, netSite = ls("rd.netsite", "");
 const omSites = () => (om.snap && om.snap.sites) || [];
 const omDown = () => omSites().flatMap((s) => s.devices.filter((d) => !d.online).map((d) => ({ ...d, site: s.name })));
 async function loadOmada() {
   try { om = await api("/api/omada"); } catch { return; }
-  const down = omDown(); const nb = $("#nbNet"); nb.textContent = down.length || ""; nb.className = "nb" + (down.length ? "" : " n0");
+  const down = omDown(); netBadge();
   const b = $("#netBanner");
   if (down.length) { b.hidden = false; b.innerHTML = `${ic("alert")}<span><b>${esc(t("net_ban", down.length, down.slice(0, 3).map((d) => d.name).join(", ")))}</b></span><span class="sp"></span><a href="#" id="netBanGo">${t("net_go")} ›</a>`; $("#netBanGo").onclick = (e) => { e.preventDefault(); setView("net"); }; }
   else b.hidden = true;
@@ -798,7 +802,7 @@ $("#omSave").addEventListener("click", async () => {
   b.disabled = false; b.textContent = txt;
 });
 $("#omClear").addEventListener("click", async () => { try { await api("/api/omada", { clear: true }); toast(t("om_cleared")); loadOmada(); } catch (e) { toast(e.message, true); } });
-$("#netReload").addEventListener("click", async () => { const b = $("#netReload"); b.disabled = true; try { om = await api("/api/omada", { refresh: true }); await loadOmada(); } catch (e) { toast(e.message, true); } b.disabled = false; });
+$("#netReload").addEventListener("click", async () => { const b = $("#netReload"); b.disabled = true; if (netBrand === "rj" && rj.appid) { try { rj = await api("/api/ruijie", { refresh: true }); netBadge(); renderNet(); } catch (e) { toast(e.message, true); } b.disabled = false; return; } try { om = await api("/api/omada", { refresh: true }); await loadOmada(); } catch (e) { toast(e.message, true); } b.disabled = false; });
 $("#netOpen").addEventListener("click", () => api("/api/open", { what: "omada" }).catch((e) => toast(e.message, true)));
 const fmtRate = (bps) => { const b = (bps || 0) * 8; return b >= 1e6 ? (b / 1e6).toFixed(1) + " Mbps" : b >= 1e3 ? Math.round(b / 1e3) + " kbps" : b + " bps"; };
 const fmtBytes = (n) => { n = n || 0; return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e6 ? Math.round(n / 1e6) + " MB" : n >= 1e3 ? Math.round(n / 1e3) + " KB" : n + " B"; };
@@ -905,6 +909,13 @@ function heatCard() {
   return `<section class="pcard"><div class="pc-h"><h3>${ic("pulse")} ใช้เน็ต 24 ชม.</h3><span class="fine">วัดที่พอร์ตต่อเราเตอร์ (ประมาณ)</span></div><div class="heat">${cells.map((c) => `<i style="background:rgba(59,108,255,${(0.07 + (c.n / mx) * 0.88).toFixed(2)})" title="${c.h}:00 · ${fmtBytes(c.n)}"></i>`).join("")}</div><div class="fine heatax"><span>24 ชม.ก่อน</span><span>12 ชม.</span><span>ตอนนี้</span></div></section>`;
 }
 function renderNet() {
+  const omOn = !!om.email, rjOn = !!(rj && rj.appid);
+  if (!omOn && rjOn) netBrand = "rj"; else if (!rjOn) netBrand = "om";
+  const nbr = $("#netBrand"); nbr.hidden = !(omOn && rjOn);
+  if (omOn && rjOn) { const dOm = omDown().length, dRj = rjDown().length; nbr.innerHTML = [["om", "Omada", dOm], ["rj", "Ruijie", dRj]].map(([k, l, d]) => `<button type="button" data-netbrand="${k}" class="${netBrand === k ? "on" : ""}" aria-pressed="${netBrand === k}">${l}${d ? ` <b>${d}</b>` : ""}</button>`).join(""); }
+  $("#netOpen").hidden = $("#netReport").hidden = netBrand === "rj" && rjOn;
+  if (netBrand === "rj") return renderRj();
+  if ($("#rjBody")) $("#netBody").innerHTML = "";
   const sites = omSites(), body = $("#netBody"), snap = om.snap || {};
   if (!om.email || (!sites.length && !snap.err)) { body.innerHTML = `<div class="empty-state"><b>${t("net_setup")}</b></div>`; $("#netSites").innerHTML = ""; $("#netSub").textContent = ""; return; }
   if (!sites.length) { body.innerHTML = `<div class="empty-state"><b>${esc(t("om_err", snap.err))}</b></div>`; return; }
@@ -2671,7 +2682,7 @@ authGate().then(() => {
   api("/api/ping", {}).catch(() => {});
   applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets).then(loadLast); checkUpdate(); loadAI(); setView(curView); loadSync();
   setInterval(loadTickets, 30000);
-  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 30000);
+  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 30000); loadRuijie(); setInterval(loadRuijie, 60000);
 });
 
 // ↑ ↓ เลือกรายการ · ← → ย่อ/ขยาย (หน้าเครือข่าย)
@@ -2710,3 +2721,81 @@ function paintSetTabs() {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-settab]"); if (b) { setTabI = +b.dataset.settab; paintSetTabs(); } });
 new MutationObserver(() => { if ($("#setDlg").open) paintSetTabs(); }).observe($("#setDlg"), { attributes: true, attributeFilter: ["open"] });
+
+// ---------- Ruijie Cloud ----------
+async function loadRuijie() {
+  try { rj = await api("/api/ruijie"); } catch { return; }
+  netBadge(); paintRjSet();
+  if (curView === "net" && (netBrand === "rj" || !om.email)) renderNet();
+}
+function paintRjSet() {
+  if (!$("#rjApp")) return;
+  if (document.activeElement !== $("#rjUrl")) $("#rjUrl").value = rj.url || "";
+  if (document.activeElement !== $("#rjApp")) $("#rjApp").value = rj.appid || "";
+  $("#rjSec").placeholder = rj.hasSecret ? "เก็บไว้แล้ว · เว้นว่างถ้าไม่เปลี่ยน" : "";
+  $("#rjClear").hidden = !rj.appid;
+  const s = rj.snap || {}, st = $("#rjStat"), bad = s.err && (!s.at || s.errAt > s.at);
+  st.className = "fine" + (bad ? " bad-t" : "");
+  st.textContent = !rj.appid ? "ยังไม่ได้ตั้งค่า" : bad ? "ดึงข้อมูลไม่ได้: " + s.err : s.at ? `ใช้งานอยู่ · ${rjSites().length} โครงการ · อัปเดต ${ago(new Date(s.at).toISOString())}` : "กำลังดึงข้อมูล…";
+}
+$("#rjSave").addEventListener("click", async () => {
+  const b = $("#rjSave"), tx = b.textContent; b.disabled = true; b.textContent = "กำลังตรวจ…";
+  try { rj = await api("/api/ruijie", { url: $("#rjUrl").value.trim(), appid: $("#rjApp").value.trim(), secret: $("#rjSec").value }); $("#rjSec").value = ""; toast("เชื่อม Ruijie Cloud แล้ว"); netBadge(); paintRjSet(); if (curView === "net") renderNet(); }
+  catch (e) { toast(e.message, true); $("#rjStat").className = "fine bad-t"; $("#rjStat").textContent = e.message; }
+  b.disabled = false; b.textContent = tx;
+});
+$("#rjClear").addEventListener("click", async () => { try { rj = await api("/api/ruijie", { clear: true }); toast("เลิกใช้ Ruijie แล้ว"); netBadge(); paintRjSet(); if (curView === "net") renderNet(); } catch (e) { toast(e.message, true); } });
+const rjTypeL = { gateway: "Gateway", switch: "Switch", ap: "AP" };
+function rjIssues(s) {
+  const out = [];
+  s.devices.filter((d) => !d.online).forEach((d) => out.push({ lv: "bad", t: `${d.name} หลุด`, h: `${rjTypeL[d.type]} · ${d.model}${d.lastSeen ? " · เห็นล่าสุด " + ago(new Date(d.lastSeen).toISOString()) : ""}`, sn: d.sn }));
+  const weak = s.clients.filter((c) => c.wifi && c.rssi && c.rssi < -75);
+  if (weak.length) out.push({ lv: "info", t: `สัญญาณ Wi-Fi อ่อน ${weak.length} เครื่อง`, h: weak.slice(0, 3).map((c) => `${c.name} (${c.rssi} dBm)`).join(", ") });
+  if (s.err) out.push({ lv: "warn", t: "ดึงข้อมูลบางส่วนไม่ได้", h: s.err });
+  return out;
+}
+function renderRj() {
+  const body = $("#netBody"), snap = rj.snap || {}, sites = rjSites();
+  $("#netSub").innerHTML = `<span class="livedot"></span>Ruijie Cloud · ทุก 3 นาที · ${snap.at ? ago(new Date(snap.at).toISOString()) : "—"}`;
+  if (!sites.length) { $("#netSites").innerHTML = ""; body.innerHTML = `<div class="empty-state" id="rjBody"><b>${snap.err ? esc("ดึงข้อมูล Ruijie ไม่ได้: " + snap.err) : "กำลังดึงข้อมูลจาก Ruijie Cloud…"}</b></div>`; return; }
+  if (!sites.some((s) => String(s.id) === rjSite)) rjSite = String((sites.find((s) => s.devices.some((d) => !d.online)) || sites[0]).id);
+  $("#netSites").innerHTML = sites.map((s) => { const dn = s.devices.filter((d) => !d.online).length; return `<button type="button" class="fchip ${String(s.id) === rjSite ? "sel" : ""} ${dn ? "bad" : ""}" data-rjsite="${s.id}"><i style="background:${dn ? "var(--bad)" : "#16a34a"}"></i>${esc(s.name.trim())}${dn ? ` <b>${dn}</b>` : ""}</button>`; }).join("");
+  const s = sites.find((x) => String(x.id) === rjSite), ds = s.devices, on = ds.filter((d) => d.online).length, iss = rjIssues(s), cl = s.clients, wifi = cl.filter((c) => c.wifi).length;
+  const bad = iss.filter((i) => i.lv === "bad").length, lv = bad ? "bad" : iss.some((i) => i.lv === "warn") ? "warn" : "ok";
+  const by = (ty) => { const x = ds.filter((d) => d.type === ty); return x.length ? `${rjTypeL[ty]} ${x.filter((d) => d.online).length}/${x.length}` : ""; };
+  const weak = cl.filter((c) => c.wifi && c.rssi && c.rssi < -75).length, rate = cl.reduce((a, c) => a + (c.downRate || 0) + (c.upRate || 0), 0);
+  const k = (attr, hot, icn, icls, lab, num, desc) => `<button type="button" class="nk ${hot}" ${attr}><span class="top"><span class="nib ${icls}">${ic(icn)}</span>${lab}</span><b class="n">${num}</b><span class="d">${desc}</span></button>`;
+  const kp = `<div class="nkpis">
+    <button type="button" class="nk nkh" data-rjjump="iss"><span class="ring"><span class="rjst ${lv}">${lv === "ok" ? ic("check") : "!"}</span></span><span class="t"><span>สถานะเครือข่าย</span><b class="${lv === "ok" ? "ok-t" : lv === "bad" ? "bad-t" : "warn-t"}">${lv === "ok" ? "ทุกอย่างปกติ" : `ต้องดูแล ${iss.filter((i) => i.lv !== "info").length} อย่าง`}</b><small>${esc(lv === "ok" ? `อุปกรณ์ออนไลน์ครบ ${on} ตัว` : iss[0].t)}</small></span></button>
+    ${k('data-rjjump="dev"', on < ds.length ? "hot" : "", "lan", on < ds.length ? "bad" : "ok", "อุปกรณ์ออนไลน์", `<span class="${on < ds.length ? "bad-t" : ""}">${on}</span><small>/${ds.length}</small>`, [by("gateway"), by("switch"), by("ap")].filter(Boolean).join(" · ") || "—")}
+    ${k('data-rjjump="cl"', "", "user", "acc", "เครื่องที่ต่อ", cl.length, `สาย ${cl.length - wifi} · Wi-Fi ${wifi}`)}
+    ${k('data-rjjump="cl"', "", "download", "acc", "ใช้เน็ตรวมตอนนี้", rate ? fmtRate(rate).replace(/ (\w+)$/, "<small>$1</small>") : "—", "รวมทุกเครื่องที่ต่อ")}
+    ${k('data-rjjump="iss"', weak ? "hotw" : "", "wifi", weak ? "warn" : "ok", "Wi-Fi อ่อน", `<span class="${weak ? "warn-t" : ""}">${weak}</span>`, weak ? "ต่ำกว่า −75 dBm" : "สัญญาณดีทุกเครื่อง")}
+  </div>`;
+  const sev = { bad: ["bad", "alert"], warn: ["warn", "alert"], info: ["acc", "help"] };
+  const issH = iss.map((i) => `<div class="it7 ${i.sn ? "clk" : ""}" ${i.sn ? `data-rjdev="${esc(i.sn)}"` : ""}><span class="nib ${sev[i.lv][0]}">${ic(sev[i.lv][1])}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span></span></div>`).join("") || `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`;
+  const devRows = ["gateway", "switch", "ap"].map((ty) => { const x = ds.filter((d) => d.type === ty); if (!x.length) return "";
+    return `<tr class="rjgh"><td colspan="6">${rjTypeL[ty]} <span class="fine">${x.filter((d) => d.online).length}/${x.length} ออนไลน์</span></td></tr>` + x.map((d) => `<tr class="clk ${rjDevF === d.sn ? "sel" : ""} ${d.online ? "" : "off"}" data-rjdev="${esc(d.sn)}" tabindex="0"><td><span class="sdot ${d.online ? "on" : ""}"></span><b>${esc(d.name)}</b><small class="fine mono">${esc(d.sn)}</small></td><td class="fine">${esc(d.model)}</td><td class="mono">${esc(d.ip || "—")}${d.wanIp ? `<small class="fine"> · WAN ${esc(d.wanIp)}</small>` : ""}</td><td class="r">${d.online ? d.clients : "—"}</td><td>${d.online ? `<span class="wchip ok">ออนไลน์</span>` : `<span class="wchip bad">หลุด${d.lastSeen ? " " + esc(ago(new Date(d.lastSeen).toISOString())) : ""}</span>`}</td></tr>`).join(""); }).join("");
+  body.innerHTML = `<div id="rjBody">${kp}
+    <div class="nrow2 rjrow"><section class="pcard" id="rjDevs"><div class="pc-h"><h3>${ic("lan")} อุปกรณ์ <span class="nbadge">${ds.length}</span></h3><span class="fine">กดอุปกรณ์เพื่อดูเครื่องที่ต่อกับตัวนั้น</span></div><div class="ntbw"><table class="ntbl rjdt"><thead><tr><th>ชื่อ</th><th>รุ่น</th><th>IP</th><th class="r">เครื่องที่ต่อ</th><th>สถานะ</th></tr></thead><tbody>${devRows}</tbody></table></div></section>
+      <section class="pcard" id="npan"><div class="nptabs"><button type="button" class="on">ต้องดูแล <b class="${iss.length ? "bad" : ""}">${iss.length}</b></button><span class="sp"></span></div><div class="npb">${issH}</div></section></div>
+    <section class="pcard nuse" id="rjCl"><div class="nuseth"><h3>${ic("pin")} เครื่องที่ต่ออยู่ <span class="cnt">${cl.length} เครื่อง</span></h3>${rjDevF ? `<button type="button" class="fchip sel" data-rjclr>เฉพาะ ${esc((ds.find((d) => d.sn === rjDevF) || {}).name || rjDevF)} ✕</button>` : ""}<input id="rjq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อกับ" autocomplete="off" aria-label="ค้นหาเครื่องที่ต่อ" value="${esc(rjQ)}"></div>
+      <div class="ntbw"><table class="ntbl"><thead><tr><th class="rk">#</th><th>เครื่อง</th><th>IP</th><th>ต่อกับ</th><th>สัญญาณ</th><th class="r">ใช้เน็ตตอนนี้</th><th class="r">ใช้ไปแล้ว</th></tr></thead><tbody id="rjtb">${rjRows(s)}</tbody></table></div>
+      <div class="nusef fine">เรียงจากใช้เน็ตตอนนี้มากสุด · ข้อมูลจาก Ruijie Cloud อัปเดตทุก 3 นาที</div></section></div>`;
+  $("#rjq").addEventListener("input", (e) => { rjQ = e.target.value.trim(); const sc = rjSites().find((x) => String(x.id) === rjSite); if (sc) $("#rjtb").innerHTML = rjRows(sc); });
+}
+function rjRows(s) {
+  const q = rjQ.toLowerCase(), use = (c) => (c.downRate || 0) + (c.upRate || 0);
+  const l = s.clients.filter((c) => (!rjDevF || c.devSn === rjDevF) && (!q || [c.name, c.ip, c.mac, c.devName, c.ssid].join(" ").toLowerCase().includes(q))).sort((a, b) => use(b) - use(a) || b.down + b.up - (a.down + a.up));
+  const mx = Math.max(1, ...l.map(use));
+  return l.map((c, i) => `<tr><td class="rk">${i + 1}</td><td><b>${esc(c.name)}</b>${c.wifi ? `<small class="fine"> · ${esc([c.band, c.ssid].filter(Boolean).join(" "))}</small>` : ""}<small class="fine mono" style="display:block">${esc(c.mac)}</small></td><td class="mono">${esc(c.ip || "—")}</td><td><span class="nloc">${esc(c.devName || c.devSn || "—")}</span></td><td class="${c.wifi && c.rssi && c.rssi < -75 ? "warn-t" : ""}">${c.wifi ? (c.rssi ? `${c.rssi} dBm` : "—") : "สาย"}</td><td class="r"><div class="nuse2"><span class="tr"><i style="width:${(use(c) / mx) * 100}%"></i></span><b>${use(c) ? fmtRate(use(c)) : "—"}</b></div></td><td class="r mono fine">${fmtBytes((c.down || 0) + (c.up || 0))}</td></tr>`).join("") || `<tr><td colspan="7" class="fine">ไม่พบ</td></tr>`;
+}
+$("#netBrand").addEventListener("click", (e) => { const b = e.target.closest("[data-netbrand]"); if (!b) return; netBrand = b.dataset.netbrand; lsSet("rd.netbrand", netBrand); netAnimated = false; $("#netBody").innerHTML = ""; renderNet(); });
+$("#netSites").addEventListener("click", (e) => { const b = e.target.closest("[data-rjsite]"); if (!b) return; e.stopImmediatePropagation(); rjSite = b.dataset.rjsite; rjDevF = ""; lsSet("rd.rjsite", rjSite); renderNet(); }, true);
+$("#netBody").addEventListener("click", (e) => {
+  if (!$("#rjBody")) return;
+  const d = e.target.closest("[data-rjdev]"); if (d) { rjDevF = rjDevF === d.dataset.rjdev ? "" : d.dataset.rjdev; renderRj(); const c = $("#rjCl"); if (c && rjDevF) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (e.target.closest("[data-rjclr]")) { rjDevF = ""; return renderRj(); }
+  const j = e.target.closest("[data-rjjump]"); if (j) { const t2 = { iss: "#npan", dev: "#rjDevs", cl: "#rjCl" }[j.dataset.rjjump]; const el = $(t2); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+$("#netBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#rjBody [data-rjdev]")) { e.preventDefault(); e.target.click(); } });

@@ -1249,7 +1249,7 @@ body.npg-open #netDrawer{display:none}
 /* a11y: ความต่างสี + โฟกัสคีย์บอร์ด */
 #vNet [role=button][tabindex]:focus{outline:none}#vNet [role=button][tabindex]:focus-visible,#vNet .npb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:8px}
 #vNet .sel small,#vNet .sel .fine,#vNet tr.sel .fine{color:#4b5563}
-#vNet .wchip.ok{color:#166534}.linkbtn{color:#2f55d4}
+:root:not([data-theme=dark]) #vNet .wchip.ok{color:#166534}.linkbtn{color:#2f55d4}
 /* ---------- ภาพรวม v1.14 ---------- */
 #vToday .netban{display:none!important}
 #vToday .pcard{border:0;box-shadow:0 0 0 1px rgba(15,23,42,.05),0 1px 2px -1px rgba(15,23,42,.06),0 6px 18px -6px rgba(15,23,42,.08);border-radius:14px}
@@ -1599,3 +1599,25 @@ button.tcard:hover{border-color:var(--acc-b);transform:translateY(-1px)}
 @media (max-width:1300px){.nkpis{grid-template-columns:repeat(3,minmax(0,1fr))}.nkpis .nkh{grid-column:1/-1}}
 @media (max-width:760px){.nkpis{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.nk,.tcard{transition:none}.ntlinks .tl.flow{animation:none}}
+/* ---------- Ruijie (v1.18) ---------- */
+#vNet .netbrand{display:flex;gap:2px;padding:3px;background:var(--s2);border-radius:10px}
+#vNet .netbrand button{height:30px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--t3);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#vNet .netbrand button.on{background:var(--acc);color:#fff}
+:root:not([data-theme=dark]) #vNet .netbrand button.on{background:#2f5ced}
+:root[data-theme=dark] #vNet .netbrand button.on{color:var(--on-acc)}
+#vNet .netbrand b{font:500 11px var(--mono);background:var(--bad-d);color:var(--bad);border-radius:99px;padding:0 6px}
+.rjst{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 26px var(--mono)}
+.rjst .i{width:28px;height:28px}
+.rjst.ok{background:var(--ok-d);color:var(--ok)}.rjst.warn{background:var(--warn-d);color:var(--warn)}.rjst.bad{background:var(--bad-d);color:var(--bad)}
+.rjrow{grid-template-columns:minmax(0,1fr) 380px!important;align-items:start}
+.rjdt td b{font-weight:600}
+.rjdt td small{display:block}
+.rjdt .sdot{display:inline-block;margin-right:8px;vertical-align:1px}
+.rjdt tr.rjgh td{background:var(--s2);font-size:12.5px;font-weight:600;color:var(--t2);padding:7px 14px}
+.rjdt tr.sel td{background:var(--acc-d)}
+.rjdt tr.off td b{color:var(--t3)}
+.rjdt td.r,.rjdt th.r{text-align:right}
+#rjBody .nuse{margin-top:16px}
+#rjBody .nuseth .fchip{white-space:nowrap}
+@media (max-width:1150px){.rjrow{grid-template-columns:1fr!important}}
+

@@ -98,7 +98,7 @@
   <div id="lcTip" class="lctip" hidden></div>
   <main class="fleet view" id="vNet" hidden>
     <div class="fleet-head"><div class="fh-main"><h1 data-t="nav_net"></h1><div class="count" style="display:block" id="netSub"></div></div>
-      <div class="tools ntools"><div class="netsites" id="netSites"></div><div class="btngrp"><button class="reload" id="netReload" type="button" aria-label="refresh" title="ดึงข้อมูลใหม่"><i data-i="refresh"></i></button><button id="netReport" type="button" title="รายงาน"><i data-i="file"></i><span>รายงาน</span></button><button id="netOpen" type="button" title="เปิดเว็บ Omada"><i data-i="ext"></i><span data-t="net_open"></span></button></div></div></div>
+      <div class="tools ntools"><div class="netbrand" id="netBrand" role="group" aria-label="ยี่ห้อเครือข่าย" hidden></div><div class="netsites" id="netSites"></div><div class="btngrp"><button class="reload" id="netReload" type="button" aria-label="refresh" title="ดึงข้อมูลใหม่"><i data-i="refresh"></i></button><button id="netReport" type="button" title="รายงาน"><i data-i="file"></i><span>รายงาน</span></button><button id="netOpen" type="button" title="เปิดเว็บ Omada"><i data-i="ext"></i><span data-t="net_open"></span></button></div></div></div>
     <div id="netBody"></div>
   </main>
 
@@ -230,6 +230,14 @@
         <label class="chk"><input type="checkbox" data-nns="new"> มีเครื่องใหม่เข้าวง</label>
         <label class="chk"><input type="checkbox" data-nns="morn"> สรุปทุกเช้า 08:00</label>
         <p class="fine">ส่งผ่าน LINE ที่ตั้งไว้ด้านบน · ส่งจากเครื่องผู้ดูแลเครื่องเดียว ไม่ซ้ำ</p></div>
+    </section>
+    <section class="sect" id="rjSect">
+      <h3 style="margin:0" data-t="rj_title"></h3>
+      <p class="fine">ใช้ Open API ทางการของ Ruijie (อ่านอย่างเดียว) · สร้าง App ID / Secret ที่ Ruijie Cloud ISP → การบริการ → การยืนยันตัวตน API · Secret เก็บเฉพาะในเครื่องผู้ดูแลของคุณ · ดึงข้อมูลทุก 3 นาที (โควตา 5,000 ครั้ง/วัน)</p>
+      <label class="fld"><span>ที่อยู่ Ruijie Cloud</span><input id="rjUrl" autocomplete="off" spellcheck="false" placeholder="https://cloud-as.ruijienetworks.com"></label>
+      <div class="tsoa-f"><label class="fld"><span>App ID</span><input id="rjApp" autocomplete="off" spellcheck="false"></label><label class="fld"><span>Secret</span><input id="rjSec" type="password" autocomplete="new-password" spellcheck="false"></label></div>
+      <p class="fine" id="rjStat"></p>
+      <div class="line end"><button class="ghost" type="button" id="rjClear">เลิกใช้</button><button class="primary" type="button" id="rjSave">ตรวจแล้วบันทึก</button></div>
     </section>
     <section class="sect" id="aiSect">
       <div class="line"><h3 style="flex:1;margin:0"><span data-t="ai_title"></span></h3><label class="tog"><input type="checkbox" id="aiOn"><i></i></label></div>

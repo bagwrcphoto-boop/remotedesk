@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.17.0"
+const appVersion = "1.18.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -61,13 +61,14 @@ type config struct {
 	Groups    []group             `json:"groups,omitempty"`
 	InstKey   string              `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
 	InstPw    string              `json:"instPw,omitempty"`
-	TsOID     string              `json:"tsOid,omitempty"`    // OAuth client สำหรับสร้างกุญแจเอง
+	TsOID     string              `json:"tsOid,omitempty"`     // OAuth client สำหรับสร้างกุญแจเอง
 	TsOSecret string              `json:"tsOsecret,omitempty"` // อยู่ในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
 	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
 	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
 	AI        aiCfg               `json:"ai"`
 	Merged    map[string]mergeRec `json:"merged,omitempty"`
 	Omada     omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
+	Ruijie    ruijieCfg           `json:"ruijie,omitempty"`
 }
 
 func cfgPath() string {
@@ -854,6 +855,7 @@ func main() {
 		"/api/auth":       apiAuth,
 		"/api/merge":      apiMerge,
 		"/api/omada":      apiOmada,
+		"/api/ruijie":     apiRuijie,
 		"/api/omadahist":  apiOmadaHist,
 		"/api/nettrend":   apiNetTrend,
 		"/api/syncstat":   apiSyncStat,
@@ -867,6 +869,7 @@ func main() {
 	go mobileLoop()
 	go syncLoop()
 	go omLoop()
+	go rjLoop()
 
 	// ปิดตัวเองเมื่อหน้าต่างแอปถูกปิด (ไม่มี ping 60 วิ) — ยกเว้นเปิดแจ้งเตือน LINE ไว้
 	go func() {
