@@ -455,6 +455,102 @@ func rjDevDetail(sn string, gid int64) map[string]rjPart {
 	return out
 }
 
+// ทดสอบหาทางดึง Switch/Gateway (ใช้ตอนกดปุ่มทดสอบเท่านั้น)
+func rjProbeSwitch(sites []rjSite) []string {
+	c := rjCfg()
+	rjMu.Lock()
+	tok := rjToken
+	rjMu.Unlock()
+	if tok == "" {
+		t, err := rjGetToken(c)
+		if err != nil {
+			return []string{"Switch: ขอ token ไม่ได้ (" + err.Error() + ")"}
+		}
+		tok = t
+	}
+	var out []string
+	if len(sites) > 0 {
+		var ok, bad []string
+		for _, pt := range []string{"ESW", "NBS", "Switch", "EGW", "EG", "Gateway"} {
+			var r struct {
+				DeviceList []map[string]any `json:"deviceList"`
+			}
+			q := url.Values{"access_token": {tok}, "product_type": {pt}, "group_id": {fmt.Sprint(sites[0].ID)}, "page": {"0"}, "per_page": {"50"}}
+			if err := rjCall(c, http.MethodGet, "/service/api/maint/devices", q, nil, &r); err != nil {
+				e := err.Error()
+				if strings.Contains(e, "HTTP 404") {
+					e = "404"
+				}
+				bad = append(bad, pt+" ✗("+e+")")
+				continue
+			}
+			kinds := map[string]bool{}
+			for _, d := range r.DeviceList {
+				kinds[rjStr(d["productClass"])] = true
+			}
+			var ks []string
+			for k := range kinds {
+				ks = append(ks, k)
+			}
+			sort.Strings(ks)
+			ok = append(ok, fmt.Sprintf("%s ✓ %d ตัว %s", pt, len(r.DeviceList), strings.Join(ks, ",")))
+		}
+		out = append(out, "ทาง 1 (รหัสรุ่น): "+strings.Join(append(ok, bad...), " · "))
+	}
+	known := map[string]bool{}
+	for _, s := range sites {
+		for _, d := range s.Devices {
+			known[d.SN] = true
+		}
+	}
+	var sns []string
+	seen := map[string]bool{}
+	for _, s := range sites {
+		for _, cl := range s.Clients {
+			if cl.DevSN != "" && !known[cl.DevSN] && !seen[cl.DevSN] && len(sns) < 3 {
+				seen[cl.DevSN] = true
+				sns = append(sns, cl.DevSN)
+			}
+		}
+	}
+	if len(sns) == 0 {
+		return append(out, "ทาง 2 (จากเครื่องที่เสียบสาย): ไม่พบเลข Switch/Gateway ในรายชื่อเครื่องที่ต่อ")
+	}
+	for _, sn := range sns {
+		line := "ทาง 2 เลข " + sn + ": "
+		var d map[string]any
+		if err := rjCall(c, http.MethodGet, "/service/api/device/"+url.PathEscape(sn), url.Values{"access_token": {tok}}, nil, &d); err != nil {
+			line += "สถานะ ✗(" + err.Error() + ")"
+		} else {
+			line += "สถานะ ✓ " + rjStr(d["productClass"]) + " " + rjStr(d["onlineStatus"])
+		}
+		var p map[string]any
+		if err := rjCall(c, http.MethodGet, "/service/api/conf/switch/device/"+url.PathEscape(sn)+"/ports", url.Values{"access_token": {tok}, "page_size": {"60"}, "page_index": {"1"}}, nil, &p); err != nil {
+			line += " · พอร์ต Switch ✗(" + err.Error() + ")"
+		} else {
+			n := 0
+			for _, k := range []string{"list", "data", "portList"} {
+				if a, ok := p[k].([]any); ok {
+					n = len(a)
+				} else if m, ok := p[k].(map[string]any); ok {
+					if a, ok := m["list"].([]any); ok {
+						n = len(a)
+					}
+				}
+			}
+			line += fmt.Sprintf(" · พอร์ต Switch ✓ %d พอร์ต", n)
+		}
+		var gi map[string]any
+		if err := rjCall(c, http.MethodGet, "/service/api/gateway/intf/info/"+url.PathEscape(sn), url.Values{"access_token": {tok}}, nil, &gi); err != nil {
+			line += " · พอร์ต Gateway ✗"
+		} else {
+			line += " · พอร์ต Gateway ✓"
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
 var rjURLRe = regexp.MustCompile(`^https://[a-z0-9.-]+\.ruijienetworks\.com$`)
 
 // GET → ข้อมูลล่าสุด · POST {url,appid,secret} ตรวจกับ Ruijie แล้วบันทึก · {refresh:true} · {clear:true}
@@ -496,7 +592,8 @@ func apiRuijie(w http.ResponseWriter, r *http.Request) {
 								parts = append(parts, lab[k]+" ✗ ("+p.Err+")")
 							}
 						}
-						writeJSON(w, map[string]any{"probe": "ทดสอบกับ " + d.Name + ": " + strings.Join(parts, " · "), "raw": res})
+						lines := append([]string{"AP " + d.Name + ": " + strings.Join(parts, " · ")}, rjProbeSwitch(sites)...)
+						writeJSON(w, map[string]any{"probe": strings.Join(lines, "\n"), "raw": res})
 						return
 					}
 				}

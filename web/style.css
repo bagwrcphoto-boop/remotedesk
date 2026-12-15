@@ -1660,3 +1660,5 @@ button.tcard:hover{border-color:var(--acc-b);transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.rap{transition:none}}
 :root:not([data-theme=dark]) #rjTopo .nbadge{background:#2f5ced}
 :root[data-theme=dark] #rjTopo .nbadge{color:var(--on-acc)}
+
+#rjProbeOut{white-space:pre-line;word-break:break-word}

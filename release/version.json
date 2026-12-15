@@ -1,6 +1,6 @@
 {
-  "version": "1.19.1",
-  "sha256": "3966bc3298d63da91e94decd6285f3bf336c8d3dee73477a73d46120dd6c08e0",
-  "size": 8712704,
-  "notes": "Ruijie: ปุ่มทดสอบ API รายละเอียดอุปกรณ์ (CPU/RAM, เหตุการณ์, กราฟ 24 ชม.) ในตั้งค่า"
+  "version": "1.19.2",
+  "sha256": "c7db05f6f0c903c381d11d8b67f5eca31982f5403e1454c833a430155b71b07c",
+  "size": 8726016,
+  "notes": "Ruijie: ปุ่มทดสอบเพิ่มการหา Switch/Gateway 2 ทาง"
 }
