@@ -114,6 +114,7 @@ const T = {
     s_actwin: "Activate Windows", s_actoff: "Activate Office", act_ok: "Activate แล้ว ✓", act_no: "ยังไม่ Activate", act_unk: "ไม่ทราบ",
     acto_ok: "Activate แล้ว ✓", acto_no: "ยังไม่ Activate", acto_m365: "Microsoft 365 (สมัครสมาชิก)", acto_unk: "ไม่ทราบ", acto_none: "ไม่มี Office",
     ds_act: "การ Activate", ds_act_h: "แถบแดง = ยังไม่ Activate", ds_act_win: (a, n) => `Windows ${a}/${n} เครื่อง`, ds_act_off: (a, n) => `Office ${a}/${n} เครื่อง`, ds_act_bad: (w, o) => `ยังไม่ Activate: Windows ${w} · Office ${o}`, ds_act_ok: "ทุกเครื่อง Activate แล้ว",
+    g_addpc: "เพิ่มเครื่องเข้ากลุ่ม", g_addpc_t: (g) => `เพิ่มเครื่องเข้า “${g}”`, g_addpc_none: "ทุกเครื่องอยู่ในกลุ่มนี้แล้ว", g_addpc_go: (n) => `เพิ่ม ${n} เครื่อง`, g_addpc_pick: "เลือกเครื่องที่จะเพิ่ม", g_addpc_q: "ค้นหาเครื่อง",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -259,6 +260,7 @@ const T = {
     s_actwin: "Windows activation", s_actoff: "Office activation", act_ok: "Activated ✓", act_no: "Not activated", act_unk: "Unknown",
     acto_ok: "Activated ✓", acto_no: "Not activated", acto_m365: "Microsoft 365 (subscription)", acto_unk: "Unknown", acto_none: "No Office",
     ds_act: "Activation", ds_act_h: "Red = not activated", ds_act_win: (a, n) => `Windows ${a}/${n} PCs`, ds_act_off: (a, n) => `Office ${a}/${n} PCs`, ds_act_bad: (w, o) => `Not activated: Windows ${w} · Office ${o}`, ds_act_ok: "All PCs activated",
+    g_addpc: "Add PCs", g_addpc_t: (g) => `Add PCs to “${g}”`, g_addpc_none: "Every PC is already in this group", g_addpc_go: (n) => `Add ${n} PC(s)`, g_addpc_pick: "Pick PCs to add", g_addpc_q: "Search PCs",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -465,12 +467,11 @@ function peerTable(list) {
   const val = { name: (p) => (p.online ? "0" : "1") + disp(p).toLowerCase(), group: gp, status: (p) => (p.online ? 0 : 1), user: (p) => ((inv[p.ip] || {}).user || "").toLowerCase(), model: (p) => (inv[p.ip] ? modelOf(inv[p.ip]) : ""), win: (p) => winShort(inv[p.ip]), ip: (p) => p.ip.split(".").map((x) => x.padStart(3, "0")).join("."), warn: (p) => -warnsOf(p).length };
   const rows = [...list].sort((a, b) => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); });
   const th = (k, lab) => `<th><button type="button" data-sort="${k}" class="${tSort.k === k ? "on" : ""}">${lab}${tSort.k === k ? (tSort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`;
-  const gsel = (p) => `<select class="gsel" data-gset="${esc(p.ip)}" aria-label="${esc(t("h_group"))}"><option value="">${esc(t("none_group"))}</option>${groupOptions(new Set())}</select>`;
   const allOn = rows.length && rows.every((p) => picked.has(p.ip));
   return `<div class="ptable-wrap"><table class="ptable"><thead><tr><th class="ck"><input type="checkbox" data-pickall ${allOn ? "checked" : ""} aria-label="all"></th>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
     ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"} ${picked.has(p.ip) ? "picked" : ""}" data-row="${esc(p.ip)}">
       <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
-      <td>${gsel(p).replace(`value="${esc(grpOf(p))}"`, `value="${esc(grpOf(p))}" selected`)}</td><td class="mono">${esc(p.ip)}</td>
+      <td class="cut" title="${esc(gp(p))}">${gp(p) ? `<span class="gdot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${esc(gColor(grpOf(p)) || "var(--t4)")}"></span>${esc(gp(p))}` : `<span class="fine">${esc(t("ungrouped"))}</span>`}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
       <td>${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join(" · "))}">${esc(w[0].k)}${w.length > 1 ? ` +${w.length - 1}` : ""}</span>` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
       <td class="tact"><button class="primary sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button></td></tr>`; }).join("")}
@@ -607,7 +608,7 @@ function renderHeader() {
   box.innerHTML = (g.address ? `<span class="gi">${ic("pin")}${esc(g.address)}</span>` : "") +
     (g.contact || g.phone ? `<span class="gi">${ic("user")}${esc(g.contact || "")}${g.phone ? `${g.contact ? " · " : ""}<a href="tel:${esc(tel)}">${esc(g.phone)}</a>` : ""}</span>` : "") +
     (!g.address && !g.contact && !g.phone ? `<span class="gi fine">${esc(t("g_noinfo"))}</span>` : "") +
-    `<span class="sp"></span><button class="ghost" data-gsub="${esc(g.id)}">${ic("plus")}${esc(t("g_addsub"))}</button><button class="ghost" data-gmenu="${esc(g.id)}">${ic("edit")}${esc(t("g_edit"))}</button>`;
+    `<span class="sp"></span><button class="primary" data-gadd="${esc(g.id)}">${ic("plus")}${esc(t("g_addpc"))}</button><button class="ghost" data-gsub="${esc(g.id)}">${ic("plus")}${esc(t("g_addsub"))}</button><button class="ghost" data-gmenu="${esc(g.id)}">${ic("edit")}${esc(t("g_edit"))}</button>`;
 }
 
 function renderPeers() {
@@ -639,7 +640,7 @@ function renderPeers() {
 }
 
 // แถบสรุป: ออนไลน์ / ออฟไลน์ / ต้องดูแล (กดเพื่อกรอง)
-let stF = "", view = ls("rd.view", "cards");
+let stF = "", view = ls("rd.view", "table");
 function drawTopo() {
   const list = peers.filter(inSel);
   const on = list.filter((p) => p.online).length, need = list.filter((p) => warnsOf(p).length).length, setup = list.filter(needsSetup).length;
@@ -665,12 +666,28 @@ function paintBulk() {
   $("#bulkGroup").innerHTML = `<option value="" disabled selected>${esc(t("bulk_to"))}</option><option value="__none__">${esc(t("none_group"))}</option>` + groupOptions(new Set());
 }
 $("#peerList").addEventListener("change", (e) => {
-  const g = e.target.closest("[data-gset]"); if (g) return setGroups([g.dataset.gset], g.value);
   const pk = e.target.closest("[data-pick]"); if (pk) { pk.checked ? picked.add(pk.dataset.pick) : picked.delete(pk.dataset.pick); pk.closest("tr").classList.toggle("picked", pk.checked); return paintBulk(); }
   const pa = e.target.closest("[data-pickall]"); if (pa) { $$("#peerList [data-pick]").forEach((c) => { c.checked = pa.checked; pa.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick); c.closest("tr").classList.toggle("picked", pa.checked); }); paintBulk(); }
 });
 $("#bulkMove").addEventListener("click", async () => { const v = $("#bulkGroup").value; if (!v) return $("#bulkGroup").focus(); const ips = [...picked]; picked.clear(); paintBulk(); await setGroups(ips, v === "__none__" ? "" : v); });
 $("#bulkGroup").addEventListener("change", () => $("#bulkMove").click());
+// เพิ่มหลายเครื่องเข้ากลุ่ม (จากแถบข้อมูลกลุ่ม)
+let addG = "";
+function openAddPc(gid) {
+  addG = gid; const g = gById(gid); if (!g) return;
+  $("#addTitle").textContent = t("g_addpc_t", g.name); $("#addQ").value = ""; paintAddPc(); $("#addDlg").showModal(); $("#addQ").focus();
+}
+function paintAddPc() {
+  const q = $("#addQ").value.trim().toLowerCase(), inG = subtree(addG);
+  const l = [...peers].filter((p) => !inG.has(grpOf(p))).filter((p) => !q || [disp(p), p.name, p.ip].some((v) => String(v).toLowerCase().includes(q))).sort((a, b) => disp(a).localeCompare(disp(b)));
+  $("#addList").innerHTML = l.length ? l.map((p) => `<label class="addrow"><input type="checkbox" value="${esc(p.ip)}"><span class="sdot ${p.online ? "on" : ""}"></span><b>${esc(disp(p))}</b><small class="mono">${esc(p.ip)}</small><small>${esc(pathOf(grpOf(p)).map((x) => x.name).join(" / ") || t("ungrouped"))}</small></label>`).join("") : `<p class="fine">${t("g_addpc_none")}</p>`;
+  addCount();
+}
+function addCount() { const n = $$("#addList input:checked").length; $("#addGo").disabled = !n; $("#addGo").textContent = n ? t("g_addpc_go", n) : t("g_addpc_pick"); }
+$("#addQ").addEventListener("input", paintAddPc);
+$("#addList").addEventListener("change", addCount);
+$("#addGo").addEventListener("click", async () => { const ips = [...$$("#addList input:checked")].map((c) => c.value); if (!ips.length) return; $("#addDlg").close(); await setGroups(ips, addG); });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-gadd]"); if (b) openAddPc(b.dataset.gadd); });
 $("#bulkCancel").addEventListener("click", () => { picked.clear(); paintBulk(); renderPeers(); });
 $("#sumBar").addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (!b) return; stF = stF === b.dataset.st ? "" : b.dataset.st; renderPeers(); drawTopo(); });
 $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (!b) return; view = b.dataset.view; lsSet("rd.view", view); renderPeers(); drawTopo(); });
