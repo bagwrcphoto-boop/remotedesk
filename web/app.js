@@ -2798,14 +2798,16 @@ function renderRj() {
   const issH = iss.map((i) => `<div class="it7 ${i.sn ? "clk" : ""}" ${i.sn ? `data-rjdev="${esc(i.sn)}"` : ""}><span class="nib ${sev[i.lv][0]}">${ic(sev[i.lv][1])}</span><span><b>${esc(i.t)}</b><small>${esc(i.h)}</small></span><span></span></div>`).join("") || `<div class="dempty">${ic("check")}<span>ไม่มีอะไรต้องแก้ตอนนี้</span></div>`;
   const devRows = ["gateway", "switch", "ap"].map((ty) => { const x = ds.filter((d) => d.type === ty); if (!x.length) return "";
     return `<tr class="rjgh"><td colspan="6">${rjTypeL[ty]} <span class="fine">${x.filter((d) => d.online).length}/${x.length} ออนไลน์</span></td></tr>` + x.map((d) => `<tr class="clk ${rjDet === d.sn ? "sel" : ""} ${d.online ? "" : "off"}" data-rjdev="${esc(d.sn)}" tabindex="0"><td><span class="sdot ${d.online ? "on" : ""}"></span><b>${esc(d.name)}</b><small class="fine mono">${esc(d.sn)}</small></td><td class="fine">${esc(d.model)}</td><td class="mono">${esc(d.ip || "—")}${d.wanIp ? `<small class="fine"> · WAN ${esc(d.wanIp)}</small>` : ""}</td><td class="r">${d.online ? d.clients : "—"}</td><td>${d.online ? `<span class="wchip ok">ออนไลน์</span>` : `<span class="wchip bad">หลุด${d.lastSeen ? " " + esc(ago(new Date(d.lastSeen).toISOString())) : ""}</span>`}</td></tr>`).join(""); }).join("");
+  if (rtDrag && rtDrag.moved) return;
   body.innerHTML = `<div id="rjBody">${kp}
-    ${rjTopo(s)}
+    ${s.topo && (s.topo.kids || []).length ? rjTreeSec(s) : rjTopo(s)}
     <div class="nrow2 rjrow"><section class="pcard" id="rjDevs"><div class="pc-h"><h3>${ic("lan")} อุปกรณ์ <span class="nbadge">${ds.length}</span></h3><span class="fine">กดอุปกรณ์เพื่อดูรายละเอียด</span></div><div class="ntbw"><table class="ntbl rjdt"><thead><tr><th>ชื่อ</th><th>รุ่น</th><th>IP</th><th class="r">เครื่องที่ต่อ</th><th>สถานะ</th></tr></thead><tbody>${devRows}</tbody></table></div></section>
       <section class="pcard" id="npan"><div class="nptabs"><button type="button" class="on">ต้องดูแล <b class="${iss.length ? "bad" : ""}">${iss.length}</b></button><span class="sp"></span></div><div class="npb">${issH}</div></section></div>
     <section class="pcard nuse" id="rjCl"><div class="nuseth"><h3>${ic("pin")} เครื่องที่ต่ออยู่ <span class="cnt">${cl.length} เครื่อง</span></h3>${rjDevF ? `<button type="button" class="fchip sel" data-rjclr>เฉพาะ ${esc((ds.find((d) => d.sn === rjDevF) || {}).name || rjDevF)} ✕</button>` : ""}<input id="rjq" class="ntq" type="search" placeholder="ค้นหา ชื่อ / IP / MAC / ต่อกับ" autocomplete="off" aria-label="ค้นหาเครื่องที่ต่อ" value="${esc(rjQ)}"></div>
       <div class="ntbw"><table class="ntbl"><thead><tr><th class="rk">#</th><th>เครื่อง</th><th>IP</th><th>ต่อกับ</th><th>สัญญาณ</th><th class="r">ใช้เน็ตตอนนี้</th><th class="r">ใช้ไปแล้ว</th></tr></thead><tbody id="rjtb">${rjRows(s)}</tbody></table></div>
       <div class="nusef fine">เรียงจากใช้เน็ตตอนนี้มากสุด · ข้อมูลจาก Ruijie Cloud อัปเดตทุก 3 นาที</div></section></div>`;
   $("#rjq").addEventListener("input", (e) => { rjQ = e.target.value.trim(); const sc = rjSites().find((x) => String(x.id) === rjSite); if (sc) $("#rjtb").innerHTML = rjRows(sc); });
+  if (s.topo) rtWire(s);
 }
 let rjTF = "all", rjDet = "", rjDetC = {}, rjZ = Math.min(1.5, Math.max(0.4, +ls("rd.rjzoom", "1") || 1));
 const rjZSet = (z) => { rjZ = Math.round(Math.min(1.5, Math.max(0.4, z)) * 20) / 20; lsSet("rd.rjzoom", String(rjZ)); const tp = $("#rjTopo .rqtp"), l = $("#rjZl"); if (tp) tp.style.zoom = rjZ; if (l) l.textContent = Math.round(rjZ * 100) + "%"; };
@@ -2846,6 +2848,20 @@ async function rjLoadDet(s, sn) {
   rjDetC[sn] = { at: Date.now(), loading: true }; const p = $("#rjDet"); if (p && rjDet === sn) p.innerHTML = rjDetHtml(s);
   try { const r = await api("/api/ruijie", { dev: sn, group: s.id }); rjDetC[sn] = { at: Date.now(), r }; } catch (e) { rjDetC[sn] = { at: Date.now(), err: e.message }; }
   const q = $("#rjDet"), s2 = rjSites().find((x) => String(x.id) === rjSite); if (q && rjDet === sn && s2) q.innerHTML = rjDetHtml(s2);
+}
+function rjLinkPorts(s, d) {
+  let h = "";
+  const f = s.topo && rtFind(s.topo, d.sn);
+  if (f && f.par) { const p = f.par, pd = s.devices.find((x) => x.sn === p.sn), pn = p.type === "out" ? "อินเทอร์เน็ต" : (pd && pd.name) || p.name;
+    h += `<div class="rqblk"><h4>ลิงก์ที่เชื่อมอยู่</h4><div class="rtlink"><div><b>${esc(d.name)}</b><small>${esc(d.model || "")}</small></div><div class="ln ${d.online ? "" : "off"} ${f.n.wl ? "wl" : ""}"><span>${esc(f.n.up || "—")}</span><i></i><span>${esc(f.n.pp || "—")}</span></div><div>${p.sn ? `<button type="button" class="lk" data-rjdev="${esc(p.sn)}">${esc(pn)}</button>` : `<b>${esc(pn)}</b>`}<small>${esc((pd && pd.model) || p.model || "")}</small></div></div>${(f.n.kids || []).length ? `<div class="fine" style="margin-top:6px">ต่อลงไปอีก ${f.n.kids.length} อุปกรณ์: ${f.n.kids.slice(0, 6).map((k) => esc(k.name)).join(", ")}${f.n.kids.length > 6 ? "…" : ""}</div>` : ""}</div>`; }
+  const ps = (s.ports || {})[d.sn];
+  if (ps && ps.length) { const kidBy = {}; if (f) (f.n.kids || []).forEach((k) => { if (k.pp) kidBy[k.pp] = k.name; }); if (f && f.n.up) kidBy[f.n.up] = (f.par && f.par.name) ? "↑ " + (f.par.type === "out" ? "อินเทอร์เน็ต" : f.par.name) : "";
+    const cls = (p) => (!p.enable ? "dis" : !p.up ? "" : /^(10|100)M$/i.test(p.speed || "") ? "slow" : "on");
+    const top = ps.filter((_, i) => i % 2 === 0), bot = ps.filter((_, i) => i % 2 === 1);
+    const cell = (p) => `<span class="pt ${cls(p)}" title="${esc(p.name)} · ${p.up ? esc(p.speed || "เชื่อมต่อ") : p.enable ? "ไม่ได้เสียบ" : "ปิดใช้งาน"}${kidBy[p.name] ? " · " + esc(kidBy[p.name]) : ""}"><i>${esc((p.name || "").replace(/^Port\s*/i, "").replace(/^Gi/i, ""))}</i></span>`;
+    h += `<div class="rqblk"><h4>พอร์ต <small>ใช้ ${ps.filter((p) => p.up).length}/${ps.length}</small></h4><div class="rtface"><div>${top.map(cell).join("")}</div><div>${bot.map(cell).join("")}</div></div><div class="rtplg"><span><i class="on"></i>1G ขึ้นไป</span><span><i class="slow"></i>ช้ากว่า 1G</span><span><i></i>ว่าง</span><span><i class="dis"></i>ปิดใช้งาน</span></div>
+      <div class="ntbw"><table class="ntbl rqcl"><thead><tr><th>พอร์ต</th><th>ต่อกับ</th><th>ความเร็ว</th><th>สถานะ</th></tr></thead><tbody>${ps.filter((p) => p.up || kidBy[p.name]).map((p) => `<tr><td class="mono">${esc(p.name)}</td><td>${esc(kidBy[p.name] || "มีอุปกรณ์ (ไม่รู้ชื่อ)")}</td><td class="mono">${esc(p.speed || "—")}</td><td>${p.up ? `<span class="wchip ok">เชื่อมต่อ</span>` : `<span class="wchip bad">ไม่ได้เชื่อม</span>`}</td></tr>`).join("") || `<tr><td colspan="4" class="fine">ไม่มีพอร์ตที่ใช้งาน</td></tr>`}</tbody></table></div></div>`; }
+  return h;
 }
 function rjDetHtml(s) {
   const d = s.devices.find((x) => x.sn === rjDet); if (!d) return "";
@@ -2888,9 +2904,88 @@ function rjDetHtml(s) {
   const cnt = (k) => evs.filter((l) => kind(l) === k).length;
   const evH = `<div class="rqblk"><h4>เหตุการณ์ <small>7 วัน</small></h4>${R.logs && !R.logs.ok ? `<div class="fine">ดึงไม่ได้: ${esc(R.logs.err || "")}</div>` : C.loading && !evs.length ? ld : `<div class="rqecnt"><div class="rqw">รีสตาร์ต<b>${cnt("rs")}</b></div><div class="rqx">หลุด<b>${cnt("o")}</b></div><div>ออนไลน์<b>${cnt("on")}</b></div></div>${evs.length ? `<div class="rqtl">${evs.slice(0, 12).map((l) => `<div class="rqev ${kind(l)}">${esc(kTh[kind(l)] || ldet(l) || lt(l))}${kTh[kind(l)] && ldet(l) && !/^device (online|offline|restart)$/i.test(ldet(l)) ? `<small class="rqdd">${esc(ldet(l))}</small>` : ""}<small>${lat(l) ? esc(new Date(lat(l)).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""}</small></div>`).join("")}</div>` : `<div class="fine">ไม่มีเหตุการณ์</div>`}`}</div>`;
   return `<div class="rqph"><span class="rqbig">${ic(d.type === "ap" ? "wifi" : "lan")}</span><div class="rqt"><h2>${esc(d.name)} <span class="wchip ${d.online ? "ok" : "bad"}">${d.online ? "ออนไลน์" : "หลุด"}</span></h2><small>${[esc(d.model), esc(d.ip || ""), esc(d.mac || ""), "SN " + esc(d.sn), esc(d.fw || "")].filter((x) => x && x !== "SN ").join(" · ")}</small></div><span class="sp"></span><button type="button" class="ghost sm" data-rjdetref>${ic("refresh")}รีเฟรช</button><button type="button" class="nx" data-rjdetx aria-label="ปิด">${ic("x")}</button></div>
-    ${kpi}<div class="rqpg"><div class="rqpm">${chart}${clT}</div><div class="rqpr">${qual}${evH}</div></div>
+    ${kpi}<div class="rqpg"><div class="rqpm">${rjLinkPorts(s, d)}${chart}${clT}</div><div class="rqpr">${qual}${evH}</div></div>
     <div class="rqpf"><span>ข้อมูลจาก Ruijie Cloud${C.at && !C.loading ? " · ดึงเมื่อ " + new Date(C.at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) : ""}</span>${C.err ? `<span class="bad-t">${esc(C.err)}</span>` : ""}<span class="sp"></span><span>${d.type === "ap" ? "ไม่มี: ช่องสัญญาณ/กำลังส่ง (Ruijie ไม่ส่งมา)" : ""}</span></div>`;
 }
+// ---------- ผังต้นไม้แบบ Ruijie (ลากเลื่อน / ซูม / กลุ่ม AP) ----------
+let rtV = { k: 1, x: 0, y: 0, site: "", fitted: false }, rtX = new Set(), rtFull = false, rtPorts = ls("rd.rtports", "1") === "1", rtDrag = null;
+function rtFind(n, sn, par) { if (n.sn === sn) return { n, par }; for (const k of n.kids || []) { const r = rtFind(k, sn, n); if (r) return r; } return null; }
+function rtLayout(s) {
+  const NW = 196, NH = 66, GX = 22, GY = 104, cl = s.clients, devBy = {}; s.devices.forEach((d) => (devBy[d.sn] = d));
+  const cOf = (sn) => cl.filter((c) => c.devSn === sn);
+  const build = (n, pkey) => {
+    const node = { ...n, kids: [] }; const ks = n.kids || [], key = n.sn || pkey + "/" + n.name;
+    const apLeaves = ks.filter((k) => k.type === "ap" && !(k.kids || []).length), rest = ks.filter((k) => !apLeaves.includes(k));
+    rest.forEach((k) => node.kids.push(build(k, key)));
+    if (apLeaves.length) {
+      if (apLeaves.length > 1 && !rtX.has(key)) node.kids.push({ type: "apg", key, aps: apLeaves, name: "AP กลุ่ม", kids: [], pp: apLeaves.length > 1 ? `Port ${apLeaves.map((a) => (a.pp || "").replace(/^Port\s*/i, "")).filter(Boolean).slice(0, 3).join(",")}${apLeaves.length > 3 ? "…" : ""}` : apLeaves[0].pp, up: "WAN" });
+      else apLeaves.forEach((k) => node.kids.push(build(k, key)));
+      if (apLeaves.length > 1 && rtX.has(key)) node.colKey = key;
+    }
+    return node;
+  };
+  const root = build(s.topo, "root");
+  let cx = 0; const place = (n, depth) => { n.y = depth * (NH + GY); if (!n.kids.length) { n.x = cx; cx += NW + GX; } else { n.kids.forEach((k) => place(k, depth + 1)); n.x = (n.kids[0].x + n.kids[n.kids.length - 1].x) / 2; } };
+  place(root, 0);
+  const all = []; const walk = (n, p) => { n.par = p; all.push(n); n.kids.forEach((k) => walk(k, n)); }; walk(root, null);
+  const W = Math.max(...all.map((n) => n.x)) + NW, H = Math.max(...all.map((n) => n.y)) + NH;
+  return { root, all, W, H, NW, NH, devBy, cOf };
+}
+function rtNodeHtml(L, n, s) {
+  const { NW, NH, devBy, cOf } = L, pos = `style="left:${n.x}px;top:${n.y}px;width:${NW}px;height:${NH}px"`;
+  if (n.type === "out") { const wan = (s.devices.find((d) => d.wanIp) || {}).wanIp || ""; return `<div class="rtn t-out" ${pos}><span class="rti">${ic("globe")}</span><span class="rtt"><b>อินเทอร์เน็ต</b><small>${wan ? "WAN " + esc(wan) : "ทางออกเน็ต"}</small></span></div>`; }
+  if (n.type === "apg") {
+    const on = n.aps.filter((a) => (devBy[a.sn] || a).online).length, cs = n.aps.flatMap((a) => cOf(a.sn)), wk = cs.filter((c) => c.wifi && c.rssi && c.rssi < -75).length, st = !on ? "off" : on < n.aps.length ? "part" : wk ? "warn" : "";
+    return `<button type="button" class="rtn apg ${st}" ${pos} data-rtx="${esc(n.key)}" title="กดเพื่อแสดง AP ทีละตัว"><span class="rti">${ic("wifi")}<em>${n.aps.length}</em></span><span class="rtt"><b>AP กลุ่ม</b><small>${on}/${n.aps.length} ออนไลน์ · ${cs.length} เครื่อง</small></span><span class="rtst"></span></button>`;
+  }
+  const d = devBy[n.sn] || {}, online = d.sn ? d.online : n.online, cs = cOf(n.sn), wk = cs.filter((c) => c.wifi && c.rssi && c.rssi < -75).length;
+  const ports = (s.ports || {})[n.sn], sub = n.type === "switch" && ports ? `${ports.filter((p) => p.up).length}/${ports.length} พอร์ต` : n.type === "gateway" ? esc(d.wanIp || n.ip || n.model || "") : `${online ? cs.length : "—"} เครื่อง`;
+  const st = !online ? "off" : wk ? "warn" : "";
+  return `<button type="button" class="rtn t-${n.type} ${st} ${rjDet === n.sn ? "sel" : ""}" ${pos} data-rjdev="${esc(n.sn)}" title="${esc(n.name)} · ${esc(n.model || d.model || "")} · ${esc(d.ip || n.ip || "")}"><span class="rti">${ic(n.type === "ap" ? "wifi" : n.type === "gateway" ? "globe" : "lan")}</span><span class="rtt"><b>${esc(d.name || n.name)}</b><small>${esc(n.model || d.model || "")}${sub ? " · " + sub : ""}</small></span><span class="rtst"></span></button>`;
+}
+function rtHtml(s) {
+  const L = rtLayout(s), { NW, NH } = L; let edges = "", labels = "";
+  L.all.forEach((n) => { if (!n.par) return; const p = n.par, x1 = p.x + NW / 2, y1 = p.y + NH, x2 = n.x + NW / 2, y2 = n.y, my = y1 + 22;
+    const d = L.devBy[n.sn], off = n.type === "apg" ? n.aps.every((a) => !(L.devBy[a.sn] || a).online) : d ? !d.online : n.online === false;
+    edges += `<path d="M${x1} ${y1}V${my}H${x2}V${y2}" class="${off ? "off" : n.wl ? "wl" : ""}"/>`;
+    if (rtPorts) { if (n.pp) labels += `<span class="rtl" style="left:${x2 + 5}px;top:${my + 10}px">${ic("link")}${esc(n.pp)}</span>`; if (n.up) labels += `<span class="rtl" style="left:${x2 + 5}px;top:${my + 34}px">${ic("link")}${esc(n.up)}</span>`; }
+  });
+  const col = L.all.filter((n) => n.colKey).map((n) => `<button type="button" class="rtcol" style="left:${n.x + NW / 2 - 13}px;top:${n.y + NH + 8}px" data-rtx="${esc(n.colKey)}" title="ย่อ AP กลับเป็นกลุ่ม" aria-label="ย่อกลุ่ม AP">${ic("chev")}</button>`).join("");
+  return { L, html: `<svg class="rte" width="${L.W}" height="${L.H}" aria-hidden="true">${edges}</svg>${labels}${L.all.map((n) => rtNodeHtml(L, n, s)).join("")}${col}` };
+}
+function rtApply() { const cv = $("#rtcv"), z = $("#rtZl"); if (cv) cv.style.transform = `translate(${rtV.x}px,${rtV.y}px) scale(${rtV.k})`; if (z) z.textContent = Math.round(rtV.k * 100) + "%"; }
+function rtFit() { const vp = $("#rtvp"), cv = $("#rtcv"); if (!vp || !cv) return; const W = +cv.dataset.w, H = +cv.dataset.h, r = vp.getBoundingClientRect(); const k = Math.min(1.2, Math.max(0.15, Math.min((r.width - 48) / W, (r.height - 48) / H))); rtV.k = k; rtV.x = (r.width - W * k) / 2; rtV.y = Math.max(16, (r.height - H * k) / 2); rtApply(); }
+function rtZoomAt(f, cx, cy) { const k = Math.min(2.5, Math.max(0.15, rtV.k * f)); rtV.x = cx - ((cx - rtV.x) * k) / rtV.k; rtV.y = cy - ((cy - rtV.y) * k) / rtV.k; rtV.k = k; rtApply(); }
+function rtFocus(sn) { const vp = $("#rtvp"), el = $(`#rtcv [data-rjdev="${CSS.escape(sn)}"]`); if (!vp || !el) return false; const r = vp.getBoundingClientRect(); rtV.k = Math.max(rtV.k, 0.8); rtV.x = r.width / 2 - (el.offsetLeft + el.offsetWidth / 2) * rtV.k; rtV.y = r.height / 2 - (el.offsetTop + el.offsetHeight / 2) * rtV.k; rtApply(); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); return true; }
+function rjTreeSec(s) {
+  const { L, html } = rtHtml(s), ds = s.devices, cl = s.clients, aps = ds.filter((d) => d.type === "ap"), core = ds.filter((d) => d.type !== "ap"), nBad = ds.filter((d) => !d.online).length;
+  return `<section class="pcard ${rtFull ? "rtfull" : ""}" id="rjTopo"><div class="rqth"><h3>${ic("globe")} ผังเครือข่าย</h3><div class="rqsum"><span>เราเตอร์/Switch <b>${core.filter((d) => d.online).length}/${core.length}</b></span><span>AP <b>${aps.filter((d) => d.online).length}/${aps.length}</b></span><span>เครื่องที่ต่อ <b>${cl.length}</b></span>${nBad ? `<span>หลุด <b class="bad-t">${nBad}</b></span>` : ""}</div><span class="sp"></span>
+    <input id="rtq" class="rtq" type="search" placeholder="ค้นหาอุปกรณ์" list="rtql" autocomplete="off" aria-label="ค้นหาอุปกรณ์ในผัง"><datalist id="rtql">${ds.map((d) => `<option value="${esc(d.name)}">`).join("")}</datalist>
+    <div class="rqzm" role="group" aria-label="แสดงผล"><button type="button" data-rto="ports" aria-pressed="${rtPorts}" class="${rtPorts ? "on" : ""}" title="แสดงเลขพอร์ตบนเส้น">พอร์ต</button><button type="button" data-rto="aps" title="แสดง AP ทุกตัว / รวมเป็นกลุ่ม">${rtX.size ? "รวม AP" : "แยก AP"}</button></div>
+    <div class="rqzm" role="group" aria-label="ย่อขยายผัง"><button type="button" data-rtz="-" aria-label="ย่อ" title="ย่อ">${ic("minus")}</button><button type="button" data-rtz="1" id="rtZl" title="100%">${Math.round(rtV.k * 100)}%</button><button type="button" data-rtz="+" aria-label="ขยาย" title="ขยาย">${ic("plus")}</button><button type="button" data-rtz="fit" title="พอดีจอ">พอดีจอ</button><button type="button" data-rtz="full" aria-label="${rtFull ? "ออกจากเต็มจอ" : "เต็มจอ"}" title="${rtFull ? "ออกจากเต็มจอ (Esc)" : "เต็มจอ"}">${ic(rtFull ? "x" : "grid")}</button></div></div>
+    <div class="rtvp" id="rtvp" tabindex="0" aria-label="ผังเครือข่าย ลากเพื่อเลื่อน เลื่อนล้อเมาส์เพื่อซูม"><div class="rtcv" id="rtcv" data-w="${L.W}" data-h="${L.H}" style="width:${L.W}px;height:${L.H}px;transform:translate(${rtV.x}px,${rtV.y}px) scale(${rtV.k})">${html}</div></div>
+    <div class="rqtf"><span><i class="g"></i>ออนไลน์</span><span><i class="m"></i>มีเครื่องสัญญาณอ่อน</span><span><i class="w"></i>หลุด</span><span class="rtlg"><svg width="22" height="6"><path d="M0 3H22" stroke="var(--rq-g)" stroke-width="2"/></svg>สาย</span><span class="rtlg"><svg width="22" height="6"><path d="M0 3H22" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/></svg>ไร้สาย</span><span class="sp"></span><span>ลากเพื่อเลื่อน · ล้อเมาส์ซูม · กดอุปกรณ์ดูรายละเอียด · กด "AP กลุ่ม" เพื่อแยก</span></div></section>
+    <section class="pcard rqdet" id="rjDet" ${rjDet ? "" : "hidden"}>${rjDet ? rjDetHtml(s) : ""}</section>`;
+}
+function rtWire(s) {
+  const vp = $("#rtvp"); if (!vp) return;
+  if (rtV.site !== String(s.id) || !rtV.fitted) { rtV.site = String(s.id); rtV.fitted = true; requestAnimationFrame(rtFit); }
+  const pts = new Map(); let pinch = 0;
+  vp.onpointerdown = (e) => { if (e.button !== 0 && e.pointerType === "mouse") return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); rtDrag = { x: e.clientX, y: e.clientY, ox: rtV.x, oy: rtV.y, moved: false }; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } };
+  vp.onpointermove = (e) => { if (!rtDrag || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = vp.getBoundingClientRect(); if (pinch) rtZoomAt(d / pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch = d; rtDrag.moved = true; return; }
+    const dx = e.clientX - rtDrag.x, dy = e.clientY - rtDrag.y; if (!rtDrag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!rtDrag.moved) { rtDrag.moved = true; vp.setPointerCapture(e.pointerId); vp.classList.add("drag"); }
+    rtV.x = rtDrag.ox + dx; rtV.y = rtDrag.oy + dy; rtApply(); };
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size && rtDrag) { vp.classList.remove("drag"); if (rtDrag.moved) vp.dataset.justDragged = "1"; rtDrag = null; } };
+  vp.onpointerup = up; vp.onpointercancel = up;
+  vp.addEventListener("click", (e) => { if (vp.dataset.justDragged) { delete vp.dataset.justDragged; e.stopPropagation(); e.preventDefault(); } }, true);
+  vp.onwheel = (e) => { e.preventDefault(); const r = vp.getBoundingClientRect(); rtZoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); };
+  vp.onkeydown = (e) => { const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m && e.target === vp) { e.preventDefault(); rtV.x += m[0]; rtV.y += m[1]; rtApply(); } else if ((e.key === "+" || e.key === "=") && e.target === vp) { const r = vp.getBoundingClientRect(); rtZoomAt(1.2, r.width / 2, r.height / 2); } else if (e.key === "-" && e.target === vp) { const r = vp.getBoundingClientRect(); rtZoomAt(1 / 1.2, r.width / 2, r.height / 2); } };
+  const q = $("#rtq"); if (q) q.onchange = () => { const v = q.value.trim().toLowerCase(); if (!v) return; const d = s.devices.find((x) => x.name.toLowerCase() === v) || s.devices.find((x) => x.name.toLowerCase().includes(v) || (x.ip || "").includes(v) || x.sn.toLowerCase() === v); if (!d) return toast("ไม่พบอุปกรณ์", true);
+    if (!rtFocus(d.sn)) { const f = rtFind(s.topo, d.sn); if (f && f.par) { rtX.add(f.par.sn || ""); setTimeout(() => { renderRj(); requestAnimationFrame(() => rtFocus(d.sn)); }, 0); } } };
+}
+
 function rjRows(s) {
   const q = rjQ.toLowerCase(), use = (c) => (c.downRate || 0) + (c.upRate || 0);
   const l = s.clients.filter((c) => (!rjDevF || c.devSn === rjDevF) && (!q || [c.name, c.ip, c.mac, c.devName, c.ssid].join(" ").toLowerCase().includes(q))).sort((a, b) => use(b) - use(a) || b.down + b.up - (a.down + a.up));
@@ -2901,6 +2996,14 @@ $("#netBrand").addEventListener("click", (e) => { const b = e.target.closest("[d
 $("#netSites").addEventListener("click", (e) => { const b = e.target.closest("[data-rjsite]"); if (!b) return; e.stopImmediatePropagation(); rjSite = b.dataset.rjsite; rjDevF = ""; rjDet = ""; lsSet("rd.rjsite", rjSite); renderNet(); }, true);
 $("#netBody").addEventListener("click", (e) => {
   if (!$("#rjBody")) return;
+  const rx = e.target.closest("[data-rtx]"); if (rx) { const k = rx.dataset.rtx; rtX.has(k) ? rtX.delete(k) : rtX.add(k); renderRj(); return requestAnimationFrame(() => { if (k) rtFocus(k); }); }
+  const ro = e.target.closest("[data-rto]"); if (ro) { const s = rjSites().find((x) => String(x.id) === rjSite);
+    if (ro.dataset.rto === "ports") { rtPorts = !rtPorts; lsSet("rd.rtports", rtPorts ? "1" : "0"); }
+    else if (s && s.topo) { if (rtX.size) rtX.clear(); else { const w = (n) => { if ((n.kids || []).some((k) => k.type === "ap")) rtX.add(n.sn || ""); (n.kids || []).forEach(w); }; w(s.topo); } }
+    return renderRj(); }
+  const rz = e.target.closest("[data-rtz]"); if (rz) { const v = rz.dataset.rtz, vp = $("#rtvp"); if (!vp) return; const r = vp.getBoundingClientRect();
+    if (v === "fit") return rtFit(); if (v === "full") { rtFull = !rtFull; renderRj(); return requestAnimationFrame(rtFit); }
+    if (v === "1") return rtZoomAt(1 / rtV.k, r.width / 2, r.height / 2); return rtZoomAt(v === "+" ? 1.2 : 1 / 1.2, r.width / 2, r.height / 2); }
   const zb = e.target.closest("[data-rjz]"); if (zb) { const v = zb.dataset.rjz; return v === "fit" ? rjZFit() : rjZSet(v === "+" ? rjZ + 0.1 : v === "-" ? rjZ - 0.1 : 1); }
   const tf = e.target.closest("[data-rjtf]"); if (tf) { rjTF = tf.dataset.rjtf; return renderRj(); }
   if (e.target.closest("[data-rjdetx]")) { rjDet = ""; return renderRj(); }
@@ -2909,5 +3012,6 @@ $("#netBody").addEventListener("click", (e) => {
   if (e.target.closest("[data-rjclr]")) { rjDevF = ""; return renderRj(); }
   const j = e.target.closest("[data-rjjump]"); if (j) { const t2 = { iss: "#npan", dev: "#rjDevs", cl: "#rjCl" }[j.dataset.rjjump]; const el = $(t2); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && rtFull && $("#rjTopo")) { rtFull = false; setTimeout(() => { renderRj(); requestAnimationFrame(rtFit); }, 0); } });
 $("#netBody").addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey) || !e.target.closest("#rjTopo .rqtp")) return; e.preventDefault(); rjZSet(rjZ + (e.deltaY < 0 ? 0.05 : -0.05)); }, { passive: false });
 $("#netBody").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("#rjBody [data-rjdev]")) { e.preventDefault(); e.target.click(); } });

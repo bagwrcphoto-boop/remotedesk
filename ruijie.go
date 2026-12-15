@@ -60,11 +60,154 @@ type rjClient struct {
 }
 
 type rjSite struct {
-	ID      int64      `json:"id"`
-	Name    string     `json:"name"`
-	Devices []rjDev    `json:"devices"`
-	Clients []rjClient `json:"clients"`
-	Err     string     `json:"err,omitempty"`
+	ID      int64               `json:"id"`
+	Name    string              `json:"name"`
+	Devices []rjDev             `json:"devices"`
+	Clients []rjClient          `json:"clients"`
+	Topo    *rjNode             `json:"topo,omitempty"`
+	Ports   map[string][]rjPort `json:"ports,omitempty"`
+	Err     string              `json:"err,omitempty"`
+}
+
+// ผังจริงจาก Ruijie (ใครต่อกับใคร พอร์ตไหน)
+type rjNode struct {
+	Name   string   `json:"name"`
+	Type   string   `json:"type"` // out / gateway / switch / ap
+	SN     string   `json:"sn,omitempty"`
+	Model  string   `json:"model,omitempty"`
+	PP     string   `json:"pp,omitempty"` // พอร์ตฝั่งตัวแม่
+	UP     string   `json:"up,omitempty"` // พอร์ตฝั่งตัวเอง (อัปลิงก์)
+	Online bool     `json:"online"`
+	IP     string   `json:"ip,omitempty"`
+	Wl     bool     `json:"wl,omitempty"`
+	Kids   []rjNode `json:"kids,omitempty"`
+}
+
+type rjPort struct {
+	Name   string `json:"name"`
+	Up     bool   `json:"up"`
+	Speed  string `json:"speed,omitempty"`
+	Enable bool   `json:"enable"`
+	Medium string `json:"medium,omitempty"`
+	Order  int    `json:"order"`
+}
+
+type rjCacheT struct {
+	at    time.Time
+	topo  *rjNode
+	ports map[string][]rjPort
+}
+
+var (
+	rjTopoC = map[int64]rjCacheT{}
+	rjPortC = map[int64]rjCacheT{}
+	rjCMu   sync.Mutex
+)
+
+func rjParseNode(m map[string]any) rjNode {
+	t := strings.ToUpper(rjStr(m["deviceType"]))
+	ty := "gateway"
+	switch {
+	case t == "OUT" || t == "EGRESS":
+		ty = "out"
+	case strings.Contains(t, "SW"):
+		ty = "switch"
+	case strings.Contains(t, "AP"):
+		ty = "ap"
+	case t == "":
+		ty = rjClassify(m)
+	}
+	n := rjNode{Name: rjStr(m["name"]), Type: ty, SN: rjStr(m["deviceSn"]), Model: rjStr(m["productClass"]), PP: rjStr(m["parentPort"]), UP: rjStr(m["uplinkPort"]),
+		Online: strings.EqualFold(rjStr(m["onlineStatus"]), "ON"), IP: rjStr(m["manageIp"]), Wl: m["isWirelessLink"] == true}
+	if ty == "out" {
+		n.Online = true
+	}
+	if kids, ok := m["children"].([]any); ok {
+		for _, k := range kids {
+			if km, ok := k.(map[string]any); ok {
+				if km["terminal"] == true {
+					continue
+				}
+				n.Kids = append(n.Kids, rjParseNode(km))
+			}
+		}
+	}
+	return n
+}
+
+// ดึงผัง (ทุก 30 นาที) — ถ้าบัญชีไม่รองรับ จำไว้ 6 ชม.
+func rjGetTopo(c ruijieCfg, tok string, gid int64) (*rjNode, error) {
+	rjCMu.Lock()
+	ce, ok := rjTopoC[gid]
+	rjCMu.Unlock()
+	if ok && time.Since(ce.at) < 30*time.Minute {
+		return ce.topo, nil
+	}
+	if rjModeGet("topo") == "none" {
+		return nil, nil
+	}
+	var r map[string]any
+	err := rjCall(c, http.MethodGet, "/service/api/topology/info/"+fmt.Sprint(gid), url.Values{"access_token": {tok}, "with_wired_terminal": {"false"}}, nil, &r)
+	if err == errRjToken {
+		return nil, err
+	}
+	var tp *rjNode
+	if err == nil {
+		if d, ok := r["data"].(map[string]any); ok {
+			n := rjParseNode(d)
+			tp = &n
+			rjModeSet("topo", "ok")
+		}
+	} else if strings.Contains(err.Error(), "HTTP 404") || strings.HasPrefix(err.Error(), "Ruijie:") {
+		rjModeSet("topo", "none")
+	}
+	rjCMu.Lock()
+	rjTopoC[gid] = rjCacheT{at: time.Now(), topo: tp}
+	rjCMu.Unlock()
+	return tp, nil
+}
+
+// สถานะพอร์ตของ Switch/เราเตอร์ทั้งโครงการในครั้งเดียว (ทุก 9 นาที)
+func rjGetPorts(c ruijieCfg, tok string, gid int64, sns []string) (map[string][]rjPort, error) {
+	rjCMu.Lock()
+	ce, ok := rjPortC[gid]
+	rjCMu.Unlock()
+	if ok && time.Since(ce.at) < 9*time.Minute {
+		return ce.ports, nil
+	}
+	if len(sns) == 0 || rjModeGet("ports") == "none" {
+		return nil, nil
+	}
+	var r map[string]any
+	err := rjCall(c, http.MethodPost, "/service/api/maint/devices/port", url.Values{"access_token": {tok}}, map[string]any{"snList": sns}, &r)
+	if err == errRjToken {
+		return nil, err
+	}
+	var out map[string][]rjPort
+	if err == nil {
+		if pm, ok := r["portMap"].(map[string]any); ok {
+			out = map[string][]rjPort{}
+			for sn, v := range pm {
+				arr, _ := v.([]any)
+				for _, p := range arr {
+					m, _ := p.(map[string]any)
+					if m == nil {
+						continue
+					}
+					out[sn] = append(out[sn], rjPort{Name: rjStr(m["name"]), Up: strings.EqualFold(rjStr(m["status"]), "Up"), Speed: rjStr(m["speed"]),
+						Enable: rjStr(m["enable"]) != "false", Medium: rjStr(m["mediumType"]), Order: int(rjNum(m["order"]))})
+				}
+				sort.SliceStable(out[sn], func(i, j int) bool { return out[sn][i].Order < out[sn][j].Order })
+			}
+			rjModeSet("ports", "ok")
+		}
+	} else if strings.Contains(err.Error(), "HTTP 404") || strings.HasPrefix(err.Error(), "Ruijie:") {
+		rjModeSet("ports", "none")
+	}
+	rjCMu.Lock()
+	rjPortC[gid] = rjCacheT{at: time.Now(), ports: out}
+	rjCMu.Unlock()
+	return out, nil
 }
 
 type rjSnap struct {
@@ -392,6 +535,22 @@ func rjFetchSite(c ruijieCfg, tok string, id int64, name string) (rjSite, error)
 	if len(bad) > 0 {
 		s.Err = "ดึงอุปกรณ์ประเภท " + strings.Join(bad, ", ") + " ไม่ได้: " + lastErr.Error()
 	}
+	if tp, err := rjGetTopo(c, tok, id); err == errRjToken {
+		return s, err
+	} else {
+		s.Topo = tp
+	}
+	var sns []string
+	for _, d := range s.Devices {
+		if d.Type != "ap" {
+			sns = append(sns, d.SN)
+		}
+	}
+	if pm, err := rjGetPorts(c, tok, id, sns); err == errRjToken {
+		return s, err
+	} else {
+		s.Ports = pm
+	}
 	var cr struct {
 		List []map[string]any `json:"list"`
 	}
@@ -637,6 +796,44 @@ func rjProbeSwitch(sites []rjSite) []string {
 		}
 		out = append(out, fmt.Sprintf("รวมทุกประเภท %s: ✓ %d ตัว (AP %d · Switch %d · เราเตอร์ %d %s)", strings.TrimSpace(st.Name), len(r.DeviceList), cnt["ap"], cnt["switch"], cnt["gateway"], strings.Join(gw, ",")))
 	}
+	for _, st := range sites {
+		var r map[string]any
+		line := "ผังจริง " + strings.TrimSpace(st.Name) + ": "
+		if err := rjCall(c, http.MethodGet, "/service/api/topology/info/"+fmt.Sprint(st.ID), url.Values{"access_token": {tok}, "with_wired_terminal": {"false"}}, nil, &r); err != nil {
+			line += "✗(" + err.Error() + ")"
+		} else if d, ok := r["data"].(map[string]any); ok {
+			n := rjParseNode(d)
+			cnt := 0
+			var walk func(x rjNode)
+			walk = func(x rjNode) {
+				cnt++
+				for _, k := range x.Kids {
+					walk(k)
+				}
+			}
+			walk(n)
+			line += fmt.Sprintf("✓ %d จุด", cnt-1)
+		} else {
+			line += "✗(ไม่มีข้อมูล)"
+		}
+		var sns []string
+		for _, d := range st.Devices {
+			if d.Type != "ap" {
+				sns = append(sns, d.SN)
+			}
+		}
+		if len(sns) > 0 {
+			var p map[string]any
+			if err := rjCall(c, http.MethodPost, "/service/api/maint/devices/port", url.Values{"access_token": {tok}}, map[string]any{"snList": sns}, &p); err != nil {
+				line += " · พอร์ตรวม ✗(" + err.Error() + ")"
+			} else if pm, ok := p["portMap"].(map[string]any); ok {
+				line += fmt.Sprintf(" · พอร์ตรวม ✓ %d เครื่อง", len(pm))
+			} else {
+				line += " · พอร์ตรวม ✗(ไม่มีข้อมูล)"
+			}
+		}
+		out = append(out, line)
+	}
 	known := map[string]bool{}
 	for _, s := range sites {
 		for _, d := range s.Devices {
@@ -786,6 +983,9 @@ func apiRuijie(w http.ResponseWriter, r *http.Request) {
 			rjModeMu.Lock()
 			rjModes = map[string]string{}
 			rjModeMu.Unlock()
+			rjCMu.Lock()
+			rjTopoC, rjPortC = map[int64]rjCacheT{}, map[int64]rjCacheT{}
+			rjCMu.Unlock()
 			rjMu.Unlock()
 			rjRound(true)
 		}
