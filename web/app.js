@@ -109,6 +109,11 @@ const T = {
     req_t: "ลูกค้าแจ้งปัญหา", req_h: "จากปุ่ม “แจ้งปัญหาคอม”", req_none: "ไม่มีเรื่องค้าง", req_none_h: "ลูกค้ากดแจ้งจากเครื่องแล้วจะขึ้นที่นี่ พร้อมผล AI", req_done: "แก้แล้ว", req_closed: "แก้แล้ว", req_fix: "กดแก้เองไม่หาย", req_self: (b) => `ให้ลูกค้ากด “${b}”`, req_detail: "รายละเอียดเรื่องที่แจ้ง",
     rc_sub: (n, m) => `วันนี้ ${n} ครั้ง · ${m} นาที`, rc_min: (m) => `รวม ${m} นาที`, rc_add: "+ บันทึก", hist_all: "ดูประวัติทั้งหมด",
     f_group: "กลุ่ม", f_setup: "ยังไม่ลงตัวใหม่", bulk_n: (n) => `เลือก ${n} เครื่อง`, bulk_to: "ย้ายไปกลุ่ม…", bulk_move: "ย้าย", g_moved: (n, g) => `ย้าย ${n} เครื่องไป “${g}” แล้ว`,
+    ds_disk: "ดิสก์ใกล้เต็ม", ds_disk_h: "ไดรฟ์ C: เหลือน้อยสุด", ds_free: (g, p) => `เหลือ ${g} GB (${p}%)`, ds_up: "รีสตาร์ท / อัปเดต Windows", ds_up_h: "นานสุดขึ้นก่อน", ds_boot: (n) => `เปิดค้าง ${n} วัน`, ds_patch: (n) => `อัปเดต ${n} วันก่อน`, ds_patch_na: "ไม่ทราบวันอัปเดต",
+    w_actwin: "Windows ยังไม่ Activate", w_actoff: "Office ยังไม่ Activate", is_actwin: "Windows ยังไม่ Activate", is_actoff: "Office ยังไม่ Activate",
+    s_actwin: "Activate Windows", s_actoff: "Activate Office", act_ok: "Activate แล้ว ✓", act_no: "ยังไม่ Activate", act_unk: "ไม่ทราบ",
+    acto_ok: "Activate แล้ว ✓", acto_no: "ยังไม่ Activate", acto_m365: "Microsoft 365 (สมัครสมาชิก)", acto_unk: "ไม่ทราบ", acto_none: "ไม่มี Office",
+    ds_act: "การ Activate", ds_act_h: "แถบแดง = ยังไม่ Activate", ds_act_win: (a, n) => `Windows ${a}/${n} เครื่อง`, ds_act_off: (a, n) => `Office ${a}/${n} เครื่อง`, ds_act_bad: (w, o) => `ยังไม่ Activate: Windows ${w} · Office ${o}`, ds_act_ok: "ทุกเครื่อง Activate แล้ว",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
     q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "งานล่าสุด", today_s: "วันนี้",
@@ -249,6 +254,11 @@ const T = {
     req_t: "Customer requests", req_h: "From the “Report a PC problem” button", req_none: "Nothing pending", req_none_h: "Requests from customers' PCs show here with AI analysis", req_done: "Resolved", req_closed: "Resolved", req_fix: "Self-fix didn't work", req_self: (b) => `ask customer to press “${b}”`, req_detail: "Request details",
     rc_sub: (n, m) => `Today ${n} · ${m} min`, rc_min: (m) => `${m} min total`, rc_add: "+ Log", hist_all: "View full history",
     f_group: "Group", f_setup: "Old installer", bulk_n: (n) => `${n} selected`, bulk_to: "Move to group…", bulk_move: "Move", g_moved: (n, g) => `Moved ${n} PC(s) to “${g}”`,
+    ds_disk: "Low disk space", ds_disk_h: "Least free on C:", ds_free: (g, p) => `${g} GB free (${p}%)`, ds_up: "Restarts / Windows updates", ds_up_h: "Longest first", ds_boot: (n) => `up ${n} days`, ds_patch: (n) => `updated ${n} days ago`, ds_patch_na: "update date unknown",
+    w_actwin: "Windows not activated", w_actoff: "Office not activated", is_actwin: "Windows not activated", is_actoff: "Office not activated",
+    s_actwin: "Windows activation", s_actoff: "Office activation", act_ok: "Activated ✓", act_no: "Not activated", act_unk: "Unknown",
+    acto_ok: "Activated ✓", acto_no: "Not activated", acto_m365: "Microsoft 365 (subscription)", acto_unk: "Unknown", acto_none: "No Office",
+    ds_act: "Activation", ds_act_h: "Red = not activated", ds_act_win: (a, n) => `Windows ${a}/${n} PCs`, ds_act_off: (a, n) => `Office ${a}/${n} PCs`, ds_act_bad: (w, o) => `Not activated: Windows ${w} · Office ${o}`, ds_act_ok: "All PCs activated",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
     q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent work", today_s: "Today",
@@ -480,6 +490,16 @@ function eosOf(d) {
   const tbl = /Enterprise|Education/i.test(os) ? EOS_ENT : EOS_HOME;
   return tbl[d.displayVersion] ? { date: tbl[d.displayVersion] } : null;
 }
+// สถานะ Activate จาก SoftwareLicensingProduct (LicenseStatus 1 = Licensed)
+function actOf(d) {
+  if (!d || !("lic" in d)) return null;
+  const L = arr(d.lic), w = L.filter((x) => x.app === "win"), o = L.filter((x) => x.app === "office"), ids = String(d.officeIds || "");
+  const win = w.some((x) => x.st === 1) ? "ok" : w.length ? "no" : "unk";
+  const oOk = o.filter((x) => x.st === 1);
+  const office = oOk.length ? "ok" : o.length ? "no" : /365|O365/i.test(ids) ? "m365" : ids ? "unk" : "none";
+  const oName = ((oOk[0] || o[0] || {}).name || ids.split(",")[0] || "").replace(/^Office\s*\d*,?\s*/i, "").replace(/_.*$/, "");
+  return { win, office, oName, kms: w.some((x) => x.st === 1 && /KMS/i.test(x.desc || "")) };
+}
 function warnsOf(p) {
   const w = [], d = inv[p.ip], now = Date.now();
   if (!p.online && p.lastSeen) { const n = Math.floor((now - new Date(p.lastSeen)) / DAY); if (n >= 30) w.push({ lv: "bad", c: "off", k: t("w_off", n) }); else if (n >= 7) w.push({ lv: "mid", c: "off", k: t("w_off", n) }); }
@@ -493,6 +513,9 @@ function warnsOf(p) {
     else if (left <= 60) w.push({ lv: "mid", c: "eos", k: t("w_eos_soon", d.displayVersion, left) });
   }
   (d.crack || []).forEach((c) => w.push({ lv: "bad", c: "crack", k: t("w_crack", c) }));
+  const ac = actOf(d);
+  if (ac && ac.win === "no") w.push({ lv: "bad", c: "actwin", k: t("w_actwin") });
+  if (ac && ac.office === "no") w.push({ lv: "bad", c: "actoff", k: t("w_actoff") });
   const df = d.defender, others = (d.avs || []).filter((a) => !/defender/i.test(a));
   if (df && !df.rt && !others.length) w.push({ lv: "bad", c: "av", k: t("w_av") });
   (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", c: "disk", k: t("w_smart", k.health) }); });
@@ -790,6 +813,7 @@ function secHtml(d) {
   const disks = (d.disks || []).map((k) => `${k.name || "Disk"} (${k.media || "?"}): ${k.health || "?"}`).join(" · ");
   const ch = d.chg || {}, chs = [...(ch.added || []).map((a) => "+ " + a), ...(ch.removed || []).map((a) => "− " + a)];
   return `<section><h3>${t("s_sec")}</h3><div class="kv">
+      ${actOf(d) ? kv(t("s_actwin"), t("act_" + actOf(d).win) + (actOf(d).kms ? " (KMS)" : "")) + kv(t("s_actoff"), t("acto_" + actOf(d).office) + (actOf(d).oName && actOf(d).office !== "none" ? ` · ${actOf(d).oName}` : "")) : ""}
       ${kv(t("s_av"), av)}${kv(t("s_patch"), d.lastPatch ? `${fmtWhen(d.lastPatch).slice(0, 10)} (${t("ago_d", daysAgo(d.lastPatch))})` : "—")}
       ${kv(t("s_disk_h"), disks)}${kv(t("s_err"), d.errors24h != null ? String(d.errors24h) : "")}
       ${(d.crack || []).length ? kv(t("w_crack", ""), d.crack.join(", ")) : ""}
@@ -1332,8 +1356,8 @@ const tkMin = (k) => (k.sessions || []).reduce((a, id) => { const h = (hist || [
 // เรื่องที่ลูกค้าแจ้ง (จากปุ่ม "แจ้งปัญหาคอม" / กดแก้เองแล้วไม่หาย) ที่ยังไม่ได้กด "แก้แล้ว"
 const openReq = () => tks.filter((x) => x.status !== "done" && (x.source === "help" || x.source === "fix"));
 function renderNav() {
-  const r = openReq().length, need = peers.filter((p) => warnsOf(p).length).length;
-  $("#nbToday").textContent = r + need || ""; $("#nbToday").className = "nb" + (r + need ? " bad" : "");
+  const need = peers.filter((p) => warnsOf(p).length).length;
+  $("#nbToday").textContent = need || ""; $("#nbToday").className = "nb" + (need ? " bad" : "");
   $("#nbFleet").textContent = peers.length || "";
 }
 async function loadTickets() {
@@ -1343,7 +1367,7 @@ async function loadTickets() {
   if ($("#reqDlg").open) renderTicket();
 }
 // ---------- ภาพรวม + แดชบอร์ด ----------
-const ISSUES = [["eos", "is_eos"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
+const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
 function issuesOf(p) {
   const c = new Set(warnsOf(p).map((w) => w.c));
   const d = inv[p.ip];
@@ -1378,13 +1402,24 @@ function renderDash() {
   const wmax = Math.max(1, ...Object.values(wv));
   const eosK = new Set(peers.filter((p) => issuesOf(p).has("eos")).map((p) => winShort(inv[p.ip])));
   const win = Object.entries(wv).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]).map(([k, v]) => hbar(k || t("ds_nodata"), v, wmax, k === "" ? "nodata" : eosK.has(k) ? "bad" : "")).join("") || `<p class="fine">${t("ds_nodata")}</p>`;
-  // ปริ้นเตอร์ + แบต
-  let pr = 0, prOk = 0; const bats = [];
-  Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); const b = d.dev.battery; if (b && b.design > 0) bats.push(Math.min(100, Math.round((b.full / b.design) * 100))); });
+  // ปริ้นเตอร์
+  let pr = 0, prOk = 0;
+  Object.values(inv).forEach((d) => { if (!d.dev) return; arr(d.dev.printers).filter((x) => !isVirtualPr(x)).forEach((x) => { pr++; if (prState(x)[0] !== "bad") prOk++; }); });
   const prB = pr ? `<div class="dhero"><b>${prOk}/${pr}</b><span>${t("ds_pr_ok")}</span></div>${pr - prOk ? `<p class="fine bad-t">${t("ds_pr_bad", pr - prOk)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
-  const avg = bats.length ? Math.round(bats.reduce((a, x) => a + x, 0) / bats.length) : 0, weak = bats.filter((x) => x < 60).length;
-  const batB = bats.length ? `<div class="dhero"><b>${avg}%</b><span>${t("ds_bat_avg", bats.length)}</span></div>${weak ? `<p class="fine bad-t">${t("ds_bat_weak", weak)}</p>` : ""}` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
-  $("#dash2").innerHTML = card("Windows", win) + card(t("ds_pr"), prB) + card(t("ds_bat"), batB);
+  // ดิสก์ใกล้เต็ม: เรียงจากเหลือน้อยสุด
+  const disks = peers.map((p) => ({ p, d: inv[p.ip] })).filter((x) => x.d && x.d.diskGB > 0).map((x) => ({ ...x, pct: Math.round((x.d.diskFreeGB / x.d.diskGB) * 100) })).sort((a, b) => a.pct - b.pct).slice(0, 5);
+  const diskB = disks.length ? disks.map((x) => { const cls = x.pct < 10 ? "bad" : x.pct < 20 ? "warn" : ""; return `<button type="button" class="mrow" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="tr"><i class="${cls}" style="width:${100 - x.pct}%"></i></span><span class="mv ${cls}">${t("ds_free", x.d.diskFreeGB, x.pct)}</span></button>`; }).join("") : `<p class="fine">${t("ds_nodata")}</p>`;
+  // ไม่ได้รีสตาร์ท / ไม่ได้อัปเดตนาน: เรียงจากนานสุด
+  const age = (iso) => (iso ? Math.floor((Date.now() - new Date(iso)) / DAY) : -1);
+  const ups = peers.map((p) => ({ p, d: inv[p.ip] })).filter((x) => x.d).map((x) => ({ ...x, boot: age(x.d.lastBoot), patch: age(x.d.lastPatch) })).sort((a, b) => Math.max(b.boot, b.patch / 1.5) - Math.max(a.boot, a.patch / 1.5)).slice(0, 5);
+  const upB = ups.length ? ups.map((x) => { const bc = x.boot >= 30 ? "warn" : "", pc = x.patch >= 90 ? "bad" : x.patch >= 45 ? "warn" : "";
+    return `<button type="button" class="mrow two" data-oi="${esc(x.p.ip)}"><span class="mn">${esc(disp(x.p))}</span><span class="mv ${bc}">${x.boot >= 0 ? t("ds_boot", x.boot) : "—"}</span><span class="mv ${pc}">${x.patch >= 0 ? t("ds_patch", x.patch) : t("ds_patch_na")}</span></button>`; }).join("") : `<p class="fine">${t("ds_nodata")}</p>`;
+  // การ Activate
+  const acts = peers.map((p) => actOf(inv[p.ip])).filter(Boolean);
+  const wOk = acts.filter((a) => a.win === "ok").length, wNo = acts.filter((a) => a.win === "no").length;
+  const oHas = acts.filter((a) => a.office !== "none"), oOk = oHas.filter((a) => a.office === "ok" || a.office === "m365").length, oNo = oHas.filter((a) => a.office === "no").length;
+  const actB = acts.length ? `${hbar(t("ds_act_win", wOk, acts.length), wNo, acts.length, "bad").replace('class="hb z"', 'class="hb"')}${hbar(t("ds_act_off", oOk, oHas.length), oNo, Math.max(1, oHas.length), "bad").replace('class="hb z"', 'class="hb"')}<p class="fine">${wNo + oNo ? t("ds_act_bad", wNo, oNo) : t("ds_act_ok")}</p>` : `<div class="dhero"><b>—</b><span>${t("ds_dev_wait")}</span></div>`;
+  $("#dash2").innerHTML = card("Windows", win) + card(t("ds_act"), actB, t("ds_act_h")) + card(t("ds_pr"), prB) + card(t("ds_disk"), diskB, t("ds_disk_h")) + card(t("ds_up"), upB, t("ds_up_h"));
 }
 const offDays = (p) => (!p.online && p.lastSeen ? Math.floor((Date.now() - new Date(p.lastSeen)) / DAY) : 0);
 const offCls = (p) => { const n = offDays(p); return n >= 30 ? "off-red" : n >= 7 ? "off-org" : "fine"; };
@@ -1432,7 +1467,7 @@ function renderRecent() {
 }
 function renderToday() {
   $("#todaySub").textContent = t("ov_sub", new Date().toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }), new Date().toLocaleTimeString(lang === "th" ? "th-TH" : "en-GB", { hour: "2-digit", minute: "2-digit" }));
-  renderDash(); renderOvTable(); renderReq(); renderRecent();
+  renderDash(); renderOvTable(); renderRecent();
 }
 $("#ovSearch").addEventListener("input", renderOvTable);
 $("#vToday").addEventListener("click", async (e) => {
@@ -1447,6 +1482,7 @@ $("#vToday").addEventListener("click", async (e) => {
   const rd = el("[data-rq-done]"); if (rd) { await tkPost({ id: rd.dataset.rqDone, status: "done" }); renderNav(); return renderToday(); }
   const rq = el("[data-req]"); if (rq) { tkSel = rq.dataset.req; renderTicket(); return $("#reqDlg").showModal(); }
   const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
+  const oi = el("[data-oi]"); if (oi) return openInfo(oi.dataset.oi);
 });
 
 function similar(k) {

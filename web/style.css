@@ -723,3 +723,12 @@ select.gsel:hover,select.gsel:focus{border-color:var(--line2);background:var(--s
 .ovt td.off-red,.ptable tr.off td.off-red{color:var(--bad)!important}.ovt td.off-org,.ptable tr.off td.off-org{color:var(--warn)!important}
 
 svg.logo{flex:none;stroke:none}.brand svg.logo{width:24px;height:24px}
+
+.dash.d2{grid-template-columns:1fr 1.15fr 0.9fr 1.3fr 1.3fr}
+@media (max-width:1500px){.dash.d2{grid-template-columns:1fr 1fr 1fr}}@media (max-width:1100px){.dash.d2{grid-template-columns:1fr 1fr}}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:8px;align-items:center;border:0;background:none;padding:4px 6px;margin:0 -6px;border-radius:6px;font:inherit;font-size:13px;color:var(--t2);cursor:pointer;text-align:left}
+.mrow:hover{background:var(--s2)}.mrow .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t1)}
+.mrow .tr{height:8px;border-radius:4px;background:var(--s3);overflow:hidden}.mrow .tr i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
+.mrow .tr i.warn{background:var(--warn)}.mrow .tr i.bad{background:var(--bad)}
+.mrow .mv{font-size:12px;color:var(--t3);white-space:nowrap;text-align:right}.mrow .mv.warn{color:var(--warn);font-weight:600}.mrow .mv.bad{color:var(--bad);font-weight:600}
+.mrow.two{grid-template-columns:minmax(0,1fr) auto auto}

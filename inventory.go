@@ -95,6 +95,11 @@ try {
   $pre = @($dev.nets | Where-Object { $_.up } | ForEach-Object { $_.ip } | ForEach-Object { ($_ -split '\.')[0..2] -join '.' })
   $dev.lan = @(Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $_.State -in 'Reachable','Stale','Delay','Probe','Permanent' -and $_.LinkLayerAddress -and $_.LinkLayerAddress -notmatch '^(00-00-00-00-00-00|FF-FF-FF-FF-FF-FF|01-00-5E)' -and $pre -contains (($_.IPAddress -split '\.')[0..2] -join '.') -and $_.IPAddress -notmatch '\.255$' } | Select-Object -First 60 | ForEach-Object { $n = ''; if ($_.State -ne 'Permanent') { $n = (Resolve-DnsName $_.IPAddress -Type PTR -QuickTimeout -DnsOnly | Select-Object -First 1).NameHost }; [ordered]@{ ip = $_.IPAddress; mac = ($_.LinkLayerAddress -replace '-', ':'); name = "$n"; state = "$($_.State)"; gw = ($gws -contains $_.IPAddress) } })
 } catch {}
+$lic = @()
+try {
+  $lic = @(Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' OR ApplicationID='0ff1ce15-a989-479d-af46-f275c6370663')" | ForEach-Object { [ordered]@{ app = $(if ("$($_.ApplicationID)" -like '55c9*') { 'win' } else { 'office' }); name = "$($_.Name)"; desc = "$($_.Description)"; st = [int]$_.LicenseStatus; grace = [int]$_.GracePeriodRemaining } })
+} catch {}
+$c2r = "$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration').ProductReleaseIds)"
 $o = [ordered]@{
   v = 1; host = $env:COMPUTERNAME; tsip = "$tsip"
   manufacturer = $cs.Manufacturer; model = $cs.Model; serial = $bios.SerialNumber
@@ -106,7 +111,7 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
-  dev = $dev
+  dev = $dev; lic = $lic; officeIds = $c2r
   apps = $apps; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
