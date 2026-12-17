@@ -25,6 +25,8 @@ type relInfo struct {
 	SHA256  string `json:"sha256"`
 	Size    int64  `json:"size"`
 	Notes   string `json:"notes"`
+	// ที่อยู่ลิงก์ (Funnel) ที่ฝังใน release/RemoteDesk-Client.exe บน GitHub
+	ClientURL string `json:"clientUrl,omitempty"`
 }
 
 var (

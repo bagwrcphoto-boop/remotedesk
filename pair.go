@@ -293,7 +293,11 @@ func pairMux() http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Robots-Tag", "noindex")
-		io.WriteString(w, pairPage)
+		href, alt := "/dl", ""
+		if pairGitHubOK() {
+			href, alt = pairGitHubDL, `<p class="f">ถ้าโหลดจากปุ่มด้านบนไม่ได้ <a href="/dl" download>โหลดผ่านเครื่องช่าง</a> (ช้ากว่า)</p>`
+		}
+		io.WriteString(w, strings.NewReplacer("{{HREF}}", href, "{{ALT}}", alt).Replace(pairPage))
 	})
 	mux.HandleFunc("/dl", pairDownload)
 	mux.HandleFunc("/pair", pairExchange)
@@ -446,6 +450,33 @@ func pairExchange(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"k": key, "p": pw, "a": admin})
 }
 
+// ตัวติดตั้งกลางบน GitHub (เร็วกว่า Funnel มาก) — ใช้เมื่อที่อยู่ลิงก์ที่ฝังในไฟล์ตรงกับเครื่องนี้
+const pairGitHubDL = "https://raw.githubusercontent.com/bagwrcphoto-boop/remotedesk/main/release/RemoteDesk-Client.exe"
+
+var (
+	pairGHMu  sync.Mutex
+	pairGHAt  time.Time
+	pairGHURL string
+)
+
+func pairGitHubOK() bool {
+	pairGHMu.Lock()
+	defer pairGHMu.Unlock()
+	if time.Since(pairGHAt) > 10*time.Minute {
+		if rel, err := fetchRelease(); err == nil {
+			pairGHURL = strings.TrimSuffix(rel.ClientURL, "/")
+		}
+		pairGHAt = time.Now()
+	}
+	pairMu.Lock()
+	u := pairURL
+	pairMu.Unlock()
+	if u == "" {
+		u = pairSelfURL()
+	}
+	return pairGHURL != "" && strings.EqualFold(pairGHURL, strings.TrimSuffix(u, "/"))
+}
+
 // ฝั่งเครื่องลูก: แลกรหัสกับคอมแอดมิน
 func pairRedeem(base, code string) (*setupCfg, error) {
 	host, _ := os.Hostname()
@@ -478,6 +509,6 @@ h1{margin:0 0 6px;font-size:21px}p{margin:0 0 14px;color:#475467}
 a.b{display:block;text-align:center;background:#2f55d4;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:12px;font-size:16px;margin:18px 0}
 ol{margin:0;padding-left:20px;color:#344054}li{margin:5px 0}.f{font-size:12.5px;color:#667085;margin-top:14px}
 </style></head><body><div class="c"><h1>ติดตั้ง RemoteDesk</h1><p>ให้ช่างรีโมทเข้ามาช่วยดูแลคอมพิวเตอร์เครื่องนี้ (Windows)</p>
-<a class="b" href="/dl" download>ดาวน์โหลดตัวติดตั้ง</a>
+<a class="b" href="{{HREF}}" download>ดาวน์โหลดตัวติดตั้ง</a>
 <ol><li>เปิดไฟล์ <b>RemoteDesk-Client.exe</b> ที่โหลดมา แล้วกด "ใช่" เมื่อ Windows ถาม</li><li>ใส่ <b>รหัสจับคู่ 6 หลัก</b> ที่ได้จากช่าง</li><li>รอโปรแกรมติดตั้งให้เองจนเสร็จ (3–5 นาที)</li></ol>
-<p class="f">ถ้ายังไม่มีรหัส ติดต่อช่างก่อน · รหัสใช้ได้ครั้งเดียวและหมดอายุใน 15 นาที</p></div></body></html>`
+<p class="f">ถ้ายังไม่มีรหัส ติดต่อช่างก่อน · รหัสใช้ได้ครั้งเดียวและหมดอายุใน 15 นาที</p>{{ALT}}</div></body></html>`
