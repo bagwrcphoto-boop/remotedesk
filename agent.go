@@ -254,6 +254,7 @@ func agentMain() {
 		return
 	}
 	agentSelfUpdate()
+	agentRunJobs()
 	admin := agentAdmin()
 	es, _ := os.ReadDir(outboxDir)
 	for _, e := range es {

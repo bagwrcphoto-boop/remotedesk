@@ -81,7 +81,7 @@ const T = {
     rpf_all: "ทั้งหมด", rpf_sw: "ซอฟต์แวร์", rpf_part: "ฮาร์ดแวร์ / อะไหล่", rpf_site: "หน้างาน", rpf_self: "ลูกค้าแก้เอง",
     rw_remote: "รีโมท", rw_site: "หน้างาน", rw_shop: "รับเครื่องมาร้าน", rk_sw: "ซอฟต์แวร์ / Windows", rk_part: "เปลี่ยนอะไหล่", rk_app: "ติดตั้งโปรแกรม", rk_virus: "ล้างไวรัส / แคร็ก", rk_net: "ปริ้นเตอร์ / เน็ต", rk_other: "อื่น ๆ",
     rp_f_when: "วันที่", rp_f_where: "ทำที่", rp_f_kind: "ประเภทงาน", rp_f_text: "ซ่อมอะไรไป", rp_f_text_ph: "เช่น เปลี่ยน HDD เป็น SSD + ย้ายข้อมูลเดิม", rp_f_part: "อะไหล่ / รุ่น", rp_f_part_ph: "เช่น Kingston NV2 512GB (ถ้ามี)",
-    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", rp_edit: "แก้ไข", rp_edited: "แก้ไขแล้ว", rp_before: "ก่อนแก้:", rp_saved2: "แก้ไขแล้ว", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
+    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", rp_edit: "แก้ไข", rp_edited: "แก้ไขแล้ว", rp_before: "ก่อนแก้:", rp_saved2: "แก้ไขแล้ว", sc_title: "รันสคริปต์", sc_lib: "คลังสคริปต์", sc_new: "ใหม่", sc_name: "ชื่อ", sc_as: "· รันด้วยสิทธิ์ SYSTEM · นานสุด 8 นาที", sc_targets: "เครื่องที่จะรัน", sc_find: "ค้นหาเครื่อง", sc_all: "เลือกทั้งหมดที่แสดง", sc_none: "ล้าง", sc_save: "บันทึกลงคลัง", sc_run: (n) => `รันบน ${n} เครื่อง`, sc_run0: "เลือกเครื่องก่อน", sc_hist: "ประวัติการรัน", sc_hist_h: "เครื่องลูกมารับงานทุก 1 นาที · เครื่องปิดอยู่รอได้ 24 ชม.", sc_empty_lib: "ยังไม่มีสคริปต์ที่บันทึกไว้", sc_empty_jobs: "ยังไม่เคยรัน", sc_sent: (n) => `ส่งงานไป ${n} เครื่องแล้ว`, sc_saved: "บันทึกสคริปต์แล้ว", sc_need: "ใส่สคริปต์ก่อน", sc_need_name: "ตั้งชื่อก่อนบันทึก", sc_st: { wait: "รอเครื่องมารับ", run: "กำลังรัน", ok: "สำเร็จ", fail: "ล้มเหลว", exp: "ไม่ได้รัน" }, sc_cancel: "ยกเลิกงานที่ยังรอ", sc_reuse: "ใช้สคริปต์นี้อีก", sc_noout: "(ไม่มีข้อความ)", sc_nowin: "ไม่มีเครื่อง Windows", sc_code: (c) => `รหัสจบ ${c}`, sc_by: (b) => `สั่งจาก ${b}`, w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
     rp_auto: "ระบบตรวจพบ", rp_add: (a) => `ติดตั้งโปรแกรมใหม่: ${a}`, rp_rem: (a) => `ลบ: ${a}`, rp_hw: (w, a, b) => `${w} เปลี่ยน ${a} → ${b}`, rp_hw_ask: "ยังไม่มีบันทึกงานคู่กัน —",
     rp_none: "ยังไม่มีประวัติซ่อมของเครื่องนี้", rp_none_h: "กด “บันทึกงานซ่อม” เพื่อใส่งานหน้างาน หรือจดตอนรีโมท ระบบจะรวมไว้ที่นี่", rp_c_type: "ประเภท",
     tab_dev: "อุปกรณ์", dv_find: "ค้นหาอุปกรณ์", dv_find_ph: "ชื่อ รุ่น SN IP หรือ MAC", dv_csv: "ส่งออก CSV ทะเบียนอุปกรณ์", dv_find_h: "ค้นจากอุปกรณ์ของทุกเครื่อง · กดแถวเพื่อเปิดข้อมูลเครื่อง",
@@ -245,7 +245,7 @@ const T = {
     rpf_all: "All", rpf_sw: "Software", rpf_part: "Hardware / parts", rpf_site: "On-site", rpf_self: "Customer self-fix",
     rw_remote: "Remote", rw_site: "On-site", rw_shop: "Brought to shop", rk_sw: "Software / Windows", rk_part: "Part replaced", rk_app: "Program install", rk_virus: "Virus / crack removal", rk_net: "Printer / network", rk_other: "Other",
     rp_f_when: "Date", rp_f_where: "Where", rp_f_kind: "Type", rp_f_text: "What was fixed", rp_f_text_ph: "e.g. replaced HDD with SSD + migrated data", rp_f_part: "Part / model", rp_f_part_ph: "e.g. Kingston NV2 512GB (optional)",
-    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", rp_edit: "Edit", rp_edited: "Edited", rp_before: "Before:", rp_saved2: "Saved", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
+    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", rp_edit: "Edit", rp_edited: "Edited", rp_before: "Before:", rp_saved2: "Saved", sc_title: "Run script", sc_lib: "Script library", sc_new: "New", sc_name: "Name", sc_as: "· runs as SYSTEM · max 8 min", sc_targets: "Target PCs", sc_find: "Find PC", sc_all: "Select all shown", sc_none: "Clear", sc_save: "Save to library", sc_run: (n) => `Run on ${n} PC(s)`, sc_run0: "Pick PCs first", sc_hist: "Run history", sc_hist_h: "PCs pick up jobs every minute · offline PCs have 24 h", sc_empty_lib: "No saved scripts yet", sc_empty_jobs: "Nothing run yet", sc_sent: (n) => `Sent to ${n} PC(s)`, sc_saved: "Script saved", sc_need: "Enter a script first", sc_need_name: "Name it before saving", sc_st: { wait: "Waiting for PC", run: "Running", ok: "Done", fail: "Failed", exp: "Not run" }, sc_cancel: "Cancel pending", sc_reuse: "Use this script again", sc_noout: "(no output)", sc_nowin: "No Windows PCs", sc_code: (c) => `exit ${c}`, sc_by: (b) => `from ${b}`, w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
     rp_auto: "Detected", rp_add: (a) => `Installed: ${a}`, rp_rem: (a) => `Removed: ${a}`, rp_hw: (w, a, b) => `${w} changed ${a} → ${b}`, rp_hw_ask: "No repair logged for this —",
     rp_none: "No repair history for this device yet", rp_none_h: "Use “Log a repair” for on-site work, or write a work log while remoting — it all shows here", rp_c_type: "Type",
     tab_dev: "Devices", dv_find: "Find a device", dv_find_ph: "Name, model, SN, IP or MAC", dv_csv: "Export device register (CSV)", dv_find_h: "Searches peripherals on every PC · click a row to open that PC",
@@ -336,6 +336,7 @@ const T = {
 let lang = "th";
 const t = (k, ...a) => { const v = (T[lang] && T[lang][k]) ?? T.th[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 const ICONS = {
+  term: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   edit: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -1656,7 +1657,8 @@ function openGoMenu(btn) {
     <button type="button" role="menuitem" data-gm="file" ${on ? "" : "disabled"}>${ic("upload")}<span>${t("go_file")}</span></button><hr>
     <button type="button" role="menuitem" data-gm="ip">${ic("copy")}<span>${t("go_cp_ip")}</span></button>
     <button type="button" role="menuitem" data-gm="id" ${d.rdid ? "" : "disabled"} title="${d.rdid ? "" : esc(t("go_noid"))}">${ic("copy")}<span>${t("go_cp_id")}</span>${d.rdid ? `<small class="gm-v">${esc(d.rdid)}</small>` : ""}</button><hr>
-    <button type="button" role="menuitem" data-gm="ping">${ic("pulse")}<span>${t("go_ping")}</span></button>`;
+    <button type="button" role="menuitem" data-gm="ping">${ic("pulse")}<span>${t("go_ping")}</span></button>${p.os === "windows" ? `<hr>
+    <button type="button" role="menuitem" data-gm="script">${ic("term")}<span>${t("sc_title")}</span></button>` : ""}`;
   goMenu.hidden = false;
   if (goMenu.popover) { try { goMenu.hidePopover(); } catch {} try { goMenu.showPopover(); } catch {} }
   const r = btn.getBoundingClientRect(), w = goMenu.offsetWidth, h = goMenu.offsetHeight;
@@ -1674,6 +1676,7 @@ goMenu.addEventListener("click", async (e) => {
   const cp = (v, k) => navigator.clipboard.writeText(v).then(() => toast(t(k, v))).catch(() => toast(v));
   switch (b.dataset.gm) {
     case "go": return connect(p.ip, disp(p));
+    case "script": return scOpen([p.ip]);
     case "file": return connect(p.ip, disp(p), "file");
     case "ip": return cp(p.ip, "go_cp_ip_ok");
     case "id": return cp(d.rdid, "go_cp_id_ok");
@@ -3433,3 +3436,57 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-ntx]")) $("#newToast").className = "";
 });
 function fresh1() { return peers.some(isNew); }
+
+// ---------- รันสคริปต์บนเครื่องลูก ----------
+let scData = { lib: [], jobs: [] }, scCur = 0, scSel = new Set(), scOpenJob = "", scTimer = 0;
+const scWin = () => peers.filter((p) => p.os === "windows");
+async function scLoad() { try { scData = await api("/api/scripts"); } catch (e) { scErr(e.message); } scPaint(); }
+function scErr(m) { const e = $("#scErr"); e.hidden = !m; e.textContent = m || ""; }
+function scPaintRun() { const n = scSel.size; $("#scRun").textContent = n ? t("sc_run", n) : t("sc_run0"); $("#scRun").disabled = !n; $("#scTgN").textContent = `${n}/${scWin().length}`; }
+function scPaintTg() {
+  const q = $("#scTgQ").value.trim().toLowerCase(), l = scWin().filter((p) => !q || [disp(p), p.name, p.ip, (groups.find((g) => g.id === grpOf(p)) || {}).name || ""].some((v) => String(v).toLowerCase().includes(q))).sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b)) || ipCmp(a, b));
+  $("#scTg").innerHTML = l.length ? l.map((p) => `<label class="sc-pc ${p.online ? "" : "off"}"><input type="checkbox" data-scip="${esc(p.ip)}" ${scSel.has(p.ip) ? "checked" : ""}><i class="dot ${p.online ? "on" : ""}"></i><b>${esc(disp(p))}</b><span class="mono">${esc(p.ip)}</span></label>`).join("") : `<p class="fine">${t("sc_nowin")}</p>`;
+  scPaintRun();
+}
+function scPaint() {
+  $("#scLibList").innerHTML = scData.lib.length ? scData.lib.map((s) => `<button type="button" class="sc-li ${scCur === s.id ? "on" : ""}" data-scid="${s.id}">${ic("term")}<span>${esc(s.name)}</span></button>`).join("") : `<p class="fine">${t("sc_empty_lib")}</p>`;
+  $("#scDel").hidden = !scCur;
+  const name = (ip) => { const p = peers.find((x) => x.ip === ip); return p ? disp(p) : ip; };
+  $("#scJobs").innerHTML = scData.jobs.length ? scData.jobs.slice(0, 50).map((j) => {
+    const ts = Object.entries(j.targets || {}), c = (k) => ts.filter(([, r]) => r.st === k).length, pend = c("wait") + c("run");
+    return `<div class="sc-job ${scOpenJob === j.id ? "open" : ""}"><button type="button" class="sc-jh" data-scjob="${esc(j.id)}" aria-expanded="${scOpenJob === j.id}"><time class="mono">${fmtWhen(j.created)}</time><b>${esc(j.name || j.script.split("\n")[0].slice(0, 60))}</b><span class="sc-cnt">${c("ok") ? `<em class="ok">${t("sc_st").ok} ${c("ok")}</em>` : ""}${c("fail") ? `<em class="bad">${t("sc_st").fail} ${c("fail")}</em>` : ""}${pend ? `<em class="wait">${t("sc_st").wait} ${pend}</em>` : ""}${c("exp") ? `<em>${t("sc_st").exp} ${c("exp")}</em>` : ""}</span>${ic("chev")}</button>
+      ${scOpenJob === j.id ? `<div class="sc-jb"><div class="sc-jmeta"><span class="fine">${esc(t("sc_by", j.by || "—"))}</span><span style="flex:1"></span>${pend ? `<button class="ghost sm" type="button" data-sccancel="${esc(j.id)}">${t("sc_cancel")}</button>` : ""}<button class="ghost sm" type="button" data-screuse="${esc(j.id)}">${t("sc_reuse")}</button></div>
+        <pre class="sc-src mono">${esc(j.script)}</pre>
+        ${ts.sort((a, b) => name(a[0]).localeCompare(name(b[0]))).map(([ip, r]) => `<div class="sc-r st-${r.st}"><div class="sc-rh"><i class="dot"></i><b>${esc(name(ip))}</b><span class="mono fine">${esc(ip)}</span><span class="sc-badge">${t("sc_st")[r.st] || r.st}</span>${r.st === "ok" || r.st === "fail" ? `<span class="fine">${t("sc_code", r.code || 0)}${r.at ? " · " + fmtWhen(r.at) : ""}</span>` : ""}</div>${r.st === "ok" || r.st === "fail" || r.out ? `<pre class="mono">${esc(r.out || t("sc_noout"))}</pre>` : ""}</div>`).join("")}</div>` : ""}</div>`;
+  }).join("") : `<p class="fine">${t("sc_empty_jobs")}</p>`;
+  scPaintTg();
+}
+function scOpen(pre) {
+  $("#toolMenu").hidden = true; scErr("");
+  if (pre && pre.length) { scSel = new Set(pre.filter((ip) => scWin().some((p) => p.ip === ip))); }
+  $("#scDlg").showModal(); scLoad();
+  clearInterval(scTimer); scTimer = setInterval(() => { if (!$("#scDlg").open) return clearInterval(scTimer); if (scData.jobs.some((j) => Object.values(j.targets || {}).some((r) => r.st === "wait" || r.st === "run"))) scLoad(); }, 5000);
+}
+$("#mScripts").addEventListener("click", () => scOpen());
+$("#bulkScript").addEventListener("click", () => { const ips = [...picked]; scOpen(ips); });
+$("#scTgQ").addEventListener("input", scPaintTg);
+$("#scTg").addEventListener("change", (e) => { const c = e.target.closest("[data-scip]"); if (!c) return; c.checked ? scSel.add(c.dataset.scip) : scSel.delete(c.dataset.scip); scPaintRun(); });
+$("#scTgAll").addEventListener("click", () => { const boxes = [...$("#scTg").querySelectorAll("[data-scip]")]; const all = boxes.length && boxes.every((b) => b.checked); boxes.forEach((b) => (all ? scSel.delete(b.dataset.scip) : scSel.add(b.dataset.scip))); scPaintTg(); });
+$("#scNew").addEventListener("click", () => { scCur = 0; $("#scName").value = ""; $("#scText").value = ""; scErr(""); scPaint(); $("#scName").focus(); });
+$("#scLibList").addEventListener("click", (e) => { const b = e.target.closest("[data-scid]"); if (!b) return; const s = scData.lib.find((x) => x.id === +b.dataset.scid); if (!s) return; scCur = s.id; $("#scName").value = s.name; $("#scText").value = s.script; scErr(""); scPaint(); });
+$("#scSave").addEventListener("click", async () => {
+  const name = $("#scName").value.trim(), script = $("#scText").value.trim();
+  if (!name) { scErr(t("sc_need_name")); return $("#scName").focus(); } if (!script) { scErr(t("sc_need")); return $("#scText").focus(); }
+  try { scData = await api("/api/scripts", { save: { id: scCur, name, script } }); const s = scData.lib.find((x) => x.name === name && x.script === script); if (s) scCur = s.id; scErr(""); toast(t("sc_saved")); scPaint(); } catch (e) { scErr(e.message); }
+});
+$("#scDel").addEventListener("click", async () => { if (!scCur) return; try { scData = await api("/api/scripts", { del: scCur }); scCur = 0; $("#scName").value = ""; $("#scText").value = ""; scPaint(); } catch (e) { scErr(e.message); } });
+$("#scRun").addEventListener("click", async () => {
+  const script = $("#scText").value.trim(); if (!script) { scErr(t("sc_need")); return $("#scText").focus(); } if (!scSel.size) return;
+  const b = $("#scRun"); b.disabled = true;
+  try { scData = await api("/api/scripts", { run: { name: $("#scName").value.trim(), script, targets: [...scSel] } }); scOpenJob = (scData.jobs[0] || {}).id || ""; scErr(""); toast(t("sc_sent", scSel.size)); scPaint(); } catch (e) { scErr(e.message); scPaintRun(); }
+});
+$("#scJobs").addEventListener("click", async (e) => {
+  const h = e.target.closest("[data-scjob]"); if (h) { scOpenJob = scOpenJob === h.dataset.scjob ? "" : h.dataset.scjob; return scPaint(); }
+  const c = e.target.closest("[data-sccancel]"); if (c) { try { scData = await api("/api/scripts", { cancel: c.dataset.sccancel }); scPaint(); } catch (er) { scErr(er.message); } return; }
+  const r = e.target.closest("[data-screuse]"); if (r) { const j = scData.jobs.find((x) => x.id === r.dataset.screuse); if (j) { scCur = 0; $("#scName").value = j.name || ""; $("#scText").value = j.script; scSel = new Set(Object.keys(j.targets || {})); scPaint(); $("#scText").focus(); } }
+});

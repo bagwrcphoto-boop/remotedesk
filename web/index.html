@@ -45,6 +45,7 @@
         <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
         <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
         <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
+        <button type="button" role="menuitem" id="mScripts"><i data-i="term"></i><span data-t="sc_title"></span></button>
         <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
         <hr role="separator">
         <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
@@ -125,7 +126,7 @@
       <label class="gfilter"><span data-t="f_group"></span><select id="gFilter"></select></label>
       <div class="fchips" id="sumBar"></div>
     </div>
-    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><label><select id="bulkGroup"></select></label><button class="ghost sm" type="button" id="bulkMove" data-t="bulk_move"></button><button class="ghost sm" type="button" id="bulkCancel" data-t="cancel"></button></div>
+    <div class="bulk" id="bulkBar" hidden><b id="bulkN"></b><label><select id="bulkGroup"></select></label><button class="ghost sm" type="button" id="bulkMove" data-t="bulk_move"></button><button class="ghost sm" type="button" id="bulkScript" data-t="sc_title"></button><button class="ghost sm" type="button" id="bulkCancel" data-t="cancel"></button></div>
 
     <div id="peerList"></div>
 
@@ -421,6 +422,25 @@
 </dialog>
 
 <!-- ประวัติการรีโมท -->
+<dialog id="scDlg">
+  <form method="dialog" class="dlg wide sc-dlg">
+    <div class="dlg-head"><h2 data-t="sc_title"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
+    <div class="sc-grid">
+      <aside class="sc-lib"><div class="sc-lib-h"><b data-t="sc_lib"></b><button class="ghost sm" type="button" id="scNew"><i data-i="plus"></i><span data-t="sc_new"></span></button></div><div id="scLibList"></div></aside>
+      <section class="sc-main">
+        <label class="sc-f"><span data-t="sc_name"></span><input id="scName" maxlength="80" autocomplete="off"></label>
+        <label class="sc-f"><span>PowerShell <small data-t="sc_as"></small></span><textarea id="scText" rows="9" spellcheck="false" class="mono"></textarea></label>
+        <div class="sc-tg-h"><b data-t="sc_targets"></b><span class="count" id="scTgN"></span><span style="flex:1"></span><input id="scTgQ" type="search" data-tp="sc_find"><button class="ghost sm" type="button" id="scTgAll" data-t="sc_all"></button></div>
+        <div class="sc-tg" id="scTg"></div>
+        <p class="sc-err" id="scErr" hidden></p>
+        <div class="line end"><button class="ghost danger" type="button" id="scDel" data-t="rp_del" hidden></button><button class="ghost" type="button" id="scSave" data-t="sc_save"></button><button class="primary" type="button" id="scRun"></button></div>
+      </section>
+    </div>
+    <div class="sc-hist-h"><b data-t="sc_hist"></b><span class="fine" data-t="sc_hist_h"></span></div>
+    <div id="scJobs" class="sc-jobs"></div>
+  </form>
+</dialog>
+
 <dialog id="histDlg">
   <form method="dialog" class="dlg wide">
     <div class="dlg-head"><h2 data-t="history"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>

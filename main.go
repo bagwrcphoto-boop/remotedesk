@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.29.8"
+const appVersion = "1.30.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -882,6 +882,7 @@ func main() {
 		"/api/tickets":    apiTickets,
 		"/api/ticketshot": apiTicketShot,
 		"/api/repairs":    apiRepairs,
+		"/api/scripts":    apiScripts,
 		"/api/ai":         apiAI,
 		"/api/auth":       apiAuth,
 		"/api/merge":      apiMerge,

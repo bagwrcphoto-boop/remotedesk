@@ -1,0 +1,419 @@
+package main
+
+// รันสคริปต์บนเครื่องลูก (เครื่องของบริษัทผู้ดูแล)
+// - เครื่องผู้ดูแลสร้างงาน + ลงลายเซ็น Ed25519 ต่อเครื่องเป้าหมาย
+// - เครื่องลูกมาดึงงานเอง (ทุก 1 นาที ผ่าน VPN พอร์ต 47803) ตรวจลายเซ็นกับกุญแจที่จำไว้ แล้วรันด้วยสิทธิ์ SYSTEM
+// - ผลลัพธ์ส่งกลับเครื่องผู้ดูแลที่สั่ง · ทุกคำสั่งเก็บประวัติไว้ (ใคร/อะไร/เครื่องไหน/ผล)
+
+import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+type scLib struct {
+	ID     int64  `json:"id"`
+	Name   string `json:"name"`
+	Script string `json:"script"`
+}
+
+type scRes struct {
+	St   string `json:"st"` // wait | run | ok | fail | exp
+	Code int    `json:"code,omitempty"`
+	Out  string `json:"out,omitempty"`
+	At   int64  `json:"at,omitempty"`
+}
+
+type scJob struct {
+	ID      string            `json:"id"`
+	Name    string            `json:"name"`
+	Script  string            `json:"script"`
+	By      string            `json:"by"` // ชื่อเครื่องผู้ดูแลที่สั่ง
+	Created int64             `json:"created"`
+	Exp     int64             `json:"exp"`
+	Targets map[string]*scRes `json:"targets"` // key = IP VPN
+	Sigs    map[string]string `json:"sigs"`
+}
+
+type scStore struct {
+	Key  string   `json:"key"` // seed Ed25519 (base64) ของเครื่องผู้ดูแลนี้
+	Lib  []scLib  `json:"lib"`
+	Jobs []*scJob `json:"jobs"`
+}
+
+var (
+	scMu   sync.Mutex
+	sc     scStore
+	scOK   bool
+	scLife = 24 * time.Hour // งานที่เครื่องปิดอยู่ รอได้ 1 วัน
+)
+
+func scPath() string { return filepath.Join(filepath.Dir(cfgPath()), "scripts.json") }
+
+func scLoad() {
+	if scOK {
+		return
+	}
+	scOK = true
+	if b, err := os.ReadFile(scPath()); err == nil {
+		json.Unmarshal(b, &sc)
+	}
+	if sc.Key == "" {
+		seed := make([]byte, ed25519.SeedSize)
+		rand.Read(seed)
+		sc.Key = base64.StdEncoding.EncodeToString(seed)
+		scSave()
+	}
+}
+
+func scSave() {
+	if len(sc.Jobs) > 300 { // เก็บประวัติล่าสุด 300 งาน
+		sc.Jobs = sc.Jobs[len(sc.Jobs)-300:]
+	}
+	b, _ := json.Marshal(sc)
+	os.MkdirAll(filepath.Dir(scPath()), 0o700)
+	os.WriteFile(scPath(), b, 0o600)
+}
+
+func scPriv() ed25519.PrivateKey {
+	seed, _ := base64.StdEncoding.DecodeString(sc.Key)
+	if len(seed) != ed25519.SeedSize {
+		return nil
+	}
+	return ed25519.NewKeyFromSeed(seed)
+}
+
+// ข้อความที่ลงลายเซ็น: ผูกกับรหัสงาน เครื่องเป้าหมาย เวลาหมดอายุ และเนื้อสคริปต์
+func scMsg(id, ip string, exp int64, script string) []byte {
+	h := sha256.Sum256([]byte(script))
+	return []byte("rdjob1|" + id + "|" + ip + "|" + strconv.FormatInt(exp, 10) + "|" + hex.EncodeToString(h[:]))
+}
+
+// /api/scripts (ผู้ดูแล ต้อง Login root)
+// GET → {lib, jobs} · POST {save:{id,name,script}} | {del:id} | {run:{name,script,targets:[ip]}} | {cancel:jobId}
+func apiScripts(w http.ResponseWriter, r *http.Request) {
+	scMu.Lock()
+	defer scMu.Unlock()
+	scLoad()
+	if r.Method == http.MethodPost {
+		var b struct {
+			Save   *scLib
+			Del    int64
+			Cancel string
+			Run    *struct {
+				Name, Script string
+				Targets      []string
+			}
+		}
+		if readBody(r, &b) != nil {
+			fail(w, "bad request")
+			return
+		}
+		switch {
+		case b.Save != nil:
+			s := *b.Save
+			s.Name, s.Script = strings.TrimSpace(s.Name), strings.TrimSpace(s.Script)
+			if s.Name == "" || s.Script == "" || len(s.Script) > 64<<10 || len([]rune(s.Name)) > 80 {
+				fail(w, "ใส่ชื่อและสคริปต์ให้ครบ")
+				return
+			}
+			found := false
+			for i := range sc.Lib {
+				if sc.Lib[i].ID == s.ID && s.ID != 0 {
+					sc.Lib[i], found = s, true
+				}
+			}
+			if !found {
+				s.ID = time.Now().UnixMicro()
+				sc.Lib = append(sc.Lib, s)
+			}
+		case b.Del != 0:
+			out := sc.Lib[:0]
+			for _, x := range sc.Lib {
+				if x.ID != b.Del {
+					out = append(out, x)
+				}
+			}
+			sc.Lib = out
+		case b.Cancel != "":
+			for _, j := range sc.Jobs {
+				if j.ID == b.Cancel {
+					for ip, t := range j.Targets {
+						if t.St == "wait" {
+							t.St, t.Out = "exp", "ยกเลิกแล้ว"
+							delete(j.Sigs, ip)
+						}
+					}
+				}
+			}
+		case b.Run != nil:
+			script := strings.TrimSpace(b.Run.Script)
+			if script == "" || len(script) > 64<<10 {
+				fail(w, "ใส่สคริปต์ก่อน")
+				return
+			}
+			priv := scPriv()
+			if priv == nil {
+				fail(w, "กุญแจลงลายเซ็นเสีย")
+				return
+			}
+			id := randHex(8)
+			now := time.Now()
+			j := &scJob{ID: id, Name: strings.TrimSpace(b.Run.Name), Script: script, By: hostName(), Created: now.UnixMilli(), Exp: now.Add(scLife).Unix(), Targets: map[string]*scRes{}, Sigs: map[string]string{}}
+			for _, ip := range b.Run.Targets {
+				if !adminIPRe.MatchString(ip) || j.Targets[ip] != nil {
+					continue
+				}
+				j.Targets[ip] = &scRes{St: "wait"}
+				j.Sigs[ip] = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, scMsg(id, ip, j.Exp, script)))
+			}
+			if len(j.Targets) == 0 {
+				fail(w, "เลือกเครื่องก่อน")
+				return
+			}
+			sc.Jobs = append(sc.Jobs, j)
+		default:
+			fail(w, "bad request")
+			return
+		}
+		scSave()
+	}
+	scExpire()
+	jobs := make([]map[string]any, 0, len(sc.Jobs))
+	for i := len(sc.Jobs) - 1; i >= 0; i-- {
+		j := sc.Jobs[i]
+		jobs = append(jobs, map[string]any{"id": j.ID, "name": j.Name, "script": j.Script, "by": j.By, "created": j.Created, "exp": j.Exp, "targets": j.Targets})
+	}
+	writeJSON(w, map[string]any{"lib": sc.Lib, "jobs": jobs})
+}
+
+func scExpire() {
+	now := time.Now().Unix()
+	for _, j := range sc.Jobs {
+		if now <= j.Exp {
+			continue
+		}
+		for ip, t := range j.Targets {
+			if t.St == "wait" || t.St == "run" {
+				t.St, t.Out = "exp", "เครื่องไม่ได้มารับงานภายใน 24 ชม."
+				delete(j.Sigs, ip)
+			}
+		}
+	}
+}
+
+// ---------- ฝั่งเครื่องผู้ดูแล: ให้เครื่องลูกมารับงาน / ส่งผล (พอร์ตซิงก์ 47803 ผ่าน VPN) ----------
+
+func scPeer(r *http.Request) string {
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	if !adminIPRe.MatchString(host) || !invPeerIP(host) {
+		return ""
+	}
+	return host
+}
+
+// GET /jobs → {pub, jobs:[{id,script,exp,sig}]} เฉพาะงานของเครื่องที่ถาม (ดูจาก IP ผู้ส่งจริง)
+func scJobsHandler(w http.ResponseWriter, r *http.Request) {
+	ip := scPeer(r)
+	if ip == "" || r.Method != http.MethodGet {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	scMu.Lock()
+	defer scMu.Unlock()
+	scLoad()
+	scExpire()
+	priv := scPriv()
+	if priv == nil {
+		http.Error(w, "no key", http.StatusServiceUnavailable)
+		return
+	}
+	out := []map[string]any{}
+	changed := false
+	for _, j := range sc.Jobs {
+		t := j.Targets[ip]
+		if t == nil || (t.St != "wait" && t.St != "run") {
+			continue
+		}
+		if t.St == "wait" {
+			t.St, changed = "run", true
+		}
+		out = append(out, map[string]any{"id": j.ID, "script": j.Script, "exp": j.Exp, "sig": j.Sigs[ip]})
+	}
+	if changed {
+		scSave()
+	}
+	writeJSON(w, map[string]any{"pub": base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey)), "ip": ip, "jobs": out})
+}
+
+// POST /jobres {id, ok, code, out}
+func scResHandler(w http.ResponseWriter, r *http.Request) {
+	ip := scPeer(r)
+	if ip == "" || r.Method != http.MethodPost {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	var b struct {
+		ID   string
+		OK   bool
+		Code int
+		Out  string
+	}
+	if json.NewDecoder(io.LimitReader(r.Body, 256<<10)).Decode(&b) != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	if len(b.Out) > 64<<10 {
+		b.Out = b.Out[len(b.Out)-64<<10:]
+	}
+	scMu.Lock()
+	defer scMu.Unlock()
+	scLoad()
+	for _, j := range sc.Jobs {
+		if j.ID != b.ID {
+			continue
+		}
+		if t := j.Targets[ip]; t != nil && (t.St == "wait" || t.St == "run") {
+			t.St, t.Code, t.Out, t.At = "fail", b.Code, b.Out, time.Now().UnixMilli()
+			if b.OK {
+				t.St = "ok"
+			}
+			delete(j.Sigs, ip)
+			scSave()
+		}
+	}
+	writeJSON(w, map[string]bool{"ok": true})
+}
+
+// ---------- ฝั่งเครื่องลูก (งานเบื้องหลัง SYSTEM ทุก 1 นาที) ----------
+
+func agentAdmins() []string {
+	var c struct{ Admin string }
+	b, _ := os.ReadFile(filepath.Join(invDir, "agent.json"))
+	json.Unmarshal(b, &c)
+	var out []string
+	for _, a := range strings.Split(c.Admin, ",") {
+		if a = strings.TrimSpace(a); adminIPRe.MatchString(a) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// กุญแจสาธารณะของเครื่องผู้ดูแลแต่ละเครื่อง: จำครั้งแรกที่เห็น (ผ่าน VPN จาก IP ผู้ดูแลที่ตั้งไว้ตอนติดตั้ง) แล้วไม่เปลี่ยนอีก
+func agentRunJobs() {
+	admins := agentAdmins()
+	if len(admins) == 0 {
+		return
+	}
+	keysPath := filepath.Join(invDir, "script-keys.json")
+	donePath := filepath.Join(invDir, "script-done.json")
+	keys := map[string]string{}
+	done := map[string]int64{}
+	if b, err := os.ReadFile(keysPath); err == nil {
+		json.Unmarshal(b, &keys)
+	}
+	if b, err := os.ReadFile(donePath); err == nil {
+		json.Unmarshal(b, &done)
+	}
+	now := time.Now().Unix()
+	for id, exp := range done {
+		if exp < now {
+			delete(done, id)
+		}
+	}
+	cl := &http.Client{Timeout: 20 * time.Second}
+	for _, a := range admins {
+		res, err := cl.Get("http://" + net.JoinHostPort(a, syncPort) + "/jobs")
+		if err != nil {
+			continue
+		}
+		var jr struct {
+			Pub  string
+			IP   string
+			Jobs []struct {
+				ID, Script, Sig string
+				Exp             int64
+			}
+		}
+		ok := res.StatusCode == 200 && json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&jr) == nil
+		res.Body.Close()
+		if !ok {
+			continue
+		}
+		if keys[a] == "" {
+			if pb, err := base64.StdEncoding.DecodeString(jr.Pub); err == nil && len(pb) == ed25519.PublicKeySize {
+				keys[a] = jr.Pub
+				b, _ := json.Marshal(keys)
+				os.WriteFile(keysPath, b, 0o600)
+			}
+		}
+		pub, _ := base64.StdEncoding.DecodeString(keys[a])
+		if len(pub) != ed25519.PublicKeySize || !adminIPRe.MatchString(jr.IP) {
+			continue
+		}
+		for _, j := range jr.Jobs {
+			if _, seen := done[j.ID]; seen || j.Exp < now || !reqIDRe.MatchString(j.ID) {
+				continue
+			}
+			sig, _ := base64.StdEncoding.DecodeString(j.Sig)
+			if !ed25519.Verify(ed25519.PublicKey(pub), scMsg(j.ID, jr.IP, j.Exp, j.Script), sig) {
+				agentPostRes(cl, a, j.ID, false, -1, "ลายเซ็นไม่ถูกต้อง — ไม่รัน")
+				done[j.ID] = j.Exp
+				continue
+			}
+			done[j.ID] = j.Exp // จำไว้ก่อนรัน กันรันซ้ำแม้เครื่องดับกลางคัน
+			b, _ := json.Marshal(done)
+			os.WriteFile(donePath, b, 0o600)
+			out, code := agentRunScript(j.ID, j.Script)
+			agentPostRes(cl, a, j.ID, code == 0, code, out)
+		}
+	}
+	b, _ := json.Marshal(done)
+	os.WriteFile(donePath, b, 0o600)
+}
+
+func agentRunScript(id, script string) (string, int) {
+	// เขียนเป็นไฟล์ในโฟลเดอร์ที่เฉพาะ SYSTEM/Administrators แก้ได้ (สคริปต์ยาวเกินบรรทัดคำสั่งได้ · BOM ให้ภาษาไทยถูก)
+	f := filepath.Join(invDir, "job-"+id+".ps1")
+	body := "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\n" + script
+	if err := os.WriteFile(f, []byte(body), 0o600); err != nil {
+		return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
+	}
+	defer os.Remove(f)
+	out, err := run(8*time.Minute, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", f)
+	out = psClean(out)
+	code := 0
+	if err != nil {
+		code = 1
+		if ee, ok := err.(interface{ ExitCode() int }); ok && ee.ExitCode() > 0 {
+			code = ee.ExitCode()
+		}
+		if out == "" {
+			out = err.Error()
+		}
+	}
+	return out, code
+}
+
+func agentPostRes(cl *http.Client, admin, id string, ok bool, code int, out string) {
+	if len(out) > 64<<10 {
+		out = out[len(out)-64<<10:]
+	}
+	b, _ := json.Marshal(map[string]any{"id": id, "ok": ok, "code": code, "out": out})
+	if res, err := cl.Post("http://"+net.JoinHostPort(admin, syncPort)+"/jobres", "application/json", strings.NewReader(string(b))); err == nil {
+		res.Body.Close()
+	}
+}
