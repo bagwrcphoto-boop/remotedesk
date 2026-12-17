@@ -101,26 +101,9 @@ func applyUpdate(rel *relInfo) error {
 	if err != nil {
 		return err
 	}
-	c := &http.Client{Timeout: 10 * time.Minute}
-	res, err := c.Get(updateBase + "RemoteDesk.exe?v=" + rel.Version)
-	if err != nil {
-		return fmt.Errorf("ดาวน์โหลดไม่สำเร็จ: %v", err)
-	}
-	defer res.Body.Close()
-	if res.StatusCode != 200 {
-		return fmt.Errorf("ดาวน์โหลดไม่สำเร็จ (%d)", res.StatusCode)
-	}
 	tmp := exe + ".new"
-	f, err := os.Create(tmp)
-	if err != nil {
-		return fmt.Errorf("เขียนไฟล์ไม่ได้: %v", err)
-	}
-	h := sha256.New()
-	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(res.Body, rel.Size+1))
-	f.Close()
-	if err != nil || n != rel.Size || hex.EncodeToString(h.Sum(nil)) != rel.SHA256 {
-		os.Remove(tmp)
-		return fmt.Errorf("ไฟล์ที่ดาวน์โหลดไม่ตรงกับที่ประกาศไว้ (ขนาด/SHA-256) — ยกเลิกการอัปเดต")
+	if err := downloadVerified(rel, tmp); err != nil {
+		return err
 	}
 	old := exe + ".old"
 	os.Remove(old)
@@ -149,6 +132,31 @@ func applyUpdate(rel *relInfo) error {
 		os.Rename(exe, tmp)
 		os.Rename(old, exe)
 		return fmt.Errorf("เปิดเวอร์ชันใหม่ไม่ได้: %v", err)
+	}
+	return nil
+}
+
+// ดาวน์โหลด RemoteDesk.exe จาก GitHub แล้วตรวจขนาด/SHA-256 ตาม version.json
+func downloadVerified(rel *relInfo, tmp string) error {
+	c := &http.Client{Timeout: 10 * time.Minute}
+	res, err := c.Get(updateBase + "RemoteDesk.exe?v=" + rel.Version)
+	if err != nil {
+		return fmt.Errorf("ดาวน์โหลดไม่สำเร็จ: %v", err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return fmt.Errorf("ดาวน์โหลดไม่สำเร็จ (%d)", res.StatusCode)
+	}
+	f, err := os.Create(tmp)
+	if err != nil {
+		return fmt.Errorf("เขียนไฟล์ไม่ได้: %v", err)
+	}
+	h := sha256.New()
+	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(res.Body, rel.Size+1))
+	f.Close()
+	if err != nil || n != rel.Size || hex.EncodeToString(h.Sum(nil)) != rel.SHA256 {
+		os.Remove(tmp)
+		return fmt.Errorf("ไฟล์ที่ดาวน์โหลดไม่ตรงกับที่ประกาศไว้ (ขนาด/SHA-256) — ยกเลิกการอัปเดต")
 	}
 	return nil
 }

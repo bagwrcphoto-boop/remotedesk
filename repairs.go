@@ -14,15 +14,22 @@ import (
 )
 
 type repair struct {
-	ID     int64  `json:"id"`
-	IP     string `json:"ip"`
-	At     string `json:"at"`
-	Where  string `json:"where"` // remote | site | shop
-	Kind   string `json:"kind"`  // sw | part | app | virus | net | other
-	Text   string `json:"text"`
-	Part   string `json:"part,omitempty"`
-	Ticket string `json:"ticket,omitempty"`
-	By     string `json:"by,omitempty"` // claude = Claude แก้
+	ID     int64    `json:"id"`
+	IP     string   `json:"ip"`
+	At     string   `json:"at"`
+	Where  string   `json:"where"` // remote | site | shop
+	Kind   string   `json:"kind"`  // sw | part | app | virus | net | other
+	Text   string   `json:"text"`
+	Part   string   `json:"part,omitempty"`
+	Ticket string   `json:"ticket,omitempty"`
+	By     string   `json:"by,omitempty"`    // claude = Claude แก้
+	Edits  []rpEdit `json:"edits,omitempty"` // ประวัติการแก้ไข: ค่าก่อนแก้แต่ละครั้ง
+}
+
+type rpEdit struct {
+	At   string `json:"at"`
+	Kind string `json:"kind"`
+	Text string `json:"text"`
 }
 
 var (
@@ -51,7 +58,7 @@ func rpSave() {
 	os.WriteFile(rpPath(), b, 0o600)
 }
 
-// GET ?ip= → รายการของเครื่องนั้น (ไม่ใส่ = ทั้งหมด) · POST {create:{…}} | {delete:id}
+// GET ?ip= → รายการของเครื่องนั้น (ไม่ใส่ = ทั้งหมด) · POST {create:{…}} | {update:{id,kind,text}} | {delete:id}
 func apiRepairs(w http.ResponseWriter, r *http.Request) {
 	rpMu.Lock()
 	defer rpMu.Unlock()
@@ -60,6 +67,10 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Create *repair
 			Delete int64
+			Update *struct {
+				ID         int64
+				Kind, Text string
+			}
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
@@ -95,6 +106,32 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 					tkSave()
 				}
 				tkMu.Unlock()
+			}
+		case b.Update != nil:
+			u := b.Update
+			u.Text = strings.TrimSpace(u.Text)
+			if !rpKind[u.Kind] || u.Text == "" || len([]rune(u.Text)) > 2000 {
+				fail(w, "กรอกให้ครบ: ซ่อมอะไรไป")
+				return
+			}
+			found := false
+			for i := range repairs {
+				x := &repairs[i]
+				if x.ID != u.ID {
+					continue
+				}
+				found = true
+				if x.Kind != u.Kind || x.Text != u.Text {
+					x.Edits = append(x.Edits, rpEdit{time.Now().Format(time.RFC3339), x.Kind, x.Text})
+					if len(x.Edits) > 50 {
+						x.Edits = x.Edits[len(x.Edits)-50:]
+					}
+					x.Kind, x.Text = u.Kind, u.Text
+				}
+			}
+			if !found {
+				fail(w, "ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)")
+				return
 			}
 		case b.Delete != 0:
 			out := repairs[:0]

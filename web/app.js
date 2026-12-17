@@ -81,7 +81,7 @@ const T = {
     rpf_all: "ทั้งหมด", rpf_sw: "ซอฟต์แวร์", rpf_part: "ฮาร์ดแวร์ / อะไหล่", rpf_site: "หน้างาน", rpf_self: "ลูกค้าแก้เอง",
     rw_remote: "รีโมท", rw_site: "หน้างาน", rw_shop: "รับเครื่องมาร้าน", rk_sw: "ซอฟต์แวร์ / Windows", rk_part: "เปลี่ยนอะไหล่", rk_app: "ติดตั้งโปรแกรม", rk_virus: "ล้างไวรัส / แคร็ก", rk_net: "ปริ้นเตอร์ / เน็ต", rk_other: "อื่น ๆ",
     rp_f_when: "วันที่", rp_f_where: "ทำที่", rp_f_kind: "ประเภทงาน", rp_f_text: "ซ่อมอะไรไป", rp_f_text_ph: "เช่น เปลี่ยน HDD เป็น SSD + ย้ายข้อมูลเดิม", rp_f_part: "อะไหล่ / รุ่น", rp_f_part_ph: "เช่น Kingston NV2 512GB (ถ้ามี)",
-    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
+    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", rp_edit: "แก้ไข", rp_edited: "แก้ไขแล้ว", rp_before: "ก่อนแก้:", rp_saved2: "แก้ไขแล้ว", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
     rp_auto: "ระบบตรวจพบ", rp_add: (a) => `ติดตั้งโปรแกรมใหม่: ${a}`, rp_rem: (a) => `ลบ: ${a}`, rp_hw: (w, a, b) => `${w} เปลี่ยน ${a} → ${b}`, rp_hw_ask: "ยังไม่มีบันทึกงานคู่กัน —",
     rp_none: "ยังไม่มีประวัติซ่อมของเครื่องนี้", rp_none_h: "กด “บันทึกงานซ่อม” เพื่อใส่งานหน้างาน หรือจดตอนรีโมท ระบบจะรวมไว้ที่นี่", rp_c_type: "ประเภท",
     tab_dev: "อุปกรณ์", dv_find: "ค้นหาอุปกรณ์", dv_find_ph: "ชื่อ รุ่น SN IP หรือ MAC", dv_csv: "ส่งออก CSV ทะเบียนอุปกรณ์", dv_find_h: "ค้นจากอุปกรณ์ของทุกเครื่อง · กดแถวเพื่อเปิดข้อมูลเครื่อง",
@@ -245,7 +245,7 @@ const T = {
     rpf_all: "All", rpf_sw: "Software", rpf_part: "Hardware / parts", rpf_site: "On-site", rpf_self: "Customer self-fix",
     rw_remote: "Remote", rw_site: "On-site", rw_shop: "Brought to shop", rk_sw: "Software / Windows", rk_part: "Part replaced", rk_app: "Program install", rk_virus: "Virus / crack removal", rk_net: "Printer / network", rk_other: "Other",
     rp_f_when: "Date", rp_f_where: "Where", rp_f_kind: "Type", rp_f_text: "What was fixed", rp_f_text_ph: "e.g. replaced HDD with SSD + migrated data", rp_f_part: "Part / model", rp_f_part_ph: "e.g. Kingston NV2 512GB (optional)",
-    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
+    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", rp_edit: "Edit", rp_edited: "Edited", rp_before: "Before:", rp_saved2: "Saved", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
     rp_auto: "Detected", rp_add: (a) => `Installed: ${a}`, rp_rem: (a) => `Removed: ${a}`, rp_hw: (w, a, b) => `${w} changed ${a} → ${b}`, rp_hw_ask: "No repair logged for this —",
     rp_none: "No repair history for this device yet", rp_none_h: "Use “Log a repair” for on-site work, or write a work log while remoting — it all shows here", rp_c_type: "Type",
     tab_dev: "Devices", dv_find: "Find a device", dv_find_ph: "Name, model, SN, IP or MAC", dv_csv: "Export device register (CSV)", dv_find_h: "Searches peripherals on every PC · click a row to open that PC",
@@ -513,7 +513,7 @@ async function loadPeers() {
   try { groups = (await api("/api/groups")).groups || []; } catch { groups = []; }
   try { settings = await api("/api/settings"); } catch {}
   pingAll();
-  peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b)));
+  peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b)) || ipCmp(a, b));
   renderPeers(); drawTopo();
 }
 
@@ -523,7 +523,7 @@ const picked = new Set();
 function peerTable(list) {
   const gp = (p) => pathOf(grpOf(p)).map((g) => g.name).join(" / ");
   const val = { name: (p) => (p.online ? "0" : "1") + disp(p).toLowerCase(), group: gp, status: (p) => (p.online ? 0 : 1), user: (p) => ((inv[p.ip] || {}).user || "").toLowerCase(), model: (p) => (inv[p.ip] ? modelOf(inv[p.ip]) : ""), win: (p) => winShort(inv[p.ip]), ip: (p) => p.ip.split(".").map((x) => x.padStart(3, "0")).join("."), warn: (p) => -warnsOf(p).length };
-  const rows = [...list].sort((a, b) => (isNew(b) - isNew(a)) || (() => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); })());
+  const rows = [...list].sort((a, b) => (isNew(b) - isNew(a)) || (() => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)) || ipCmp(a, b); })());
   const th = (k, lab) => `<th><button type="button" data-sort="${k}" class="${tSort.k === k ? "on" : ""}">${lab}${tSort.k === k ? (tSort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`;
   const allOn = rows.length && rows.every((p) => picked.has(p.ip));
   return `<div class="ptable-wrap"><table class="ptable"><thead><tr><th class="ck"><input type="checkbox" data-pickall ${allOn ? "checked" : ""} aria-label="all"></th>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
@@ -2023,7 +2023,7 @@ $("#aiOn").addEventListener("change", () => { $("#aiBox").classList.toggle("dim"
 $("#aiSave").addEventListener("click", () => aiSave());
 $("#aiTest").addEventListener("click", async () => { if (!(await aiSave(1))) return; $("#aiTest").disabled = true; try { const r = await api("/api/ai", { test: true }); toast(t("ai_test_ok", r.model)); await loadAI(); paintAI(); } catch (e) { toast(e.message, true); } $("#aiTest").disabled = false; });
 // ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
-let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0;
+let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0, rpEd = null, rpHistOpen = 0;
 const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
 async function loadRepairs(ip) { try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(ip).join(","))); } catch { rpList = []; } }
 function rpEvents(ip) {
@@ -2032,7 +2032,7 @@ function rpEvents(ip) {
     const tk = tks.find((k) => (k.sessions || []).includes(h.id));
     ev.push({ at: h.at, type: "rem", tags: [[t("w_remote") + (h.done && h.dur > 0 ? " · " + fmtDur(h) : ""), "rem"], ...(tk ? [[tk.id, "auto"]] : [])], title: h.note || t("rp_nonote"), dim: !h.note, f: ["sw"] });
   }
-  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : []), ...(r.by === "claude" ? [[t("by_claude"), "cl"]] : [])], title: r.text, part: r.part, id: r.id, f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
+  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : []), ...(r.by === "claude" ? [[t("by_claude"), "cl"]] : [])], title: r.text, part: r.part, id: r.id, kind: r.kind, edits: r.edits || [], f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
   for (const k of tks.filter((x) => x.ip === ip && x.source === "fix")) ev.push({ at: k.created, type: "self", tags: [[t("src_fix"), "self"]], title: k.title.replace(/^[^:]+:\s*/, "") + (k.text ? " — " + k.text : ""), f: ["self"] });
   for (const c of d.applog || []) ev.push({ at: c.at, type: "auto", tags: [[t("rp_auto"), "auto"]], title: [(c.added || []).length ? t("rp_add", c.added.join(", ")) : "", (c.removed || []).length ? t("rp_rem", c.removed.join(", ")) : ""].filter(Boolean).join(" · "), f: ["sw"] });
   for (const x of arr(d.devlog)) {
@@ -2064,8 +2064,11 @@ function tabHist() {
       <label class="full">${t("rp_f_text")}<textarea id="rpText" rows="3" placeholder="${esc(t("rp_f_text_ph"))}">${esc(f.text)}</textarea></label>
       <div class="act"><button class="ghost sm" type="button" id="rpCancel">${t("cancel")}</button><button class="primary sm" type="button" id="rpSave">${t("save")}</button></div></div>` : ""}
     ${list.length ? `<div class="rp-tl">${list.map((e) => { const m = new Date(e.at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { month: "long", year: "numeric" }); const head = m !== mon ? ((mon = m), `<div class="rp-m">${esc(m)}</div>`) : "";
-      return `${head}<div class="rp-ev k-${e.type}"><div class="h"><time class="mono">${fmtWhen(e.at)}</time>${e.tags.map(([x, c]) => `<span class="tag k-${c}">${esc(x)}</span>`).join("")}${e.id ? `<button type="button" class="rp-del" data-rpdel="${e.id}">${t(rpDelArm === e.id ? "rp_del2" : "rp_del")}</button>` : ""}</div>
-        <b class="${e.dim ? "dim" : ""}">${esc(e.title)}</b>${e.part ? `<div class="meta">${t("rp_f_part")} <span class="mono">${esc(e.part)}</span></div>` : ""}${e.hwAsk ? `<div class="meta">${t("rp_hw_ask")} <button type="button" class="link" data-rphw="${esc(e.hwAsk)}">${t("rp_add_btn")}</button></div>` : ""}</div>`; }).join("")}</div>`
+      return `${head}<div class="rp-ev k-${e.type}"><div class="h"><time class="mono">${fmtWhen(e.at)}</time>${e.tags.map(([x, c]) => `<span class="tag k-${c}">${esc(x)}</span>`).join("")}${e.edits && e.edits.length ? `<button type="button" class="tag k-edited" data-rphist="${e.id}" aria-expanded="${rpHistOpen === e.id}">${t("rp_edited")}</button>` : ""}${e.id ? `<span class="rp-acts">${rpEd && rpEd.id === e.id ? "" : `<button type="button" class="rp-del" data-rped="${e.id}">${t("rp_edit")}</button>`}<button type="button" class="rp-del" data-rpdel="${e.id}">${t(rpDelArm === e.id ? "rp_del2" : "rp_del")}</button></span>` : ""}</div>
+        ${rpEd && rpEd.id === e.id ? `<div class="rp-form rp-edf"><label class="full">${t("rp_f_kind")}<span class="kinds">${RP_KIND.map((k) => `<button type="button" class="${rpEd.kind === k ? "on" : ""}" data-rpek="${k}">${t("rk_" + k)}</button>`).join("")}</span></label>
+          <label class="full">${t("rp_f_text")}<textarea id="rpEdText" rows="3">${esc(rpEd.text)}</textarea></label>
+          <div class="act"><button class="ghost sm" type="button" id="rpEdCancel">${t("cancel")}</button><button class="primary sm" type="button" id="rpEdSave">${t("save")}</button></div></div>` : `<b class="${e.dim ? "dim" : ""}">${esc(e.title)}</b>`}
+        ${rpHistOpen === e.id && e.edits && e.edits.length ? `<ol class="rp-edits">${e.edits.slice().reverse().map((x) => `<li><time class="mono">${fmtWhen(x.at)}</time> ${t("rp_before")} <span class="tag k-auto">${esc(t("rk_" + x.kind))}</span> ${esc(x.text)}</li>`).join("")}</ol>` : ""}${e.part ? `<div class="meta">${t("rp_f_part")} <span class="mono">${esc(e.part)}</span></div>` : ""}${e.hwAsk ? `<div class="meta">${t("rp_hw_ask")} <button type="button" class="link" data-rphw="${esc(e.hwAsk)}">${t("rp_add_btn")}</button></div>` : ""}</div>`; }).join("")}</div>`
       : `<div class="empty-state"><b>${t("rp_none")}</b><p class="fine">${t("rp_none_h")}</p></div>`}`;
 }
 const nowLocal = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
@@ -2086,6 +2089,15 @@ $("#infoBody").addEventListener("click", async (e) => {
       rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(infoIp).join(",")), { create: { ip: infoIp, at: new Date(rpForm.at || Date.now()).toISOString(), where: rpForm.where, kind: rpForm.kind, text: rpForm.text, part: rpForm.part, ticket: rpForm.ticket } });
       rpForm = null; toast(t("rp_saved")); if (rpList.some((r) => r.ticket)) loadTickets(); renderInfo();
     } catch (err) { toast(err.message, true); }
+    return;
+  }
+  if (el("[data-rphist]")) { const id = +el("[data-rphist]").dataset.rphist; rpHistOpen = rpHistOpen === id ? 0 : id; return renderInfo(); }
+  if (el("[data-rped]")) { const r = rpList.find((x) => x.id === +el("[data-rped]").dataset.rped); if (r) { rpEd = { id: r.id, kind: r.kind, text: r.text }; renderInfo(); setTimeout(() => $("#rpEdText") && $("#rpEdText").focus(), 30); } return; }
+  if (el("[data-rpek]")) { rpEd.text = $("#rpEdText").value; rpEd.kind = el("[data-rpek]").dataset.rpek; return renderInfo(); }
+  if (el("#rpEdCancel")) { rpEd = null; return renderInfo(); }
+  if (el("#rpEdSave")) {
+    rpEd.text = $("#rpEdText").value; if (!rpEd.text.trim()) return $("#rpEdText").focus();
+    try { rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(infoIp).join(",")), { update: { id: rpEd.id, kind: rpEd.kind, text: rpEd.text } }); rpEd = null; toast(t("rp_saved2")); renderInfo(); } catch (err) { toast(err.message, true); }
     return;
   }
   const del = el("[data-rpdel]");
@@ -2237,7 +2249,7 @@ function openEdit(ip) {
   $("#editDlg").showModal(); $("#editName").focus();
 }
 async function saveLabel(name, groupId, note) {
-  try { labels = await api("/api/labels", { ip: editIp, name, groupId, note }); $("#editDlg").close(); toast(t("saved")); peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b))); renderPeers(); drawTopo(); }
+  try { labels = await api("/api/labels", { ip: editIp, name, groupId, note }); $("#editDlg").close(); toast(t("saved")); peers.sort((a, b) => (b.online - a.online) || disp(a).localeCompare(disp(b)) || ipCmp(a, b)); renderPeers(); drawTopo(); }
   catch (e) { toast(e.message, true); }
 }
 $("#editForm").addEventListener("submit", (e) => { e.preventDefault(); if (e.submitter && e.submitter.value === "cancel") return $("#editDlg").close(); saveLabel($("#editName").value.trim(), $("#editGroup").value, $("#editNote").value.trim()); });
@@ -2399,7 +2411,6 @@ async function checkUpdate() {
 setInterval(checkUpdate, 6 * 3600 * 1000);
 $("#updBtn").addEventListener("click", async () => {
   const b = $("#updBtn");
-  if (!updArm) { updArm = true; b.textContent = t("upd_confirm", updInfo.latest); return; }
   b.disabled = true; b.textContent = t("upd_doing");
   try {
     await api("/api/update", { apply: true });
@@ -2516,6 +2527,8 @@ function renderOvStat() {
 // ต้องจัดการ: รายการเดียว กรองด้วยป้ายในที่
 let ovCf = "";
 // ไม่แจ้ง ohook (ข้อมูลเก่าที่ส่งมาก่อนเลิกตรวจ)
+// ลำดับคงที่เมื่อชื่อซ้ำ (ไม่สลับไปมาตอนรีเฟรช)
+function ipCmp(a, b) { return String(a.ip || "").localeCompare(String(b.ip || ""), undefined, { numeric: true }); }
 function crackOf(d) { return (d.crack || []).filter((c) => !/ohook/i.test(c)); }
 const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid" };
 function todoTags(p) {
@@ -2534,7 +2547,7 @@ function renderTodo() {
     + ISSUES.filter(([k]) => cnt[k]).sort((a, b) => cnt[b[0]] - cnt[a[0]]).map(([k, l]) => `<button type="button" class="chip ${ovCf === k ? "on" : ""}" data-cf="${k}" title="${esc(t(l))}"><i class="${ISS_LV[k] || "mid"}"></i>${esc((t("ovc") || {})[k] || t(l))} <b>${cnt[k]}</b></button>`).join("");
   const lvOf = (p) => (warnsOf(p).some((w) => w.lv === "bad") ? "bad" : issuesOf(p).size ? "warn" : "mid");
   const rank = (p) => ({ bad: 0, warn: 1, mid: 2 })[lvOf(p)] + (p.online ? 0 : 3);
-  const l = all.filter((p) => !ovCf || issuesOf(p).has(ovCf)).sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)));
+  const l = all.filter((p) => !ovCf || issuesOf(p).has(ovCf)).sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)) || ipCmp(a, b));
   $("#ovTodoN").textContent = l.length; $("#ovTodoN").className = "cnt" + (l.length ? " bad" : "");
   $("#ovTodoSub").textContent = t("ov_todo_sub", l.filter((p) => p.online).length, l.filter((p) => !p.online).length);
   $("#ovTodo").innerHTML = l.length ? l.map((p) => {
@@ -2563,7 +2576,7 @@ function renderOvTable() {
   const q = ($("#ovSearch").value || "").toLowerCase();
   const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, d.user, d.model, d.serial].some((v) => String(v || "").toLowerCase().includes(q)); };
   const rank = (p) => (warnsOf(p).some((w) => w.lv === "bad") ? 0 : warnsOf(p).length ? 1 : 2) + (p.online ? 0 : 3);
-  const sort = (l) => [...l].sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)));
+  const sort = (l) => [...l].sort((a, b) => rank(a) - rank(b) || disp(a).localeCompare(disp(b)) || ipCmp(a, b));
   const secs = groups.filter((g) => !g.parent).map((g) => ({ g, ps: peers.filter((p) => subtree(g.id).has(grpOf(p))) }));
   const un = peers.filter((p) => !grpOf(p)); if (un.length) secs.push({ g: null, ps: un });
   let rows = "";

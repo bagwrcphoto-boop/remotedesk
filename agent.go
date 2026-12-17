@@ -253,6 +253,7 @@ func agentMain() {
 	if runtime.GOOS != "windows" {
 		return
 	}
+	agentSelfUpdate()
 	admin := agentAdmin()
 	es, _ := os.ReadDir(outboxDir)
 	for _, e := range es {
@@ -343,6 +344,48 @@ func agentMain() {
 		if info, err := r.Info(); err == nil && time.Since(info.ModTime()) > 24*time.Hour {
 			os.Remove(filepath.Join(outboxDir, r.Name()))
 		}
+	}
+}
+
+// ---------- อัปเดตตัวเองบนเครื่องลูก ----------
+// เครื่องลูกดึงเวอร์ชันใหม่จาก GitHub เอง (ขาออกอย่างเดียว ตรวจ SHA-256) — เครื่องผู้ดูแลสั่งอะไรไม่ได้
+// เช็กทุก 6 ชม. · หลังสลับไฟล์ รอบถัดไป (1 นาที) ตัวใหม่จะเขียนสคริปต์เก็บข้อมูลใหม่ให้เอง
+func agentSelfUpdate() {
+	os.Remove(agentExe + ".old")
+	verFile := filepath.Join(invDir, "agent-ver")
+	if b, _ := os.ReadFile(verFile); strings.TrimSpace(string(b)) != appVersion {
+		var c struct{ Admin string }
+		ab, _ := os.ReadFile(filepath.Join(invDir, "agent.json"))
+		json.Unmarshal(ab, &c)
+		if c.Admin != "" {
+			stepInventory(c.Admin)
+		}
+		os.WriteFile(verFile, []byte(appVersion), 0o644)
+	}
+	stamp := filepath.Join(invDir, "update-check")
+	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < 6*time.Hour {
+		return
+	}
+	os.WriteFile(stamp, []byte(time.Now().Format(time.RFC3339)), 0o644)
+	exe, err := os.Executable()
+	if err != nil || !strings.EqualFold(filepath.Clean(exe), agentExe) {
+		return
+	}
+	rel, err := fetchRelease()
+	if err != nil || !newer(rel.Version, appVersion) {
+		return
+	}
+	tmp := agentExe + ".new"
+	if downloadVerified(rel, tmp) != nil {
+		return
+	}
+	if os.Rename(agentExe, agentExe+".old") != nil { // Windows ยอมเปลี่ยนชื่อไฟล์ที่กำลังรัน
+		os.Remove(tmp)
+		return
+	}
+	if os.Rename(tmp, agentExe) != nil {
+		os.Rename(agentExe+".old", agentExe)
+		os.Remove(tmp)
 	}
 }
 

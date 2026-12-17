@@ -2074,3 +2074,13 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 .tname .tn1{display:flex;align-items:center;min-width:0}.tname .tn1 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname .tn1 .newtag{flex:none}
 /* v1.28.1: เอาปุ่ม "ต่อเครื่องล่าสุด" และป้ายซิงก์ออกจากแถบบน */
 #lastBtn,#syncChip{display:none!important}
+/* v1.29.4 แก้ไขประวัติซ่อม */
+.rp-acts{margin-left:auto;display:flex;gap:10px}
+.rp-acts .rp-del{margin-left:0;min-height:24px}
+.rp-acts .rp-del[data-rped]:hover{color:var(--acc)}
+.tag.k-edited{cursor:pointer;border:1px dashed var(--line2,var(--line));background:none;color:var(--t3);font:inherit;font-size:11.5px}
+.tag.k-edited:hover,.tag.k-edited[aria-expanded="true"]{color:var(--acc);border-color:var(--acc)}
+.rp-edf{margin:6px 0 2px}
+.rp-edits{margin:6px 0 0;padding:8px 10px 8px 26px;border-radius:10px;background:var(--s2,rgba(127,127,127,.06));font-size:12.5px;color:var(--t2)}
+.rp-edits li{margin:3px 0}
+.rp-edits time{color:var(--t4);font-size:11.5px}
