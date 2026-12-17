@@ -477,7 +477,62 @@ func pairGitHubOK() bool {
 	return pairGHURL != "" && strings.EqualFold(pairGHURL, strings.TrimSuffix(u, "/"))
 }
 
-// ฝั่งเครื่องลูก: แลกรหัสกับคอมแอดมิน
+// รายชื่อคอมแอดมินทุกเครื่อง (บรรทัดละ 1 ลิงก์) — แก้ไฟล์นี้บน GitHub ได้โดยไม่ต้องออกตัวติดตั้งใหม่
+var pairAdminsURL = "https://raw.githubusercontent.com/bagwrcphoto-boop/remotedesk/main/release/admins.txt"
+
+func pairAdminList(base string) []string {
+	out, seen := []string{}, map[string]bool{}
+	add := func(u string) {
+		u = strings.TrimSuffix(strings.TrimSpace(u), "/")
+		if !strings.HasPrefix(u, "https://") || seen[strings.ToLower(u)] {
+			return
+		}
+		seen[strings.ToLower(u)] = true
+		out = append(out, u)
+	}
+	add(base)
+	cl := &http.Client{Timeout: 10 * time.Second}
+	if res, err := cl.Get(pairAdminsURL); err == nil {
+		if res.StatusCode == 200 {
+			b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<14))
+			for _, l := range strings.Split(string(b), "\n") {
+				add(l)
+			}
+		}
+		res.Body.Close()
+	}
+	return out
+}
+
+// ฝั่งเครื่องลูก: ส่งรหัสไปทุกคอมแอดมิน เครื่องที่สร้างรหัสจะตอบรับ
+func pairRedeemAny(base, code string) (*setupCfg, error) {
+	var best, generic, netErr error
+	for _, u := range pairAdminList(base) {
+		c, err := pairRedeem(u, code)
+		if err == nil {
+			return c, nil
+		}
+		m := err.Error()
+		switch {
+		case strings.HasPrefix(m, "ต่อเครื่องช่างไม่ได้"):
+			netErr = err
+		case strings.Contains(m, "หรือหมดอายุแล้ว"):
+			generic = err
+		default: // เครื่องที่มีรหัสอยู่จริง (ผิด/เกินครั้ง/ไม่พร้อม)
+			if best == nil {
+				best = err
+			}
+		}
+	}
+	for _, e := range []error{best, generic, netErr} {
+		if e != nil {
+			return nil, e
+		}
+	}
+	return nil, fmt.Errorf("ต่อเครื่องช่างไม่ได้ ตรวจเน็ต หรือให้ช่างเช็กว่าเปิดคอมและเปิดลิงก์ไว้")
+}
+
+// แลกรหัสกับคอมแอดมิน 1 เครื่อง
 func pairRedeem(base, code string) (*setupCfg, error) {
 	host, _ := os.Hostname()
 	bb, _ := json.Marshal(map[string]string{"code": code, "host": host})

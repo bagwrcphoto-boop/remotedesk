@@ -487,7 +487,7 @@ func setupMain(c *setupCfg) {
 			writeJSON(w, map[string]any{"ok": true})
 			return
 		}
-		got, err := pairRedeem(c.Pair, b.Code)
+		got, err := pairRedeemAny(c.Pair, b.Code)
 		if err != nil {
 			fail(w, err.Error())
 			return
