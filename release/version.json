@@ -1,7 +1,7 @@
 {
-  "version": "1.29.6",
-  "sha256": "379fd5aa230479385c742a8acb65c3c98e634717cc58131dd89fc55e06b49f0e",
-  "size": 9026048,
+  "version": "1.29.7",
+  "sha256": "f0120b73d96fd35c9c9b5211bbc6dffa885dadc0ce7944e8dde4bac5061c37fd",
+  "size": 9023488,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "เช็ก Activate ของ Office จากตัว Office โดยตรง"
+  "notes": "แก้ซิงก์ข้อมูล/ตั้งค่าระหว่างเครื่องแอดมินที่หยุดทำงานตั้งแต่ v1.29.0"
 }

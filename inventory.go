@@ -233,41 +233,7 @@ func stepInventory(admin string) {
 // รับข้อมูลระบบจากเครื่องลูกผ่าน VPN ตรง (HTTP บน IP Tailscale ของเครื่องนี้ พอร์ต 47803)
 // ใช้แทน Taildrop ซึ่งส่งไม่ได้เมื่อเครื่องลูกติด tag (กุญแจที่สร้างผ่าน OAuth)
 // - ฟังเฉพาะ IP Tailscale · รับเฉพาะจาก IP ที่เป็นเครื่องในวงตอนนี้ · เก็บข้อมูลไว้ใต้ IP ผู้ส่งจริงเท่านั้น
-const invPort = "47803"
-
-var (
-	invLnMu   sync.Mutex
-	invLn     net.Listener
-	invLnAddr string
-)
-
-func invListenLoop() {
-	for {
-		want := ""
-		if st, err := tailscaleStatus(); err == nil && st.Self != nil && st.BackendState == "Running" {
-			if ip := ipv4(st.Self.TailscaleIPs); adminIPRe.MatchString(ip) {
-				want = net.JoinHostPort(ip, invPort)
-			}
-		}
-		invLnMu.Lock()
-		if invLnAddr != want {
-			if invLn != nil {
-				invLn.Close()
-				invLn, invLnAddr = nil, ""
-			}
-			if want != "" {
-				if ln, err := net.Listen("tcp", want); err == nil {
-					invLn, invLnAddr = ln, want
-					mux := http.NewServeMux()
-					mux.HandleFunc("/inv", invReceive)
-					go (&http.Server{Handler: mux, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second}).Serve(ln)
-				}
-			}
-		}
-		invLnMu.Unlock()
-		time.Sleep(20 * time.Second)
-	}
-}
+// เครื่องลูกส่งข้อมูลมาที่ http://<IP VPN ผู้ดูแล>:47803/inv — รับบนเซิร์ฟเวอร์ซิงก์ (พอร์ตเดียวกัน ดู syncMux)
 
 func invPeerIP(ip string) bool {
 	st, err := tailscaleStatus()

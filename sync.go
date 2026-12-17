@@ -705,6 +705,8 @@ func syncMux() http.Handler {
 	read := func(r *http.Request, v any) error {
 		return json.NewDecoder(io.LimitReader(r.Body, 64<<20)).Decode(v)
 	}
+	// ข้อมูลจากเครื่องลูก (ไม่ต้องมีกุญแจวง · invReceive รับเฉพาะ IP ที่อยู่ใน Tailscale ของเรา)
+	mux.HandleFunc("/inv", invReceive)
 	// ให้เครื่องใหม่รู้ว่าเครื่องนี้มี RemoteDesk ผู้ดูแล (ไม่บอกข้อมูลอื่น)
 	mux.HandleFunc("/s/hello", func(w http.ResponseWriter, r *http.Request) {
 		syncMu.Lock()
