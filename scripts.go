@@ -6,6 +6,7 @@ package main
 // - ผลลัพธ์ส่งกลับเครื่องผู้ดูแลที่สั่ง · ทุกคำสั่งเก็บประวัติไว้ (ใคร/อะไร/เครื่องไหน/ผล)
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -17,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -205,6 +207,7 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			sc.Jobs = append(sc.Jobs, j)
+			defer func(id string) { go scPush(id) }(id)
 		default:
 			fail(w, "bad request")
 			return
@@ -342,21 +345,11 @@ func agentRunJobs() {
 		return
 	}
 	keysPath := filepath.Join(invDir, "script-keys.json")
-	donePath := filepath.Join(invDir, "script-done.json")
 	keys := map[string]string{}
-	done := map[string]int64{}
 	if b, err := os.ReadFile(keysPath); err == nil {
 		json.Unmarshal(b, &keys)
 	}
-	if b, err := os.ReadFile(donePath); err == nil {
-		json.Unmarshal(b, &done)
-	}
 	now := time.Now().Unix()
-	for id, exp := range done {
-		if exp < now {
-			delete(done, id)
-		}
-	}
 	cl := &http.Client{Timeout: 20 * time.Second}
 	for _, a := range admins {
 		res, err := cl.Get("http://" + net.JoinHostPort(a, syncPort) + "/jobs")
@@ -388,24 +381,25 @@ func agentRunJobs() {
 			continue
 		}
 		for _, j := range jr.Jobs {
-			if _, seen := done[j.ID]; seen || j.Exp < now || !reqIDRe.MatchString(j.ID) {
+			if j.Exp < now || !reqIDRe.MatchString(j.ID) {
 				continue
 			}
 			sig, _ := base64.StdEncoding.DecodeString(j.Sig)
 			if !ed25519.Verify(ed25519.PublicKey(pub), scMsg(j.ID, jr.IP, j.Exp, j.Eng, j.Script), sig) {
-				agentPostRes(cl, a, j.ID, false, -1, "ลายเซ็นไม่ถูกต้อง — ไม่รัน")
-				done[j.ID] = j.Exp
+				if agentMarkDone(j.ID, j.Exp) {
+					agentPostRes(cl, a, j.ID, false, -1, "ลายเซ็นไม่ถูกต้อง — ไม่รัน")
+				}
 				continue
 			}
-			done[j.ID] = j.Exp // จำไว้ก่อนรัน กันรันซ้ำแม้เครื่องดับกลางคัน
-			b, _ := json.Marshal(done)
-			os.WriteFile(donePath, b, 0o600)
+			if !agentMarkDone(j.ID, j.Exp) {
+				continue
+			}
+			pushBusy.Lock()
 			out, code := agentRunScript(j.Eng, j.ID, j.Script)
+			pushBusy.Unlock()
 			agentPostRes(cl, a, j.ID, code == 0, code, out)
 		}
 	}
-	b, _ := json.Marshal(done)
-	os.WriteFile(donePath, b, 0o600)
 }
 
 func agentRunScript(eng, id, script string) (string, int) {
@@ -447,5 +441,208 @@ func agentPostRes(cl *http.Client, admin, id string, ok bool, code int, out stri
 	b, _ := json.Marshal(map[string]any{"id": id, "ok": ok, "code": code, "out": out})
 	if res, err := cl.Post("http://"+net.JoinHostPort(admin, syncPort)+"/jobres", "application/json", strings.NewReader(string(b))); err == nil {
 		res.Body.Close()
+	}
+}
+
+// ---------- ยิงคำสั่งตรงไปที่เครื่องลูกทันที (ผ่าน VPN) ----------
+// เครื่องลูกเปิดพอร์ต 47804 บน IP ของ Tailscale เท่านั้น รับเฉพาะ IP ของเครื่องผู้ดูแลที่ตั้งไว้
+// และตรวจลายเซ็น Ed25519 ก่อนรันทุกครั้ง · ถ้ายิงไม่ถึง (เครื่องปิด) งานจะรอให้เครื่องมาดึงเองเหมือนเดิม
+
+const agentPort = "47804"
+
+// ฝั่งผู้ดูแล: ยิงงานไปทุกเครื่องเป้าหมายที่เปิดอยู่
+func scPush(id string) {
+	scMu.Lock()
+	var j *scJob
+	for _, x := range sc.Jobs {
+		if x.ID == id {
+			j = x
+		}
+	}
+	if j == nil {
+		scMu.Unlock()
+		return
+	}
+	type tgt struct{ ip, sig string }
+	var list []tgt
+	for ip, r := range j.Targets {
+		if r.St == "wait" {
+			list = append(list, tgt{ip, j.Sigs[ip]})
+		}
+	}
+	eng, script, exp := scEng(j.Eng), j.Script, j.Exp
+	scMu.Unlock()
+
+	var wg sync.WaitGroup
+	for _, x := range list {
+		wg.Add(1)
+		go func(ip, sig string) {
+			defer wg.Done()
+			b, _ := json.Marshal(map[string]any{"id": id, "eng": eng, "script": script, "exp": exp, "sig": sig})
+			cl := &http.Client{Timeout: 12 * time.Second}
+			res, err := cl.Post("http://"+net.JoinHostPort(ip, agentPort)+"/push", "application/json", bytes.NewReader(b))
+			if err != nil {
+				return
+			}
+			ok := res.StatusCode == 200 || res.StatusCode == 202
+			res.Body.Close()
+			if !ok {
+				return
+			}
+			scMu.Lock()
+			if t := j.Targets[ip]; t != nil && t.St == "wait" {
+				t.St = "run"
+			}
+			scMu.Unlock()
+		}(x.ip, x.sig)
+	}
+	wg.Wait()
+	scMu.Lock()
+	scSave()
+	scMu.Unlock()
+}
+
+// ฝั่งเครื่องลูก: ตัวรับคำสั่ง
+func agentOwnIP() string {
+	out, err := ts(10*time.Second, "ip", "-4")
+	if err != nil {
+		return ""
+	}
+	ip := strings.TrimSpace(strings.Split(strings.TrimSpace(out), "\n")[0])
+	if adminIPRe.MatchString(ip) {
+		return ip
+	}
+	return ""
+}
+
+var pushBusy sync.Mutex
+
+func agentPush(w http.ResponseWriter, r *http.Request, myIP string) {
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	admins := agentAdmins()
+	okAdmin := false
+	for _, a := range admins {
+		if a == host {
+			okAdmin = true
+		}
+	}
+	if !okAdmin || r.Method != http.MethodPost {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	var b struct {
+		ID, Eng, Script, Sig string
+		Exp                  int64
+	}
+	if json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&b) != nil || !reqIDRe.MatchString(b.ID) {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	pub := agentKeyOf(host)
+	sig, _ := base64.StdEncoding.DecodeString(b.Sig)
+	if len(pub) != ed25519.PublicKeySize || b.Exp < time.Now().Unix() ||
+		!ed25519.Verify(ed25519.PublicKey(pub), scMsg(b.ID, myIP, b.Exp, b.Eng, b.Script), sig) {
+		http.Error(w, "bad signature", http.StatusForbidden)
+		return
+	}
+	if !agentMarkDone(b.ID, b.Exp) { // รันไปแล้ว
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
+	go func() {
+		pushBusy.Lock() // รันทีละงาน
+		defer pushBusy.Unlock()
+		out, code := agentRunScript(b.Eng, b.ID, b.Script)
+		agentPostRes(&http.Client{Timeout: 30 * time.Second}, host, b.ID, code == 0, code, out)
+	}()
+}
+
+// กุญแจสาธารณะของเครื่องผู้ดูแล: จำไว้ครั้งแรก ถ้ายังไม่มีให้ไปขอผ่าน /jobs
+func agentKeyOf(admin string) []byte {
+	kp := filepath.Join(invDir, "script-keys.json")
+	keys := map[string]string{}
+	if b, err := os.ReadFile(kp); err == nil {
+		json.Unmarshal(b, &keys)
+	}
+	if keys[admin] == "" {
+		cl := &http.Client{Timeout: 15 * time.Second}
+		if res, err := cl.Get("http://" + net.JoinHostPort(admin, syncPort) + "/jobs"); err == nil {
+			var jr struct{ Pub string }
+			if res.StatusCode == 200 {
+				json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&jr)
+			}
+			res.Body.Close()
+			if pb, err := base64.StdEncoding.DecodeString(jr.Pub); err == nil && len(pb) == ed25519.PublicKeySize {
+				keys[admin] = jr.Pub
+				b, _ := json.Marshal(keys)
+				os.WriteFile(kp, b, 0o600)
+			}
+		}
+	}
+	pub, _ := base64.StdEncoding.DecodeString(keys[admin])
+	return pub
+}
+
+// จองรหัสงานกันรันซ้ำ: true = ยังไม่เคยรัน
+func agentMarkDone(id string, exp int64) bool {
+	doneMu.Lock()
+	defer doneMu.Unlock()
+	p := filepath.Join(invDir, "script-done.json")
+	done := map[string]int64{}
+	if b, err := os.ReadFile(p); err == nil {
+		json.Unmarshal(b, &done)
+	}
+	if _, seen := done[id]; seen {
+		return false
+	}
+	now := time.Now().Unix()
+	for k, v := range done {
+		if v < now {
+			delete(done, k)
+		}
+	}
+	done[id] = exp
+	b, _ := json.Marshal(done)
+	os.WriteFile(p, b, 0o600)
+	return true
+}
+
+var doneMu sync.Mutex
+
+// โหมดประจำการบนเครื่องลูก: เปิดพอร์ตรับคำสั่ง + ทำงานรอบ 1 นาทีเหมือนเดิม
+func agentServe() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	go func() {
+		for {
+			agentMain()
+			time.Sleep(60 * time.Second)
+		}
+	}()
+	var ln net.Listener
+	addr := ""
+	for {
+		want := ""
+		if ip := agentOwnIP(); ip != "" {
+			want = net.JoinHostPort(ip, agentPort)
+		}
+		if want != addr {
+			if ln != nil {
+				ln.Close()
+				ln, addr = nil, ""
+			}
+			if want != "" {
+				if l, err := net.Listen("tcp", want); err == nil {
+					ln, addr = l, want
+					myIP, _, _ := net.SplitHostPort(want)
+					mux := http.NewServeMux()
+					mux.HandleFunc("/push", func(w http.ResponseWriter, r *http.Request) { agentPush(w, r, myIP) })
+					go (&http.Server{Handler: mux, ReadTimeout: 60 * time.Second, WriteTimeout: 30 * time.Second}).Serve(l)
+				}
+			}
+		}
+		time.Sleep(30 * time.Second)
 	}
 }

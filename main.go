@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.31.0"
+const appVersion = "1.32.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -811,6 +811,9 @@ func main() {
 			return
 		case "--help": // หน้าต่างแจ้งปัญหาคอม (ผู้ใช้)
 			helperMain()
+			return
+		case "--agent": // ตัวรับคำสั่งประจำการบนเครื่องลูก (SYSTEM)
+			agentServe()
 			return
 		}
 	}

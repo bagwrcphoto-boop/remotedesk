@@ -176,6 +176,7 @@ $o = [ordered]@{
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
   pupd = $pupd
+  ver = 'RDVER'
 }
 $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null
@@ -223,7 +224,7 @@ func stepInventory(admin string) {
 	// สคริปต์รันด้วยสิทธิ์ SYSTEM: ให้เฉพาะ SYSTEM/Administrators แก้ไฟล์ในโฟลเดอร์นี้ได้
 	run(30*time.Second, "icacls", invDir, "/inheritance:r", "/grant:r", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-32-545:(OI)(CI)RX")
 	script := filepath.Join(invDir, "inventory.ps1")
-	if err := os.WriteFile(script, []byte(strings.ReplaceAll(invScript, "ADMIN_IP", admin)), 0o644); err != nil {
+	if err := os.WriteFile(script, []byte(strings.ReplaceAll(strings.ReplaceAll(invScript, "ADMIN_IP", admin), "RDVER", appVersion)), 0o644); err != nil {
 		ss.set("inv", "warn", "เขียนสคริปต์ไม่ได้: "+err.Error())
 		return
 	}

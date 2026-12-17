@@ -120,6 +120,8 @@ foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Star
   Remove-Item -LiteralPath (Join-Path $d 'RemoteDesk-Help.lnk') -Force
 }
 Unregister-ScheduledTask -TaskName 'RemoteDesk Agent' -Confirm:$false
+Unregister-ScheduledTask -TaskName 'RemoteDesk Agent Service' -Confirm:$false
+Remove-NetFirewallRule -DisplayName 'RemoteDesk Agent'
 'ok'`, psStr(helpName)))
 	os.RemoveAll(progDir)
 	os.RemoveAll(outboxDir)
@@ -192,7 +194,17 @@ $t = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInte
 $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName 'RemoteDesk Agent' -Action $a -Trigger $t -Settings $s -Principal $p -Force | Out-Null
-if ($warn.Count) { 'warn: ' + ($warn -join '; ') } else { 'ok' }`, psStr(helpName), agentExe, agentExe, agentExe)
+# ตัวรับคำสั่งประจำการ: เปิดพอร์ต 47804 เฉพาะวง VPN (100.64.0.0/10) แล้วรันตลอดตั้งแต่บูต
+try {
+  Remove-NetFirewallRule -DisplayName 'RemoteDesk Agent' -ErrorAction SilentlyContinue
+  New-NetFirewallRule -DisplayName 'RemoteDesk Agent' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 47804 -RemoteAddress 100.64.0.0/10 -Profile Any | Out-Null
+} catch { $warn += "firewall: $($_.Exception.Message)" }
+$a2 = New-ScheduledTaskAction -Execute '%s' -Argument '--agent'
+$t2 = New-ScheduledTaskTrigger -AtStartup
+$s2 = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName 'RemoteDesk Agent Service' -Action $a2 -Trigger $t2 -Settings $s2 -Principal $p -Force | Out-Null
+Start-ScheduledTask -TaskName 'RemoteDesk Agent Service' -ErrorAction SilentlyContinue
+if ($warn.Count) { 'warn: ' + ($warn -join '; ') } else { 'ok' }`, psStr(helpName), agentExe, agentExe, agentExe, agentExe)
 	out, err := ps(90*time.Second, script)
 	out = strings.TrimSpace(out)
 	if err != nil {
@@ -387,7 +399,11 @@ func agentSelfUpdate() {
 	if os.Rename(tmp, agentExe) != nil {
 		os.Rename(agentExe+".old", agentExe)
 		os.Remove(tmp)
+		return
 	}
+	// รีสตาร์ทตัวรับคำสั่งประจำการ ให้ใช้เวอร์ชันใหม่
+	run(30*time.Second, "schtasks", "/end", "/tn", "RemoteDesk Agent Service")
+	run(30*time.Second, "schtasks", "/run", "/tn", "RemoteDesk Agent Service")
 }
 
 // ---------- หน้าต่าง "แจ้งปัญหาคอม" (เซสชันผู้ใช้) ----------
