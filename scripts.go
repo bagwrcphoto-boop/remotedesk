@@ -128,6 +128,7 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			Save   *scLib
 			Del    int64
 			Cancel string
+			Retry  string
 			Run    *struct {
 				Name, Eng, Script string
 				Targets           []string
@@ -167,6 +168,17 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			sc.Lib = out
+		case b.Retry != "":
+			for _, j := range sc.Jobs {
+				if j.ID == b.Retry {
+					for _, t := range j.Targets {
+						if t.St == "wait" {
+							t.Note = ""
+						}
+					}
+					defer func(id string) { go scPush(id) }(b.Retry)
+				}
+			}
 		case b.Cancel != "":
 			for _, j := range sc.Jobs {
 				if j.ID == b.Cancel {

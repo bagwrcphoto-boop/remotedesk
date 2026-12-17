@@ -137,9 +137,30 @@ func applyUpdate(rel *relInfo) error {
 }
 
 // ดาวน์โหลด RemoteDesk.exe จาก GitHub แล้วตรวจขนาด/SHA-256 ตาม version.json
+// ดาวน์โหลดแล้วตรวจขนาด/SHA-256 · ถ้าไม่ตรง (มักเกิดจากแคชของ GitHub ยังเป็นไฟล์เก่า) ลองใหม่อีกสองครั้ง
 func downloadVerified(rel *relInfo, tmp string) error {
+	var last error
+	for i := 0; i < 3; i++ {
+		if i > 0 {
+			time.Sleep(time.Duration(i*5) * time.Second)
+		}
+		last = downloadOnce(rel, tmp, fmt.Sprintf("?v=%s&r=%d", rel.Version, time.Now().UnixNano()))
+		if last == nil {
+			return nil
+		}
+	}
+	return last
+}
+
+func downloadOnce(rel *relInfo, tmp, q string) error {
 	c := &http.Client{Timeout: 10 * time.Minute}
-	res, err := c.Get(updateBase + "RemoteDesk.exe?v=" + rel.Version)
+	req, err := http.NewRequest("GET", updateBase+"RemoteDesk.exe"+q, nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Cache-Control", "no-cache")
+	req.Header.Set("Pragma", "no-cache")
+	res, err := c.Do(req)
 	if err != nil {
 		return fmt.Errorf("ดาวน์โหลดไม่สำเร็จ: %v", err)
 	}

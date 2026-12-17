@@ -376,7 +376,7 @@ func agentSelfUpdate() {
 		os.WriteFile(verFile, []byte(appVersion), 0o644)
 	}
 	stamp := filepath.Join(invDir, "update-check")
-	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < 6*time.Hour {
+	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < time.Hour {
 		return
 	}
 	os.WriteFile(stamp, []byte(time.Now().Format(time.RFC3339)), 0o644)
