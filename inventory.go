@@ -104,6 +104,36 @@ try {
   $lic = @(Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' OR ApplicationID='0ff1ce15-a989-479d-af46-f275c6370663')" | ForEach-Object { [ordered]@{ app = $(if ("$($_.ApplicationID)" -like '55c9*') { 'win' } else { 'office' }); name = "$($_.Name)"; desc = "$($_.Description)"; st = [int]$_.LicenseStatus; grace = [int]$_.GracePeriodRemaining } })
 } catch {}
 $c2r = "$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration').ProductReleaseIds)"
+# สถานะที่ตัว Office แสดงจริง: เรียก SLGetLicensingStatusInformation ผ่าน sppc.dll ชุดที่ Office ใช้ (1 = Activate, 0 = ยัง, ไม่มีค่า = อ่านไม่ได้)
+$offSeen = $null
+$rdSL = @'
+function RdOffSeen($dll) {
+  $n = 'RdSL' + [guid]::NewGuid().ToString('N')
+  $src = 'using System; using System.Runtime.InteropServices; public static class ' + $n + ' {' +
+    ' [DllImport(@"' + $dll + '")] static extern int SLOpen(out IntPtr h);' +
+    ' [DllImport(@"' + $dll + '")] static extern int SLClose(IntPtr h);' +
+    ' [DllImport(@"' + $dll + '", CharSet=CharSet.Unicode)] static extern int SLGetLicensingStatusInformation(IntPtr h, ref Guid app, IntPtr sku, string right, out uint n, out IntPtr st);' +
+    ' [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr p);' +
+    ' public static int Get() { IntPtr h; if (SLOpen(out h) != 0) return -1; try { Guid app = new Guid("0ff1ce15-a989-479d-af46-f275c6370663"); uint n; IntPtr p;' +
+    ' if (SLGetLicensingStatusInformation(h, ref app, IntPtr.Zero, null, out n, out p) != 0 || n == 0) return -1; int r = 0;' +
+    ' for (int i = 0; i < n; i++) { if (Marshal.ReadInt32(p, i * 40 + 16) == 1) r = 1; } LocalFree(p); return r; } finally { SLClose(h); } } }'
+  Add-Type -TypeDefinition $src
+  return [int](Invoke-Expression "[$n]::Get()")
+}
+'@
+try {
+  $o64 = "$env:ProgramFiles\Microsoft Office\root\vfs\System\sppc.dll"
+  $o32 = "${env:ProgramFiles(x86)}\Microsoft Office\root\vfs\System\sppc.dll"
+  if ($c2r -or (Test-Path $o64) -or (Test-Path $o32)) {
+    if (Test-Path $o64) { . ([scriptblock]::Create($rdSL)); $v = RdOffSeen $o64 }
+    elseif (Test-Path $o32) {
+      $cmd = $rdSL + [Environment]::NewLine + "RdOffSeen '" + $o32 + "'"
+      $v = & "$env:SystemRoot\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd)))
+    } else { . ([scriptblock]::Create($rdSL)); $v = RdOffSeen "$env:SystemRoot\System32\sppc.dll" }
+    $v = [int]("$(@($v)[-1])".Trim())
+    if ($v -eq 0 -or $v -eq 1) { $offSeen = $v }
+  }
+} catch {}
 $rdid = ''
 foreach ($rdt in @("$env:WINDIR\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\config\RustDesk.toml", "$env:WINDIR\System32\config\systemprofile\AppData\Roaming\RustDesk\config\RustDesk.toml")) {
   if (-not $rdid -and (Test-Path $rdt)) { $rdm = Select-String -Path $rdt -Pattern "^id\s*=\s*'(\d{6,12})'" | Select-Object -First 1; if ($rdm) { $rdid = $rdm.Matches[0].Groups[1].Value } }
@@ -128,7 +158,7 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
-  dev = $dev; lic = $lic; officeIds = $c2r; ohook = $ohook; rdid = $rdid
+  dev = $dev; lic = $lic; officeIds = $c2r; ohook = $ohook; officeSeen = $offSeen; rdid = $rdid
   apps = $apps; appsx = $appsx; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })

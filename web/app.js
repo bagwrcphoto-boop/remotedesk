@@ -125,7 +125,7 @@ const T = {
     ds_disk: "ดิสก์ใกล้เต็ม", ds_disk_h: "ไดรฟ์ C: เหลือน้อยสุด", ds_free: (g, p) => `เหลือ ${g} GB (${p}%)`, ds_up: "รีสตาร์ท / อัปเดต Windows", ds_up_h: "นานสุดขึ้นก่อน", ds_boot: (n) => `เปิดค้าง ${n} วัน`, ds_patch: (n) => `อัปเดต ${n} วันก่อน`, ds_patch_na: "ไม่ทราบวันอัปเดต",
     w_actwin: "Windows ยังไม่ Activate", w_actoff: "Office ยังไม่ Activate", is_actwin: "Windows ยังไม่ Activate", is_actoff: "Office ยังไม่ Activate",
     s_actwin: "Activate Windows", s_actoff: "Activate Office", act_ok: "Activate แล้ว ✓", act_no: "ยังไม่ Activate", act_unk: "ไม่ทราบ",
-    acto_ok: "Activate แล้ว ✓", acto_hook: "Activate แล้ว (ผ่าน ohook · ไม่ใช่สิทธิ์แท้)", acto_no: "ยังไม่ Activate", acto_m365: "Microsoft 365 (สมัครสมาชิก)", acto_unk: "ไม่ทราบ", acto_none: "ไม่มี Office",
+    acto_ok: "Activate แล้ว ✓", acto_hook: "Activate แล้ว (ตามที่ Office แสดง · สิทธิ์ใน Windows ยังไม่ Activate)", acto_no: "ยังไม่ Activate", acto_m365: "Microsoft 365 (สมัครสมาชิก)", acto_unk: "ไม่ทราบ", acto_none: "ไม่มี Office",
     ds_act: "การ Activate", ds_act_h: "แถบแดง = ยังไม่ Activate", ds_act_win: (a, n) => `Windows ${a}/${n} เครื่อง`, ds_act_off: (a, n) => `Office ${a}/${n} เครื่อง`, ds_act_bad: (w, o) => `ยังไม่ Activate: Windows ${w} · Office ${o}`, ds_act_ok: "ทุกเครื่อง Activate แล้ว",
     g_addpc: "เพิ่มเครื่องเข้ากลุ่ม", g_addpc_t: (g) => `เพิ่มเครื่องเข้า “${g}”`, g_addpc_none: "ทุกเครื่องอยู่ในกลุ่มนี้แล้ว", g_addpc_go: (n) => `เพิ่ม ${n} เครื่อง`, g_addpc_pick: "เลือกเครื่องที่จะเพิ่ม", g_addpc_q: "ค้นหาเครื่อง",
     w_actexp: (a, n) => n > 0 ? `${a} Activate จะหมดใน ${n} วัน` : `${a} Activate หมดอายุแล้ว`, is_actexp: "Activate ใกล้หมดอายุ (≤30 วัน)", act_left: (n) => `เหลือ ${n} วัน`, act_perm: "ถาวร", act_grace: (n) => `ช่วงทดลองเหลือ ${n} วัน`, ds_act_exp: (n) => `ใกล้หมดอายุ ${n} เครื่อง (30 วันหรือน้อยกว่า)`,
@@ -289,7 +289,7 @@ const T = {
     ds_disk: "Low disk space", ds_disk_h: "Least free on C:", ds_free: (g, p) => `${g} GB free (${p}%)`, ds_up: "Restarts / Windows updates", ds_up_h: "Longest first", ds_boot: (n) => `up ${n} days`, ds_patch: (n) => `updated ${n} days ago`, ds_patch_na: "update date unknown",
     w_actwin: "Windows not activated", w_actoff: "Office not activated", is_actwin: "Windows not activated", is_actoff: "Office not activated",
     s_actwin: "Windows activation", s_actoff: "Office activation", act_ok: "Activated ✓", act_no: "Not activated", act_unk: "Unknown",
-    acto_ok: "Activated ✓", acto_hook: "Activated (via ohook · not genuine)", acto_no: "Not activated", acto_m365: "Microsoft 365 (subscription)", acto_unk: "Unknown", acto_none: "No Office",
+    acto_ok: "Activated ✓", acto_hook: "Activated (as shown in Office · not activated in Windows licensing)", acto_no: "Not activated", acto_m365: "Microsoft 365 (subscription)", acto_unk: "Unknown", acto_none: "No Office",
     ds_act: "Activation", ds_act_h: "Red = not activated", ds_act_win: (a, n) => `Windows ${a}/${n} PCs`, ds_act_off: (a, n) => `Office ${a}/${n} PCs`, ds_act_bad: (w, o) => `Not activated: Windows ${w} · Office ${o}`, ds_act_ok: "All PCs activated",
     g_addpc: "Add PCs", g_addpc_t: (g) => `Add PCs to “${g}”`, g_addpc_none: "Every PC is already in this group", g_addpc_go: (n) => `Add ${n} PC(s)`, g_addpc_pick: "Pick PCs to add", g_addpc_q: "Search PCs",
     w_actexp: (a, n) => n > 0 ? `${a} activation expires in ${n} days` : `${a} activation expired`, is_actexp: "Activation expiring (≤30 days)", act_left: (n) => `${n} days left`, act_perm: "permanent", act_grace: (n) => `grace period ${n} days left`, ds_act_exp: (n) => `${n} PC(s) expiring within 30 days`,
@@ -559,8 +559,9 @@ function actOf(d) {
   const w = L.filter((x) => x.app === "win"), o = L.filter((x) => x.app === "office");
   const wb = pick([...w]), ob = pick([...o]);
   const win = w.some((x) => x.st === 1) ? "ok" : w.length ? "no" : "unk";
-  const hook = d.ohook === true || arr(d.crack).some((c) => /ohook/i.test(c)); // Office เปิดด้วย ohook: ตัว Office เห็นว่า Activate แล้ว
-  const office = o.some((x) => x.st === 1) ? "ok" : hook && (o.length || ids) ? "hook" : o.length ? "no" : /365|O365/i.test(ids) ? "m365" : ids ? "unk" : "none";
+  // officeSeen = สถานะที่ตัว Office แสดงจริง (1/0) · ข้อมูลเก่าไม่มีค่านี้ → ดูจาก ohook แทน
+  const seen = d.officeSeen === 1 ? 1 : d.officeSeen === 0 ? 0 : (d.ohook === true || arr(d.crack).some((c) => /ohook/i.test(c))) ? 1 : -1;
+  const office = o.some((x) => x.st === 1) ? "ok" : seen === 1 && (o.length || ids) ? "hook" : o.length ? "no" : /365|O365/i.test(ids) ? "m365" : ids ? "unk" : "none";
   const oName = ((ob || {}).name || ids.split(",")[0] || "").replace(/^Office\s*\d*,?\s*/i, "").replace(/_.*$/, "");
   return { win, office, oName, kms: /KMS|VOLUME/i.test((wb || {}).desc || ""), okms: /KMS|VOLUME/i.test((ob || {}).desc || ""), wDays: days(wb), oDays: days(ob) };
 }

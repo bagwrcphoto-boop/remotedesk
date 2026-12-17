@@ -1,7 +1,7 @@
 {
-  "version": "1.29.5",
-  "sha256": "a70a9bee8fb79a450763e5645600b63f4602251df7fe8e83cad91dd8ac14e31d",
-  "size": 9023488,
+  "version": "1.29.6",
+  "sha256": "379fd5aa230479385c742a8acb65c3c98e634717cc58131dd89fc55e06b49f0e",
+  "size": 9026048,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "สถานะ Office ตามที่ Office เห็น (รองรับ ohook)"
+  "notes": "เช็ก Activate ของ Office จากตัว Office โดยตรง"
 }
