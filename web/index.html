@@ -45,6 +45,7 @@
         <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
         <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
         <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
+        <button type="button" role="menuitem" id="mAppFind"><i data-i="search"></i><span data-t="af_title"></span></button>
         <button type="button" role="menuitem" id="mScripts"><i data-i="term"></i><span data-t="sc_title"></span></button>
         <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
         <hr role="separator">
@@ -422,11 +423,22 @@
 </dialog>
 
 <!-- ประวัติการรีโมท -->
+<dialog id="afDlg">
+  <form method="dialog" class="dlg wide">
+    <div class="dlg-head"><h2 data-t="af_title"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
+    <div class="line"><input id="afQ" type="search" data-tp="af_q"><span class="fine" id="afN"></span></div>
+    <div class="af-list" id="afList"></div>
+    <p class="fine" data-t="af_note"></p>
+  </form>
+</dialog>
+
 <dialog id="scDlg">
   <form method="dialog" class="dlg sc-dlg">
-    <div class="dlg-head"><h2 data-t="sc_title"></h2><div class="sc-tabs"><button type="button" class="on" data-sctab="compose" data-t="sc_tab_run"></button><button type="button" data-sctab="hist" data-t="sc_tab_hist"></button></div><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
+    <div class="dlg-head"><h2 data-t="sc_title"></h2><div class="sc-tabs"><button type="button" class="on" data-sctab="preset" data-t="sc_tab_preset"></button><button type="button" data-sctab="compose" data-t="sc_tab_run"></button><button type="button" data-sctab="hist" data-t="sc_tab_hist"></button></div><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
 
-    <div id="scCompose">
+    <div id="scPre"><p class="fine sc-phint" data-t="sc_p_hint"></p><div id="scPresets"></div></div>
+
+    <div id="scCompose" hidden>
       <ol class="sc-steps"><li id="scS1" class="on"><b>1</b><span data-t="sc_step1"></span></li><li id="scS2"><b>2</b><span data-t="sc_step2"></span></li></ol>
 
       <!-- step 1: เขียน -->

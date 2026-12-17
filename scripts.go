@@ -425,7 +425,7 @@ func agentRunScript(eng, id, script string) (string, int) {
 		return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
 	}
 	defer os.Remove(f)
-	out, err := run(8*time.Minute, cmd[0], cmd[1:]...)
+	out, err := run(45*time.Minute, cmd[0], cmd[1:]...)
 	out = psClean(out)
 	code := 0
 	if err != nil {

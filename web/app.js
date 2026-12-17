@@ -81,7 +81,7 @@ const T = {
     rpf_all: "ทั้งหมด", rpf_sw: "ซอฟต์แวร์", rpf_part: "ฮาร์ดแวร์ / อะไหล่", rpf_site: "หน้างาน", rpf_self: "ลูกค้าแก้เอง",
     rw_remote: "รีโมท", rw_site: "หน้างาน", rw_shop: "รับเครื่องมาร้าน", rk_sw: "ซอฟต์แวร์ / Windows", rk_part: "เปลี่ยนอะไหล่", rk_app: "ติดตั้งโปรแกรม", rk_virus: "ล้างไวรัส / แคร็ก", rk_net: "ปริ้นเตอร์ / เน็ต", rk_other: "อื่น ๆ",
     rp_f_when: "วันที่", rp_f_where: "ทำที่", rp_f_kind: "ประเภทงาน", rp_f_text: "ซ่อมอะไรไป", rp_f_text_ph: "เช่น เปลี่ยน HDD เป็น SSD + ย้ายข้อมูลเดิม", rp_f_part: "อะไหล่ / รุ่น", rp_f_part_ph: "เช่น Kingston NV2 512GB (ถ้ามี)",
-    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", rp_edit: "แก้ไข", rp_edited: "แก้ไขแล้ว", rp_before: "ก่อนแก้:", rp_saved2: "แก้ไขแล้ว", sc_title: "รันสคริปต์", sc_lib: "คลังสคริปต์", sc_new: "ใหม่", sc_name: "ชื่อ", sc_as: "· รันด้วยสิทธิ์ SYSTEM · นานสุด 8 นาที", sc_targets: "เครื่องที่จะรัน", sc_find: "ค้นหาเครื่อง", sc_all: "เลือกทั้งหมดที่แสดง", sc_none: "ล้าง", sc_save: "บันทึกลงคลัง", sc_run: (n) => `รันบน ${n} เครื่อง`, sc_run0: "เลือกเครื่องก่อน", sc_hist: "ประวัติการรัน", sc_hist_h: "เครื่องลูกมารับงานทุก 1 นาที · เครื่องปิดอยู่รอได้ 24 ชม.", sc_empty_lib: "ยังไม่มีสคริปต์ที่บันทึกไว้", sc_empty_jobs: "ยังไม่เคยรัน", sc_sent: (n) => `ส่งงานไป ${n} เครื่องแล้ว`, sc_saved: "บันทึกสคริปต์แล้ว", sc_need: "ใส่สคริปต์ก่อน", sc_need_name: "ตั้งชื่อก่อนบันทึก", sc_st: { wait: "รอเครื่องมารับ", run: "กำลังรัน", ok: "สำเร็จ", fail: "ล้มเหลว", exp: "ไม่ได้รัน" }, sc_cancel: "ยกเลิกงานที่ยังรอ", sc_reuse: "ใช้สคริปต์นี้อีก", sc_noout: "(ไม่มีข้อความ)", sc_nowin: "ไม่มีเครื่อง Windows", sc_code: (c) => `รหัสจบ ${c}`, sc_by: (b) => `สั่งจาก ${b}`, sc_confirm: (n) => `ยืนยัน · รันบน ${n} เครื่อง`, sc_danger: (k) => `⚠ พบคำสั่งอันตราย: ${k} — ตรวจให้ดีก่อนรัน`, sc_copy: "คัดลอกผล", sc_copied: "คัดลอกแล้ว", sc_trunc: "· ผลยาวเกิน ตัดมาแสดงส่วนท้าย", sc_grp: "เลือกตามกลุ่ม:", sc_rerun_fail: "รันซ้ำเฉพาะที่ล้มเหลว", sc_nofail: "ไม่มีเครื่องที่ล้มเหลว", sc_tab_run: "เขียน & รัน", sc_tab_hist: "ประวัติ", sc_step1: "เขียนสคริปต์", sc_step2: "เลือกเครื่อง", sc_next: "ถัดไป: เลือกเครื่อง →", sc_back: "← กลับไปแก้สคริปต์", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
+    rp_f_tk: "ผูกกับใบงาน", rp_f_tk_none: "— ไม่ผูก —", rp_saved: "บันทึกงานซ่อมแล้ว", rp_del: "ลบ", rp_del2: "กดอีกครั้งเพื่อลบ", rp_edit: "แก้ไข", rp_edited: "แก้ไขแล้ว", rp_before: "ก่อนแก้:", rp_saved2: "แก้ไขแล้ว", sc_title: "รันสคริปต์", sc_lib: "คลังสคริปต์", sc_new: "ใหม่", sc_name: "ชื่อ", sc_as: "· รันด้วยสิทธิ์ SYSTEM · นานสุด 45 นาที", sc_targets: "เครื่องที่จะรัน", sc_find: "ค้นหาเครื่อง", sc_all: "เลือกทั้งหมดที่แสดง", sc_none: "ล้าง", sc_save: "บันทึกลงคลัง", sc_run: (n) => `รันบน ${n} เครื่อง`, sc_run0: "เลือกเครื่องก่อน", sc_hist: "ประวัติการรัน", sc_hist_h: "เครื่องลูกมารับงานทุก 1 นาที · เครื่องปิดอยู่รอได้ 24 ชม.", sc_empty_lib: "ยังไม่มีสคริปต์ที่บันทึกไว้", sc_empty_jobs: "ยังไม่เคยรัน", sc_sent: (n) => `ส่งงานไป ${n} เครื่องแล้ว`, sc_saved: "บันทึกสคริปต์แล้ว", sc_need: "ใส่สคริปต์ก่อน", sc_need_name: "ตั้งชื่อก่อนบันทึก", sc_st: { wait: "รอเครื่องมารับ", run: "กำลังรัน", ok: "สำเร็จ", fail: "ล้มเหลว", exp: "ไม่ได้รัน" }, sc_cancel: "ยกเลิกงานที่ยังรอ", sc_reuse: "ใช้สคริปต์นี้อีก", sc_noout: "(ไม่มีข้อความ)", sc_nowin: "ไม่มีเครื่อง Windows", sc_code: (c) => `รหัสจบ ${c}`, sc_by: (b) => `สั่งจาก ${b}`, sc_confirm: (n) => `ยืนยัน · รันบน ${n} เครื่อง`, sc_danger: (k) => `⚠ พบคำสั่งอันตราย: ${k} — ตรวจให้ดีก่อนรัน`, sc_copy: "คัดลอกผล", sc_copied: "คัดลอกแล้ว", sc_trunc: "· ผลยาวเกิน ตัดมาแสดงส่วนท้าย", sc_grp: "เลือกตามกลุ่ม:", sc_rerun_fail: "รันซ้ำเฉพาะที่ล้มเหลว", sc_nofail: "ไม่มีเครื่องที่ล้มเหลว", sc_tab_run: "เขียน & รัน", sc_tab_hist: "ประวัติ", sc_step1: "เขียนสคริปต์", sc_step2: "เลือกเครื่อง", sc_next: "ถัดไป: เลือกเครื่อง →", sc_back: "← กลับไปแก้สคริปต์", sc_tab_preset: "คำสั่งสำเร็จรูป", af_title: "ค้นหาโปรแกรม (ทุกเครื่อง)", af_q: "พิมพ์ชื่อโปรแกรม เช่น Chrome, Office", af_n: (a, p) => `${a} โปรแกรม · ${p} เครื่อง`, af_pcs: (n) => `${n} เครื่อง`, af_none: "ไม่พบโปรแกรมที่ตรงกับคำค้น", af_note: "ข้อมูลจากรายการโปรแกรมที่เครื่องลูกส่งมา · กดชื่อโปรแกรมเพื่อดูว่าเครื่องไหนมี", af_type: "พิมพ์ชื่อโปรแกรมเพื่อค้นหา", af_ver: "เวอร์ชัน", sc_p_hint: "กดเลือกคำสั่ง แล้วเลือกเครื่องที่จะรัน", sc_cat_upd: "อัปเดต", sc_cat_app: "โปรแกรม", sc_cat_sys: "ระบบ", sc_cat_chk: "ตรวจสอบ", sc_custom_edit: "แก้ชื่อโปรแกรมก่อนรัน", pu_title: "อัปเดต Windows ที่ค้าง", pu_none: "อัปเดตครบแล้ว ✓", pu_n: (n) => `ค้าง ${n} รายการ`, pu_install: "ติดตั้งอัปเดตทั้งหมด", pu_more: (n) => `และอีก ${n} รายการ`, pu_job: "ติดตั้งอัปเดต Windows (ทั้งหมด)", w_pupd: (n) => `ค้างอัปเดต ${n} รายการ`, is_pupd: "ค้างอัปเดต Windows", ovc_pupd: "ค้างอัปเดต", w_remote: "รีโมท", rp_nonote: "รีโมท (ยังไม่ได้บันทึกว่าแก้อะไร)",
     rp_auto: "ระบบตรวจพบ", rp_add: (a) => `ติดตั้งโปรแกรมใหม่: ${a}`, rp_rem: (a) => `ลบ: ${a}`, rp_hw: (w, a, b) => `${w} เปลี่ยน ${a} → ${b}`, rp_hw_ask: "ยังไม่มีบันทึกงานคู่กัน —",
     rp_none: "ยังไม่มีประวัติซ่อมของเครื่องนี้", rp_none_h: "กด “บันทึกงานซ่อม” เพื่อใส่งานหน้างาน หรือจดตอนรีโมท ระบบจะรวมไว้ที่นี่", rp_c_type: "ประเภท",
     tab_dev: "อุปกรณ์", dv_find: "ค้นหาอุปกรณ์", dv_find_ph: "ชื่อ รุ่น SN IP หรือ MAC", dv_csv: "ส่งออก CSV ทะเบียนอุปกรณ์", dv_find_h: "ค้นจากอุปกรณ์ของทุกเครื่อง · กดแถวเพื่อเปิดข้อมูลเครื่อง",
@@ -134,7 +134,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", ai_title: "AI วิเคราะห์", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", ai_title: "AI วิเคราะห์", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", pupd: "ค้างอัปเดต", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
@@ -245,7 +245,7 @@ const T = {
     rpf_all: "All", rpf_sw: "Software", rpf_part: "Hardware / parts", rpf_site: "On-site", rpf_self: "Customer self-fix",
     rw_remote: "Remote", rw_site: "On-site", rw_shop: "Brought to shop", rk_sw: "Software / Windows", rk_part: "Part replaced", rk_app: "Program install", rk_virus: "Virus / crack removal", rk_net: "Printer / network", rk_other: "Other",
     rp_f_when: "Date", rp_f_where: "Where", rp_f_kind: "Type", rp_f_text: "What was fixed", rp_f_text_ph: "e.g. replaced HDD with SSD + migrated data", rp_f_part: "Part / model", rp_f_part_ph: "e.g. Kingston NV2 512GB (optional)",
-    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", rp_edit: "Edit", rp_edited: "Edited", rp_before: "Before:", rp_saved2: "Saved", sc_title: "Run script", sc_lib: "Script library", sc_new: "New", sc_name: "Name", sc_as: "· runs as SYSTEM · max 8 min", sc_targets: "Target PCs", sc_find: "Find PC", sc_all: "Select all shown", sc_none: "Clear", sc_save: "Save to library", sc_run: (n) => `Run on ${n} PC(s)`, sc_run0: "Pick PCs first", sc_hist: "Run history", sc_hist_h: "PCs pick up jobs every minute · offline PCs have 24 h", sc_empty_lib: "No saved scripts yet", sc_empty_jobs: "Nothing run yet", sc_sent: (n) => `Sent to ${n} PC(s)`, sc_saved: "Script saved", sc_need: "Enter a script first", sc_need_name: "Name it before saving", sc_st: { wait: "Waiting for PC", run: "Running", ok: "Done", fail: "Failed", exp: "Not run" }, sc_cancel: "Cancel pending", sc_reuse: "Use this script again", sc_noout: "(no output)", sc_nowin: "No Windows PCs", sc_code: (c) => `exit ${c}`, sc_by: (b) => `from ${b}`, sc_confirm: (n) => `Confirm · run on ${n}`, sc_danger: (k) => `⚠ Dangerous command found: ${k} — double-check before running`, sc_copy: "Copy output", sc_copied: "Copied", sc_trunc: "· output truncated, showing the tail", sc_grp: "By group:", sc_rerun_fail: "Re-run failed only", sc_nofail: "No failed PCs", sc_tab_run: "Write & run", sc_tab_hist: "History", sc_step1: "Write script", sc_step2: "Pick PCs", sc_next: "Next: pick PCs →", sc_back: "← Back to editor", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
+    rp_f_tk: "Link to ticket", rp_f_tk_none: "— none —", rp_saved: "Repair logged", rp_del: "Delete", rp_del2: "Click again to delete", rp_edit: "Edit", rp_edited: "Edited", rp_before: "Before:", rp_saved2: "Saved", sc_title: "Run script", sc_lib: "Script library", sc_new: "New", sc_name: "Name", sc_as: "· runs as SYSTEM · max 45 min", sc_targets: "Target PCs", sc_find: "Find PC", sc_all: "Select all shown", sc_none: "Clear", sc_save: "Save to library", sc_run: (n) => `Run on ${n} PC(s)`, sc_run0: "Pick PCs first", sc_hist: "Run history", sc_hist_h: "PCs pick up jobs every minute · offline PCs have 24 h", sc_empty_lib: "No saved scripts yet", sc_empty_jobs: "Nothing run yet", sc_sent: (n) => `Sent to ${n} PC(s)`, sc_saved: "Script saved", sc_need: "Enter a script first", sc_need_name: "Name it before saving", sc_st: { wait: "Waiting for PC", run: "Running", ok: "Done", fail: "Failed", exp: "Not run" }, sc_cancel: "Cancel pending", sc_reuse: "Use this script again", sc_noout: "(no output)", sc_nowin: "No Windows PCs", sc_code: (c) => `exit ${c}`, sc_by: (b) => `from ${b}`, sc_confirm: (n) => `Confirm · run on ${n}`, sc_danger: (k) => `⚠ Dangerous command found: ${k} — double-check before running`, sc_copy: "Copy output", sc_copied: "Copied", sc_trunc: "· output truncated, showing the tail", sc_grp: "By group:", sc_rerun_fail: "Re-run failed only", sc_nofail: "No failed PCs", sc_tab_run: "Write & run", sc_tab_hist: "History", sc_step1: "Write script", sc_step2: "Pick PCs", sc_next: "Next: pick PCs →", sc_back: "← Back to editor", sc_tab_preset: "Presets", af_title: "Find software (all PCs)", af_q: "Type an app name, e.g. Chrome, Office", af_n: (a, p) => `${a} apps · ${p} PCs`, af_pcs: (n) => `${n} PCs`, af_none: "No software matches", af_note: "From the installed-software list each PC reports · click an app to see which PCs have it", af_type: "Type an app name to search", af_ver: "version", sc_p_hint: "Pick a command, then choose the PCs", sc_cat_upd: "Updates", sc_cat_app: "Software", sc_cat_sys: "System", sc_cat_chk: "Check", sc_custom_edit: "Edit the package name before running", pu_title: "Pending Windows updates", pu_none: "Up to date ✓", pu_n: (n) => `${n} pending`, pu_install: "Install all updates", pu_more: (n) => `and ${n} more`, pu_job: "Install Windows updates (all)", w_pupd: (n) => `${n} updates pending`, is_pupd: "Windows updates pending", ovc_pupd: "Updates pending", w_remote: "Remote", rp_nonote: "Remote session (no work log yet)",
     rp_auto: "Detected", rp_add: (a) => `Installed: ${a}`, rp_rem: (a) => `Removed: ${a}`, rp_hw: (w, a, b) => `${w} changed ${a} → ${b}`, rp_hw_ask: "No repair logged for this —",
     rp_none: "No repair history for this device yet", rp_none_h: "Use “Log a repair” for on-site work, or write a work log while remoting — it all shows here", rp_c_type: "Type",
     tab_dev: "Devices", dv_find: "Find a device", dv_find_ph: "Name, model, SN, IP or MAC", dv_csv: "Export device register (CSV)", dv_find_h: "Searches peripherals on every PC · click a row to open that PC",
@@ -298,7 +298,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", ai_title: "AI", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", ai_title: "AI", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", pupd: "Updates pending", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
@@ -590,6 +590,7 @@ function warnsOf(p) {
   if (df && !df.rt && !others.length) w.push({ lv: "bad", c: "av", k: t("w_av") });
   (d.disks || []).forEach((k) => { if (k.health && !/^healthy$/i.test(k.health)) w.push({ lv: "bad", c: "disk", k: t("w_smart", k.health) }); });
   if (d.lastPatch) { const n = Math.floor((now - new Date(d.lastPatch)) / DAY); if (n >= 45) w.push({ lv: "mid", c: "patch", k: t("w_patch", n) }); }
+  if (arr(d.pupd).length) w.push({ lv: "mid", c: "pupd", k: t("w_pupd", arr(d.pupd).length) });
   const rt = ((d.chg && d.chg.added) || []).filter((a) => RT_RE.test(a));
   if (rt.length) w.push({ lv: "mid", c: "rtool", k: t("w_rtool", rt.join(", ")) });
   return w;
@@ -1840,6 +1841,7 @@ function tabSys0(p, d) {
       ${kv(t("s_user"), d.user || t("s_nouser"))}${kv(t("s_host"), d.host, { mono: 1 })}${kv(t("f_lan"), (d.lan || []).join(", "), { mono: 1, copy: 1 })}${kv("MAC", (d.mac || []).join(", "), { mono: 1, copy: 1 })}
     </div></section>
     ${secHtml(d)}
+    ${puHtml(p, d)}
     <p class="fine">${t("s_upd", d.collected ? fmtWhen(d.collected) : "—")}</p>`;
 }
 function secHtml(d) {
@@ -1856,6 +1858,14 @@ function secHtml(d) {
       ${d.apps ? kv(t("s_apps"), `<button type="button" class="link" data-apps>${t("apps_n", d.apps.length)} ›</button>`, { html: 1 }) : ""}
     </div></section>
     ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
+}
+function puHtml(p, d) {
+  const pu = arr(d.pupd);
+  const sevCls = (x) => /critical|important/i.test(x.sev || "") ? "bad" : "";
+  const list = pu.slice(0, 6).map((x) => `<li class="${sevCls(x)}"><span class="mono pu-kb">${esc(x.kb || "—")}</span><span class="pu-ti">${esc(x.title || "")}</span></li>`).join("");
+  return `<section><h3>${t("pu_title")}</h3>${pu.length ? `<ul class="pu-list">${list}${pu.length > 6 ? `<li class="pu-more fine">${t("pu_more", pu.length - 6)}</li>` : ""}</ul>
+      <div class="line end"><button type="button" class="primary sm" ${p.os === "windows" ? "" : "disabled"} data-puinstall="${esc(p.ip)}">${ic("download")}${t("pu_install")}</button></div>`
+    : `<p class="fine">${d.pupd ? t("pu_none") : t("s_upd0") || "—"}</p>`}</section>`;
 }
 // ---------- อุปกรณ์ที่เชื่อมต่อ + สถานะความพร้อม ----------
 const arr = (v) => (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]);
@@ -2082,6 +2092,7 @@ function rpSync() { if (!rpForm) return; rpForm.at = $("#rpAt").value; rpForm.te
 $("#infoBody").addEventListener("click", async (e) => {
   const el = (sel) => e.target.closest(sel);
   if (el("[data-dvmore]")) { dvMore[el("[data-dvmore]").dataset.dvmore] = 1; return renderInfo(); }
+  if (el("[data-puinstall]")) { const ip = el("[data-puinstall]").dataset.puinstall; $("#infoDlg").close(); scOpenScript(t("pu_job"), "ps", WU_INSTALL, [ip]); return; }
   if (el("[data-rpf]")) { rpSync(); rpF = el("[data-rpf]").dataset.rpf; return renderInfo(); }
   if (el("#rpAdd")) return rpOpenForm();
   if (el("[data-rphw]")) return rpOpenForm({ kind: "part", where: "site", text: el("[data-rphw]").dataset.rphw });
@@ -2454,7 +2465,7 @@ async function loadTickets() {
   if ($("#reqDlg").open) renderTicket();
 }
 // ---------- ภาพรวม + แดชบอร์ด ----------
-const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["actexp", "is_actexp"], ["crack", "is_crack"], ["patch", "is_patch"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
+const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["actexp", "is_actexp"], ["crack", "is_crack"], ["patch", "is_patch"], ["pupd", "is_pupd"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
 function issuesOf(p) {
   const c = new Set(warnsOf(p).map((w) => w.c));
   const d = inv[p.ip];
@@ -2535,7 +2546,7 @@ let ovCf = "";
 // ลำดับคงที่เมื่อชื่อซ้ำ (ไม่สลับไปมาตอนรีเฟรช)
 function ipCmp(a, b) { return String(a.ip || "").localeCompare(String(b.ip || ""), undefined, { numeric: true }); }
 function crackOf(d) { return (d.crack || []).filter((c) => !/ohook/i.test(c)); }
-const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid" };
+const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid", pupd: "mid" };
 function todoTags(p) {
   const tg = warnsOf(p).map((w) => [w.lv === "bad" ? "bad" : "mid", w.k]);
   const d = inv[p.ip];
@@ -3458,10 +3469,10 @@ function scPaintTg() {
   scPaintRun();
 }
 function scShowStep(n) { scStep = n; $("#scStep1").hidden = n !== 1; $("#scStep2").hidden = n !== 2; $("#scS1").classList.toggle("on", n === 1); $("#scS1").classList.toggle("done", n === 2); $("#scS2").classList.toggle("on", n === 2); if (n === 2) scPaintTg(); }
-function scShowTab(tab) { scTab = tab; $("#scCompose").hidden = tab !== "compose"; $("#scHist").hidden = tab !== "hist"; $$("#scDlg [data-sctab]").forEach((b) => b.classList.toggle("on", b.dataset.sctab === tab)); }
+function scShowTab(tab) { scTab = tab; $("#scPre").hidden = tab !== "preset"; $("#scCompose").hidden = tab !== "compose"; $("#scHist").hidden = tab !== "hist"; $$("#scDlg [data-sctab]").forEach((b) => b.classList.toggle("on", b.dataset.sctab === tab)); }
 function scPaintEng() { $$("#scEng [data-eng]").forEach((b) => b.classList.toggle("on", b.dataset.eng === scEngCur)); $("#scText").placeholder = scEngCur === "cmd" ? "@echo off\n…" : ""; }
 function scPaint() {
-  scPaintEng();
+  scPaintEng(); scPaintPresets();
   $("#scNext").textContent = t("sc_next");
   $("#scLibList").innerHTML = scData.lib.length ? scData.lib.map((s) => `<button type="button" class="sc-li ${scCur === s.id ? "on" : ""}" data-scid="${s.id}">${ic("term")}<span>${esc(s.name)}</span><em class="sc-eng">${s.eng === "cmd" ? "BAT" : "PS"}</em></button>`).join("") : `<p class="fine">${t("sc_empty_lib")}</p>`;
   $("#scDel").hidden = !scCur;
@@ -3475,10 +3486,48 @@ function scPaint() {
   }).join("") : `<p class="fine">${t("sc_empty_jobs")}</p>`;
   scPaintTg();
 }
+const WU_INSTALL = `$s = New-Object -ComObject Microsoft.Update.Session
+$r = $s.CreateUpdateSearcher().Search("IsInstalled=0 AND IsHidden=0 AND Type='Software'")
+if ($r.Updates.Count -eq 0) { 'ไม่มีอัปเดตค้าง'; return }
+$col = New-Object -ComObject Microsoft.Update.UpdateColl
+foreach ($u in $r.Updates) { try { $u.AcceptEula() } catch {}; [void]$col.Add($u) }
+$d = $s.CreateUpdateDownloader(); $d.Updates = $col; [void]$d.Download()
+$i = $s.CreateUpdateInstaller(); $i.Updates = $col; $res = $i.Install()
+"ติดตั้ง $($col.Count) รายการ · ผลลัพธ์=$($res.ResultCode) (2=สำเร็จ) · ต้องรีบูต=$($res.RebootRequired)"`;
+const WG_FLAGS = "--silent --accept-source-agreements --accept-package-agreements";
+const wgInstall = (id) => `winget install --id ${id} -e ${WG_FLAGS} --scope machine\nif ($LASTEXITCODE -ne 0) { winget install --id ${id} -e ${WG_FLAGS} }\n"exit=$LASTEXITCODE"`;
+const SC_PRESETS = [
+  { cat: "upd", ic: "download", id: "winupd", name: () => t("pu_job"), desc: () => (lang === "th" ? "ดาวน์โหลดและติดตั้งอัปเดต Windows ที่ค้างทั้งหมด" : "Download and install all pending Windows updates"), eng: "ps", script: () => WU_INSTALL },
+  { cat: "upd", ic: "refresh", id: "wgup", name: () => (lang === "th" ? "อัปเดตโปรแกรมทั้งหมด" : "Update all software"), desc: () => (lang === "th" ? "winget upgrade --all (Chrome, Zoom, ฯลฯ)" : "winget upgrade --all"), eng: "ps", script: () => `winget upgrade --all ${WG_FLAGS}\n"exit=$LASTEXITCODE"` },
+  { cat: "app", ic: "download", id: "chrome", name: () => "Google Chrome", desc: () => "winget · Google.Chrome", eng: "ps", script: () => wgInstall("Google.Chrome") },
+  { cat: "app", ic: "download", id: "7zip", name: () => "7-Zip", desc: () => "winget · 7zip.7zip", eng: "ps", script: () => wgInstall("7zip.7zip") },
+  { cat: "app", ic: "download", id: "reader", name: () => "Acrobat Reader", desc: () => "winget · Adobe.Acrobat.Reader.64-bit", eng: "ps", script: () => wgInstall("Adobe.Acrobat.Reader.64-bit") },
+  { cat: "app", ic: "download", id: "vlc", name: () => "VLC", desc: () => "winget · VideoLAN.VLC", eng: "ps", script: () => wgInstall("VideoLAN.VLC") },
+  { cat: "app", ic: "edit", id: "wgcustom", edit: 1, name: () => (lang === "th" ? "ลงโปรแกรมอื่น…" : "Install other app…"), desc: () => t("sc_custom_edit"), eng: "ps", script: () => wgInstall("ผู้ผลิต.ชื่อโปรแกรม") },
+  { cat: "sys", ic: "power", id: "restart", danger: 1, name: () => (lang === "th" ? "รีสตาร์ทเครื่อง" : "Restart PC"), desc: () => (lang === "th" ? "เตือนผู้ใช้ แล้วรีสตาร์ทใน 2 นาที" : "Warn the user, restart in 2 min"), eng: "cmd", script: () => `shutdown /r /t 120 /c "RemoteDesk: เครื่องจะรีสตาร์ทใน 2 นาที กรุณาบันทึกงาน"` },
+  { cat: "sys", ic: "power", id: "shutdown", danger: 1, name: () => (lang === "th" ? "ปิดเครื่อง" : "Shut down PC"), desc: () => (lang === "th" ? "เตือนผู้ใช้ แล้วปิดใน 2 นาที" : "Warn the user, shut down in 2 min"), eng: "cmd", script: () => `shutdown /s /t 120 /c "RemoteDesk: เครื่องจะปิดใน 2 นาที กรุณาบันทึกงาน"` },
+  { cat: "sys", ic: "wifi", id: "dns", name: () => (lang === "th" ? "ล้าง DNS / ต่อเน็ตใหม่" : "Flush DNS / renew IP"), desc: () => "ipconfig /flushdns + /renew", eng: "cmd", script: () => `ipconfig /flushdns\nipconfig /renew\nping -n 1 1.1.1.1` },
+  { cat: "sys", ic: "printer", id: "spool", name: () => (lang === "th" ? "แก้ปริ้นเตอร์ค้าง" : "Fix stuck printer"), desc: () => (lang === "th" ? "ล้างคิวพิมพ์ + เริ่มบริการใหม่" : "Clear queue + restart spooler"), eng: "ps", script: () => `Stop-Service Spooler -Force\nStart-Sleep 2\nGet-ChildItem "$env:SystemRoot\\System32\\spool\\PRINTERS" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue\nStart-Service Spooler\n'ล้างคิวพิมพ์และเริ่มบริการใหม่แล้ว'` },
+  { cat: "sys", ic: "drive", id: "temp", name: () => (lang === "th" ? "ล้างไฟล์ชั่วคราว" : "Clear temp files"), desc: () => (lang === "th" ? "ลบไฟล์ temp ที่เก่ากว่า 2 วัน" : "Delete temp files older than 2 days"), eng: "ps", script: () => `$b=(Get-PSDrive C).Free; $old=(Get-Date).AddDays(-2)\n$p=@("$env:SystemRoot\\Temp") + (Get-ChildItem C:\\Users -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'AppData\\Local\\Temp' })\nforeach($d in $p){ Get-ChildItem $d -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $old } | Remove-Item -Force -ErrorAction SilentlyContinue }\n"คืนพื้นที่ $([math]::Round(((Get-PSDrive C).Free-$b)/1MB)) MB"` },
+  { cat: "sys", ic: "shield", id: "gp", name: () => (lang === "th" ? "อัปเดต Group Policy" : "Update Group Policy"), desc: () => "gpupdate /force", eng: "cmd", script: () => `gpupdate /force` },
+  { cat: "chk", ic: "shield", id: "actchk", name: () => (lang === "th" ? "ตรวจสถานะ Activate" : "Check activation"), desc: () => "slmgr /dli + Office", eng: "cmd", script: () => `cscript //nologo %windir%\\system32\\slmgr.vbs /dli` },
+  { cat: "chk", ic: "pulse", id: "dsk", name: () => (lang === "th" ? "ตรวจสุขภาพดิสก์" : "Check disk health"), desc: () => "Get-PhysicalDisk", eng: "ps", script: () => `Get-PhysicalDisk | Select-Object FriendlyName,MediaType,HealthStatus,@{n='GB';e={[math]::Round($_.Size/1GB)}} | Format-Table -Auto | Out-String` },
+  { cat: "chk", ic: "lan", id: "ipall", name: () => (lang === "th" ? "ดูข้อมูลเครือข่าย" : "Network info"), desc: () => "ipconfig /all", eng: "cmd", script: () => `ipconfig /all` },
+];
+function scPaintPresets() {
+  const cats = [["upd", "sc_cat_upd"], ["app", "sc_cat_app"], ["sys", "sc_cat_sys"], ["chk", "sc_cat_chk"]];
+  $("#scPresets").innerHTML = cats.map(([c, lab]) => `<section class="sc-pcat"><h4>${t(lab)}</h4><div class="sc-pgrid">${SC_PRESETS.filter((x) => x.cat === c).map((x) => `<button type="button" class="sc-pcard ${x.danger ? "danger" : ""}" data-scp="${x.id}">${ic(x.ic)}<span><b>${esc(x.name())}</b><small>${esc(x.desc())}</small></span></button>`).join("")}</div></section>`).join("");
+}
+// เปิดหน้ารันสคริปต์พร้อมเติมสคริปต์+เลือกเครื่องให้ (ใช้โดยปุ่มติดตั้งอัปเดต/ลงโปรแกรม)
+function scOpenScript(name, eng, script, ips) {
+  scOpen(ips && ips.length ? ips : null);
+  scCur = 0; scEngCur = eng || "ps"; $("#scName").value = name || ""; $("#scText").value = script || "";
+  scShowTab("compose"); scShowStep(ips && ips.length ? 2 : 1); scPaint();
+}
 function scOpen(pre) {
   $("#toolMenu").hidden = true; scErr("");
   if (pre && pre.length) { scSel = new Set(pre.filter((ip) => scWin().some((p) => p.ip === ip))); }
-  scShowTab("compose"); scShowStep(pre && pre.length ? 2 : 1);
+  scShowTab(pre && pre.length ? "compose" : "preset"); scShowStep(pre && pre.length ? 2 : 1);
   $("#scDlg").showModal(); scLoad();
   clearInterval(scTimer); scTimer = setInterval(() => { if (!$("#scDlg").open) return clearInterval(scTimer); if (scData.jobs.some((j) => Object.values(j.targets || {}).some((r) => r.st === "wait" || r.st === "run"))) scLoad(); }, 5000);
 }
@@ -3490,6 +3539,12 @@ $("#scGrps").addEventListener("click", (e) => { const g = e.target.closest("[dat
 $("#scTgAll").addEventListener("click", () => { const boxes = [...$("#scTg").querySelectorAll("[data-scip]")]; const all = boxes.length && boxes.every((b) => b.checked); boxes.forEach((b) => (all ? scSel.delete(b.dataset.scip) : scSel.add(b.dataset.scip))); scPaintTg(); });
 $("#scNew").addEventListener("click", () => { scCur = 0; scEngCur = "ps"; $("#scName").value = ""; $("#scText").value = ""; scErr(""); scPaint(); $("#scName").focus(); });
 $("#scEng").addEventListener("click", (e) => { const b = e.target.closest("[data-eng]"); if (b) { scEngCur = b.dataset.eng; scPaintEng(); } });
+$("#scPresets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-scp]"); if (!b) return;
+  const x = SC_PRESETS.find((y) => y.id === b.dataset.scp); if (!x) return;
+  scCur = 0; scEngCur = x.eng; $("#scName").value = x.name(); $("#scText").value = x.script(); scErr(""); scErr("", 1);
+  scShowTab("compose"); scShowStep(x.edit ? 1 : 2); scPaint(); if (x.edit) $("#scText").focus();
+});
 $("#scNext").addEventListener("click", () => { const script = $("#scText").value.trim(); if (!script) { scErr(t("sc_need"), 1); return $("#scText").focus(); } scErr("", 1); scShowStep(2); });
 $("#scBack").addEventListener("click", () => { scErr(""); scShowStep(1); $("#scText").focus(); });
 $$("#scDlg [data-sctab]").forEach((b) => b.addEventListener("click", () => scShowTab(b.dataset.sctab)));
@@ -3513,4 +3568,34 @@ $("#scJobs").addEventListener("click", async (e) => {
   const cp = e.target.closest("[data-sccp]"); if (cp) { const [jid, ip] = cp.dataset.sccp.split("|"); const j = scData.jobs.find((x) => x.id === jid); const out = j && j.targets[ip] ? j.targets[ip].out || "" : ""; navigator.clipboard.writeText(out).then(() => toast(t("sc_copied"))).catch(() => {}); return; }
   const rf = e.target.closest("[data-scfail]"); if (rf) { const j = scData.jobs.find((x) => x.id === rf.dataset.scfail); if (j) { const fails = Object.entries(j.targets || {}).filter(([, v]) => v.st === "fail" || v.st === "exp").map(([ip]) => ip).filter((ip) => scWin().some((p) => p.ip === ip)); if (!fails.length) return toast(t("sc_nofail")); scCur = 0; scEngCur = j.eng === "cmd" ? "cmd" : "ps"; $("#scName").value = j.name || ""; $("#scText").value = j.script; scSel = new Set(fails); scShowTab("compose"); scShowStep(2); scPaint(); } return; }
   const r = e.target.closest("[data-screuse]"); if (r) { const j = scData.jobs.find((x) => x.id === r.dataset.screuse); if (j) { scCur = 0; scEngCur = j.eng === "cmd" ? "cmd" : "ps"; $("#scName").value = j.name || ""; $("#scText").value = j.script; scSel = new Set(Object.keys(j.targets || {})); scShowTab("compose"); scShowStep(1); scPaint(); $("#scText").focus(); } }
+});
+
+// ---------- ค้นหาโปรแกรมทั้งฟลีต ----------
+let afOpen = "";
+function afIndex() {
+  const m = new Map();
+  peers.forEach((p) => { const d = inv[p.ip]; if (!d) return; appRows(d).forEach((a) => {
+    const k = String(a.n || "").trim(); if (!k) return;
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push({ p, v: a.v || "" });
+  }); });
+  return m;
+}
+function afRender() {
+  const q = $("#afQ").value.trim().toLowerCase(), m = afIndex();
+  const all = [...m.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  $("#afN").textContent = t("af_n", all.length, peers.filter((p) => inv[p.ip]).length);
+  if (!q) { $("#afList").innerHTML = `<p class="fine">${t("af_type")}</p>`; return; }
+  const hit = all.filter(([n]) => n.toLowerCase().includes(q)).slice(0, 60);
+  $("#afList").innerHTML = hit.length ? hit.map(([n, l]) => {
+    const vers = [...new Set(l.map((x) => x.v).filter(Boolean))];
+    return `<div class="af-row ${afOpen === n ? "open" : ""}"><button type="button" class="af-h" data-af="${esc(n)}" aria-expanded="${afOpen === n}"><b>${esc(n)}</b>${vers.length ? `<span class="fine">${esc(vers.slice(0, 3).join(", "))}${vers.length > 3 ? "…" : ""}</span>` : ""}<span style="flex:1"></span><span class="af-c">${t("af_pcs", l.length)}</span>${ic("chev")}</button>
+      ${afOpen === n ? `<div class="af-pcs">${l.sort((a, b) => disp(a.p).localeCompare(disp(b.p))).map((x) => `<button type="button" class="af-pc" data-afpc="${esc(x.p.ip)}"><i class="dot ${x.p.online ? "on" : ""}"></i><span class="af-pn"><b>${esc(disp(x.p))}</b><small class="mono">${esc(x.p.ip)}${x.v ? ` · ${esc(x.v)}` : ""}</small></span></button>`).join("")}</div>` : ""}</div>`;
+  }).join("") : `<p class="fine">${t("af_none")}</p>`;
+}
+$("#mAppFind").addEventListener("click", () => { $("#toolMenu").hidden = true; afOpen = ""; $("#afQ").value = ""; afRender(); $("#afDlg").showModal(); $("#afQ").focus(); });
+$("#afQ").addEventListener("input", afRender);
+$("#afList").addEventListener("click", (e) => {
+  const h = e.target.closest("[data-af]"); if (h) { afOpen = afOpen === h.dataset.af ? "" : h.dataset.af; return afRender(); }
+  const pc = e.target.closest("[data-afpc]"); if (pc) { $("#afDlg").close(); openInfo(pc.dataset.afpc); }
 });

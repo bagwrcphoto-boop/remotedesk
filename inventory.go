@@ -99,6 +99,19 @@ try {
   $pre = @($dev.nets | Where-Object { $_.up } | ForEach-Object { $_.ip } | ForEach-Object { ($_ -split '\.')[0..2] -join '.' })
   $dev.lan = @(Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $_.State -in 'Reachable','Stale','Delay','Probe','Permanent' -and $_.LinkLayerAddress -and $_.LinkLayerAddress -notmatch '^(00-00-00-00-00-00|FF-FF-FF-FF-FF-FF|01-00-5E)' -and $pre -contains (($_.IPAddress -split '\.')[0..2] -join '.') -and $_.IPAddress -notmatch '\.255$' } | Select-Object -First 60 | ForEach-Object { $n = ''; if ($_.State -ne 'Permanent') { $n = (Resolve-DnsName $_.IPAddress -Type PTR -QuickTimeout -DnsOnly | Select-Object -First 1).NameHost }; [ordered]@{ ip = $_.IPAddress; mac = ($_.LinkLayerAddress -replace '-', ':'); name = "$n"; state = "$($_.State)"; gw = ($gws -contains $_.IPAddress) } })
 } catch {}
+# อัปเดต Windows ที่ค้าง (ใช้ผลสแกนล่าสุดของ Windows เอง = เร็ว ไม่ยิงเน็ตทุกรอบ)
+$pupd = @()
+try {
+  $sess = New-Object -ComObject Microsoft.Update.Session
+  $srch = $sess.CreateUpdateSearcher(); $srch.Online = $false
+  $res = $srch.Search("IsInstalled=0 AND IsHidden=0 AND Type='Software'")
+  foreach ($u in $res.Updates) {
+    $kb = ''; foreach ($k in $u.KBArticleIDs) { $kb = 'KB' + $k }
+    $ti = "$($u.Title)"; if ($ti.Length -gt 140) { $ti = $ti.Substring(0, 140) }
+    $pupd += [ordered]@{ kb = $kb; title = $ti; sev = "$($u.MsrcSeverity)" }
+    if ($pupd.Count -ge 60) { break }
+  }
+} catch {}
 $lic = @()
 try {
   $lic = @(Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND (ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' OR ApplicationID='0ff1ce15-a989-479d-af46-f275c6370663')" | ForEach-Object { [ordered]@{ app = $(if ("$($_.ApplicationID)" -like '55c9*') { 'win' } else { 'office' }); name = "$($_.Name)"; desc = "$($_.Description)"; st = [int]$_.LicenseStatus; grace = [int]$_.GracePeriodRemaining } })
@@ -162,6 +175,7 @@ $o = [ordered]@{
   apps = $apps; appsx = $appsx; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
+  pupd = $pupd
 }
 $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null
