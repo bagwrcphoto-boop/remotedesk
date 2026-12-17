@@ -2055,3 +2055,20 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 .pairk-c small{display:block;color:var(--t3);font-size:12.5px}.pairk-c b{font:700 30px var(--mono,ui-monospace),monospace;letter-spacing:5px;color:var(--t1)}
 .pairk-t{margin-left:auto;text-align:right}.pairk-t b{font-size:18px;letter-spacing:0;font-variant-numeric:tabular-nums}
 .pairk-o{margin:8px 0 4px;padding-left:20px;font-size:13px;color:var(--t2)}.pairk-o li{margin:2px 0}
+
+/* v1.28 เครื่องใหม่ */
+.newtag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:#fff;background:#15803d;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:1px;animation:ntp 1.8s ease-out infinite}
+@keyframes ntp{0%{box-shadow:0 0 0 0 rgba(21,128,61,.45)}100%{box-shadow:0 0 0 8px rgba(21,128,61,0)}}
+@media (prefers-reduced-motion:reduce){.newtag{animation:none}}
+.newago{display:block;font-size:11.5px;color:#166534;font-weight:500}
+:root[data-theme=dark] .newago{color:#86efac}
+.ptable tr.isnew td{background:#f0fdf4}.ptable tr.isnew td:first-child{box-shadow:inset 4px 0 0 #16a34a}
+:root[data-theme=dark] .ptable tr.isnew td{background:rgba(22,163,74,.12)}
+.peer.isnew{border-color:#86efac;box-shadow:inset 4px 0 0 #16a34a}
+.fchip.c-new{border-color:#86efac;color:#166534;background:#f0fdf4}.fchip.c-new.sel{background:#15803d;color:#fff;border-color:#15803d}
+:root[data-theme=dark] .fchip.c-new{background:rgba(22,163,74,.14);color:#86efac;border-color:rgba(134,239,172,.4)}
+#newToast{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;background:#101828;color:#fff;border-radius:12px;padding:10px 12px 10px 14px;font-size:13.5px;box-shadow:0 12px 40px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.23,1,.32,1),opacity .2s}
+#newToast.show{transform:none;opacity:1;pointer-events:auto}
+#newToast b{color:#86efac}#newToast .nt-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none}
+#newToast button{border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;border-radius:8px;padding:5px 12px;cursor:pointer}#newToast .nt-x{background:none;padding:5px 6px;color:#cbd5e1}
+.tname .tn1{display:flex;align-items:center;min-width:0}.tname .tn1 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tname .tn1 .newtag{flex:none}

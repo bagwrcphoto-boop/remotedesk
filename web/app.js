@@ -508,6 +508,7 @@ function fillMergedInv() {
 }
 async function loadPeers() {
   try { peers = await api("/api/peers"); } catch { peers = []; }
+  setTimeout(notifyNew, 300);
   try { labels = await api("/api/labels"); } catch { labels = {}; }
   try { groups = (await api("/api/groups")).groups || []; } catch { groups = []; }
   try { settings = await api("/api/settings"); } catch {}
@@ -522,12 +523,12 @@ const picked = new Set();
 function peerTable(list) {
   const gp = (p) => pathOf(grpOf(p)).map((g) => g.name).join(" / ");
   const val = { name: (p) => (p.online ? "0" : "1") + disp(p).toLowerCase(), group: gp, status: (p) => (p.online ? 0 : 1), user: (p) => ((inv[p.ip] || {}).user || "").toLowerCase(), model: (p) => (inv[p.ip] ? modelOf(inv[p.ip]) : ""), win: (p) => winShort(inv[p.ip]), ip: (p) => p.ip.split(".").map((x) => x.padStart(3, "0")).join("."), warn: (p) => -warnsOf(p).length };
-  const rows = [...list].sort((a, b) => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); });
+  const rows = [...list].sort((a, b) => (isNew(b) - isNew(a)) || (() => { const x = val[tSort.k](a), y = val[tSort.k](b); return (x < y ? -1 : x > y ? 1 : 0) * tSort.d || disp(a).localeCompare(disp(b)); })());
   const th = (k, lab) => `<th><button type="button" data-sort="${k}" class="${tSort.k === k ? "on" : ""}">${lab}${tSort.k === k ? (tSort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`;
   const allOn = rows.length && rows.every((p) => picked.has(p.ip));
   return `<div class="ptable-wrap"><table class="ptable"><thead><tr><th class="ck"><input type="checkbox" data-pickall ${allOn ? "checked" : ""} aria-label="all"></th>${th("name", t("h_device"))}${th("group", t("h_group"))}${th("ip", "IP VPN")}${th("user", t("s_user"))}${th("model", t("s_model"))}${th("win", "Windows")}${th("warn", t("i_warn"))}<th></th></tr></thead><tbody>
-    ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"} ${picked.has(p.ip) ? "picked" : ""}" data-row="${esc(p.ip)}">
-      <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div><b>${esc(disp(p))}</b>${mgTag(p)}${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}</div></div></td>
+    ${rows.map((p) => { const d = inv[p.ip], w = warnsOf(p); return `<tr class="${p.online ? "" : "off"} ${picked.has(p.ip) ? "picked" : ""} ${isNew(p) ? "isnew" : ""}" data-row="${esc(p.ip)}">
+      <td class="ck"><input type="checkbox" data-pick="${esc(p.ip)}" ${picked.has(p.ip) ? "checked" : ""} aria-label="${esc(disp(p))}"></td><td><div class="tname"><span class="sdot ${p.online ? "on" : ""}" title="${t(p.online ? "online" : "offline")}"></span><div>${isNew(p) ? `<span class="tn1"><b>${esc(disp(p))}</b>${newTag(p)}</span>` : `<b>${esc(disp(p))}</b>`}${mgTag(p)}${disp(p) !== p.name ? `<small>${esc(p.name)}</small>` : ""}${newAgo(p)}</div></div></td>
       <td class="cut" title="${esc(gp(p))}">${gp(p) ? `<span class="gdot" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${esc(gColor(grpOf(p)) || "var(--t4)")}"></span>${esc(gp(p))}` : `<span class="fine">${esc(t("ungrouped"))}</span>`}</td><td class="mono">${esc(p.ip)}</td>
       <td>${esc(d && d.user ? String(d.user).split("\\").pop() : "—")}</td><td class="cut" title="${esc(d ? modelOf(d) : "")}">${esc(d ? modelOf(d) : "—")}</td><td>${esc(winShort(d) || "—")}</td>
       <td class="twarn">${w.length ? `<span class="wchip ${w[0].lv}" title="${esc(w.map((x) => x.k).join("\n"))}">${esc(w[0].k)}</span>${w.length > 1 ? `<span class="wchip more" title="${esc(w.slice(1).map((x) => x.k).join("\n"))}">+${w.length - 1}</span>` : ""}` : needsSetup(p) ? `<span class="wchip act">${t("w_setup_s")}</span>` : ""}</td>
@@ -603,10 +604,10 @@ const warnChips = (p) => {
 
 function peerCard(p) {
   const custom = disp(p) !== p.name;
-  return `<article class="peer ${p.online ? "" : "off"}" draggable="true" data-ip="${esc(p.ip)}">
+  return `<article class="peer ${p.online ? "" : "off"} ${isNew(p) ? "isnew" : ""}" draggable="true" data-ip="${esc(p.ip)}">
       <div class="peer-top">
         <span class="os">${esc(osLabel(p.os))}</span>
-        <div style="min-width:0;flex:1"><div class="peer-name">${esc(disp(p))}</div>
+        <div style="min-width:0;flex:1"><div class="peer-name">${esc(disp(p))}${newTag(p)}</div>
           <div class="peer-ip">${esc(p.ip)}</div>${custom ? `<div class="peer-sub">${esc(p.name)}</div>` : ""}</div>
         <span class="st ${p.online ? "on" : ""}">${t(p.online ? "online" : "offline")}</span>
         <button class="ic" data-edit="${esc(p.ip)}" title="${t("edit")}" aria-label="${t("edit")}">${ic("edit")}</button>
@@ -682,7 +683,7 @@ function renderPeers() {
   renderTree(); renderHeader();
   const q = ($("#peerSearch").value || "").toLowerCase();
   const match = (p) => { if (!q) return true; const d = inv[p.ip] || {}; return [disp(p), p.name, p.ip, (gById(grpOf(p)) || {}).name || "", d.user, d.model, d.manufacturer, d.serial, d.host, (d.lan || []).join(" ")].some((v) => String(v || "").toLowerCase().includes(q)); };
-  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : stF === "setup" ? needsSetup(p) : needCare(p));
+  const stOk = (p) => !stF || (stF === "on" ? p.online : stF === "off" ? !p.online : stF === "setup" ? needsSetup(p) : stF === "new" ? isNew(p) : needCare(p));
   const list = peers.filter((p) => inSel(p) && match(p) && stOk(p));
   if (!list.length) { $("#peerList").innerHTML = `<div class="empty">${t(peers.length ? "no_match" : "no_peers")}</div>`; return; }
   paintBulk();
@@ -712,7 +713,7 @@ function drawTopo() {
   const list = peers.filter(inSel);
   const on = list.filter((p) => p.online).length, need = list.filter(needCare).length, setup = list.filter(needsSetup).length;
   const chip = (k, n, lab, cls) => `<button type="button" class="fchip ${cls} ${stF === k ? "sel" : ""}" data-st="${k}">${cls === "c-on" || cls === "c-off" ? `<i></i>` : ""}${lab} <b>${n}</b></button>`;
-  $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "all") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "");
+  $("#sumBar").innerHTML = chip("", list.length, t("s_all"), "all") + chip("on", on, t("online_t"), "c-on") + chip("off", list.length - on, t("offline_t"), "c-off") + chip("warn", need, t("need_t"), "bad") + (setup ? chip("setup", setup, t("f_setup"), "acc") : "") + (list.some(isNew) ? chip("new", list.filter(isNew).length, "ใหม่", "c-new") : "");
   $$("#viewSeg [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
   const opts = [`<option value="">${esc(t("all"))} (${peers.length})</option>`];
   const walk = (pid, d) => kids(pid).forEach((g) => { opts.push(`<option value="${esc(g.id)}">${"\u00a0\u00a0".repeat(d)}${esc(g.name)} (${peers.filter((p) => subtree(g.id).has(grpOf(p))).length})</option>`); walk(g.id, d + 1); });
@@ -763,6 +764,7 @@ $("#viewSeg").addEventListener("click", (e) => { const b = e.target.closest("[da
 const mgTag = (p) => (p.old && p.old.length ? `<span class="mgtag" title="${esc(p.old.map((o) => o.ip).join(", "))}">${t("mg_tag", p.old.length)}</span>` : "");
 const goSplit = (p, cls) => { if (!p.online) cls = "ghost"; return `<span class="gosplit"><button class="${cls} sm" type="button" data-go="${esc(p.ip)}" data-name="${esc(disp(p))}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="${cls} sm gocar" type="button" data-gomenu="${esc(p.ip)}" aria-label="${t("go_more")}" title="${t("go_more")}">${ic("chev")}</button></span>`; };
 async function connect(target, label, mode) {
+  markSeen(target);
   try { await api("/api/connect", { target, mode: mode || "" }); toast((mode === "file" ? t("go_file_open") : t("opening")) + (label || target)); loadLast(); }
   catch (e) { toast(e.message, true); }
 }
@@ -1758,6 +1760,7 @@ const modelOf = (d) => { const m = String(d.model || ""), b = String(d.manufactu
 const daysAgo = (iso) => Math.floor((Date.now() - new Date(iso)) / DAY);
 
 async function openInfo(ip) {
+  markSeen(ip);
   const p = peers.find((x) => x.ip === ip); if (!p) return;
   if (infoIp !== ip) infoTab = "ov";
   infoIp = ip;
@@ -2059,8 +2062,6 @@ function tabHist() {
       <label>${t("rp_f_where")}<span class="seg2">${RP_WHERE.map((w) => `<button type="button" class="${f.where === w ? "on" : ""}" data-rpw="${w}">${t("rw_" + w)}</button>`).join("")}</span></label>
       <label class="full">${t("rp_f_kind")}<span class="kinds">${RP_KIND.map((k) => `<button type="button" class="${f.kind === k ? "on" : ""}" data-rpk="${k}">${t("rk_" + k)}</button>`).join("")}</span></label>
       <label class="full">${t("rp_f_text")}<textarea id="rpText" rows="3" placeholder="${esc(t("rp_f_text_ph"))}">${esc(f.text)}</textarea></label>
-      <label>${t("rp_f_part")}<input id="rpPart" value="${esc(f.part)}" placeholder="${esc(t("rp_f_part_ph"))}"></label>
-      <label>${t("rp_f_tk")}<select id="rpTk"><option value="">${t("rp_f_tk_none")}</option>${tks.filter((k) => k.ip === ip).map((k) => `<option value="${esc(k.id)}" ${f.ticket === k.id ? "selected" : ""}>${esc(k.id)} ${esc(k.title)}</option>`).join("")}</select></label>
       <div class="act"><button class="ghost sm" type="button" id="rpCancel">${t("cancel")}</button><button class="primary sm" type="button" id="rpSave">${t("save")}</button></div></div>` : ""}
     ${list.length ? `<div class="rp-tl">${list.map((e) => { const m = new Date(e.at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { month: "long", year: "numeric" }); const head = m !== mon ? ((mon = m), `<div class="rp-m">${esc(m)}</div>`) : "";
       return `${head}<div class="rp-ev k-${e.type}"><div class="h"><time class="mono">${fmtWhen(e.at)}</time>${e.tags.map(([x, c]) => `<span class="tag k-${c}">${esc(x)}</span>`).join("")}${e.id ? `<button type="button" class="rp-del" data-rpdel="${e.id}">${t(rpDelArm === e.id ? "rp_del2" : "rp_del")}</button>` : ""}</div>
@@ -2069,7 +2070,7 @@ function tabHist() {
 }
 const nowLocal = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 function rpOpenForm(pre) { rpForm = { at: nowLocal(), where: "site", kind: "sw", text: "", part: "", ticket: "", ...(pre || {}) }; renderInfo(); setTimeout(() => $("#rpText") && $("#rpText").focus(), 30); }
-function rpSync() { if (!rpForm) return; rpForm.at = $("#rpAt").value; rpForm.text = $("#rpText").value; rpForm.part = $("#rpPart").value; rpForm.ticket = $("#rpTk").value; }
+function rpSync() { if (!rpForm) return; rpForm.at = $("#rpAt").value; rpForm.text = $("#rpText").value; }
 $("#infoBody").addEventListener("click", async (e) => {
   const el = (sel) => e.target.closest(sel);
   if (el("[data-dvmore]")) { dvMore[el("[data-dvmore]").dataset.dvmore] = 1; return renderInfo(); }
@@ -3391,3 +3392,27 @@ $("#pairCancel").addEventListener("click", () => loadPair("cancel"));
 $("#pairCopy").addEventListener("click", () => { const u = $("#pairUrl").textContent; if (u.startsWith("https://")) navigator.clipboard.writeText(u).then(() => toast("คัดลอกลิงก์แล้ว")); });
 $("#pairQrBtn").addEventListener("click", () => { const q = $("#pairQr"); q.hidden = !q.hidden; $("#pairQrBtn").setAttribute("aria-expanded", String(!q.hidden)); });
 setInterval(() => { if ($("#setDlg").open && pairS.code) loadPair(); }, 8000);
+
+/* v1.28: เครื่องที่เพิ่งเข้าวง (24 ชม. หรือจนกว่าจะกดดู/รีโมท) */
+const NEW_MS = 24 * 3600 * 1000;
+let seenNew = ls("rd.seenNew", {}), notifiedNew = ls("rd.notifiedNew", {});
+function isNew(p) { const c = p && p.created ? Date.parse(p.created) : 0; return !!c && Date.now() - c < NEW_MS && !seenNew[p.ip]; }
+function markSeen(ip) { const p = peers.find((x) => x.ip === ip); if (!p || !isNew(p)) return; seenNew[ip] = Date.now(); for (const k in seenNew) if (Date.now() - seenNew[k] > 2 * NEW_MS) delete seenNew[k]; lsSet("rd.seenNew", seenNew); setTimeout(() => { try { drawTopo(); } catch {} }, 0); }
+const newTag = (p) => (isNew(p) ? `<span class="newtag" title="เข้าวงเมื่อ ${esc(new Date(p.created).toLocaleString("th-TH"))}">ใหม่</span>` : "");
+const newAgo = (p) => (isNew(p) ? `<span class="newago">เข้ามาเมื่อ ${hhmm(Date.parse(p.created))} · ${esc(ago(p.created))}</span>` : "");
+function notifyNew() {
+  const fresh = peers.filter((p) => isNew(p) && !notifiedNew[p.ip]);
+  if (!fresh.length) return;
+  fresh.forEach((p) => (notifiedNew[p.ip] = Date.now()));
+  for (const k in notifiedNew) if (Date.now() - notifiedNew[k] > 2 * NEW_MS) delete notifiedNew[k];
+  lsSet("rd.notifiedNew", notifiedNew);
+  let box = $("#newToast"); if (!box) { box = document.createElement("div"); box.id = "newToast"; box.setAttribute("role", "status"); document.body.appendChild(box); }
+  const p = fresh[0];
+  box.innerHTML = `<span class="nt-dot"></span><span><b>เครื่องใหม่เข้าวง${fresh.length > 1 ? ` ${fresh.length} เครื่อง` : ""}</b> · ${esc(disp(p))} · <span class="mono">${esc(p.ip)}</span></span><button type="button" data-ntgo="${esc(p.ip)}">ดู</button><button type="button" class="nt-x" aria-label="ปิด" data-ntx>✕</button>`;
+  box.className = "show"; clearTimeout(box._t); box._t = setTimeout(() => (box.className = ""), 15000);
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-ntgo]"); if (g) { $("#newToast").className = ""; if (fresh1()) { stF = "new"; } setView("fleet"); return; }
+  if (e.target.closest("[data-ntx]")) $("#newToast").className = "";
+});
+function fresh1() { return peers.some(isNew); }

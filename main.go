@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.27.2"
+const appVersion = "1.28.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -207,6 +207,7 @@ type tsNode struct {
 	Relay        string
 	TxBytes      int64
 	RxBytes      int64
+	Created      string // เวลาที่เครื่องเข้าวง Tailscale ครั้งแรก
 }
 
 type tsStatus struct {
@@ -374,7 +375,8 @@ func apiPeers(w http.ResponseWriter, r *http.Request) {
 		LastSeen string  `json:"lastSeen,omitempty"`
 		Direct   bool    `json:"direct"`
 		Relay    string  `json:"relay,omitempty"`
-		Old      []oldIP `json:"old,omitempty"` // IP เก่าที่รวมเข้าเครื่องนี้
+		Old      []oldIP `json:"old,omitempty"`     // IP เก่าที่รวมเข้าเครื่องนี้
+		Created  string  `json:"created,omitempty"` // เข้าวงเมื่อ (ไว้ไฮไลต์เครื่องใหม่)
 	}
 	list := []peer{}
 	var mp []mPeer
@@ -383,7 +385,11 @@ func apiPeers(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(ls, "0001-") {
 			ls = ""
 		}
-		list = append(list, peer{p.HostName, strings.TrimSuffix(p.DNSName, "."), p.OS, ipv4(p.TailscaleIPs), p.Online, ls, p.CurAddr != "", p.Relay, nil})
+		cr := p.Created
+		if strings.HasPrefix(cr, "0001-") {
+			cr = ""
+		}
+		list = append(list, peer{p.HostName, strings.TrimSuffix(p.DNSName, "."), p.OS, ipv4(p.TailscaleIPs), p.Online, ls, p.CurAddr != "", p.Relay, nil, cr})
 		mp = append(mp, mPeer{p.HostName, ipv4(p.TailscaleIPs), ls, p.Online})
 	}
 	merged := autoMerge(mp)
