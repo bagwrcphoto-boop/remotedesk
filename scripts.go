@@ -421,23 +421,30 @@ func agentRunJobs() {
 }
 
 func agentRunScript(eng, id, script string) (string, int) {
-	// เขียนเป็นไฟล์ในโฟลเดอร์ที่เฉพาะ SYSTEM/Administrators แก้ได้ (สคริปต์ยาวเกินบรรทัดคำสั่งได้)
-	var f, body string
+	// เขียนไฟล์ในโฟลเดอร์ที่เฉพาะ SYSTEM/Administrators แก้ได้ แล้วรันจากโฟลเดอร์นั้น
+	dir := jobDir()
+	// ทำบรรทัดให้เป็น CRLF ล้วน และปิดท้ายด้วยบรรทัดว่าง (สคริปต์ .bat หลายตัวต้องการแบบนี้)
+	norm := strings.ReplaceAll(strings.ReplaceAll(script, "\r\n", "\n"), "\r", "\n")
+	crlf := strings.ReplaceAll(norm, "\n", "\r\n") + "\r\n\r\n"
+	var f string
 	var cmd []string
 	if scEng(eng) == "cmd" {
-		f = filepath.Join(jobDir(), "job-"+id+".cmd")
-		body = "@echo off\r\nchcp 65001>nul\r\ncd /d \"%~dp0\"\r\n" + strings.ReplaceAll(script, "\n", "\r\n")
+		// ไม่เติมบรรทัดใดๆ ไว้หัวไฟล์ เพราะสคริปต์บางตัวตรวจไฟล์ตัวเอง
+		f = filepath.Join(dir, "job-"+id+".cmd")
+		if err := os.WriteFile(f, []byte(crlf), 0o600); err != nil {
+			return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
+		}
 		cmd = []string{"cmd", "/c", f}
 	} else {
-		f = filepath.Join(jobDir(), "job-"+id+".ps1")
-		body = "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\nSet-Location -LiteralPath $PSScriptRoot\r\n" + script
+		f = filepath.Join(dir, "job-"+id+".ps1")
+		head := "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\n"
+		if err := os.WriteFile(f, []byte(head+crlf), 0o600); err != nil {
+			return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
+		}
 		cmd = []string{"powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", f}
 	}
-	if err := os.WriteFile(f, []byte(body), 0o600); err != nil {
-		return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
-	}
 	defer os.Remove(f)
-	out, err := run(45*time.Minute, cmd[0], cmd[1:]...)
+	out, err := runIn(dir, 45*time.Minute, cmd[0], cmd[1:]...)
 	out = psClean(out)
 	code := 0
 	if err != nil {

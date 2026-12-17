@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.33.2"
+const appVersion = "1.33.3"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -154,6 +154,18 @@ func rustdeskCmd() []string {
 		}
 	}
 	return nil
+}
+
+func runIn(dir string, timeout time.Duration, name string, args ...string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	c := exec.CommandContext(ctx, name, args...)
+	c.Dir = dir
+	hide(c)
+	var out bytes.Buffer
+	c.Stdout, c.Stderr = &out, &out
+	err := c.Run()
+	return strings.TrimSpace(out.String()), err
 }
 
 func run(timeout time.Duration, name string, args ...string) (string, error) {
