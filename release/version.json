@@ -1,6 +1,6 @@
 {
-  "version": "1.27.1",
-  "sha256": "c60f8db0feb3de35c4ef2bbba9fdd8840e615cdc92d619f4213415b6b48c1a04",
+  "version": "1.27.2",
+  "sha256": "afc7685f272ea4e0186b70a6dd6ffa1bdb187c24177d3870e180be60b838d002",
   "size": 8999424,
-  "notes": "v1.27.1: แก้อัปเดตไม่ได้เมื่อไฟล์ RemoteDesk.exe เดิมหายไประหว่างเปิดอยู่ (สลับไฟล์ไม่ได้)"
+  "notes": "v1.27.2: ซ่อน funnel-ingress-node (ตัวรับทราฟฟิกของ Tailscale Funnel) ออกจากรายการเครื่อง"
 }

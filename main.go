@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.27.1"
+const appVersion = "1.27.2"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -224,6 +224,12 @@ func tailscaleStatus() (*tsStatus, error) {
 	var st tsStatus
 	if e := json.Unmarshal([]byte(out), &st); e != nil {
 		return nil, fmt.Errorf("อ่านสถานะ Tailscale ไม่ได้: %v", e)
+	}
+	// ตัวรับทราฟฟิกของ Tailscale Funnel (ลิงก์ดาวน์โหลดเครื่องลูก) โผล่เป็น peer ด้วย — ไม่ใช่เครื่องในวง ตัดทิ้ง
+	for k, p := range st.Peer {
+		if p != nil && strings.EqualFold(p.HostName, "funnel-ingress-node") {
+			delete(st.Peer, k)
+		}
 	}
 	return &st, nil
 }
