@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -36,6 +37,7 @@ type scRes struct {
 	St    string `json:"st"` // wait | run | ok | fail | exp
 	Code  int    `json:"code,omitempty"`
 	Out   string `json:"out,omitempty"`
+	Note  string `json:"note,omitempty"` // เหตุผลที่ยิงคำสั่งไม่ถึง
 	Trunc bool   `json:"trunc,omitempty"`
 	At    int64  `json:"at,omitempty"`
 }
@@ -485,24 +487,28 @@ func scPush(id string) {
 			}
 			b, _ := json.Marshal(map[string]any{"id": id, "eng": eng, "script": script, "exp": exp, "sig": sig})
 			cl := &http.Client{Timeout: 12 * time.Second}
-			ok := false
+			ok, why := false, ""
 			for _, port := range []string{agentPort, syncPort} { // เครื่องลูก แล้วค่อยเครื่องผู้ดูแลอีกเครื่อง
 				res, err := cl.Post("http://"+net.JoinHostPort(ip, port)+"/push", "application/json", bytes.NewReader(b))
 				if err != nil {
+					why = pushWhy(port, 0, err)
 					continue
 				}
 				ok = res.StatusCode == 200 || res.StatusCode == 202
+				code := res.StatusCode
 				res.Body.Close()
 				if ok {
 					break
 				}
-			}
-			if !ok {
-				return
+				why = pushWhy(port, code, nil)
 			}
 			scMu.Lock()
 			if t := j.Targets[ip]; t != nil && t.St == "wait" {
-				t.St = "run"
+				if ok {
+					t.St, t.Note = "run", ""
+				} else {
+					t.Note = why
+				}
 			}
 			scMu.Unlock()
 		}(x.ip, x.sig)
@@ -511,6 +517,25 @@ func scPush(id string) {
 	scMu.Lock()
 	scSave()
 	scMu.Unlock()
+}
+
+// อธิบายสาเหตุที่ยิงคำสั่งไม่ถึง (ไว้โชว์ในประวัติ)
+func pushWhy(port string, code int, err error) string {
+	switch {
+	case err != nil && strings.Contains(err.Error(), "refused"):
+		return "ยิงคำสั่งไม่ถึง: เครื่องปลายทางไม่ได้เปิดรับคำสั่ง (ยังเป็นเวอร์ชันเก่า หรือยังไม่ได้ลงไคลเอนต์ใหม่)"
+	case err != nil && (strings.Contains(err.Error(), "timeout") || strings.Contains(err.Error(), "deadline")):
+		return "ยิงคำสั่งไม่ถึง: เครื่องปลายทางไม่ตอบ (ไฟร์วอลล์บล็อก หรือ VPN ไม่ถึง)"
+	case err != nil:
+		return "ยิงคำสั่งไม่ถึง: " + err.Error()
+	case code == 404:
+		return "เครื่องปลายทางเป็นเวอร์ชันเก่า ยังไม่รองรับการรับคำสั่งตรง — อัปเดตเครื่องนั้นก่อน"
+	case code == 403:
+		return "เครื่องปลายทางปฏิเสธ: ไม่รู้จักเครื่องนี้ว่าเป็นผู้ดูแล หรือกุญแจลายเซ็นไม่ตรง"
+	case code != 0:
+		return fmt.Sprintf("เครื่องปลายทางตอบ HTTP %d (พอร์ต %s)", code, port)
+	}
+	return ""
 }
 
 // ฝั่งเครื่องลูก: ตัวรับคำสั่ง
