@@ -3511,7 +3511,7 @@ function scPaint() {
   $("#scJobs").innerHTML = scData.jobs.length ? scData.jobs.slice(0, 50).map((j) => {
     const ts = Object.entries(j.targets || {}), tot = ts.length || 1;
     const c = (k) => ts.filter(([, r]) => (k === "wait" ? r.st === "wait" || r.st === "run" : r.st === k)).length;
-    const ok = c("ok"), bad = c("fail"), pend = c("wait"), exp = c("exp"), open = scOpenJob === j.id;
+    const ok = c("ok"), bad = c("fail"), wait = ts.filter(([, r]) => r.st === "wait").length, running = ts.filter(([, r]) => r.st === "run").length, pend = wait + running, exp = c("exp"), open = scOpenJob === j.id;
     const pct = (n) => (n / tot) * 100;
     const pill = (cls, lab, n) => n ? `<em class="${cls}">${lab} <b>${n}</b></em>` : "";
     const fl = open ? scJobF : "all";
@@ -3523,7 +3523,7 @@ function scPaint() {
         <time class="mono">${fmtWhen(j.created)}</time><em class="sc-eng">${j.eng === "cmd" ? "BAT" : "PS"}</em>
         <b>${esc(j.name || j.script.split("\n")[0].slice(0, 60))}</b>
         <span class="sc-bar" role="img" aria-label="${esc(t("sc_prog", ok, bad, pend))}"><i class="ok" style="width:${pct(ok)}%"></i><i class="bad" style="width:${pct(bad)}%"></i><i class="wait" style="width:${pct(pend)}%"></i><i class="exp" style="width:${pct(exp)}%"></i></span>
-        <span class="sc-cnt">${pill("ok", t("sc_st").ok, ok)}${pill("bad", t("sc_st").fail, bad)}${pill("wait", t("sc_st").wait, pend)}${pill("", t("sc_st").exp, exp)}</span>${ic("chev")}</button>
+        <span class="sc-cnt">${pill("ok", t("sc_st").ok, ok)}${pill("bad", t("sc_st").fail, bad)}${pill("wait", t("sc_st").run, running)}${pill("wait", t("sc_st").wait, wait)}${pill("", t("sc_st").exp, exp)}</span>${ic("chev")}</button>
       ${open ? `<div class="sc-jb">
         <div class="sc-jmeta"><span class="fine">${esc(t("sc_by", j.by || "—"))}</span><span style="flex:1"></span>
           <button class="ghost sm" type="button" data-scsrc="${esc(j.id)}">${t(scSrcOpen === j.id ? "sc_src_hide" : "sc_src_show")}</button>

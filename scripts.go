@@ -172,8 +172,8 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			for _, j := range sc.Jobs {
 				if j.ID == b.Retry {
 					for _, t := range j.Targets {
-						if t.St == "wait" {
-							t.Note = ""
+						if t.St == "wait" || t.St == "run" {
+							t.St, t.Note = "wait", ""
 						}
 					}
 					defer func(id string) { go scPush(id) }(b.Retry)
@@ -183,8 +183,8 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			for _, j := range sc.Jobs {
 				if j.ID == b.Cancel {
 					for ip, t := range j.Targets {
-						if t.St == "wait" {
-							t.St, t.Out = "exp", "ยกเลิกแล้ว"
+						if t.St == "wait" || t.St == "run" {
+							t.St, t.Out, t.Note = "exp", "ยกเลิกแล้ว", ""
 							delete(j.Sigs, ip)
 						}
 					}
@@ -276,6 +276,10 @@ func scJobsHandler(w http.ResponseWriter, r *http.Request) {
 	priv := scPriv()
 	if priv == nil {
 		http.Error(w, "no key", http.StatusServiceUnavailable)
+		return
+	}
+	if r.URL.Query().Get("pub") == "1" { // ขอกุญแจอย่างเดียว ห้ามเปลี่ยนสถานะงาน
+		writeJSON(w, map[string]any{"pub": base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey)), "ip": ip})
 		return
 	}
 	out := []map[string]any{}
@@ -615,7 +619,7 @@ func agentKeyOf(admin string) []byte {
 	}
 	if keys[admin] == "" {
 		cl := &http.Client{Timeout: 15 * time.Second}
-		if res, err := cl.Get("http://" + net.JoinHostPort(admin, syncPort) + "/jobs"); err == nil {
+		if res, err := cl.Get("http://" + net.JoinHostPort(admin, syncPort) + "/jobs?pub=1"); err == nil {
 			var jr struct{ Pub string }
 			if res.StatusCode == 200 {
 				json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&jr)
@@ -755,7 +759,7 @@ func adminKeyOf(peer string) []byte {
 	}
 	if keys[peer] == "" {
 		cl := &http.Client{Timeout: 15 * time.Second}
-		if res, err := cl.Get("http://" + net.JoinHostPort(peer, syncPort) + "/jobs"); err == nil {
+		if res, err := cl.Get("http://" + net.JoinHostPort(peer, syncPort) + "/jobs?pub=1"); err == nil {
 			var jr struct{ Pub string }
 			if res.StatusCode == 200 {
 				json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&jr)
