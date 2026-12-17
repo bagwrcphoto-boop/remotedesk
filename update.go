@@ -122,6 +122,17 @@ func applyUpdate(rel *relInfo) error {
 	}
 	old := exe + ".old"
 	os.Remove(old)
+	if _, err := os.Stat(exe); os.IsNotExist(err) {
+		// ไฟล์โปรแกรมเดิมหายไปแล้ว (ถูกย้าย/ลบ/โปรแกรมกันไวรัสกักไว้ ระหว่างที่ยังเปิดอยู่) → วางตัวใหม่แทนที่เลย
+		if err := os.Rename(tmp, exe); err != nil {
+			os.Remove(tmp)
+			return fmt.Errorf("วางไฟล์ใหม่ไม่ได้: %v", err)
+		}
+		if err := startDetached(exe, "--after-update"); err != nil {
+			return fmt.Errorf("เปิดเวอร์ชันใหม่ไม่ได้: %v", err)
+		}
+		return nil
+	}
 	if err := os.Rename(exe, old); err != nil { // Windows ยอมให้เปลี่ยนชื่อไฟล์ที่กำลังรันได้
 		os.Remove(tmp)
 		return fmt.Errorf("สลับไฟล์ไม่ได้: %v", err)
