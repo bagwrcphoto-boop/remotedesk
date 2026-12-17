@@ -2157,3 +2157,29 @@ dialog#scDlg{width:min(1080px,96vw)}
 .sc-cp .i{width:14px;height:14px}
 .sc-cp:hover{color:var(--acc);border-color:var(--acc-b)}
 .sc-tr{display:block;margin-top:3px;color:var(--warn)}
+/* v1.30.2 รันสคริปต์: แยกขั้นตอน + แท็บ */
+.sc-dlg{width:min(900px,96vw)}
+#scDlg .dlg-head{align-items:center}
+.sc-tabs{display:flex;gap:4px;margin-left:16px}
+.sc-tabs button{border:0;background:none;font:inherit;font-size:13.5px;color:var(--t3);padding:6px 12px;border-radius:99px;cursor:pointer;min-height:34px}
+.sc-tabs button:hover{background:var(--s2);color:var(--t2)}
+.sc-tabs button.on{background:var(--acc-d);color:var(--acc);font-weight:600}
+.sc-steps{display:flex;gap:10px;list-style:none;margin:2px 0 16px;padding:0}
+.sc-steps li{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--t4);flex:1;padding:8px 12px;border-radius:var(--r2);background:var(--s2);border:1px solid transparent}
+.sc-steps li b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--s3);color:var(--t3);font-size:12px;font-weight:700;flex:none}
+.sc-steps li.on{color:var(--t1);background:var(--acc-d);border-color:var(--acc-b)}
+.sc-steps li.on b{background:var(--acc);color:#fff}
+.sc-steps li.done b{background:var(--ok);color:#fff}
+.sc-steps li.done{color:var(--t2)}
+.sc-view{display:flex;flex-direction:column;gap:12px}
+.line.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* step 1 editor ใหญ่ขึ้น อ่านง่าย */
+#scStep1 .sc-f textarea{min-height:230px;font-size:13.5px;line-height:1.65;tab-size:4;background:var(--inset);padding:12px 14px}
+#scStep1 .sc-lib{max-height:none}
+/* step 2 grid สูงขึ้น เลื่อนได้ */
+#scStep2 .sc-tg{max-height:300px}
+:root:not([data-theme=dark]) .sc-tabs button.on{color:#2449c9}
+.sc-steps li{color:var(--t3)}
+:root:not([data-theme=dark]) .sc-steps li{color:#667085}
+:root:not([data-theme=dark]) .sc-steps li.on{color:var(--t1)}
+:root:not([data-theme=dark]) .sc-steps li.done{color:var(--t2)}

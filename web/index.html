@@ -423,22 +423,40 @@
 
 <!-- ประวัติการรีโมท -->
 <dialog id="scDlg">
-  <form method="dialog" class="dlg wide sc-dlg">
-    <div class="dlg-head"><h2 data-t="sc_title"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
-    <div class="sc-grid">
-      <aside class="sc-lib"><div class="sc-lib-h"><b data-t="sc_lib"></b><button class="ghost sm" type="button" id="scNew"><i data-i="plus"></i><span data-t="sc_new"></span></button></div><div id="scLibList"></div></aside>
-      <section class="sc-main">
-        <label class="sc-f"><span data-t="sc_name"></span><input id="scName" maxlength="80" autocomplete="off"></label>
-        <label class="sc-f"><span><span class="seg sm" id="scEng"><button type="button" data-eng="ps">PowerShell</button><button type="button" data-eng="cmd">CMD (.bat)</button></span> <small data-t="sc_as"></small></span><textarea id="scText" rows="9" spellcheck="false" class="mono"></textarea></label>
+  <form method="dialog" class="dlg sc-dlg">
+    <div class="dlg-head"><h2 data-t="sc_title"></h2><div class="sc-tabs"><button type="button" class="on" data-sctab="compose" data-t="sc_tab_run"></button><button type="button" data-sctab="hist" data-t="sc_tab_hist"></button></div><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
+
+    <div id="scCompose">
+      <ol class="sc-steps"><li id="scS1" class="on"><b>1</b><span data-t="sc_step1"></span></li><li id="scS2"><b>2</b><span data-t="sc_step2"></span></li></ol>
+
+      <!-- step 1: เขียน -->
+      <div id="scStep1" class="sc-view">
+        <div class="sc-grid">
+          <aside class="sc-lib"><div class="sc-lib-h"><b data-t="sc_lib"></b><button class="ghost sm" type="button" id="scNew"><i data-i="plus"></i><span data-t="sc_new"></span></button></div><div id="scLibList"></div></aside>
+          <section class="sc-main">
+            <label class="sc-f"><span data-t="sc_name"></span><input id="scName" maxlength="80" autocomplete="off"></label>
+            <label class="sc-f"><span><span class="seg sm" id="scEng"><button type="button" data-eng="ps">PowerShell</button><button type="button" data-eng="cmd">CMD (.bat)</button></span> <small data-t="sc_as"></small></span><textarea id="scText" rows="12" spellcheck="false" class="mono"></textarea></label>
+          </section>
+        </div>
+        <p class="sc-err" id="scErr1" hidden></p>
+        <div class="line end"><button class="ghost danger" type="button" id="scDel" data-t="rp_del" hidden></button><button class="ghost" type="button" id="scSave" data-t="sc_save"></button><button class="primary" type="button" id="scNext"></button></div>
+      </div>
+
+      <!-- step 2: เลือกเครื่อง + รัน -->
+      <div id="scStep2" class="sc-view" hidden>
         <div class="sc-tg-h"><b data-t="sc_targets"></b><span class="count" id="scTgN"></span><span style="flex:1"></span><input id="scTgQ" type="search" data-tp="sc_find"><button class="ghost sm" type="button" id="scTgAll" data-t="sc_all"></button></div>
         <div id="scGrps"></div>
         <div class="sc-tg" id="scTg"></div>
         <p class="sc-err" id="scErr" hidden></p>
-        <div class="line end"><button class="ghost danger" type="button" id="scDel" data-t="rp_del" hidden></button><button class="ghost" type="button" id="scSave" data-t="sc_save"></button><button class="primary" type="button" id="scRun"></button></div>
-      </section>
+        <div class="line between"><button class="ghost" type="button" id="scBack" data-t="sc_back"></button><button class="primary" type="button" id="scRun"></button></div>
+      </div>
     </div>
-    <div class="sc-hist-h"><b data-t="sc_hist"></b><span class="fine" data-t="sc_hist_h"></span></div>
-    <div id="scJobs" class="sc-jobs"></div>
+
+    <!-- tab: ประวัติ -->
+    <div id="scHist" hidden>
+      <div class="sc-hist-h"><b data-t="sc_hist"></b><span class="fine" data-t="sc_hist_h"></span></div>
+      <div id="scJobs" class="sc-jobs"></div>
+    </div>
   </form>
 </dialog>
 
