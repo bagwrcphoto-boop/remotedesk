@@ -2044,3 +2044,14 @@ button.rjlk{border:0;background:none;padding:0;font:inherit;font-weight:600;curs
 @media (max-width:900px){.ovnet .ogrid{grid-template-columns:1fr}.ovnet .ocol+.ocol{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:560px){.ovnet .oal{grid-template-columns:30px minmax(0,1fr) 84px}.ovnet .oal .ogo{display:none}}
 .ovnet .ogo{text-align:right}
+
+/* v1.27 ลิงก์ดาวน์โหลดเครื่องลูก */
+.pairk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 14px;background:var(--s1)}
+.pairk-h{display:flex;align-items:center;gap:8px}.pairk-h b{font-size:14px}
+.pairk .wchip.ok{background:var(--ok-d);color:var(--ok)}
+.pairk-l{display:flex;gap:8px;align-items:center;margin:8px 0}.pairk-l code{flex:1;min-width:0;background:var(--s2);border-radius:9px;padding:9px 11px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pairk-qr{display:flex;justify-content:center;padding:6px 0}.pairk-qr img{border-radius:8px;background:#fff;padding:4px}
+.pairk-c{display:flex;align-items:center;gap:14px;background:var(--s2);border-radius:12px;padding:12px 14px;margin:8px 0}
+.pairk-c small{display:block;color:var(--t3);font-size:12.5px}.pairk-c b{font:700 30px var(--mono,ui-monospace),monospace;letter-spacing:5px;color:var(--t1)}
+.pairk-t{margin-left:auto;text-align:right}.pairk-t b{font-size:18px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.pairk-o{margin:8px 0 4px;padding-left:20px;font-size:13px;color:var(--t2)}.pairk-o li{margin:2px 0}

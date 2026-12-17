@@ -60,6 +60,10 @@ li.warn .st-detail{color:var(--warn,#b45309)}li.fail .st-detail{color:var(--bad)
 .foot .fine{margin-right:auto}
 button.okbtn{background:var(--ok);border-color:var(--ok)}
 @media (max-width:640px){.su{grid-template-columns:1fr;height:auto}body{overflow:auto}.lp{padding:18px}.su-ring{width:110px;height:110px}.su-ring>svg{width:110px;height:110px}}
+.pc{display:flex;gap:10px;margin:18px 0 10px;flex-wrap:wrap}.pc input{width:54px;height:64px;border:1.5px solid var(--line2,#cfd7e3);border-radius:12px;text-align:center;font:600 28px ui-monospace,monospace;background:var(--s1,#fff);color:var(--t1)}
+.pc input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #3b6cff33}.pc .gap{width:8px}.pc.bad input{border-color:#d92d20}
+#codeMsg{font-size:13.5px;min-height:20px}#codeMsg.err{color:#b42318;font-weight:600}
+@media (max-width:640px){.pc input{width:44px;height:54px;font-size:24px}}
 @media (prefers-reduced-motion:reduce){li.run .dot2,.st-bar.ind i{animation:none}}
 </style>
 </head>
@@ -74,6 +78,16 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
     <div class="su-note" id="lpNote"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> <span>อย่าปิดหน้าต่างนี้ ระหว่างนี้ใช้เครื่องทำงานอื่นได้ตามปกติ</span></div>
   </aside>
   <main class="rp">
+    <form id="codeView" hidden style="display:flex;flex-direction:column;gap:6px;flex:1" autocomplete="off">
+      <h2>ใส่รหัสจับคู่</h2>
+      <div class="sub">โทรหรือทักช่าง แล้วขอ "รหัสจับคู่ 6 หลัก"</div>
+      <div class="pc" id="pc" role="group" aria-label="รหัสจับคู่ 6 หลัก">
+        <input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 1"><input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 2"><input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 3"><span class="gap"></span><input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 4"><input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 5"><input inputmode="numeric" autocomplete="one-time-code" aria-label="หลักที่ 6">
+      </div>
+      <div id="codeMsg" class="fine" role="status">พิมพ์ครบ 6 หลักแล้วกด "ติดตั้ง" · ใส่ผิดเกิน 5 ครั้ง รหัสนี้จะใช้ไม่ได้ ต้องขอใหม่</div>
+      <span style="flex:1"></span>
+      <div class="foot"><span class="fine">ติดตั้ง: Tailscale (VPN) + RustDesk (รีโมท)</span><button class="ghost" type="button" id="close3">ปิด</button><button class="primary" type="submit" id="codeGo">ติดตั้ง</button></div>
+    </form>
     <div id="runView">
       <h2>ขั้นตอนการติดตั้ง</h2>
       <div class="sub" style="margin:2px 0 10px">ตั้งค่าให้ช่างรีโมทเข้ามาช่วยเหลือเครื่องนี้ได้</div>
@@ -124,6 +138,16 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
   let showDetail = false;
   const RES = { ok: "เสร็จ", skip: "มีแล้ว", warn: "มีหมายเหตุ", fail: "ไม่สำเร็จ", run: "กำลังทำ", wait: "รอ" };
   function render(s) {
+    $("#codeView").hidden = !s.needCode;
+    if (s.needCode) {
+      $("#runView").hidden = true; $("#okBox").hidden = true; $("#badBox").hidden = true;
+      $(".su-ring").style.display = "none";
+      $("#ovText").textContent = "ติดตั้งเครื่องลูก";
+      $("#ovSub").textContent = "ขอรหัสจับคู่ 6 หลักจากช่างก่อน แล้วโปรแกรมจะติดตั้งให้เองทั้งหมด";
+      $("#lpNote").innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> <span>รหัสใช้ได้ครั้งเดียว และหมดอายุใน 15 นาที</span>';
+      return;
+    }
+    $(".su-ring").style.display = "";
     const steps = s.steps || [];
     $("#steps").innerHTML = steps.map((st, i) => {
       const bar = st.status === "run" ? (s.pct >= 0 ? `<div class="st-bar"><i style="width:${s.pct.toFixed(1)}%"></i></div>` : `<div class="st-bar ind"><i></i></div>`) : "";
@@ -163,6 +187,32 @@ button.okbtn{background:var(--ok);border-color:var(--ok)}
   $("#closeBtn").addEventListener("click", quit);
   $("#close2").addEventListener("click", quit);
   $("#retryBtn").addEventListener("click", () => api("/api/setup/retry", {}));
+  $("#close3").addEventListener("click", quit);
+  const boxes = [...document.querySelectorAll("#pc input")];
+  const codeVal = () => boxes.map((b) => b.value).join("");
+  boxes.forEach((b, i) => {
+    b.addEventListener("input", () => {
+      const d = b.value.replace(/\D/g, "");
+      if (d.length > 1) { d.slice(0, 6 - i).split("").forEach((ch, k) => { if (boxes[i + k]) boxes[i + k].value = ch; }); boxes[Math.min(5, i + d.length - 1)].focus(); }
+      else { b.value = d; if (d && boxes[i + 1]) boxes[i + 1].focus(); }
+      $("#pc").classList.remove("bad");
+    });
+    b.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !b.value && boxes[i - 1]) { boxes[i - 1].focus(); boxes[i - 1].value = ""; } });
+    b.addEventListener("paste", (e) => { const d = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6); if (d.length) { e.preventDefault(); d.split("").forEach((ch, k) => (boxes[k].value = ch)); boxes[Math.min(5, d.length - 1)].focus(); } });
+  });
+  $("#codeView").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = codeVal(), msg = $("#codeMsg");
+    if (!/^\d{6}$/.test(code)) { msg.className = "fine err"; msg.textContent = "ใส่รหัสให้ครบ 6 หลัก"; $("#pc").classList.add("bad"); return; }
+    $("#codeGo").disabled = true; msg.className = "fine"; msg.textContent = "กำลังตรวจรหัสกับเครื่องช่าง…";
+    try {
+      const r = await api("/api/setup/pair", { code });
+      if (r.error) { msg.className = "fine err"; msg.textContent = r.error; $("#pc").classList.add("bad"); boxes.forEach((b) => (b.value = "")); boxes[0].focus(); }
+      else { msg.textContent = "รหัสถูกต้อง เริ่มติดตั้ง…"; }
+    } catch { msg.className = "fine err"; msg.textContent = "ติดต่อตัวติดตั้งไม่ได้ ลองปิดแล้วเปิดไฟล์ใหม่"; }
+    $("#codeGo").disabled = false;
+  });
+  setTimeout(() => { if (!$("#codeView").hidden) boxes[0].focus(); }, 800);
   setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
   api("/api/ping", {}).catch(() => {});
   poll();

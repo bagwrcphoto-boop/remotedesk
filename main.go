@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.26.0"
+const appVersion = "1.27.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -65,6 +65,7 @@ type config struct {
 	TsOSecret string              `json:"tsOsecret,omitempty"` // อยู่ในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
 	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
 	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
+	PairOn    bool                `json:"pairOn,omitempty"`    // ลิงก์ดาวน์โหลดเครื่องลูก (Tailscale Funnel) + รหัสจับคู่
 	AI        aiCfg               `json:"ai"`
 	Merged    map[string]mergeRec `json:"merged,omitempty"`
 	Omada     omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
@@ -640,6 +641,13 @@ func apiOpen(w http.ResponseWriter, r *http.Request) {
 		openURL(d)
 	case "omada":
 		openURL("https://omada.tplinkcloud.com/")
+	case "funnel": // หน้าอนุมัติ Funnel ล่าสุดที่ Tailscale ให้มา (ตรวจรูปแบบแล้ว)
+		pairMu.Lock()
+		u := pairApprove
+		pairMu.Unlock()
+		if pairEnableRe.MatchString(u) {
+			openURL(u)
+		}
 	case "ruijie":
 		if u := rjCfg().URL; rjURLRe.MatchString(u) {
 			openURL(u + "/")
@@ -866,6 +874,7 @@ func main() {
 		"/api/omadahist":  apiOmadaHist,
 		"/api/nettrend":   apiNetTrend,
 		"/api/syncstat":   apiSyncStat,
+		"/api/pair":       apiPair,
 	}
 	needSession = true
 	for p, h := range api {
@@ -874,6 +883,7 @@ func main() {
 
 	go watcher()
 	go mobileLoop()
+	go pairLoop()
 	go syncLoop()
 	go omLoop()
 	go rjLoop()

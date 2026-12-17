@@ -56,7 +56,10 @@ func tsToken(id, secret string) (string, error) {
 }
 
 // tsMintKey สร้าง auth key ใช้ซ้ำได้ อนุมัติล่วงหน้า ติด tag:remotedesk อายุ 90 วัน
-func tsMintKey() (string, time.Time, error) {
+func tsMintKey() (string, time.Time, error) { return tsMintKeyOpt(true, tsKeyLife) }
+
+// tsMintKeyOpt: reusable=false = ใช้ได้เครื่องเดียว (ใช้กับรหัสจับคู่)
+func tsMintKeyOpt(reusable bool, life time.Duration) (string, time.Time, error) {
 	cfgMu.Lock()
 	id, sec := cfg.TsOID, cfg.TsOSecret
 	cfgMu.Unlock()
@@ -69,8 +72,8 @@ func tsMintKey() (string, time.Time, error) {
 	}
 	body := map[string]any{
 		"capabilities": map[string]any{"devices": map[string]any{"create": map[string]any{
-			"reusable": true, "ephemeral": false, "preauthorized": true, "tags": []string{tsTag}}}},
-		"expirySeconds": int(tsKeyLife.Seconds()),
+			"reusable": reusable, "ephemeral": false, "preauthorized": true, "tags": []string{tsTag}}}},
+		"expirySeconds": int(life.Seconds()),
 		"description":   "RemoteDesk installer",
 	}
 	bb, _ := json.Marshal(body)

@@ -210,6 +210,19 @@
       <h3 data-t="inst_title"></h3>
       <p class="fine" data-t="inst_help"></p>
       <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
+      <div class="pairk" id="pairK">
+        <div class="pairk-h"><b>ลิงก์ดาวน์โหลดเครื่องลูก</b><span class="wchip" id="pairSt"></span><span class="sp" style="flex:1"></span><button class="ghost" type="button" id="pairSw"></button></div>
+        <p class="fine">ลิงก์เดียวใช้ได้ทุกเครื่อง · ในไฟล์ไม่มีกุญแจหรือรหัส · ลูกค้าต้องใส่รหัสจับคู่ 6 หลักจากคุณ (เปิดผ่าน Tailscale Funnel · คอมนี้ต้องเปิดอยู่ตอนลูกค้าติดตั้ง)</p>
+        <div id="pairBody" hidden>
+          <div class="pairk-l"><code id="pairUrl">—</code><button class="ghost" type="button" id="pairCopy">คัดลอก</button><button class="ghost" type="button" id="pairQrBtn" aria-expanded="false">QR</button></div>
+          <div class="pairk-qr" id="pairQr" hidden></div>
+          <div class="pairk-c" id="pairCodeBox" hidden><div><small>รหัสจับคู่ (บอกลูกค้าทางโทรศัพท์)</small><b id="pairCode">——— ———</b></div><div class="pairk-t"><small>หมดอายุใน</small><b id="pairLeft">15:00</b></div></div>
+          <div class="line end"><button class="ghost" type="button" id="pairCancel" hidden>ยกเลิกรหัส</button><button class="primary" type="button" id="pairNew">สร้างรหัสจับคู่</button></div>
+          <ol class="pairk-o"><li>ส่งลิงก์ให้ลูกค้า (LINE / SMS ได้ ไม่มีความลับในลิงก์)</li><li>ลูกค้าเปิดไฟล์ → ใส่รหัส 6 หลัก → โปรแกรมติดตั้ง Tailscale + RustDesk ให้เอง</li><li>เครื่องโผล่ในรายการ "เครื่องทั้งหมด" เอง</li></ol>
+          <p class="fine" id="pairLog"></p>
+        </div>
+        <p class="fine bad-t" id="pairErr" hidden></p>
+      </div>
       <div class="tsoa" id="tsoa">
         <div class="tsoa-h"><b>สร้างกุญแจ Tailscale ให้อัตโนมัติ</b><span class="wchip" id="tsoaSt"></span></div>
         <p class="fine">ใส่ OAuth client (Tailscale → Settings → Trust credentials · สิทธิ์ Auth Keys: Write · tag:remotedesk) แอปจะสร้างกุญแจใหม่ทุกครั้งที่สร้างตัวติดตั้ง ไม่ต้องคอยต่ออายุ และเครื่องลูกไม่หลุดตอนครบ 180 วัน</p>

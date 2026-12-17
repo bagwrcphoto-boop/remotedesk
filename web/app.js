@@ -2251,7 +2251,7 @@ function openSettings() {
   $("#lineToken").value = settings.lineToken || ""; $("#lineTo").value = settings.lineTo || "";
   $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
   $("#instSaved").hidden = !settings.instKey;
-  paintTsOA();
+  paintTsOA(); loadPair();
   $("#setDlg").showModal();
   loadMobile(); loadAI().then(paintAI);
 }
@@ -3355,3 +3355,39 @@ document.addEventListener("click", (e) => {
   if (b === "om") { netBrand = "om"; netSite = sid; lsSet("rd.netsite", netSite); netSel = id ? "dev:" + id : ""; netSelPort = ""; setView("net"); if (id) requestAnimationFrame(() => { netPaintPanel(); const d = $("#ndetail"); if (d && !d.hidden) d.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
   else { netBrand = "rj"; rjSite = String(sid); lsSet("rd.rjsite", rjSite); rjDet = id || ""; rjPortSel = ""; setView("net"); if (id) requestAnimationFrame(() => { const d = $("#rjDet"); if (d && !d.hidden) d.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
 });
+
+/* v1.27: ลิงก์ดาวน์โหลดเครื่องลูก + รหัสจับคู่ */
+let pairS = {}, pairTick = 0;
+function paintPair() {
+  const s = pairS, on = !!s.on;
+  $("#pairSt").textContent = on ? "เปิดอยู่" : "ปิด"; $("#pairSt").className = "wchip" + (on ? " ok" : "");
+  $("#pairSw").textContent = on ? "ปิดลิงก์" : "เปิดลิงก์";
+  $("#pairBody").hidden = !on;
+  $("#pairErr").hidden = !s.err; $("#pairErr").textContent = s.err || "";
+  const url = s.url ? s.url + "/" : "";
+  $("#pairUrl").textContent = url || "กำลังหาที่อยู่…";
+  if (url && $("#pairQr").dataset.v !== url) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("#pairQr").innerHTML = q.createImgTag(4, 2); $("#pairQr").dataset.v = url; }
+  const live = s.code && s.exp > Date.now();
+  $("#pairCodeBox").hidden = !live; $("#pairCancel").hidden = !live;
+  $("#pairNew").textContent = live ? "สร้างรหัสใหม่" : "สร้างรหัสจับคู่";
+  if (live) $("#pairCode").textContent = s.code.slice(0, 3) + " " + s.code.slice(3);
+  const lg = (s.log || [])[0];
+  $("#pairLog").innerHTML = lg ? `ล่าสุด: ${hhmm(lg.at)} ${lg.ok ? '<span class="ok-t">จับคู่สำเร็จ</span>' : '<span class="bad-t">ไม่สำเร็จ</span>'} · ${esc(lg.host || "ไม่ทราบชื่อเครื่อง")}${lg.note ? " · " + esc(lg.note) : ""}` : "";
+  clearInterval(pairTick);
+  if (live) { const f = () => { const ms = s.exp - Date.now(); if (ms <= 0) { clearInterval(pairTick); return loadPair(); } $("#pairLeft").textContent = `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`; }; f(); pairTick = setInterval(f, 1000); }
+}
+async function loadPair(action) {
+  try { pairS = await api("/api/pair", { action: action || "status" }); paintPair(); return true; }
+  catch (e) { toast(e.message, true); try { pairS = await api("/api/pair", { action: "status" }); paintPair(); } catch {} return false; }
+}
+$("#pairSw").addEventListener("click", async () => {
+  const b = $("#pairSw"); b.disabled = true;
+  if (pairS.on) await loadPair("off");
+  else { b.textContent = "กำลังเปิด… (สูงสุด ~30 วิ)"; if (await loadPair("on") && pairS.enableURL) { $("#pairErr").hidden = false; $("#pairErr").className = "fine"; $("#pairErr").innerHTML = `ครั้งแรกต้องอนุมัติ Funnel ใน Tailscale ก่อน: เปิดหน้าอนุมัติในเบราว์เซอร์ให้แล้ว (หรือ <a href="#" id="pairApprove">เปิดอีกครั้ง</a>) · อนุมัติเสร็จแล้วกด "เปิดลิงก์" อีกครั้ง`; $("#pairApprove").onclick = (e) => { e.preventDefault(); api("/api/open", { what: "funnel" }).catch(() => {}); }; } }
+  b.disabled = false;
+});
+$("#pairNew").addEventListener("click", () => loadPair("code"));
+$("#pairCancel").addEventListener("click", () => loadPair("cancel"));
+$("#pairCopy").addEventListener("click", () => { const u = $("#pairUrl").textContent; if (u.startsWith("https://")) navigator.clipboard.writeText(u).then(() => toast("คัดลอกลิงก์แล้ว")); });
+$("#pairQrBtn").addEventListener("click", () => { const q = $("#pairQr"); q.hidden = !q.hidden; $("#pairQrBtn").setAttribute("aria-expanded", String(!q.hidden)); });
+setInterval(() => { if ($("#setDlg").open && pairS.code) loadPair(); }, 8000);

@@ -297,6 +297,26 @@ func apiInstaller(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, res)
 }
 
+// adminAddrs = IP VPN ของเครื่องนี้ + เครื่องผู้ดูแลอื่นในวง (เครื่องลูกส่งข้อมูลระบบให้ทุกเครื่อง)
+func adminAddrs() (string, error) {
+	admin := ""
+	if st, err := tailscaleStatus(); err == nil && st.Self != nil {
+		admin = ipv4(st.Self.TailscaleIPs)
+	}
+	if !adminIPRe.MatchString(admin) {
+		return "", fmt.Errorf("เปิด VPN ของเครื่องนี้ก่อน แล้วค่อยสร้างไฟล์ติดตั้ง (เครื่องลูกต้องรู้ที่อยู่เครื่องนี้เพื่อส่งข้อมูลระบบกลับมา)")
+	}
+	syncMu.Lock()
+	sstLoad()
+	for ip := range sst.Peers {
+		if adminIPRe.MatchString(ip) && ip != admin && len(admin) < 150 {
+			admin += "," + ip
+		}
+	}
+	syncMu.Unlock()
+	return admin, nil
+}
+
 // buildSetup สร้าง RemoteDesk-Setup.exe = ตัวโปรแกรมนี้ + ค่าตั้ง (key, รหัส, ที่อยู่เครื่องผู้ดูแล) ต่อท้าย
 func buildSetup(key, pw string) (string, error) {
 	if runtime.GOOS != "windows" && os.Getenv("REMOTEDESK_ALLOW_SETUP_BUILD") == "" {
@@ -317,23 +337,11 @@ func buildSetup(key, pw string) (string, error) {
 	dir := recvDir()
 	os.MkdirAll(dir, 0o755)
 	out := filepath.Join(dir, "RemoteDesk-Setup.exe")
-	admin := ""
-	if st, err := tailscaleStatus(); err == nil && st.Self != nil {
-		admin = ipv4(st.Self.TailscaleIPs)
+	admin, err := adminAddrs()
+	if err != nil {
+		return "", err
 	}
-	if !adminIPRe.MatchString(admin) {
-		return "", fmt.Errorf("เปิด VPN ของเครื่องนี้ก่อน แล้วค่อยสร้างไฟล์ติดตั้ง (เครื่องลูกต้องรู้ที่อยู่เครื่องนี้เพื่อส่งข้อมูลระบบกลับมา)")
-	}
-	// ใส่เครื่องผู้ดูแลอื่นในวงด้วย เครื่องลูกจะส่งข้อมูลให้ทุกเครื่อง
-	syncMu.Lock()
-	sstLoad()
-	for ip := range sst.Peers {
-		if adminIPRe.MatchString(ip) && ip != admin && len(admin) < 150 {
-			admin += "," + ip
-		}
-	}
-	syncMu.Unlock()
-	data := append(append([]byte{}, self...), overlayBytes(setupCfg{key, pw, admin})...)
+	data := append(append([]byte{}, self...), overlayBytes(setupCfg{AuthKey: key, Password: pw, Admin: admin})...)
 	if err := os.WriteFile(out, data, 0o700); err != nil {
 		return "", fmt.Errorf("บันทึกไฟล์ไม่ได้: %v", err)
 	}

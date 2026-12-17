@@ -24,7 +24,8 @@ import (
 type setupCfg struct {
 	AuthKey  string `json:"k"`
 	Password string `json:"p"`
-	Admin    string `json:"a,omitempty"` // Tailscale IP ของเครื่องผู้ดูแล (รับข้อมูลระบบ)
+	Admin    string `json:"a,omitempty"`  // Tailscale IP ของเครื่องผู้ดูแล (รับข้อมูลระบบ)
+	Pair     string `json:"pu,omitempty"` // ตัวติดตั้งกลาง: ที่อยู่ https ของคอมแอดมิน (Funnel) ไว้แลกรหัสจับคู่เป็นกุญแจ
 }
 
 const (
@@ -61,7 +62,7 @@ func readOverlay() *setupCfg {
 		return nil
 	}
 	var c setupCfg
-	if json.Unmarshal(raw, &c) != nil || c.AuthKey == "" {
+	if json.Unmarshal(raw, &c) != nil || (c.AuthKey == "" && c.Pair == "") {
 		return nil
 	}
 	return &c
@@ -89,6 +90,7 @@ type setupState struct {
 	Summary  map[string]string `json:"summary"`
 	Running  bool              `json:"running"`
 	Platform string            `json:"platform"`
+	NeedCode bool              `json:"needCode,omitempty"` // ตัวติดตั้งกลาง: รอรหัสจับคู่
 }
 
 var ss = &setupState{}
@@ -469,11 +471,39 @@ func setupMain(c *setupCfg) {
 		defer ss.mu.Unlock()
 		writeJSON(w, ss)
 	}))
+	var pairing sync.Mutex
+	mux.HandleFunc("/api/setup/pair", guard(func(w http.ResponseWriter, r *http.Request) {
+		var b struct{ Code string }
+		if readBody(r, &b) != nil {
+			fail(w, "bad request")
+			return
+		}
+		if !pairing.TryLock() {
+			fail(w, "กำลังตรวจรหัสอยู่")
+			return
+		}
+		defer pairing.Unlock()
+		if c.AuthKey != "" || c.Pair == "" {
+			writeJSON(w, map[string]any{"ok": true})
+			return
+		}
+		got, err := pairRedeem(c.Pair, b.Code)
+		if err != nil {
+			fail(w, err.Error())
+			return
+		}
+		c.AuthKey, c.Password, c.Admin = got.AuthKey, got.Password, got.Admin
+		ss.mu.Lock()
+		ss.NeedCode = false
+		ss.mu.Unlock()
+		go runSetup(c)
+		writeJSON(w, map[string]any{"ok": true})
+	}))
 	mux.HandleFunc("/api/setup/retry", guard(func(w http.ResponseWriter, r *http.Request) {
 		ss.mu.Lock()
 		running := ss.Running
 		ss.mu.Unlock()
-		if !running {
+		if !running && c.AuthKey != "" {
 			go runSetup(c)
 		}
 		writeJSON(w, map[string]any{"ok": true})
@@ -487,7 +517,13 @@ func setupMain(c *setupCfg) {
 	pingMu.Lock()
 	lastPing = time.Now().Add(2 * time.Minute)
 	pingMu.Unlock()
-	go runSetup(c)
+	if c.AuthKey != "" {
+		go runSetup(c)
+	} else {
+		ss.mu.Lock()
+		ss.NeedCode, ss.Platform = true, runtime.GOOS
+		ss.mu.Unlock()
+	}
 	// ปิดเองเมื่อเสร็จและหน้าต่างถูกปิด หรือค้างนานเกิน 30 นาที
 	go func() {
 		for range time.Tick(5 * time.Second) {
