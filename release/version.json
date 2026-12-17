@@ -1,7 +1,7 @@
 {
-  "version": "1.29.4",
-  "sha256": "639ee78d568ff2c3440ca1d3ed7b2ce3d10660b0dac5081f7491d2ae85d2fd3e",
-  "size": 9022976,
+  "version": "1.29.5",
+  "sha256": "a70a9bee8fb79a450763e5645600b63f4602251df7fe8e83cad91dd8ac14e31d",
+  "size": 9023488,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "เครื่องลูกอัปเดตตัวเอง · ปุ่มอัปเดตกดครั้งเดียว · ตารางเรียงคงที่ · แก้ไขประวัติซ่อม + ดูประวัติแก้ไข"
+  "notes": "สถานะ Office ตามที่ Office เห็น (รองรับ ohook)"
 }

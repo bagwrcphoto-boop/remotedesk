@@ -48,6 +48,8 @@ $avs = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusPro
 $hf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
 $pd = @(Get-PhysicalDisk | ForEach-Object { [ordered]@{ name = $_.FriendlyName; media = "$($_.MediaType)"; health = "$($_.HealthStatus)" } })
 $crack = @()
+# Office ที่ใช้ ohook (sppc.dll ใน vfs ของ Office) — Office เห็นว่า Activate แล้ว แม้สิทธิ์ใน Windows จะยังไม่ Activate
+$ohook = [bool](@("$env:ProgramFiles\Microsoft Office\root\vfs\System\sppc.dll", "${env:ProgramFiles(x86)}\Microsoft Office\root\vfs\System\sppc.dll", "$env:ProgramFiles\Microsoft Office\root\vfs\SystemX86\sppc.dll") | Where-Object { Test-Path $_ })
 if (Test-Path "$env:SystemRoot\SECOH-QAD.exe") { $crack += 'KMS activator' }
 if (Get-ScheduledTask | Where-Object { $_.TaskName -match 'KMS|AutoPico|KMSAuto' }) { $crack += 'KMS activator' }
 if (Get-Service | Where-Object { $_.Name -match 'KMSpico|KMSELDI|Service_KMS' }) { $crack += 'KMS activator' }
@@ -126,7 +128,7 @@ $o = [ordered]@{
   mac = @($nics | ForEach-Object { $_.MACAddress })
   lastBoot = $os.LastBootUpTime.ToString('o'); installDate = $os.InstallDate.ToString('o')
   collected = (Get-Date).ToString('o')
-  dev = $dev; lic = $lic; officeIds = $c2r; rdid = $rdid
+  dev = $dev; lic = $lic; officeIds = $c2r; ohook = $ohook; rdid = $rdid
   apps = $apps; appsx = $appsx; avs = $avs; errors24h = $err24; crack = $crack; disks = $pd
   defender = [ordered]@{ av = [bool]$mp.AntivirusEnabled; rt = [bool]$mp.RealTimeProtectionEnabled; sig = $(if ($mp) { $mp.AntivirusSignatureLastUpdated.ToString('o') } else { '' }) }
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
