@@ -2139,3 +2139,21 @@ dialog#scDlg{width:min(1080px,96vw)}
 :root:not([data-theme=dark]) .sc-cnt em.ok,:root:not([data-theme=dark]) .sc-r.st-ok .sc-badge{color:#126b33}
 :root:not([data-theme=dark]) .sc-li.on{color:#2449c9}
 .sc-pc:has(input:checked) .mono{color:var(--t2)}
+#scEng{vertical-align:middle}
+.sc-eng{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.3px;padding:1px 5px;border-radius:5px;background:var(--s2);color:var(--t3);border:1px solid var(--line);flex:none;margin-left:auto}
+.sc-li .sc-eng{margin-left:auto}
+.sc-jh .sc-eng{margin-left:0}
+.sc-grps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sc-grps .fine{margin-right:2px}
+.sc-gchip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--t2);cursor:pointer;min-height:30px}
+.sc-gchip b{color:var(--t3);font-weight:600;margin-left:2px}
+.sc-gchip:hover{border-color:var(--line2)}
+.sc-gchip.on{background:var(--acc-d);border-color:var(--acc-b);color:var(--acc)}
+.sc-gchip.on b{color:var(--acc)}
+#scRun.confirm{background:var(--warn);border-color:var(--warn)}
+.sc-out{position:relative}
+.sc-cp{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:var(--s1);border-radius:6px;padding:3px;cursor:pointer;color:var(--t3);line-height:0;opacity:.6}
+.sc-out:hover .sc-cp{opacity:1}
+.sc-cp .i{width:14px;height:14px}
+.sc-cp:hover{color:var(--acc);border-color:var(--acc-b)}
+.sc-tr{display:block;margin-top:3px;color:var(--warn)}

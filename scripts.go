@@ -26,19 +26,22 @@ import (
 type scLib struct {
 	ID     int64  `json:"id"`
 	Name   string `json:"name"`
+	Eng    string `json:"eng"` // ps | cmd
 	Script string `json:"script"`
 }
 
 type scRes struct {
-	St   string `json:"st"` // wait | run | ok | fail | exp
-	Code int    `json:"code,omitempty"`
-	Out  string `json:"out,omitempty"`
-	At   int64  `json:"at,omitempty"`
+	St    string `json:"st"` // wait | run | ok | fail | exp
+	Code  int    `json:"code,omitempty"`
+	Out   string `json:"out,omitempty"`
+	Trunc bool   `json:"trunc,omitempty"`
+	At    int64  `json:"at,omitempty"`
 }
 
 type scJob struct {
 	ID      string            `json:"id"`
 	Name    string            `json:"name"`
+	Eng     string            `json:"eng"`
 	Script  string            `json:"script"`
 	By      string            `json:"by"` // ชื่อเครื่องผู้ดูแลที่สั่ง
 	Created int64             `json:"created"`
@@ -95,10 +98,19 @@ func scPriv() ed25519.PrivateKey {
 	return ed25519.NewKeyFromSeed(seed)
 }
 
-// ข้อความที่ลงลายเซ็น: ผูกกับรหัสงาน เครื่องเป้าหมาย เวลาหมดอายุ และเนื้อสคริปต์
-func scMsg(id, ip string, exp int64, script string) []byte {
+var scEngOK = map[string]bool{"ps": true, "cmd": true}
+
+func scEng(e string) string {
+	if scEngOK[e] {
+		return e
+	}
+	return "ps"
+}
+
+// ข้อความที่ลงลายเซ็น: ผูกกับรหัสงาน เครื่องเป้าหมาย เวลาหมดอายุ ชนิดสคริปต์ และเนื้อสคริปต์
+func scMsg(id, ip string, exp int64, eng, script string) []byte {
 	h := sha256.Sum256([]byte(script))
-	return []byte("rdjob1|" + id + "|" + ip + "|" + strconv.FormatInt(exp, 10) + "|" + hex.EncodeToString(h[:]))
+	return []byte("rdjob2|" + id + "|" + ip + "|" + strconv.FormatInt(exp, 10) + "|" + scEng(eng) + "|" + hex.EncodeToString(h[:]))
 }
 
 // /api/scripts (ผู้ดูแล ต้อง Login root)
@@ -113,20 +125,24 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			Del    int64
 			Cancel string
 			Run    *struct {
-				Name, Script string
-				Targets      []string
+				Name, Eng, Script string
+				Targets           []string
 			}
 		}
-		if readBody(r, &b) != nil {
-			fail(w, "bad request")
+		if json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&b) != nil {
+			fail(w, "ข้อมูลไม่ถูกต้องหรือสคริปต์ยาวเกินไป (เกิน 1 MB)")
 			return
 		}
 		switch {
 		case b.Save != nil:
 			s := *b.Save
-			s.Name, s.Script = strings.TrimSpace(s.Name), strings.TrimSpace(s.Script)
-			if s.Name == "" || s.Script == "" || len(s.Script) > 64<<10 || len([]rune(s.Name)) > 80 {
+			s.Name, s.Script, s.Eng = strings.TrimSpace(s.Name), strings.TrimSpace(s.Script), scEng(s.Eng)
+			if s.Name == "" || s.Script == "" || len([]rune(s.Name)) > 80 {
 				fail(w, "ใส่ชื่อและสคริปต์ให้ครบ")
+				return
+			}
+			if len(s.Script) > 1<<20 {
+				fail(w, "สคริปต์ยาวเกินไป (เกิน 1 MB)")
 				return
 			}
 			found := false
@@ -160,8 +176,12 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			}
 		case b.Run != nil:
 			script := strings.TrimSpace(b.Run.Script)
-			if script == "" || len(script) > 64<<10 {
+			if script == "" {
 				fail(w, "ใส่สคริปต์ก่อน")
+				return
+			}
+			if len(script) > 1<<20 {
+				fail(w, "สคริปต์ยาวเกินไป (เกิน 1 MB)")
 				return
 			}
 			priv := scPriv()
@@ -171,13 +191,14 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 			}
 			id := randHex(8)
 			now := time.Now()
-			j := &scJob{ID: id, Name: strings.TrimSpace(b.Run.Name), Script: script, By: hostName(), Created: now.UnixMilli(), Exp: now.Add(scLife).Unix(), Targets: map[string]*scRes{}, Sigs: map[string]string{}}
+			eng := scEng(b.Run.Eng)
+			j := &scJob{ID: id, Name: strings.TrimSpace(b.Run.Name), Eng: eng, Script: script, By: hostName(), Created: now.UnixMilli(), Exp: now.Add(scLife).Unix(), Targets: map[string]*scRes{}, Sigs: map[string]string{}}
 			for _, ip := range b.Run.Targets {
 				if !adminIPRe.MatchString(ip) || j.Targets[ip] != nil {
 					continue
 				}
 				j.Targets[ip] = &scRes{St: "wait"}
-				j.Sigs[ip] = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, scMsg(id, ip, j.Exp, script)))
+				j.Sigs[ip] = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, scMsg(id, ip, j.Exp, eng, script)))
 			}
 			if len(j.Targets) == 0 {
 				fail(w, "เลือกเครื่องก่อน")
@@ -194,7 +215,7 @@ func apiScripts(w http.ResponseWriter, r *http.Request) {
 	jobs := make([]map[string]any, 0, len(sc.Jobs))
 	for i := len(sc.Jobs) - 1; i >= 0; i-- {
 		j := sc.Jobs[i]
-		jobs = append(jobs, map[string]any{"id": j.ID, "name": j.Name, "script": j.Script, "by": j.By, "created": j.Created, "exp": j.Exp, "targets": j.Targets})
+		jobs = append(jobs, map[string]any{"id": j.ID, "name": j.Name, "eng": scEng(j.Eng), "script": j.Script, "by": j.By, "created": j.Created, "exp": j.Exp, "targets": j.Targets})
 	}
 	writeJSON(w, map[string]any{"lib": sc.Lib, "jobs": jobs})
 }
@@ -250,7 +271,7 @@ func scJobsHandler(w http.ResponseWriter, r *http.Request) {
 		if t.St == "wait" {
 			t.St, changed = "run", true
 		}
-		out = append(out, map[string]any{"id": j.ID, "script": j.Script, "exp": j.Exp, "sig": j.Sigs[ip]})
+		out = append(out, map[string]any{"id": j.ID, "eng": scEng(j.Eng), "script": j.Script, "exp": j.Exp, "sig": j.Sigs[ip]})
 	}
 	if changed {
 		scSave()
@@ -275,8 +296,10 @@ func scResHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
+	trunc := false
 	if len(b.Out) > 64<<10 {
 		b.Out = b.Out[len(b.Out)-64<<10:]
+		trunc = true
 	}
 	scMu.Lock()
 	defer scMu.Unlock()
@@ -286,7 +309,7 @@ func scResHandler(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if t := j.Targets[ip]; t != nil && (t.St == "wait" || t.St == "run") {
-			t.St, t.Code, t.Out, t.At = "fail", b.Code, b.Out, time.Now().UnixMilli()
+			t.St, t.Code, t.Out, t.Trunc, t.At = "fail", b.Code, b.Out, trunc, time.Now().UnixMilli()
 			if b.OK {
 				t.St = "ok"
 			}
@@ -344,8 +367,8 @@ func agentRunJobs() {
 			Pub  string
 			IP   string
 			Jobs []struct {
-				ID, Script, Sig string
-				Exp             int64
+				ID, Eng, Script, Sig string
+				Exp                  int64
 			}
 		}
 		ok := res.StatusCode == 200 && json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&jr) == nil
@@ -369,7 +392,7 @@ func agentRunJobs() {
 				continue
 			}
 			sig, _ := base64.StdEncoding.DecodeString(j.Sig)
-			if !ed25519.Verify(ed25519.PublicKey(pub), scMsg(j.ID, jr.IP, j.Exp, j.Script), sig) {
+			if !ed25519.Verify(ed25519.PublicKey(pub), scMsg(j.ID, jr.IP, j.Exp, j.Eng, j.Script), sig) {
 				agentPostRes(cl, a, j.ID, false, -1, "ลายเซ็นไม่ถูกต้อง — ไม่รัน")
 				done[j.ID] = j.Exp
 				continue
@@ -377,7 +400,7 @@ func agentRunJobs() {
 			done[j.ID] = j.Exp // จำไว้ก่อนรัน กันรันซ้ำแม้เครื่องดับกลางคัน
 			b, _ := json.Marshal(done)
 			os.WriteFile(donePath, b, 0o600)
-			out, code := agentRunScript(j.ID, j.Script)
+			out, code := agentRunScript(j.Eng, j.ID, j.Script)
 			agentPostRes(cl, a, j.ID, code == 0, code, out)
 		}
 	}
@@ -385,15 +408,24 @@ func agentRunJobs() {
 	os.WriteFile(donePath, b, 0o600)
 }
 
-func agentRunScript(id, script string) (string, int) {
-	// เขียนเป็นไฟล์ในโฟลเดอร์ที่เฉพาะ SYSTEM/Administrators แก้ได้ (สคริปต์ยาวเกินบรรทัดคำสั่งได้ · BOM ให้ภาษาไทยถูก)
-	f := filepath.Join(invDir, "job-"+id+".ps1")
-	body := "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\n" + script
+func agentRunScript(eng, id, script string) (string, int) {
+	// เขียนเป็นไฟล์ในโฟลเดอร์ที่เฉพาะ SYSTEM/Administrators แก้ได้ (สคริปต์ยาวเกินบรรทัดคำสั่งได้)
+	var f, body string
+	var cmd []string
+	if scEng(eng) == "cmd" {
+		f = filepath.Join(invDir, "job-"+id+".cmd")
+		body = "@echo off\r\nchcp 65001>nul\r\n" + strings.ReplaceAll(script, "\n", "\r\n")
+		cmd = []string{"cmd", "/c", f}
+	} else {
+		f = filepath.Join(invDir, "job-"+id+".ps1")
+		body = "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\n" + script
+		cmd = []string{"powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", f}
+	}
 	if err := os.WriteFile(f, []byte(body), 0o600); err != nil {
 		return "เขียนไฟล์สคริปต์ไม่ได้: " + err.Error(), 1
 	}
 	defer os.Remove(f)
-	out, err := run(8*time.Minute, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", f)
+	out, err := run(8*time.Minute, cmd[0], cmd[1:]...)
 	out = psClean(out)
 	code := 0
 	if err != nil {
@@ -409,8 +441,8 @@ func agentRunScript(id, script string) (string, int) {
 }
 
 func agentPostRes(cl *http.Client, admin, id string, ok bool, code int, out string) {
-	if len(out) > 64<<10 {
-		out = out[len(out)-64<<10:]
+	if len(out) > 200<<10 {
+		out = out[len(out)-200<<10:]
 	}
 	b, _ := json.Marshal(map[string]any{"id": id, "ok": ok, "code": code, "out": out})
 	if res, err := cl.Post("http://"+net.JoinHostPort(admin, syncPort)+"/jobres", "application/json", strings.NewReader(string(b))); err == nil {
