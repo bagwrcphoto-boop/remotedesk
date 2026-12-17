@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"strconv"
@@ -187,5 +189,27 @@ func cleanupOldExe() {
 	if exe, err := os.Executable(); err == nil {
 		os.Remove(exe + ".old")
 		os.Remove(exe + ".new")
+	}
+}
+
+// อัปเดตเองบนเครื่องผู้ดูแล: เช็กตอนเปิดโปรแกรมและทุก 1 ชม. ถ้ามีเวอร์ชันใหม่ก็ติดตั้งแล้วเปิดตัวใหม่ให้
+// ปิดได้ด้วยไฟล์ noautoupdate ข้างไฟล์ตั้งค่า
+func autoUpdateLoop() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	for {
+		time.Sleep(20 * time.Second)
+		if _, err := os.Stat(filepath.Join(filepath.Dir(cfgPath()), "noautoupdate")); err == nil {
+			return
+		}
+		if rel, err := fetchRelease(); err == nil && newer(rel.Version, appVersion) {
+			if applyUpdate(rel) == nil {
+				log.Println("RemoteDesk: อัปเดตเป็น", rel.Version, "แล้ว กำลังเปิดตัวใหม่")
+				time.Sleep(800 * time.Millisecond)
+				os.Exit(0)
+			}
+		}
+		time.Sleep(time.Hour)
 	}
 }
