@@ -710,6 +710,7 @@ func syncMux() http.Handler {
 	// งานสคริปต์: เครื่องลูกมารับงาน/ส่งผล (ตรวจ IP ผู้ส่ง · งานลงลายเซ็น Ed25519)
 	mux.HandleFunc("/jobs", scJobsHandler)
 	mux.HandleFunc("/jobres", scResHandler)
+	mux.HandleFunc("/push", adminPush)
 	// ให้เครื่องใหม่รู้ว่าเครื่องนี้มี RemoteDesk ผู้ดูแล (ไม่บอกข้อมูลอื่น)
 	mux.HandleFunc("/s/hello", func(w http.ResponseWriter, r *http.Request) {
 		syncMu.Lock()
