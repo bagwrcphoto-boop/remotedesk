@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.29.7"
+const appVersion = "1.29.8"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -838,6 +838,10 @@ func main() {
 			time.Sleep(250 * time.Millisecond)
 			ln, err = net.Listen("tcp", addr)
 		}
+	}
+	if err == nil && len(os.Args) > 1 && os.Args[1] == "--after-update" {
+		closeAppWindows() // ปิดหน้าต่างของเวอร์ชันเก่า (ที่ขึ้น "อัปเดตแล้ว") ก่อนเปิดหน้าต่างใหม่
+		time.Sleep(500 * time.Millisecond)
 	}
 	if err != nil {
 		// เปิดอยู่แล้ว: แค่เปิดหน้าต่างใหม่

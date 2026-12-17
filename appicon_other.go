@@ -2,4 +2,5 @@
 
 package main
 
-func appIconWatch() {}
+func appIconWatch()    {}
+func closeAppWindows() {}

@@ -105,3 +105,28 @@ func appIconWatch() {
 		}()
 	})
 }
+
+// ปิดหน้าต่าง RemoteDesk ที่เปิดค้างอยู่ (ใช้หลังอัปเดต: หน้าต่างเก่าปิดเอง แล้วค่อยเปิดหน้าต่างของเวอร์ชันใหม่)
+var (
+	pPostMessage = u32.NewProc("PostMessageW")
+	appCloseCB   uintptr
+)
+
+func closeAppWindows() {
+	if appCloseCB == 0 {
+		appCloseCB = syscall.NewCallback(func(hwnd, _ uintptr) uintptr {
+			cls := make([]uint16, 64)
+			pGetClassName.Call(hwnd, uintptr(unsafe.Pointer(&cls[0])), 64)
+			if syscall.UTF16ToString(cls) != "Chrome_WidgetWin_1" {
+				return 1
+			}
+			tt := make([]uint16, 128)
+			pGetWindowText.Call(hwnd, uintptr(unsafe.Pointer(&tt[0])), 128)
+			if syscall.UTF16ToString(tt) == "RemoteDesk" {
+				pPostMessage.Call(hwnd, 0x0010, 0, 0) // WM_CLOSE
+			}
+			return 1
+		})
+	}
+	pEnumWindows.Call(appCloseCB, 0)
+}
