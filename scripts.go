@@ -426,11 +426,11 @@ func agentRunScript(eng, id, script string) (string, int) {
 	var cmd []string
 	if scEng(eng) == "cmd" {
 		f = filepath.Join(jobDir(), "job-"+id+".cmd")
-		body = "@echo off\r\nchcp 65001>nul\r\n" + strings.ReplaceAll(script, "\n", "\r\n")
+		body = "@echo off\r\nchcp 65001>nul\r\ncd /d \"%~dp0\"\r\n" + strings.ReplaceAll(script, "\n", "\r\n")
 		cmd = []string{"cmd", "/c", f}
 	} else {
 		f = filepath.Join(jobDir(), "job-"+id+".ps1")
-		body = "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\n" + script
+		body = "\ufeff[Console]::OutputEncoding=[Text.Encoding]::UTF8\r\n$ProgressPreference='SilentlyContinue'\r\nSet-Location -LiteralPath $PSScriptRoot\r\n" + script
 		cmd = []string{"powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", f}
 	}
 	if err := os.WriteFile(f, []byte(body), 0o600); err != nil {
