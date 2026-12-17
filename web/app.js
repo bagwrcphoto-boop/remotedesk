@@ -577,7 +577,7 @@ function warnsOf(p) {
     if (left <= 0) w.push({ lv: "bad", c: "eos", k: e.w10 ? t("w_w10") : t("w_eos", d.displayVersion) });
     else if (left <= 60) w.push({ lv: "mid", c: "eos", k: t("w_eos_soon", d.displayVersion, left) });
   }
-  (d.crack || []).forEach((c) => w.push({ lv: "bad", c: "crack", k: t("w_crack", c) }));
+  crackOf(d).forEach((c) => w.push({ lv: "bad", c: "crack", k: t("w_crack", c) }));
   const ac = actOf(d);
   if (ac && ac.win === "no") w.push({ lv: "bad", c: "actwin", k: t("w_actwin") });
   else if (ac && actLv(ac.win, ac.wDays)) w.push({ lv: actLv(ac.win, ac.wDays), c: "actexp", k: t("w_actexp", "Windows", ac.wDays) });
@@ -1847,7 +1847,7 @@ function secHtml(d) {
       ${actOf(d) ? ((a) => kv(t("s_actwin"), actTxt(a.win, a.wDays, a.kms)) + kv(t("s_actoff"), (a.office === "ok" || a.office === "no" ? actTxt(a.office, a.oDays, a.okms) : t("acto_" + a.office)) + (a.oName && a.office !== "none" ? ` · ${a.oName}` : "")))(actOf(d)) : ""}
       ${kv(t("s_av"), av)}${kv(t("s_patch"), d.lastPatch ? `${fmtWhen(d.lastPatch).slice(0, 10)} (${t("ago_d", daysAgo(d.lastPatch))})` : "—")}
       ${kv(t("s_disk_h"), disks)}${kv(t("s_err"), d.errors24h != null ? String(d.errors24h) : "")}
-      ${(d.crack || []).length ? kv(t("w_crack", ""), d.crack.join(", ")) : ""}
+      ${crackOf(d).length ? kv(t("w_crack", ""), crackOf(d).join(", ")) : ""}
       ${d.apps ? kv(t("s_apps"), `<button type="button" class="link" data-apps>${t("apps_n", d.apps.length)} ›</button>`, { html: 1 }) : ""}
     </div></section>
     ${chs.length ? `<section><h3>${t("s_chg")} · ${ch.at ? fmtWhen(ch.at).slice(0, 10) : ""}</h3><div class="note full">${esc(chs.join("\n"))}</div></section>` : ""}`;
@@ -2515,6 +2515,8 @@ function renderOvStat() {
 }
 // ต้องจัดการ: รายการเดียว กรองด้วยป้ายในที่
 let ovCf = "";
+// ไม่แจ้ง ohook (ข้อมูลเก่าที่ส่งมาก่อนเลิกตรวจ)
+function crackOf(d) { return (d.crack || []).filter((c) => !/ohook/i.test(c)); }
 const ISS_LV = { eos: "bad", actwin: "bad", actoff: "bad", crack: "bad", av: "bad", rtool: "mid" };
 function todoTags(p) {
   const tg = warnsOf(p).map((w) => [w.lv === "bad" ? "bad" : "mid", w.k]);

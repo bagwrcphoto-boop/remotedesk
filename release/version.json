@@ -1,7 +1,7 @@
 {
-  "version": "1.29.2",
-  "sha256": "03a5fbe562c9ff6044696b9fe3bf77ea4207c7bea43fce2a57c62fffec48fb97",
-  "size": 9015808,
+  "version": "1.29.3",
+  "sha256": "973f3bed0de9f4a69bb2be11bcf0b0fb6ccc626b09ec3f53a667cb3c0e327dda",
+  "size": 9015296,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "รหัสจับคู่ใช้ได้กับคอมแอดมินทุกเครื่อง (ตัวติดตั้งส่งรหัสไปทุกเครื่องในรายชื่อ)"
+  "notes": "ไม่ตรวจจับ ohook (Office) แล้ว"
 }
