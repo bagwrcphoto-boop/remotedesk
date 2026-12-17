@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.28.1"
+const appVersion = "1.29.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -895,6 +895,7 @@ func main() {
 
 	go watcher()
 	go mobileLoop()
+	go invListenLoop()
 	go pairLoop()
 	go syncLoop()
 	go omLoop()

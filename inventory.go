@@ -8,6 +8,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -135,7 +137,13 @@ New-Item -ItemType Directory -Force $d | Out-Null
 $f = Join-Path $d ('rdinfo-' + $env:COMPUTERNAME + '.json')
 [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Depth 6 -Compress), (New-Object Text.UTF8Encoding $false))
 $ok = $false
-foreach ($a in ('ADMIN_IP'.Split(','))) { & $ts file cp $f ($a + ':'); if ($LASTEXITCODE -eq 0) { $ok = $true } }
+$body = [IO.File]::ReadAllBytes($f)
+foreach ($a in ('ADMIN_IP'.Split(','))) {
+  $sent = $false
+  try { $r = Invoke-WebRequest -UseBasicParsing -Method Post -Uri ('http://' + $a + ':47803/inv') -Body $body -ContentType 'application/json' -TimeoutSec 20; if ($r.StatusCode -eq 200) { $sent = $true } } catch {}
+  if (-not $sent) { & $ts file cp $f ($a + ':'); if ($LASTEXITCODE -eq 0) { $sent = $true } }
+  if ($sent) { $ok = $true }
+}
 if ($ok) { exit 0 } else { exit 1 }
 `
 
@@ -190,6 +198,90 @@ func stepInventory(admin string) {
 }
 
 // ---------- เครื่องผู้ดูแล ----------
+
+// รับข้อมูลระบบจากเครื่องลูกผ่าน VPN ตรง (HTTP บน IP Tailscale ของเครื่องนี้ พอร์ต 47803)
+// ใช้แทน Taildrop ซึ่งส่งไม่ได้เมื่อเครื่องลูกติด tag (กุญแจที่สร้างผ่าน OAuth)
+// - ฟังเฉพาะ IP Tailscale · รับเฉพาะจาก IP ที่เป็นเครื่องในวงตอนนี้ · เก็บข้อมูลไว้ใต้ IP ผู้ส่งจริงเท่านั้น
+const invPort = "47803"
+
+var (
+	invLnMu   sync.Mutex
+	invLn     net.Listener
+	invLnAddr string
+)
+
+func invListenLoop() {
+	for {
+		want := ""
+		if st, err := tailscaleStatus(); err == nil && st.Self != nil && st.BackendState == "Running" {
+			if ip := ipv4(st.Self.TailscaleIPs); adminIPRe.MatchString(ip) {
+				want = net.JoinHostPort(ip, invPort)
+			}
+		}
+		invLnMu.Lock()
+		if invLnAddr != want {
+			if invLn != nil {
+				invLn.Close()
+				invLn, invLnAddr = nil, ""
+			}
+			if want != "" {
+				if ln, err := net.Listen("tcp", want); err == nil {
+					invLn, invLnAddr = ln, want
+					mux := http.NewServeMux()
+					mux.HandleFunc("/inv", invReceive)
+					go (&http.Server{Handler: mux, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second}).Serve(ln)
+				}
+			}
+		}
+		invLnMu.Unlock()
+		time.Sleep(20 * time.Second)
+	}
+}
+
+func invPeerIP(ip string) bool {
+	st, err := tailscaleStatus()
+	if err != nil {
+		return false
+	}
+	for _, p := range st.Peer {
+		if p != nil && ipv4(p.TailscaleIPs) == ip {
+			return true
+		}
+	}
+	return false
+}
+
+func invReceive(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.NotFound(w, r)
+		return
+	}
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	if !adminIPRe.MatchString(host) || !invPeerIP(host) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	b, err := io.ReadAll(io.LimitReader(r.Body, 512<<10+1))
+	if err != nil || len(b) > 512<<10 {
+		http.Error(w, "too large", http.StatusRequestEntityTooLarge)
+		return
+	}
+	var rec invRecord
+	if json.Unmarshal(b, &rec) != nil {
+		http.Error(w, "bad json", http.StatusBadRequest)
+		return
+	}
+	rec["tsip"] = host // เชื่อ IP ผู้ส่งจริง ไม่เชื่อค่าในไฟล์
+	rec["received"] = time.Now().Format(time.RFC3339)
+	invMu.Lock()
+	inv := invLoad()
+	invDiff(inv[host], rec)
+	inv[host] = rec
+	out, _ := json.Marshal(inv)
+	os.WriteFile(invPath(), out, 0o600)
+	invMu.Unlock()
+	w.Write([]byte("ok"))
+}
 
 type invRecord map[string]any
 
