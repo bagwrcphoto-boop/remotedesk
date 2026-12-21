@@ -452,7 +452,7 @@ function render() {
   const qv = qrMode === "lan" ? lan : (vs === "on" ? ts.ip : "");
   $("#qrText").textContent = qv || "—";
   const box = $("#qr");
-  if (qv && box.dataset.v !== qv) { const q = qrcode(0, "M"); q.addData(qv); q.make(); box.innerHTML = q.createImgTag(5, 4); box.dataset.v = qv; }
+  if (qv && box.dataset.v !== qv) { const q = qrcode(0, "M"); q.addData(qv); q.make(); box.innerHTML = q.createImgTag(5, 4); box.querySelector("img")?.setAttribute("alt", "คิวอาร์โค้ดลิงก์เครื่องนี้"); box.dataset.v = qv; }
   else if (!qv) { box.innerHTML = ""; box.dataset.v = ""; }
 
   // security dialog
@@ -2258,7 +2258,7 @@ function paintMobile(r) {
   $("#mobSw").checked = !!r.on; mobUrl = r.url || "";
   $("#mobBox").hidden = !(r.on && mobUrl);
   $("#mobWarn").hidden = !r.warn; $("#mobWarn").textContent = r.warn || "";
-  if (r.on && mobUrl && $("#mobQr").dataset.v !== mobUrl) { const q = qrcode(0, "M"); q.addData(mobUrl); q.make(); $("#mobQr").innerHTML = q.createImgTag(4, 2); $("#mobQr").dataset.v = mobUrl; }
+  if (r.on && mobUrl && $("#mobQr").dataset.v !== mobUrl) { const q = qrcode(0, "M"); q.addData(mobUrl); q.make(); $("#mobQr").innerHTML = q.createImgTag(4, 2); $("#mobQr").querySelector("img")?.setAttribute("alt", "คิวอาร์โค้ดลิงก์ดูบนมือถือ"); $("#mobQr").dataset.v = mobUrl; }
   mobArm = false; $("#mobRotate").textContent = t("mob_rotate");
 }
 async function loadMobile() { try { paintMobile(await api("/api/mobile")); } catch {} }
@@ -3289,7 +3289,7 @@ function paintPair() {
   $("#pairErr").hidden = !s.err; $("#pairErr").textContent = s.err || "";
   const url = s.url ? s.url + "/" : "";
   $("#pairUrl").textContent = url || "กำลังหาที่อยู่…";
-  if (url && $("#pairQr").dataset.v !== url) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("#pairQr").innerHTML = q.createImgTag(4, 2); $("#pairQr").dataset.v = url; }
+  if (url && $("#pairQr").dataset.v !== url) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("#pairQr").innerHTML = q.createImgTag(4, 2); $("#pairQr").querySelector("img")?.setAttribute("alt", "คิวอาร์โค้ดลิงก์จับคู่เครื่อง"); $("#pairQr").dataset.v = url; }
   const live = s.code && s.exp > Date.now();
   $("#pairCodeBox").hidden = !live; $("#pairCancel").hidden = !live;
   $("#pairNew").textContent = live ? "สร้างรหัสใหม่" : "สร้างรหัสจับคู่";

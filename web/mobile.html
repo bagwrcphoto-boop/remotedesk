@@ -9,24 +9,24 @@
 <meta name="referrer" content="no-referrer">
 <title>RemoteDesk</title>
 <style>
-@font-face{font-family:"Plex Thai";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Plex Thai";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Plex Thai";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
-@font-face{font-family:"Plex Thai";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:"Plex Thai";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-@font-face{font-family:"Plex Thai";font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Anuphan";font-weight:400;font-display:swap;src:url(fonts/anuphan-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan";font-weight:400;font-display:swap;src:url(fonts/anuphan-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Anuphan";font-weight:500;font-display:swap;src:url(fonts/anuphan-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan";font-weight:500;font-display:swap;src:url(fonts/anuphan-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Anuphan";font-weight:600;font-display:swap;src:url(fonts/anuphan-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan";font-weight:600;font-display:swap;src:url(fonts/anuphan-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:"JB Mono";font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
 :root{color-scheme:light;
-  --bg:#eef2f8;--s1:#fff;--s2:#f3f6fb;--s3:#e8edf5;--line:#e6ebf2;--line2:#d5dde8;
-  --t1:#101828;--t2:#344054;--t3:#667085;--t4:#98a2b3;
-  --acc:#3b6cff;--acc-d:#edf2ff;--ok:#15803d;--ok-d:#e8f6ed;--warn:#b45309;--warn-d:#fdf3e4;--warn-b:#f3d29e;--bad:#c62828;--bad-d:#fdecec;--bad-b:#f3bcbc;
-  --mono:"JB Mono","Plex Thai",ui-monospace,monospace;--ease:cubic-bezier(.23,1,.32,1)}
+  --bg:#f2f2f7;--s1:#fff;--s2:#f7f7fa;--s3:#ececf1;--line:#e0e0e6;--line2:#cfcfd6;
+  --t1:#000;--t2:#3a3a3e;--t3:#56565b;--t4:#8a8a90;
+  --acc:#0a66d6;--acc-d:#e8f0fc;--ok:#1d7a32;--ok-d:#e6f4ea;--warn:#a85700;--warn-d:#fbf0e3;--warn-b:#edcb9f;--bad:#c9000f;--bad-d:#fdeaeb;--bad-b:#f3b9bc;
+  --mono:"JB Mono","Anuphan",ui-monospace,monospace;--ease:cubic-bezier(.23,1,.32,1)}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
-  --bg:#16181d;--s1:#1e2128;--s2:#252932;--s3:#2e333d;--line:#2f343e;--line2:#3d4350;
-  --t1:#f2f4f7;--t2:#d0d5dd;--t3:#98a2b3;--t4:#667085;
-  --acc:#7aa2ff;--acc-d:#1f2a44;--ok:#4ade80;--ok-d:#1d3326;--warn:#fbbf24;--warn-d:#3a301a;--warn-b:#6b5420;--bad:#f87171;--bad-d:#3b1f22;--bad-b:#6b2c30}}
+  --bg:#1e1e20;--s1:#2c2c2e;--s2:#333336;--s3:#3a3a3e;--line:#3a3a3c;--line2:#48484c;
+  --t1:#fff;--t2:#c8c8ce;--t3:#b2b2b8;--t4:#86868c;
+  --acc:#55aaff;--acc-d:#1d3657;--ok:#30d158;--ok-d:#17351f;--warn:#ff9f0a;--warn-d:#3a2d14;--warn-b:#6b5420;--bad:#ff6961;--bad-d:#3b2122;--bad-b:#6b3236}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.5 "Plex Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.5 "Anuphan",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}

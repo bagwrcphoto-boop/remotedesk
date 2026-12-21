@@ -1,7 +1,7 @@
 {
-  "version": "1.47.1",
-  "sha256": "563cc3985c7a5bdb56b8d8c356465a11c03a16f6119a9b1cac8f2e4c036183cd",
-  "size": 9166336,
+  "version": "1.48.0",
+  "sha256": "a40907483f3c51c45d1fac96b6b93a21b2b2d439238fb943c92c0389bd096414",
+  "size": 9144832,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "แก้บล็อกตั้งค่าครั้งแรกในกล่องความปลอดภัยเลย์เอาต์พัง (CSS .steps ประกาศซ้ำ)"
+  "notes": "ธีมใหม่แนว macOS Settings: ฟอนต์ Anuphan, กล่องไร้กรอบไม่มีเงา, เมนูไอคอนสีเหลี่ยมมน"
 }
