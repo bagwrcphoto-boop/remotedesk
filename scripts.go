@@ -498,6 +498,18 @@ func scPush(id string) {
 	eng, script, exp := scEng(j.Eng), j.Script, j.Exp
 	scMu.Unlock()
 	me := myVPNIP()
+	// รู้ก่อนว่าเครื่องปลายทางลงโปรแกรมไว้ไหม และเปิดอยู่ไหม จะได้บอกเหตุผลที่ถูกต้อง
+	invMu.Lock()
+	invAll := invLoad()
+	invMu.Unlock()
+	online := map[string]bool{}
+	if st, err := tailscaleStatus(); err == nil {
+		for _, n := range st.Peer {
+			if ip := ipv4(n.TailscaleIPs); ip != "" {
+				online[ip] = n.Online
+			}
+		}
+	}
 
 	var wg sync.WaitGroup
 	for _, x := range list {
@@ -508,15 +520,24 @@ func scPush(id string) {
 				scRunLocal(id, ip)
 				return
 			}
+			if invAll[ip] == nil { // ไม่เคยส่งข้อมูลเข้ามาเลย = ยังไม่ได้ลงโปรแกรม
+				scMu.Lock()
+				if t := j.Targets[ip]; t != nil && t.St == "wait" {
+					t.St, t.Note = "fail", "ยังไม่ได้ลงโปรแกรม RemoteDesk บนเครื่องนี้ — รันตัวติดตั้งที่เครื่องนั้นก่อน"
+				}
+				scMu.Unlock()
+				return
+			}
 			b, _ := json.Marshal(map[string]any{"id": id, "eng": eng, "script": script, "exp": exp, "sig": sig})
 			cl := &http.Client{Timeout: 12 * time.Second}
-			ok, why := false, ""
+			ok, why, answered := false, "", false
 			for _, port := range []string{agentPort, syncPort} { // เครื่องลูก แล้วค่อยเครื่องผู้ดูแลอีกเครื่อง
 				res, err := cl.Post("http://"+net.JoinHostPort(ip, port)+"/push", "application/json", bytes.NewReader(b))
 				if err != nil {
 					why = pushWhy(port, 0, err)
 					continue
 				}
+				answered = true
 				ok = res.StatusCode == 200 || res.StatusCode == 202
 				code := res.StatusCode
 				res.Body.Close()
@@ -527,10 +548,18 @@ func scPush(id string) {
 			}
 			scMu.Lock()
 			if t := j.Targets[ip]; t != nil && t.St == "wait" {
-				if ok {
+				switch {
+				case ok:
 					t.St, t.Note = "run", ""
-				} else {
-					t.Note = why
+				case answered:
+					// ตัวรับคำสั่งมีอยู่ แต่ปฏิเสธงานนี้ — บอกเหตุผลที่มันตอบมา
+					t.St, t.Note = "fail", why
+				case !online[ip]:
+					// เครื่องปิดอยู่จริง ๆ — รอไว้ เดี๋ยวเปิดแล้วค่อยยิงใหม่
+					t.Note = "เครื่องปิดอยู่ · จะยิงให้เองเมื่อเปิด (ภายใน 24 ชม.)"
+				default:
+					// เครื่องเปิดอยู่แต่ไม่รับการเชื่อมต่อ = ไม่มีตัวรับคำสั่งบนเครื่องนั้น
+					t.St, t.Note = "fail", "เครื่องนี้เปิดอยู่แต่ยังไม่มีตัวรับคำสั่ง — รันตัวติดตั้ง "+agentMinVer+" ขึ้นไปที่เครื่องนั้นอีกหนึ่งครั้ง"
 				}
 			}
 			scMu.Unlock()
@@ -543,6 +572,9 @@ func scPush(id string) {
 }
 
 // อธิบายสาเหตุที่ยิงคำสั่งไม่ถึง (ไว้โชว์ในประวัติ)
+// agentMinVer เวอร์ชันแรกที่ตัวติดตั้งตั้งตัวรับคำสั่งให้เครื่องลูกจริง
+const agentMinVer = "1.43.0"
+
 func pushWhy(port string, code int, err error) string {
 	switch {
 	case err != nil && strings.Contains(err.Error(), "refused"):
