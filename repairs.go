@@ -14,16 +14,15 @@ import (
 )
 
 type repair struct {
-	ID     int64    `json:"id"`
-	IP     string   `json:"ip"`
-	At     string   `json:"at"`
-	Where  string   `json:"where"` // remote | site | shop
-	Kind   string   `json:"kind"`  // sw | part | app | virus | net | other
-	Text   string   `json:"text"`
-	Part   string   `json:"part,omitempty"`
-	Ticket string   `json:"ticket,omitempty"`
-	By     string   `json:"by,omitempty"`    // claude = Claude แก้
-	Edits  []rpEdit `json:"edits,omitempty"` // ประวัติการแก้ไข: ค่าก่อนแก้แต่ละครั้ง
+	ID    int64    `json:"id"`
+	IP    string   `json:"ip"`
+	At    string   `json:"at"`
+	Where string   `json:"where"` // remote | site | shop
+	Kind  string   `json:"kind"`  // sw | part | app | virus | net | other
+	Text  string   `json:"text"`
+	Part  string   `json:"part,omitempty"`
+	By    string   `json:"by,omitempty"`    // claude = Claude แก้
+	Edits []rpEdit `json:"edits,omitempty"` // ประวัติการแก้ไข: ค่าก่อนแก้แต่ละครั้ง
 }
 
 type rpEdit struct {
@@ -84,9 +83,6 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 				fail(w, "กรอกให้ครบ: ซ่อมอะไรไป")
 				return
 			}
-			if c.Ticket != "" && !tkIDRe.MatchString(c.Ticket) {
-				c.Ticket = ""
-			}
 			if at, err := time.Parse(time.RFC3339, c.At); err == nil {
 				c.At = at.Local().Format(time.RFC3339)
 			} else {
@@ -97,16 +93,6 @@ func apiRepairs(w http.ResponseWriter, r *http.Request) {
 				c.By = ""
 			}
 			repairs = append(repairs, c)
-			if c.Ticket != "" { // ผูกใบงาน → ใส่ในบันทึกการทำงานของใบงานด้วย
-				tkMu.Lock()
-				tkLoad()
-				if t := tkFind(c.Ticket); t != nil {
-					t.Log = append(t.Log, tlog{time.Now().Format(time.RFC3339), c.Text, c.By})
-					t.Updated = time.Now().Format(time.RFC3339)
-					tkSave()
-				}
-				tkMu.Unlock()
-			}
 		case b.Update != nil:
 			u := b.Update
 			u.Text = strings.TrimSpace(u.Text)

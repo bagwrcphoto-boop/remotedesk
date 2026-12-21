@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.41.1"
+const appVersion = "1.42.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -66,7 +66,6 @@ type config struct {
 	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
 	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
 	PairOn    bool                `json:"pairOn,omitempty"`    // ลิงก์ดาวน์โหลดเครื่องลูก (Tailscale Funnel) + รหัสจับคู่
-	AI        aiCfg               `json:"ai"`
 	Merged    map[string]mergeRec `json:"merged,omitempty"`
 	Omada     omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
 	Ruijie    ruijieCfg           `json:"ruijie,omitempty"`
@@ -821,9 +820,6 @@ func main() {
 		case "--outbox": // งานเบื้องหลังบนเครื่องลูกค้า (SYSTEM)
 			agentMain()
 			return
-		case "--help": // หน้าต่างแจ้งปัญหาคอม (ผู้ใช้)
-			helperMain()
-			return
 		case "--agent": // ตัวรับคำสั่งประจำการบนเครื่องลูก (SYSTEM)
 			agentServe()
 			return
@@ -897,11 +893,8 @@ func main() {
 		"/api/pushsetup":  apiPushSetup,
 		"/api/mobile":     apiMobile,
 		"/api/update":     apiUpdate,
-		"/api/tickets":    apiTickets,
-		"/api/ticketshot": apiTicketShot,
 		"/api/repairs":    apiRepairs,
 		"/api/scripts":    apiScripts,
-		"/api/ai":         apiAI,
 		"/api/auth":       apiAuth,
 		"/api/merge":      apiMerge,
 		"/api/omada":      apiOmada,

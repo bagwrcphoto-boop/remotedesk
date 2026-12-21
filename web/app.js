@@ -101,25 +101,12 @@ const T = {
     pr_ready: "พร้อม", pr_PowerSave: "พร้อม (ประหยัดไฟ)", pr_Offline: "ออฟไลน์", pr_Error: "ผิดพลาด", pr_PaperJam: "กระดาษติด", pr_PaperOut: "กระดาษหมด", pr_NoToner: "หมึกหมด", pr_DoorOpen: "ฝาเปิดอยู่", pr_NotAvailable: "ใช้งานไม่ได้", pr_OutOfMemory: "หน่วยความจำเต็ม", pr_UserIntervention: "ต้องมีคนไปดูที่เครื่อง", pr_PaperProblem: "ปัญหากระดาษ", pr_ServerUnknown: "เครื่องที่แชร์ไม่ตอบ", pr_Paused: "หยุดชั่วคราว", pr_TonerLow: "หมึกใกล้หมด", pr_OutputBinFull: "ถาดรับกระดาษเต็ม", pr_ManualFeed: "รอป้อนกระดาษเอง",
     cls_Mouse: "เมาส์", cls_Keyboard: "คีย์บอร์ด", cls_HIDClass: "อุปกรณ์ HID", cls_DiskDrive: "แฟลชไดรฟ์ / ดิสก์", cls_WPD: "อุปกรณ์พกพา", cls_Image: "สแกนเนอร์ / กล้อง", cls_Camera: "กล้อง", cls_SmartCardReader: "เครื่องอ่านบัตร", cls_Printer: "ปริ้นเตอร์", cls_MEDIA: "อุปกรณ์เสียง", cls_Net: "การ์ดเครือข่าย", cls_Bluetooth: "Bluetooth", cls_Biometric: "สแกนลายนิ้วมือ", cls_Ports: "พอร์ตอนุกรม",
     dl_add_printer: (a) => `ปริ้นเตอร์ใหม่: ${a}`, dl_rem_printer: (a) => `ถอดปริ้นเตอร์: ${a}`, dl_add_monitor: (a) => `ต่อจอเพิ่ม: ${a}`, dl_rem_monitor: (a) => `ถอดจอ: ${a}`, dl_chg_monitor: (a, b) => `จอเปลี่ยน: ${a} → ${b}`, dl_bat: (a, b) => `สุขภาพแบตลดลง ${a}% → ${b}%`, dl_t_dev: "อุปกรณ์", dl_t_bat: "แบต",
-    tk_devs: "อุปกรณ์ ณ ตอนแจ้ง",
-    ai_title: "AI วิเคราะห์ใบงาน", ai_help: "ใบงานเข้าแล้ว AI สรุปสาเหตุที่น่าจะเป็น + ขั้นตอนแก้ให้ทันที · อ่านข้อมูลอย่างเดียว ไม่สั่งงานเครื่องลูกค้า", ai_model: "รุ่นโมเดล", ai_m_sonnet: "Claude Sonnet — คุ้มสุด (แนะนำ)", ai_m_opus: "Claude Opus — ละเอียดสุด แพงกว่า", ai_m_haiku: "Claude Haiku — เร็วและถูกสุด",
-    ai_auto: "วิเคราะห์เองทุกใบงานที่ลูกค้าส่งมา (ใบที่สร้างเองกดวิเคราะห์ทีละใบ)", ai_shot: "ส่งภาพหน้าจอลูกค้าให้ AI ด้วย (แม่นขึ้น แต่ภาพจะถูกส่งไป Anthropic)", ai_use: (n, k) => `ใช้ไปเดือนนี้ ${n} ครั้ง · ประมาณ ${k}k tokens (ดูค่าใช้จ่ายจริงที่ console.anthropic.com)`,
-    ai_privacy: "ข้อมูลที่ส่งไปวิเคราะห์: ข้อความลูกค้า ข้อมูลที่ระบบเก็บ อุปกรณ์ ประวัติซ่อม และบันทึกใบงานเก่าที่คล้ายกัน — ไม่ส่งรหัสผ่านหรือ key ใด ๆ · key เก็บในเครื่องนี้เท่านั้น", ai_getkey: "ขอ API key", ai_test: "ทดสอบ key", ai_test_ok: (m) => `ใช้งานได้ · ${m}`, ai_saved: "บันทึกการตั้งค่า AI แล้ว",
-    ai_card: "AI วิเคราะห์", ai_setup_h: "ยังไม่ได้เปิดใช้", ai_setup: "ตั้งค่า AI", ai_busy: "กำลังวิเคราะห์… (ประมาณ 5–20 วินาที)", ai_none: "ยังไม่ได้วิเคราะห์ใบงานนี้", ai_run: "ให้ AI วิเคราะห์", ai_rerun: "วิเคราะห์ใหม่", ai_secs: (n) => `ใช้เวลา ${n} วิ`,
-    ai_causes: "สาเหตุที่น่าจะเป็น", ai_steps: "ขั้นตอนแก้ที่แนะนำ", ai_caution: "ระวัง:", ai_c_hi: "น่าจะใช่มาก", ai_c_md: "เป็นไปได้", ai_c_lo: "น้อย", ai_disc: "AI อ่านข้อมูลอย่างเดียว ไม่สั่งงานเครื่องลูกค้า · อาจผิดได้ ตรวจก่อนทำ",
-    ai_selffix: (b) => `ลองให้ลูกค้ากดปุ่ม “${b}” ในหน้าต่าง “แจ้งปัญหาคอม” ก่อน — อาจจบได้โดยไม่ต้องรีโมท`, fx_printer: "ปริ้นเตอร์ค้าง", fx_network: "เน็ตไม่ได้", fx_cleanup: "เครื่องช้า / ดิสก์เต็ม", fx_audio: "เสียงไม่ออก",
-    cc_btn: "ให้ Claude แก้", cc_title: (id) => `ให้ Claude แก้ใบงาน ${id}`, cc_fix: "แก้เลย แล้วปิดใบงาน", cc_report: "ตรวจแล้วรายงานก่อน ค่อยแก้", cc_ai: "แนบผล AI วิเคราะห์", cc_copy: "คัดลอกอีกครั้ง", cc_copied: "คัดลอกแล้ว ✓ — วางในแชท Claude ได้เลย", cc_copyfail: "คัดลอกอัตโนมัติไม่ได้ — เลือกข้อความด้านบนแล้วกด Ctrl+C",
-    cc_h1: "เปิดแชท Claude ที่ต่อกับเครื่องนี้ (โปรเจกต์ Remote Desktop) แล้ววางข้อความ", cc_h2: "Claude จะรีโมทผ่าน RustDesk ไปแก้ และถามก่อนทำสิ่งที่ย้อนกลับไม่ได้", cc_h3: "ถ้า RustDesk ถามรหัสผ่าน ต้องมีคนใส่ — ติ๊ก Remember password ไว้ครั้งเดียว",
-    cc_l_job: (id, t) => `งาน: แก้ใบงาน ${id} “${t}”`, cc_l_pc: (n, ip, g, u, s) => `เครื่อง: ${n} (VPN ${ip}) · ${g} · ผู้ใช้ ${u} · ตอนนี้ ${s}`, cc_l_contact: (c) => `ติดต่อหน้างาน: ${c}`, cc_l_text: (x) => `ลูกค้าเขียน: ${x}`, cc_l_diag: (h) => `ข้อมูล ณ ตอนแจ้ง (${h})`, cc_l_inv: (x) => `เครื่อง: ${x}`,
-    cc_l_ai: "AI วิเคราะห์ไว้:", cc_l_self: (b) => `AI แนะนำปุ่มแก้เองฝั่งลูกค้า: ${b}`, cc_l_sim: (id, t, x) => `เคยเจอคล้ายกัน: ${id} “${t}” — แก้โดย: ${x}`, cc_l_log: "บันทึกที่ทำไปแล้ว:",
-    cc_l_how: "วิธีทำงาน", cc_l_h1: (n) => `1. เปิด RemoteDesk กด “รีโมท” เครื่อง ${n} แล้วแก้ใน RustDesk`, cc_l_h2f: "2. แก้จนใช้งานได้ ถามก่อนทำสิ่งที่ย้อนกลับไม่ได้ (ลบไฟล์ ถอนโปรแกรม รีสตาร์ท)", cc_l_h2r: "2. ตรวจหาสาเหตุแล้วรายงานก่อน ยังไม่ต้องแก้", cc_l_h3: "3. ระหว่างทำ ลูกค้าเห็นหน้าจอ อย่าเปิดดูไฟล์ส่วนตัวเกินจำเป็น", cc_l_h4: (id) => `4. เสร็จแล้วบันทึกงานในใบงาน ${id} (by: claude) ลงประวัติซ่อม แล้วตั้งสถานะให้เหมาะสม`,
     by_claude: "Claude แก้",
     nav_overview: "ภาพรวม", ov_search: "ค้นหาเครื่อง ชื่อ / IP / ผู้ใช้ / SN", ov_all: "เครื่องทั้งหมด", ov_all_h: "แบ่งตามไซต์ · เครื่องที่ต้องดูแลขึ้นก่อน", ov_user: "ผู้ใช้ / รุ่น", ov_seen: "เห็นล่าสุด", h_status: "สถานะ",
     ov_sub: (d, tm) => `${d} · อัปเดตล่าสุด ${tm}`, ds_status: "สถานะเครื่อง", ds_usable: "ใช้งานได้ตอนนี้", ds_ok: "ออนไลน์ ปกติ", ds_warn: "ออนไลน์ ต้องดูแล", ds_off: "ออฟไลน์", ds_ok_s: "ปกติ", ds_nopc: "ยังไม่มีเครื่อง",
     ds_issues: "ปัญหาที่พบ", ds_all_pc: "ทุกเครื่อง", is_eos: "Windows หมดอายุ / ใกล้หมด", is_crack: "พบตัวแคร็ก", is_patch: "ไม่อัปเดต Windows 45+ วัน", is_av: "แอนตี้ไวรัสปิด", is_disk: "ดิสก์ใกล้เต็ม / ผิดปกติ", is_off: "ขาดการเชื่อมต่อ 7 วันขึ้นไป", is_pr: "ปริ้นเตอร์ไม่พร้อม", is_rtool: "มีโปรแกรมรีโมทใหม่",
     ds_remote: "การรีโมท 14 วันล่าสุด", ds_rm_h: "ชี้ที่แท่งเพื่อดูรายละเอียด", ds_rm_sum: (m, n) => `ครั้ง · รวม ${m} นาที · วันนี้ ${n} ครั้ง`, ds_rm_tip: (d, n, m) => `วันที่ ${d} · ${n} ครั้ง · ${m} นาที`,
     ds_nodata: "ยังไม่มีข้อมูล", ds_pr: "ปริ้นเตอร์", ds_pr_ok: "ตัวพร้อมใช้", ds_pr_bad: (n) => `ไม่พร้อม ${n} ตัว — ดูในแท็บอุปกรณ์ของเครื่องนั้น`, ds_dev_wait: "ยังไม่มีเครื่องส่งข้อมูลอุปกรณ์", ds_bat: "แบตโน้ตบุ๊ก", ds_bat_avg: (n) => `สุขภาพแบตเฉลี่ย · ${n} เครื่อง`, ds_bat_weak: (n) => `ควรเปลี่ยนแบต ${n} เครื่อง (ต่ำกว่า 60%)`,
-    req_t: "ลูกค้าแจ้งปัญหา", req_h: "จากปุ่ม “แจ้งปัญหาคอม”", req_none: "ไม่มีเรื่องค้าง", req_none_h: "ลูกค้ากดแจ้งจากเครื่องแล้วจะขึ้นที่นี่ พร้อมผล AI", req_done: "แก้แล้ว", req_closed: "แก้แล้ว", req_fix: "กดแก้เองไม่หาย", req_self: (b) => `ให้ลูกค้ากด “${b}”`, req_detail: "รายละเอียดเรื่องที่แจ้ง",
     rc_sub: (n, m) => `วันนี้ ${n} ครั้ง · ${m} นาที`, rc_min: (m) => `รวม ${m} นาที`, rc_add: "+ บันทึก", hist_all: "ดูประวัติทั้งหมด",
     f_group: "กลุ่ม", f_setup: "ยังไม่ลงตัวใหม่", bulk_n: (n) => `เลือก ${n} เครื่อง`, bulk_to: "ย้ายไปกลุ่ม…", bulk_move: "ย้าย", g_moved: (n, g) => `ย้าย ${n} เครื่องไป “${g}” แล้ว`,
     ds_disk: "ดิสก์ใกล้เต็ม", ds_disk_h: "ไดรฟ์ C: เหลือน้อยสุด", ds_free: (g, p) => `เหลือ ${g} GB (${p}%)`, ds_up: "รีสตาร์ท / อัปเดต Windows", ds_up_h: "นานสุดขึ้นก่อน", ds_boot: (n) => `เปิดค้าง ${n} วัน`, ds_patch: (n) => `อัปเดต ${n} วันก่อน`, ds_patch_na: "ไม่ทราบวันอัปเดต",
@@ -134,15 +121,11 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", ai_title: "AI วิเคราะห์", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", pupd: "ค้างอัปเดต", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", pupd: "ค้างอัปเดต", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
-    tk_new: "เปิดใบงาน", tk_sub: "โทร · ปุ่มแจ้งปัญหาบนเครื่องลูกค้า · ปุ่มแก้เอง · ป้ายเตือน รวมไว้ที่เดียว", tk_none: "ไม่มีใบงานในหมวดนี้", tk_pick: "เลือกใบงานทางซ้าย",
-    src_help: "ส่งจากเครื่องลูกค้า", src_fix: "ลูกค้ากดแก้เอง", src_phone: "รับเรื่องทางโทรศัพท์", src_alert: "จากป้ายเตือน", src_line: "จาก LINE",
-    tk_remote: "รีโมทเข้าเครื่องนี้", tk_dev: "ข้อมูลเครื่อง", tk_time: (m) => `ใช้เวลาไปแล้ว ${m} นาที`, tk_cust: "ลูกค้าเขียนมา", tk_detail: "รายละเอียด", tk_diag: "ข้อมูลที่ระบบเก็บตอนลูกค้ากดส่ง",
     free_pct: (n) => `ว่าง ${n}%`, ram_used: "RAM ใช้อยู่", net_t: "เน็ต / DNS", net_ok: "ปกติ", net_down: "ออกเน็ตไม่ได้", dns_down: "DNS ใช้ไม่ได้", n_times: (n) => `${n} ครั้ง`, crash_1h: "โปรแกรมพัง 1 ชม.",
-    pq_stuck: (s) => `มีงานค้างในคิวปริ้น: ${s}`, tk_sim: (d, n) => `เคยเจอแบบนี้: ${d} ${n} —`, tk_shot: "ภาพหน้าจอที่ลูกค้าแนบ", tk_log: "บันทึกการทำงาน", tk_note_ph: "เพิ่มบันทึก เช่น โทรคุยกับลูกค้าแล้ว",
-    tk_f_dev: "เครื่อง", tk_nodev: "— ยังไม่ระบุเครื่อง —", tk_f_title: "เรื่อง", tk_f_title_ph: "เช่น ปริ้นเตอร์หน้าร้านไม่ออก", tk_f_contact: "ผู้แจ้ง / เบอร์", tk_f_contact_ph: "เช่น คุณเอ 08x-xxx-xxxx", tk_f_text: "รายละเอียด", tk_create: "เปิดใบงาน", tk_made: (id) => `เปิดใบงาน ${id} แล้ว`,
+    pq_stuck: (s) => `มีงานค้างในคิวปริ้น: ${s}`,
     w_crack: (c) => `พบตัวแคร็ก: ${c}`, w_av: "แอนตี้ไวรัสปิดอยู่", w_smart: (h) => `ดิสก์ผิดปกติ (${h})`, w_patch: (n) => `ไม่ได้อัปเดต Windows ${n} วัน`, w_rtool: (a) => `ติดตั้งโปรแกรมรีโมทใหม่: ${a}`,
     s_sec: "ความปลอดภัย", s_av: "แอนตี้ไวรัส", s_patch: "อัปเดตล่าสุด", s_disk_h: "สุขภาพดิสก์", s_apps: "โปรแกรมที่ติดตั้ง", s_chg: "เปลี่ยนแปลงล่าสุด", s_err: "error 24 ชม.",
     upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้ง อัปเดต v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
@@ -265,25 +248,12 @@ const T = {
     pr_ready: "Ready", pr_PowerSave: "Ready (power save)", pr_Offline: "Offline", pr_Error: "Error", pr_PaperJam: "Paper jam", pr_PaperOut: "Out of paper", pr_NoToner: "Out of toner/ink", pr_DoorOpen: "Door open", pr_NotAvailable: "Not available", pr_OutOfMemory: "Out of memory", pr_UserIntervention: "Needs attention", pr_PaperProblem: "Paper problem", pr_ServerUnknown: "Sharing PC not responding", pr_Paused: "Paused", pr_TonerLow: "Toner/ink low", pr_OutputBinFull: "Output tray full", pr_ManualFeed: "Waiting for manual feed",
     cls_Mouse: "Mouse", cls_Keyboard: "Keyboard", cls_HIDClass: "HID device", cls_DiskDrive: "Flash drive / disk", cls_WPD: "Portable device", cls_Image: "Scanner / camera", cls_Camera: "Camera", cls_SmartCardReader: "Card reader", cls_Printer: "Printer", cls_MEDIA: "Audio device", cls_Net: "Network adapter", cls_Bluetooth: "Bluetooth", cls_Biometric: "Fingerprint reader", cls_Ports: "Serial port",
     dl_add_printer: (a) => `New printer: ${a}`, dl_rem_printer: (a) => `Printer removed: ${a}`, dl_add_monitor: (a) => `Monitor added: ${a}`, dl_rem_monitor: (a) => `Monitor removed: ${a}`, dl_chg_monitor: (a, b) => `Monitor changed: ${a} → ${b}`, dl_bat: (a, b) => `Battery health dropped ${a}% → ${b}%`, dl_t_dev: "Device", dl_t_bat: "Battery",
-    tk_devs: "Devices at time of request",
-    ai_title: "AI ticket analysis", ai_help: "When a ticket arrives, AI summarises likely causes + fix steps · read-only, never runs anything on customer PCs", ai_model: "Model", ai_m_sonnet: "Claude Sonnet — best value (recommended)", ai_m_opus: "Claude Opus — most thorough, pricier", ai_m_haiku: "Claude Haiku — fastest, cheapest",
-    ai_auto: "Analyse every ticket customers send (tickets you create: click to analyse)", ai_shot: "Send the customer's screenshot to AI too (more accurate, image goes to Anthropic)", ai_use: (n, k) => `This month: ${n} calls · about ${k}k tokens (see actual cost at console.anthropic.com)`,
-    ai_privacy: "Sent for analysis: customer text, collected diagnostics, devices, repair history and similar closed tickets — never passwords or keys · the key stays on this PC", ai_getkey: "Get an API key", ai_test: "Test key", ai_test_ok: (m) => `Works · ${m}`, ai_saved: "AI settings saved",
-    ai_card: "AI analysis", ai_setup_h: "Not enabled", ai_setup: "Set up AI", ai_busy: "Analysing… (about 5–20 s)", ai_none: "Not analysed yet", ai_run: "Analyse with AI", ai_rerun: "Re-analyse", ai_secs: (n) => `${n}s`,
-    ai_causes: "Likely causes", ai_steps: "Suggested steps", ai_caution: "Caution:", ai_c_hi: "Likely", ai_c_md: "Possible", ai_c_lo: "Unlikely", ai_disc: "AI only reads data and never runs anything on customer PCs · it can be wrong, check before acting",
-    ai_selffix: (b) => `Ask the customer to press “${b}” in the “Report a PC problem” window first — may fix it without remoting`, fx_printer: "Printer stuck", fx_network: "No internet", fx_cleanup: "Slow / disk full", fx_audio: "No sound",
-    cc_btn: "Let Claude fix", cc_title: (id) => `Let Claude fix ${id}`, cc_fix: "Fix it, then close the ticket", cc_report: "Diagnose and report first", cc_ai: "Include AI analysis", cc_copy: "Copy again", cc_copied: "Copied ✓ — paste it in your Claude chat", cc_copyfail: "Couldn't copy automatically — select the text above and press Ctrl+C",
-    cc_h1: "Open the Claude chat linked to this PC (Remote Desktop project) and paste", cc_h2: "Claude remotes in via RustDesk and asks before anything irreversible", cc_h3: "If RustDesk asks for a password, a person must type it — tick Remember password once",
-    cc_l_job: (id, t) => `Task: fix ticket ${id} “${t}”`, cc_l_pc: (n, ip, g, u, s) => `PC: ${n} (VPN ${ip}) · ${g} · user ${u} · now ${s}`, cc_l_contact: (c) => `On-site contact: ${c}`, cc_l_text: (x) => `Customer wrote: ${x}`, cc_l_diag: (h) => `Collected at request (${h})`, cc_l_inv: (x) => `PC: ${x}`,
-    cc_l_ai: "AI analysis:", cc_l_self: (b) => `AI suggests customer self-fix: ${b}`, cc_l_sim: (id, t, x) => `Similar before: ${id} “${t}” — fixed by: ${x}`, cc_l_log: "Already done:",
-    cc_l_how: "How to work", cc_l_h1: (n) => `1. Open RemoteDesk, click “Remote” on ${n} and work in RustDesk`, cc_l_h2f: "2. Fix until it works; ask before anything irreversible (deleting, uninstalling, restarting)", cc_l_h2r: "2. Find the cause and report first, don't fix yet", cc_l_h3: "3. The customer sees the screen; don't open personal files beyond what's needed", cc_l_h4: (id) => `4. When done, log the work on ${id} (by: claude), add a repair entry, and set the status`,
     by_claude: "Claude fixed",
     nav_overview: "Overview", ov_search: "Search PCs by name / IP / user / SN", ov_all: "All PCs", ov_all_h: "By site · needing attention first", ov_user: "User / model", ov_seen: "Last seen", h_status: "Status",
     ov_sub: (d, tm) => `${d} · updated ${tm}`, ds_status: "PC status", ds_usable: "usable now", ds_ok: "Online, healthy", ds_warn: "Online, needs attention", ds_off: "Offline", ds_ok_s: "OK", ds_nopc: "No PCs yet",
     ds_issues: "Issues found", ds_all_pc: "All PCs", is_eos: "Windows out of / near end of support", is_crack: "Crack found", is_patch: "No Windows update 45+ days", is_av: "Antivirus off", is_disk: "Disk low / unhealthy", is_off: "Offline 7+ days", is_pr: "Printer not ready", is_rtool: "New remote tool",
     ds_remote: "Remote sessions, last 14 days", ds_rm_h: "Hover a bar for details", ds_rm_sum: (m, n) => `sessions · ${m} min · ${n} today`, ds_rm_tip: (d, n, m) => `Day ${d} · ${n} sessions · ${m} min`,
     ds_nodata: "No data yet", ds_pr: "Printers", ds_pr_ok: "ready", ds_pr_bad: (n) => `${n} not ready — see that PC's Devices tab`, ds_dev_wait: "No PC has sent device data yet", ds_bat: "Laptop batteries", ds_bat_avg: (n) => `average battery health · ${n} PCs`, ds_bat_weak: (n) => `${n} battery(ies) below 60% — replace`,
-    req_t: "Customer requests", req_h: "From the “Report a PC problem” button", req_none: "Nothing pending", req_none_h: "Requests from customers' PCs show here with AI analysis", req_done: "Resolved", req_closed: "Resolved", req_fix: "Self-fix didn't work", req_self: (b) => `ask customer to press “${b}”`, req_detail: "Request details",
     rc_sub: (n, m) => `Today ${n} · ${m} min`, rc_min: (m) => `${m} min total`, rc_add: "+ Log", hist_all: "View full history",
     f_group: "Group", f_setup: "Old installer", bulk_n: (n) => `${n} selected`, bulk_to: "Move to group…", bulk_move: "Move", g_moved: (n, g) => `Moved ${n} PC(s) to “${g}”`,
     ds_disk: "Low disk space", ds_disk_h: "Least free on C:", ds_free: (g, p) => `${g} GB free (${p}%)`, ds_up: "Restarts / Windows updates", ds_up_h: "Longest first", ds_boot: (n) => `up ${n} days`, ds_patch: (n) => `updated ${n} days ago`, ds_patch_na: "update date unknown",
@@ -298,15 +268,11 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", ai_title: "AI", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", pupd: "Updates pending", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", pupd: "Updates pending", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
-    tk_new: "New ticket", tk_sub: "Phone · customer help button · self-fix · warnings, in one place", tk_none: "No tickets here", tk_pick: "Pick a ticket on the left",
-    src_help: "Sent from customer PC", src_fix: "Customer self-fix", src_phone: "Phone call", src_alert: "From a warning", src_line: "From LINE",
-    tk_remote: "Remote into this PC", tk_dev: "Device info", tk_time: (m) => `${m} min spent`, tk_cust: "Customer wrote", tk_detail: "Details", tk_diag: "Diagnostics captured when the customer sent it",
     free_pct: (n) => `${n}% free`, ram_used: "RAM in use", net_t: "Internet / DNS", net_ok: "OK", net_down: "No internet", dns_down: "DNS failing", n_times: (n) => `${n}×`, crash_1h: "App crashes (1 h)",
-    pq_stuck: (s) => `Stuck print jobs: ${s}`, tk_sim: (d, n) => `Seen before: ${d} ${n} —`, tk_shot: "Screenshot attached by customer", tk_log: "Work log", tk_note_ph: "Add a note, e.g. called the customer",
-    tk_f_dev: "Device", tk_nodev: "— no device yet —", tk_f_title: "Subject", tk_f_title_ph: "e.g. front-desk printer not printing", tk_f_contact: "Reported by / phone", tk_f_contact_ph: "e.g. Ms. A 08x-xxx-xxxx", tk_f_text: "Details", tk_create: "Create ticket", tk_made: (id) => `Ticket ${id} created`,
+    pq_stuck: (s) => `Stuck print jobs: ${s}`,
     w_crack: (c) => `Crack found: ${c}`, w_av: "Antivirus is off", w_smart: (h) => `Disk health: ${h}`, w_patch: (n) => `No Windows update for ${n} days`, w_rtool: (a) => `New remote tool installed: ${a}`,
     s_sec: "Security", s_av: "Antivirus", s_patch: "Last update", s_disk_h: "Disk health", s_apps: "Installed programs", s_chg: "Recent changes", s_err: "Errors (24 h)",
     upd_btn: (v) => `New version v${v} — update`, upd_confirm: (v) => `Click again to update to v${v}`, upd_doing: "Downloading and verifying…",
@@ -1970,75 +1936,7 @@ $("#devCsv").addEventListener("click", () => {
   saveFile(`RemoteDesk-devices-${stamp()}.csv`, "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n"), "text/csv;charset=utf-8");
 });
 // ---------- AI วิเคราะห์ใบงาน + ให้ Claude แก้ ----------
-let aiSet = { on: false };
-const FIX_NAME = { printer: "fx_printer", network: "fx_network", cleanup: "fx_cleanup", audio: "fx_audio" };
-async function loadAI() { try { aiSet = await api("/api/ai"); } catch {} }
-const aiBusy = (a) => a && a.busy && Date.now() - new Date(a.at) < 180000;
-function aiCard(k) {
-  const a = k.ai;
-  const head = (extra) => `<div class="ai-h"><span class="spark">✦</span><b>${t("ai_card")}</b>${extra || ""}</div>`;
-  if (!aiSet.on || !aiSet.key) return k.source === "fix" ? "" : `<div class="ai ai-off">${head(`<span class="fine">${t("ai_setup_h")}</span><span style="flex:1"></span><button type="button" class="ghost sm" data-ai-setup>${t("ai_setup")}</button>`)}</div>`;
-  if (aiBusy(a)) return `<div class="ai">${head(`<span class="fine">${t("ai_busy")}</span>`)}<div class="ai-skel"><i></i><i></i><i style="width:60%"></i></div></div>`;
-  if (!a || (!a.causes && !a.err)) return `<div class="ai">${head(`<span class="fine">${t("ai_none")}</span><span style="flex:1"></span><button type="button" class="primary sm" data-ai-run>${t("ai_run")}</button>`)}</div>`;
-  if (a.err) return `<div class="ai">${head(`<span style="flex:1"></span><button type="button" class="ghost sm" data-ai-run>${t("ai_rerun")}</button>`)}<div class="result warn">${esc(a.err)}</div></div>`;
-  const conf = { hi: ["c-hi", "ai_c_hi"], md: ["c-md", "ai_c_md"], lo: ["c-lo", "ai_c_lo"] };
-  return `<div class="ai">${head(`<span class="fine">· ${fmtWhen(a.at).slice(-5)}${a.ms ? ` · ${t("ai_secs", Math.max(1, Math.round(a.ms / 1000)))}` : ""}</span><span style="flex:1"></span><button type="button" class="ghost sm" data-ai-run>${t("ai_rerun")}</button>`)}
-    ${a.selfFix && FIX_NAME[a.selfFix] ? `<div class="ai-self">${ic("phone")}<span>${t("ai_selffix", t(FIX_NAME[a.selfFix]))}</span></div>` : ""}
-    ${(a.causes || []).length ? `<div><h5>${t("ai_causes")}</h5>${a.causes.map((c, i) => { const cf = conf[c.conf] || conf.md; return `<div class="cause"><span class="n">${i + 1}</span><div><b>${esc(c.title)}</b><small>${esc(c.why || "")}</small></div><span class="conf ${cf[0]}">${t(cf[1])}</span></div>`; }).join("")}</div>` : ""}
-    ${(a.steps || []).length ? `<div><h5>${t("ai_steps")}</h5><ol class="ai-steps">${a.steps.map((x) => `<li>${esc(x.text)}${x.note ? ` <small>(${esc(x.note)})</small>` : ""}</li>`).join("")}</ol></div>` : ""}
-    ${a.caution ? `<div class="ai-warn">${t("ai_caution")} ${esc(a.caution)}</div>` : ""}
-    ${(a.refs || []).length ? `<div class="refs">${a.refs.map((r) => `<span>${esc(r)}</span>`).join("")}</div>` : ""}
-    <div class="fine">${t("ai_disc")}</div></div>`;
-}
-function briefOf(k, mode, withAI) {
-  const p = peerBy(k.ip), g = p ? pathOf(grpOf(p)) : [], site = [...g].reverse().find((x) => x.contact || x.phone) || {}, d = k.diag || {}, iv = (p && inv[p.ip]) || {};
-  const L = [];
-  L.push(t("cc_l_job", k.id, k.title));
-  if (p) L.push(t("cc_l_pc", disp(p), p.ip, g.map((x) => x.name).join(" / ") || t("ungrouped"), String(d.user || iv.user || "").split("\\").pop() || "—", p.online ? t("online") : t("offline")));
-  const ct = k.contact || [site.contact, site.phone].filter(Boolean).join(" ");
-  if (ct) L.push(t("cc_l_contact", ct));
-  if (k.text) L.push(t("cc_l_text", k.text.replace(/\s+/g, " ")));
-  if (k.diag) {
-    L.push("", t("cc_l_diag", fmtWhen(k.created).slice(-5)));
-    for (const x of arr(d.printers).filter((x) => !isVirtualPr(x))) { const [, s] = prState(x); L.push(`- ${t("dv_c_printers")} ${x.name}${x.def ? ` (${t("dv_default")})` : ""}: ${s}${x.jobs > 0 ? ` · ${t("dv_jobs", x.jobs)}` : ""}`); }
-    if (d.ssid) L.push(`- Wi-Fi ${d.ssid}${d.signal ? ` ${t("dv_sig")} ${d.signal}%` : ""}`);
-    for (const x of arr(d.badDevs)) L.push(`- ${x.name}: ${errTxt(x.err)}`);
-    L.push(`- ${t("s_disk")} ${d.diskGB ? t("free_pct", Math.round((d.diskFreeGB / d.diskGB) * 100)) : "—"} · RAM ${d.ramUsedGB}/${d.ramGB} GB · ${d.net === false ? t("net_down") : d.dns === false ? t("dns_down") : t("net_ok")}${d.crashes1h ? ` · ${t("crash_1h")} ${d.crashes1h}` : ""}`);
-    for (const e of arr(d.errors).slice(0, 4)) L.push(`- ${fmtWhen(e.at).slice(-5)} ${e.src}: ${String(e.msg).slice(0, 140)}`);
-  }
-  if (iv.model) L.push("", t("cc_l_inv", [modelOf(iv), winShort(iv), iv.ramGB && `RAM ${iv.ramGB} GB`].filter(Boolean).join(" · ")));
-  const a = k.ai;
-  if (withAI && a && a.causes) { L.push("", t("cc_l_ai")); a.causes.forEach((c, i) => L.push(`${i + 1}. ${c.title}${c.why ? ` — ${c.why}` : ""}`)); if (a.selfFix && FIX_NAME[a.selfFix]) L.push(t("cc_l_self", t(FIX_NAME[a.selfFix]))); }
-  const sim = similar(k); if (sim) L.push("", t("cc_l_sim", sim.id, sim.title, sim.log[sim.log.length - 1].text));
-  const logs = (k.log || []).filter((l) => !/^ส่งให้ Claude แก้$/.test(l.text)).slice(-4); if (logs.length) { L.push("", t("cc_l_log")); logs.forEach((l) => L.push(`- ${fmtWhen(l.at).slice(-5)} ${l.text}`)); }
-  L.push("", t("cc_l_how"), t("cc_l_h1", p ? disp(p) : "—"), t(mode === "report" ? "cc_l_h2r" : "cc_l_h2f"), t("cc_l_h3"), t("cc_l_h4", k.id));
-  return L.join("\n");
-}
-let ccK = null, ccMode = "fix";
-function renderBrief() { $("#ccBrief").textContent = briefOf(ccK, ccMode, $("#ccAI").checked); $$("#ccMode [data-ccm]").forEach((b) => b.classList.toggle("on", b.dataset.ccm === ccMode)); }
-async function ccCopy() { try { await navigator.clipboard.writeText($("#ccBrief").textContent); $("#ccDone").textContent = t("cc_copied"); } catch { $("#ccDone").textContent = t("cc_copyfail"); } }
-async function openClaude(k) {
-  ccK = k; ccMode = "fix"; $("#ccAI").checked = true; $("#ccDone").textContent = "";
-  $("#ccTitle").textContent = t("cc_title", k.id); renderBrief(); $("#ccDlg").showModal(); await ccCopy();
-  if (!k.claude) { await tkPost({ id: k.id, claude: true }); if ($("#reqDlg").open) renderTicket(); renderToday(); }
-}
-$("#ccMode").addEventListener("click", (e) => { const b = e.target.closest("[data-ccm]"); if (b) { ccMode = b.dataset.ccm; renderBrief(); ccCopy(); } });
-$("#ccAI").addEventListener("change", () => { renderBrief(); ccCopy(); });
-$("#ccCopy").addEventListener("click", ccCopy);
 // ตั้งค่า AI
-function paintAI() {
-  $("#aiOn").checked = !!aiSet.on; $("#aiBox").classList.toggle("dim", !aiSet.on);
-  $("#aiKey").value = aiSet.key || ""; $("#aiModel").value = aiSet.model || "claude-sonnet-5-5";
-  $("#aiAuto").checked = aiSet.auto !== false && (aiSet.auto || !aiSet.key); $("#aiShot").checked = !!aiSet.shot;
-  const u = aiSet.use || {}; $("#aiUse").textContent = t("ai_use", u.calls || 0, Math.round(((u.in || 0) + (u.out || 0)) / 1000));
-}
-async function aiSave(extra) {
-  try { await api("/api/ai", { save: { on: $("#aiOn").checked, key: $("#aiKey").value.trim(), model: $("#aiModel").value, auto: $("#aiAuto").checked, shot: $("#aiShot").checked } }); await loadAI(); paintAI(); if (!extra) toast(t("ai_saved")); return true; }
-  catch (e) { toast(e.message, true); return false; }
-}
-$("#aiOn").addEventListener("change", () => { $("#aiBox").classList.toggle("dim", !$("#aiOn").checked); if (!$("#aiOn").checked || aiSet.key) aiSave(); });
-$("#aiSave").addEventListener("click", () => aiSave());
-$("#aiTest").addEventListener("click", async () => { if (!(await aiSave(1))) return; $("#aiTest").disabled = true; try { const r = await api("/api/ai", { test: true }); toast(t("ai_test_ok", r.model)); await loadAI(); paintAI(); } catch (e) { toast(e.message, true); } $("#aiTest").disabled = false; });
 // ---------- ประวัติซ่อม (รวมทุกอย่างที่เคยทำกับเครื่องนี้) ----------
 let rpList = [], rpF = "all", rpForm = null, rpDelArm = 0, rpEd = null, rpHistOpen = 0;
 const RP_KIND = ["sw", "part", "app", "virus", "net", "other"], RP_WHERE = ["remote", "site", "shop"];
@@ -2046,11 +1944,9 @@ async function loadRepairs(ip) { try { rpList = await api("/api/repairs?ip=" + e
 function rpEvents(ip) {
   const ev = [], d = inv[ip] || {};
   for (const h of infoHist) {
-    const tk = tks.find((k) => (k.sessions || []).includes(h.id));
-    ev.push({ at: h.at, type: "rem", tags: [[t("w_remote") + (h.done && h.dur > 0 ? " · " + fmtDur(h) : ""), "rem"], ...(tk ? [[tk.id, "auto"]] : [])], title: h.note || t("rp_nonote"), dim: !h.note, f: ["sw"] });
+    ev.push({ at: h.at, type: "rem", tags: [[t("w_remote") + (h.done && h.dur > 0 ? " · " + fmtDur(h) : ""), "rem"]], title: h.note || t("rp_nonote"), dim: !h.note, f: ["sw"] });
   }
-  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.ticket ? [[r.ticket, "auto"]] : []), ...(r.by === "claude" ? [[t("by_claude"), "cl"]] : [])], title: r.text, part: r.part, id: r.id, kind: r.kind, edits: r.edits || [], f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
-  for (const k of tks.filter((x) => x.ip === ip && x.source === "fix")) ev.push({ at: k.created, type: "self", tags: [[t("src_fix"), "self"]], title: k.title.replace(/^[^:]+:\s*/, "") + (k.text ? " — " + k.text : ""), f: ["self"] });
+  for (const r of rpList) ev.push({ at: r.at, type: r.where === "remote" ? "rem" : "site", tags: [[t("rw_" + r.where), r.where === "remote" ? "rem" : "site"], [t("rk_" + r.kind), r.kind === "part" ? "hw" : "auto"], ...(r.by === "claude" ? [[t("by_claude"), "cl"]] : [])], title: r.text, part: r.part, id: r.id, kind: r.kind, edits: r.edits || [], f: [r.kind === "part" ? "part" : "sw", r.where !== "remote" ? "site" : ""] });
   for (const c of d.applog || []) ev.push({ at: c.at, type: "auto", tags: [[t("rp_auto"), "auto"]], title: [(c.added || []).length ? t("rp_add", c.added.join(", ")) : "", (c.removed || []).length ? t("rp_rem", c.removed.join(", ")) : ""].filter(Boolean).join(" · "), f: ["sw"] });
   for (const x of arr(d.devlog)) {
     const title = x.kind === "battery" ? t("dl_bat", x.a, x.b) : x.act === "chg" ? t("dl_chg_" + x.kind, x.a, x.b) : t(`dl_${x.act}_${x.kind}`, x.a);
@@ -2105,7 +2001,7 @@ $("#infoBody").addEventListener("click", async (e) => {
     rpSync(); if (!rpForm.text.trim()) return $("#rpText").focus();
     try {
       rpList = await api("/api/repairs?ip=" + encodeURIComponent(ipsOf(infoIp).join(",")), { create: { ip: infoIp, at: new Date(rpForm.at || Date.now()).toISOString(), where: rpForm.where, kind: rpForm.kind, text: rpForm.text, part: rpForm.part, ticket: rpForm.ticket } });
-      rpForm = null; toast(t("rp_saved")); if (rpList.some((r) => r.ticket)) loadTickets(); renderInfo();
+      rpForm = null; toast(t("rp_saved")); renderInfo();
     } catch (err) { toast(err.message, true); }
     return;
   }
@@ -2156,7 +2052,7 @@ $("#infoBody").addEventListener("click", (e) => { const c = e.target.closest("[d
 let inv = {};
 async function loadInv() {
   try {
-    const r = await api("/api/inventory"); inv = r.items || {}; fillMergedInv(); renderPeers(); drawTopo(); renderNav(); mergeBanner(); if ($("#infoDlg").open) renderInfo(); loadTickets();
+    const r = await api("/api/inventory"); inv = r.items || {}; fillMergedInv(); renderPeers(); drawTopo(); renderNav(); mergeBanner(); if ($("#infoDlg").open) renderInfo(); loadHist();
     if (r.moved && r.moved.length) toast(t("recv_auto", r.moved.length, r.dir));
   } catch {}
 }
@@ -2347,7 +2243,7 @@ function openSettings() {
   $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
   $("#instSaved").hidden = !settings.instKey;
   paintTsOA(); loadPair();
-  loadMobile(); loadAI().then(paintAI);
+  loadMobile();
   paintSetTabs();
 }
 // ---------- ดูบนมือถือ ----------
@@ -2500,7 +2396,7 @@ $("#updBtn").addEventListener("click", async () => {
 });
 
 // ---------- มุมมอง: งานวันนี้ / ใบงาน / เครื่อง ----------
-let curView = ls("rd.view2", "today"), tks = [], tkSel = "";
+let curView = ls("rd.view2", "today");
 if (curView === "tickets") curView = "today";
 function setView(v) {
   if (!["today", "fleet", "net", "mk", "tools", "set"].includes(v)) v = "today";
@@ -2514,21 +2410,18 @@ function setView(v) {
 }
 $("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "fleet") { sel = ""; lsSet("rd.sel", sel); } setView(b.dataset.v); });
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
-const tkDev = (k) => { const p = peerBy(k.ip); return p ? disp(p) : k.host || k.ip || "—"; };
 const tkSite = (k) => { const p = peerBy(k.ip); return p ? pathOf(grpOf(p)).map((g) => g.name).join(" / ") : ""; };
 const tkMin = (k) => (k.sessions || []).reduce((a, id) => { const h = (hist || []).find((x) => x.id === id); return a + (h && h.dur > 0 ? h.dur : 0); }, 0) / 60;
 // เรื่องที่ลูกค้าแจ้ง (จากปุ่ม "แจ้งปัญหาคอม" / กดแก้เองแล้วไม่หาย) ที่ยังไม่ได้กด "แก้แล้ว"
-const openReq = () => tks.filter((x) => x.status !== "done" && (x.source === "help" || x.source === "fix"));
 function renderNav() {
   const need = peers.filter(needCare).length;
   $("#nbToday").textContent = need || ""; $("#nbToday").className = "nb" + (need ? " bad" : "");
   $("#nbFleet").textContent = peers.length || "";
 }
-async function loadTickets() {
-  try { [tks, hist] = await Promise.all([api("/api/tickets"), api("/api/history")]); } catch { return; }
+async function loadHist() {
+  try { hist = await api("/api/history"); } catch { return; }
   renderNav();
   if (curView === "today") renderToday();
-  if ($("#reqDlg").open) renderTicket();
 }
 // ---------- ภาพรวม + แดชบอร์ด ----------
 const ISSUES = [["eos", "is_eos"], ["actwin", "is_actwin"], ["actoff", "is_actoff"], ["actexp", "is_actexp"], ["crack", "is_crack"], ["patch", "is_patch"], ["pupd", "is_pupd"], ["av", "is_av"], ["disk", "is_disk"], ["off", "is_off"], ["printer", "is_pr"], ["rtool", "is_rtool"]];
@@ -2668,16 +2561,6 @@ function renderOvTable() {
   }
   $("#ovTable").innerHTML = rows ? `<table class="ptable ovt"><thead><tr><th>${t("h_device")}</th><th>${t("ov_user")}</th><th>${t("h_status")}</th><th>${t("ov_seen")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty-q"><b>${t(peers.length ? "no_match" : "no_peers")}</b></div>`;
 }
-function renderReq() {
-  const l = openReq().sort((a, b) => b.seq - a.seq);
-  $("#reqN").textContent = l.length || "";
-  $("#reqList").innerHTML = l.length ? l.slice(0, 8).map((k) => { const p = peerBy(k.ip), a = k.ai, c = a && a.causes && a.causes[0];
-    const aiL = c ? `${c.title}${a.selfFix && FIX_NAME[a.selfFix] ? ` — ${t("req_self", t(FIX_NAME[a.selfFix]))}` : ""}` : aiBusy(a) ? t("ai_busy") : "";
-    return `<div class="req" data-req="${esc(k.id)}"><div class="h"><span class="sdot ${p && p.online ? "on" : ""}"></span><b>${esc(tkDev(k))}</b>${k.source === "fix" ? `<span class="wchip mid">${t("req_fix")}</span>` : ""}<time class="mono">${new Date(k.created).toDateString() === new Date().toDateString() ? fmtWhen(k.created).slice(-5) : fmtWhen(k.created).slice(0, 5) + " " + fmtWhen(k.created).slice(-5)}</time></div>
-      <p>${esc(k.title)}</p>${aiL ? `<div class="ai1"><span class="spark">✦</span>${esc(aiL)}</div>` : ""}
-      <div class="a">${p ? `<button class="primary sm" type="button" data-rq-go="${esc(k.id)}" ${p.online ? "" : "disabled"}>${t("remote")}</button><button class="claude sm" type="button" data-rq-cc="${esc(k.id)}"><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<span class="sp"></span><button class="ghost sm" type="button" data-rq-done="${esc(k.id)}">${ic("check")}${t("req_done")}</button></div></div>`; }).join("")
-    : `<div class="empty-q">${ic("check")}<b>${t("req_none")}</b><span class="fine">${t("req_none_h")}</span></div>`;
-}
 function renderRecent() {
   const day = new Date().toDateString(), todayH = (hist || []).filter((x) => new Date(x.at).toDateString() === day);
   $("#recentSub").textContent = t("rc_sub", todayH.length, Math.round(todayH.reduce((a, x) => a + (x.dur > 0 ? x.dur : 0), 0) / 60));
@@ -2725,10 +2608,6 @@ $("#vToday").addEventListener("click", async (e) => {
   const go = el("[data-go]"); if (go) return connect(go.dataset.go, go.dataset.name);
   const wl = el("[data-wl]"); if (wl) return openWorkLog(+wl.dataset.wl, wl.dataset.wln, "");
   if (el("#recentAll")) return $("#histBtn").click();
-  const rg = el("[data-rq-go]"); if (rg) { const k = tks.find((x) => x.id === rg.dataset.rqGo), p = k && peerBy(k.ip); if (!p) return; try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); openWorkLog(r.hid, disp(p), k.id); } catch (err) { toast(err.message, true); } return; }
-  const rc = el("[data-rq-cc]"); if (rc) { const k = tks.find((x) => x.id === rc.dataset.rqCc); if (k) openClaude(k); return; }
-  const rd = el("[data-rq-done]"); if (rd) { await tkPost({ id: rd.dataset.rqDone, status: "done" }); renderNav(); return renderToday(); }
-  const rq = el("[data-req]"); if (rq) { tkSel = rq.dataset.req; renderTicket(); return $("#reqDlg").showModal(); }
   const inf = el("tr[data-info]"); if (inf) return openInfo(inf.dataset.info);
   const oi = el("[data-oi]"); if (oi) return openInfo(oi.dataset.oi);
   const dr = el("[data-drill]"); if (dr) return openDrill(dr.dataset.drill);
@@ -2736,65 +2615,6 @@ $("#vToday").addEventListener("click", async (e) => {
 });
 $("#ovTodo").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-tr]")) { e.preventDefault(); e.target.click(); } });
 
-function similar(k) {
-  const srcs = new Set(((k.diag && k.diag.errors) || []).map((e) => e.src)), words = (k.title || "").toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-  const past = tks.filter((x) => x.id !== k.id && x.status === "done" && x.log && x.log.length);
-  let best = null, score = 0;
-  for (const x of past) { let s = 0; ((x.diag && x.diag.errors) || []).forEach((e) => srcs.has(e.src) && s++); words.forEach((w) => (x.title || "").toLowerCase().includes(w) && (s += 0.5)); if (s > score) { score = s; best = x; } }
-  return score >= 1 ? best : null;
-}
-function tkDevs(d) {
-  const pr = arr(d.printers).filter((x) => !isVirtualPr(x)), bad = arr(d.badDevs);
-  if (!pr.length && !bad.length && !d.ssid) return "";
-  const row = (icn, name, sub, k, s, s2) => `<div class="dv-row"><span class="dic">${ic(icn)}</span><div><b>${esc(name)}</b><small>${esc(sub || "")}</small></div>${stPill(k, s, s2)}</div>`;
-  return `<div class="dv-sec tkdv"><h3>${ic("printer")} ${t("tk_devs")}</h3>
-    ${pr.map((x) => { const [k, s] = prState(x); return row("printer", x.name, x.def ? t("dv_default") : "", k, s, x.jobs > 0 ? t("dv_jobs", x.jobs) : ""); }).join("")}
-    ${d.ssid ? row("wifi", `Wi-Fi “${d.ssid}”`, d.signal ? `${t("dv_sig")} ${d.signal}%` : "", d.signal && d.signal < 50 ? "warn" : "ok", d.signal && d.signal < 50 ? t("dv_weak") : t("dv_conn")) : ""}
-    ${bad.map((x) => row("usb", x.name, t("cls_" + x.cls) === "cls_" + x.cls ? x.cls : t("cls_" + x.cls), "bad", t("dv_drvbad"), errTxt(x.err))).join("")}</div>`;
-}
-let aiPoll = 0;
-function renderTicket() {
-  const k = tks.find((x) => x.id === tkSel), box = $("#tkDetail");
-  if (!k) { box.innerHTML = `<div class="empty-q">${ic("ticket")}<b>${t("tk_pick")}</b></div>`; return; }
-  const p = peerBy(k.ip), g = p ? pathOf(grpOf(p)) : [], site = [...g].reverse().find((x) => x.contact || x.phone) || {};
-  const d = k.diag || {};
-  const tile = (v, lab, bad) => `<div class="dg ${bad ? "bad" : ""}"><b>${esc(v)}</b>${esc(lab)}</div>`;
-  const diag = k.diag ? `<div><h4>${t("tk_diag")}</h4><div class="diag">
-      ${tile(d.diskGB ? t("free_pct", Math.round((d.diskFreeGB / d.diskGB) * 100)) : "—", t("s_disk"), d.diskGB && d.diskFreeGB / d.diskGB < 0.1)}
-      ${tile(d.ramGB ? `${d.ramUsedGB}/${d.ramGB} GB` : "—", t("ram_used"), d.ramGB && d.ramUsedGB / d.ramGB > 0.9)}
-      ${tile(d.net === false ? t("net_down") : d.dns === false ? t("dns_down") : t("net_ok"), t("net_t"), d.net === false || d.dns === false)}
-      ${tile(t("n_times", d.crashes1h || 0), t("crash_1h"), d.crashes1h > 0)}</div>
-      ${(d.errors || []).length ? `<div class="err">${d.errors.slice(0, 6).map((e) => `<div><span class="e">${fmtWhen(e.at).slice(-5)} ${esc(e.src)}</span> · ${esc(e.msg)}</div>`).join("")}</div>` : ""}
-      ${tkDevs(d)}</div>` : "";
-  const sim = similar(k);
-  box.innerHTML = `<div><div class="fine">${esc(k.id)} · ${t("src_" + k.source)} · ${fmtWhen(k.created)}</div><h2>${esc(k.title)}</h2>
-      <div class="fine">${esc([tkDev(k), g.map((x) => x.name).join(" / "), d.user || "", k.contact || [site.contact, site.phone].filter(Boolean).join(" ")].filter(Boolean).join(" · "))}</div></div>
-    <div class="line">${p ? `<button class="primary" type="button" data-tk-go ${p.online ? "" : "disabled"}>${ic("monitor")}${t("tk_remote")}</button>${k.status !== "done" ? `<button class="claude" type="button" data-tk-cc><span class="spark">✦</span>${t("cc_btn")}</button>` : ""}<button class="ghost" type="button" data-info="${esc(p.ip)}">${t("tk_dev")}</button>` : ""}<span class="fine">${tkMin(k) >= 1 ? t("tk_time", Math.round(tkMin(k))) : ""}</span><span class="sp"></span>${k.status !== "done" ? `<button class="ghost" type="button" data-tk-st="done">${ic("check")}${t("req_done")}</button>` : `<span class="wchip ok">${t("req_closed")}</span>`}</div>
-    ${aiCard(k)}
-    ${k.text ? `<div><h4>${t(k.source === "help" ? "tk_cust" : "tk_detail")}</h4><div class="note full">${esc(k.text)}</div></div>` : ""}
-    ${diag}
-    ${sim ? `<div class="hint">${t("tk_sim", fmtWhen(sim.created).slice(0, 10), tkDev(sim))} <b>${esc(sim.log[sim.log.length - 1].text)}</b></div>` : ""}
-    ${k.shot ? `<div><h4>${t("tk_shot")}</h4><img class="shotimg" id="tkShot" alt=""></div>` : ""}
-    <div><h4>${t("tk_log")}</h4>${(k.log || []).map((l) => `<div class="tl-i"><time class="mono">${fmtWhen(l.at).slice(-5)}</time><div class="log">${l.by === "claude" ? `<span class="who w-c">${t("by_claude")}</span>` : ""}${esc(l.text)}</div></div>`).join("")}
-      <div class="line" style="margin-top:8px"><input id="tkNote" data-tp="tk_note_ph" placeholder="${esc(t("tk_note_ph"))}"><button class="ghost" type="button" id="tkNoteSave">${t("save")}</button></div></div>`;
-  clearTimeout(aiPoll); if (aiBusy(k.ai)) aiPoll = setTimeout(loadTickets, 3000);
-  if (k.shot) fetch(`/api/ticketshot?id=${encodeURIComponent(k.id)}`, { headers: { "X-Token": TOKEN, "X-Session": SESS } }).then((r) => r.blob()).then((b) => { const im = $("#tkShot"); if (im) im.src = URL.createObjectURL(b); });
-}
-async function tkPost(body) { try { const r = await api("/api/tickets", body); const i = tks.findIndex((x) => x.id === r.id); if (i >= 0) tks[i] = r; else tks.unshift(r); renderNav(); return r; } catch (e) { toast(e.message, true); } }
-$("#tkDetail").addEventListener("click", async (e) => {
-  const k = tks.find((x) => x.id === tkSel); if (!k) return;
-  const st = e.target.closest("[data-tk-st]");
-  if (st) { await tkPost({ id: k.id, status: st.dataset.tkSt }); $("#reqDlg").close(); return renderToday(); }
-  if (e.target.closest("[data-tk-go]")) {
-    const p = peerBy(k.ip); if (!p) return;
-    try { const r = await api("/api/connect", { target: p.ip }); toast(t("opening") + disp(p)); await tkPost({ id: k.id, link: r.hid }); $("#reqDlg").close(); openWorkLog(r.hid, disp(p), k.id); } catch (err) { toast(err.message, true); }
-    return;
-  }
-  if (e.target.closest("[data-tk-cc]")) return openClaude(k);
-  if (e.target.closest("[data-ai-setup]")) { openSettings(); setTimeout(() => $("#aiSect").scrollIntoView({ block: "start" }), 50); return; }
-  if (e.target.closest("[data-ai-run]")) { try { await api("/api/ai", { analyze: k.id }); k.ai = { busy: true, at: new Date().toISOString() }; renderTicket(); } catch (err) { toast(err.message, true); } return; }
-  if (e.target.closest("#tkNoteSave")) { const v = $("#tkNote").value.trim(); if (!v) return $("#tkNote").focus(); await tkPost({ id: k.id, note: v }); renderTicket(); }
-});
 // ---------- เมนูเครื่องมือ ----------
 const menu = $("#toolMenu"), menuBtn = $("#toolBtn");
 function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); if (!open) quitArm = false, $("#mQuit span").textContent = t("quit"); }
@@ -2827,17 +2647,16 @@ $("#mExport").addEventListener("click", async () => {
 });
 
 // ---------- บันทึกงานซ่อม ----------
-let wlId = 0, wlTk = "";
+let wlId = 0;
 function openWorkLog(id, name, tk) {
   if (!id) return;
-  wlId = id; wlTk = tk || ""; $("#wlTitle").textContent = t("wl_title", name); $("#wlText").value = ""; $("#workBar").hidden = false;
+  wlId = id; $("#wlTitle").textContent = t("wl_title", name); $("#wlText").value = ""; $("#workBar").hidden = false;
 }
 $("#wlClose").addEventListener("click", () => { $("#workBar").hidden = true; });
 $("#wlSave").addEventListener("click", async () => {
   const note = $("#wlText").value.trim(); if (!note) return $("#wlText").focus();
   try {
     await api("/api/history", { id: wlId, note });
-    if (wlTk) { await api("/api/tickets", { id: wlTk, note }); loadTickets(); }
     $("#workBar").hidden = true; toast(t("wl_saved")); if ($("#infoDlg").open) openInfo(infoIp);
   }
   catch (e) { toast(e.message, true); }
@@ -2931,8 +2750,8 @@ $("#mLogout").addEventListener("click", async () => { try { await api("/api/auth
 authGate().then(() => {
   setInterval(() => api("/api/ping", {}).catch(() => {}), 10000);
   api("/api/ping", {}).catch(() => {});
-  applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadTickets).then(loadLast); checkUpdate(); loadAI(); setView(curView); loadSync();
-  setInterval(loadTickets, 30000);
+  applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadHist).then(loadLast); checkUpdate(); setView(curView); loadSync();
+  setInterval(loadHist, 30000);
   setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 30000); loadRuijie(); setInterval(loadRuijie, 60000);
 });
 

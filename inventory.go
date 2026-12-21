@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -335,7 +336,7 @@ func invPull() (moved []string, err error) {
 		for _, d := range []string{filepath.Join(home, "Downloads"), filepath.Join(home, "Desktop")} {
 			ds, _ := os.ReadDir(d)
 			for _, f := range ds {
-				if !f.IsDir() && (invNameRe.MatchString(f.Name()) || tkNameRe.MatchString(f.Name())) {
+				if !f.IsDir() && invNameRe.MatchString(f.Name()) {
 					os.Rename(filepath.Join(d, f.Name()), filepath.Join(stage, f.Name()))
 				}
 			}
@@ -345,13 +346,6 @@ func invPull() (moved []string, err error) {
 	for _, f := range es {
 		p := filepath.Join(stage, f.Name())
 		if f.IsDir() {
-			continue
-		}
-		if tkNameRe.MatchString(f.Name()) {
-			if b, e := os.ReadFile(p); e == nil && len(b) < 6<<20 {
-				ingestTicket(b)
-			}
-			os.Remove(p)
 			continue
 		}
 		if invNameRe.MatchString(f.Name()) {
@@ -396,4 +390,86 @@ func apiInventory(w http.ResponseWriter, r *http.Request) {
 		res["warn"] = err.Error()
 	}
 	writeJSON(w, res)
+}
+
+// invDiff: เทียบรายการโปรแกรมกับครั้งก่อน เก็บความเปลี่ยนแปลงไว้ 7 วัน
+func invDiff(prev, cur invRecord) {
+	list := func(r invRecord) map[string]bool {
+		m := map[string]bool{}
+		if a, ok := r["apps"].([]any); ok {
+			for _, x := range a {
+				if s, ok := x.(string); ok {
+					m[s] = true
+				}
+			}
+		}
+		return m
+	}
+	devDiff(prev, cur)
+	if prev == nil {
+		return
+	}
+	// ฮาร์ดแวร์เปลี่ยน (RAM, ดิสก์, รุ่น, SN) → เก็บเป็นประวัติให้ช่างเห็น
+	hwKeys := []struct{ k, lab string }{{"ramGB", "RAM (GB)"}, {"diskGB", "Disk C: (GB)"}, {"model", "Model"}, {"serial", "SN"}, {"cpu", "CPU"}}
+	var hw []any
+	if h, ok := prev["hwlog"].([]any); ok {
+		hw = h
+	}
+	for _, x := range hwKeys {
+		a, b := fmt.Sprint(prev[x.k]), fmt.Sprint(cur[x.k])
+		if prev[x.k] != nil && cur[x.k] != nil && a != b && a != "" && b != "" {
+			hw = append(hw, map[string]any{"at": time.Now().Format(time.RFC3339), "what": x.lab, "from": a, "to": b})
+		}
+	}
+	if len(hw) > 30 {
+		hw = hw[len(hw)-30:]
+	}
+	if len(hw) > 0 {
+		cur["hwlog"] = hw
+	}
+	pa, ca := list(prev), list(cur)
+	if len(pa) == 0 || len(ca) == 0 {
+		for _, k := range []string{"chg", "applog"} {
+			if c, ok := prev[k]; ok {
+				cur[k] = c
+			}
+		}
+		return
+	}
+	var add, rem []string
+	for k := range ca {
+		if !pa[k] {
+			add = append(add, k)
+		}
+	}
+	for k := range pa {
+		if !ca[k] {
+			rem = append(rem, k)
+		}
+	}
+	sort.Strings(add)
+	sort.Strings(rem)
+	var alog []any
+	if l, ok := prev["applog"].([]any); ok {
+		alog = l
+	}
+	if len(add)+len(rem) > 0 {
+		c := map[string]any{"at": time.Now().Format(time.RFC3339), "added": add, "removed": rem}
+		cur["chg"] = c
+		alog = append(alog, c)
+		if len(alog) > 30 {
+			alog = alog[len(alog)-30:]
+		}
+	}
+	if len(alog) > 0 {
+		cur["applog"] = alog
+	}
+	if len(add)+len(rem) > 0 {
+	} else if c, ok := prev["chg"].(map[string]any); ok {
+		if at, _ := c["at"].(string); at != "" {
+			if t, err := time.Parse(time.RFC3339, at); err == nil && time.Since(t) < 7*24*time.Hour {
+				cur["chg"] = c
+			}
+		}
+	}
 }

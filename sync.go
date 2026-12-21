@@ -112,7 +112,6 @@ type sharedSettings struct {
 	TsOSec  string          `json:"tsOsec,omitempty"`
 	Line    lineCfg         `json:"line"`
 	Watch   map[string]bool `json:"watch,omitempty"`
-	AI      aiCfg           `json:"ai"`
 	Omada   omadaCfg        `json:"omada"`
 	Ruijie  ruijieCfg       `json:"ruijie"`
 }
@@ -143,7 +142,7 @@ var datasets = []dataset{
 	{"settings", func() map[string]json.RawMessage {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
-		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada, cfg.Ruijie})}
+		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.Omada, cfg.Ruijie})}
 	}, func(m map[string]json.RawMessage) {
 		v := m["all"]
 		if v == nil {
@@ -165,9 +164,6 @@ var datasets = []dataset{
 		}
 		if len(s.Watch) > 0 || len(cfg.Watch) == 0 {
 			cfg.Watch = s.Watch
-		}
-		if s.AI.Key != "" || cfg.AI.Key == "" {
-			cfg.AI = s.AI
 		}
 		if s.Omada.Email != "" || cfg.Omada.Email == "" {
 			cfg.Omada = s.Omada
