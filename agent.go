@@ -91,23 +91,18 @@ func newReqID() string {
 
 // ---------- ติดตั้ง (ตัวติดตั้งเรียก ด้วยสิทธิ์ผู้ดูแล) ----------
 
-// removeHelpAgent ลบไอคอน "แจ้งปัญหาคอม" + งานเบื้องหลัง ที่ตัวติดตั้งรุ่นก่อนเคยวางไว้ (เงียบ ๆ ไม่สำเร็จก็ไม่เป็นไร)
-func removeHelpAgent() {
+// removeHelpShortcuts ลบไอคอน "แจ้งปัญหาคอม" ที่ตัวติดตั้งรุ่นก่อนเคยวางไว้ (เงียบ ๆ ไม่สำเร็จก็ไม่เป็นไร)
+// ไม่แตะงานตั้งเวลา RemoteDesk Agent / Agent Service เพราะ stepAgentSvc เป็นคนตั้งให้ใหม่
+func removeHelpShortcuts() {
 	if runtime.GOOS != "windows" {
 		return
 	}
-	ps(60*time.Second, fmt.Sprintf(`$ErrorActionPreference='SilentlyContinue'
-$name = %s
+	ps(60*time.Second, `$ErrorActionPreference='SilentlyContinue'
 foreach ($d in @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu\Programs")) {
-  Remove-Item -LiteralPath (Join-Path $d ($name + '.lnk')) -Force
+  Remove-Item -LiteralPath (Join-Path $d "แจ้งปัญหาคอม.lnk") -Force
   Remove-Item -LiteralPath (Join-Path $d 'RemoteDesk-Help.lnk') -Force
 }
-Unregister-ScheduledTask -TaskName 'RemoteDesk Agent' -Confirm:$false
-Unregister-ScheduledTask -TaskName 'RemoteDesk Agent Service' -Confirm:$false
-Remove-NetFirewallRule -DisplayName 'RemoteDesk Agent'
-'ok'`, psStr("แจ้งปัญหาคอม")))
-	os.RemoveAll(progDir)
-	os.Remove(filepath.Join(invDir, "agent.json"))
+'ok'`)
 }
 
 // stepAgentSvc วางตัวโปรแกรมไว้ใน Program Files แล้วตั้ง "ตัวรับคำสั่ง" ประจำการบนเครื่องลูก
