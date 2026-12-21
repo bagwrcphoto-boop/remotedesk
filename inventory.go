@@ -177,6 +177,7 @@ $o = [ordered]@{
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
   pupd = $pupd
   ver = 'RDVER'
+  updErr = $(try { (Get-Content "$env:ProgramData\RemoteDesk\update-error" -Raw -ErrorAction Stop).Trim() } catch { '' })
 }
 $d = 'C:\ProgramData\RemoteDesk'
 New-Item -ItemType Directory -Force $d | Out-Null

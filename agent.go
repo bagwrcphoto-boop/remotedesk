@@ -364,7 +364,7 @@ func agentMain() {
 // เครื่องลูกดึงเวอร์ชันใหม่จาก GitHub เอง (ขาออกอย่างเดียว ตรวจ SHA-256) — เครื่องผู้ดูแลสั่งอะไรไม่ได้
 // เช็กทุก 6 ชม. · หลังสลับไฟล์ รอบถัดไป (1 นาที) ตัวใหม่จะเขียนสคริปต์เก็บข้อมูลใหม่ให้เอง
 func agentSelfUpdate() {
-	os.Remove(agentExe + ".old")
+	agentCleanOld()
 	verFile := filepath.Join(invDir, "agent-ver")
 	if b, _ := os.ReadFile(verFile); strings.TrimSpace(string(b)) != appVersion {
 		var c struct{ Admin string }
@@ -380,30 +380,58 @@ func agentSelfUpdate() {
 		return
 	}
 	os.WriteFile(stamp, []byte(time.Now().Format(time.RFC3339)), 0o644)
-	exe, err := os.Executable()
-	if err != nil || !strings.EqualFold(filepath.Clean(exe), agentExe) {
+	if err := agentApplyUpdate(); err != nil {
+		// บันทึกไว้ให้เครื่องผู้ดูแลเห็นว่าอัปเดตไม่ผ่านเพราะอะไร
+		os.WriteFile(filepath.Join(invDir, "update-error"), []byte(err.Error()), 0o644)
 		return
+	}
+	os.Remove(filepath.Join(invDir, "update-error"))
+}
+
+// ลบไฟล์สำรองเก่าที่ไม่ได้ถูกล็อกแล้ว (ปล่อยตัวที่ยังล็อกไว้ ไม่ให้บล็อกการอัปเดตรอบหน้า)
+func agentCleanOld() {
+	es, _ := os.ReadDir(progDir)
+	for _, e := range es {
+		n := e.Name()
+		if strings.HasPrefix(n, "RemoteDesk.old.") || n == "RemoteDesk.exe.old" || strings.HasPrefix(n, "RemoteDesk.new.") {
+			os.Remove(filepath.Join(progDir, n))
+		}
+	}
+}
+
+func agentApplyUpdate() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	if !strings.EqualFold(filepath.Clean(exe), agentExe) {
+		return fmt.Errorf("ไม่ได้รันจาก %s", agentExe)
 	}
 	rel, err := fetchRelease()
-	if err != nil || !newer(rel.Version, appVersion) {
-		return
+	if err != nil {
+		return fmt.Errorf("อ่าน version.json ไม่ได้: %v", err)
 	}
-	tmp := agentExe + ".new"
-	if downloadVerified(rel, tmp) != nil {
-		return
+	if !newer(rel.Version, appVersion) {
+		return nil
 	}
-	if os.Rename(agentExe, agentExe+".old") != nil { // Windows ยอมเปลี่ยนชื่อไฟล์ที่กำลังรัน
+	tmp := filepath.Join(progDir, fmt.Sprintf("RemoteDesk.new.%d", time.Now().UnixNano()))
+	if err := downloadVerified(rel, tmp); err != nil {
+		return err
+	}
+	// ชื่อไฟล์สำรองไม่ซ้ำ: ถ้าไฟล์เก่ายังถูกล็อกอยู่ รอบนี้ก็ยังอัปเดตได้
+	old := filepath.Join(progDir, fmt.Sprintf("RemoteDesk.old.%d", time.Now().UnixNano()))
+	if err := os.Rename(agentExe, old); err != nil {
 		os.Remove(tmp)
-		return
+		return fmt.Errorf("สลับไฟล์ไม่ได้: %v", err)
 	}
-	if os.Rename(tmp, agentExe) != nil {
-		os.Rename(agentExe+".old", agentExe)
+	if err := os.Rename(tmp, agentExe); err != nil {
+		os.Rename(old, agentExe)
 		os.Remove(tmp)
-		return
+		return fmt.Errorf("วางไฟล์ใหม่ไม่ได้: %v", err)
 	}
-	// รีสตาร์ทตัวรับคำสั่งประจำการ ให้ใช้เวอร์ชันใหม่
 	run(30*time.Second, "schtasks", "/end", "/tn", "RemoteDesk Agent Service")
 	run(30*time.Second, "schtasks", "/run", "/tn", "RemoteDesk Agent Service")
+	return nil
 }
 
 // ---------- หน้าต่าง "แจ้งปัญหาคอม" (เซสชันผู้ใช้) ----------
