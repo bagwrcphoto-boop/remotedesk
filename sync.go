@@ -117,6 +117,14 @@ type sharedSettings struct {
 	Ruijie  ruijieCfg       `json:"ruijie"`
 }
 
+// keepSet คืนค่าใหม่ถ้ามีค่า ไม่งั้นเก็บของเดิมไว้
+func keepSet(incoming, local string) string {
+	if incoming != "" {
+		return incoming
+	}
+	return local
+}
+
 var datasets = []dataset{
 	{"auth", func() map[string]json.RawMessage {
 		// ถูกเรียกขณะถือ syncMu อยู่แล้ว
@@ -146,7 +154,24 @@ var datasets = []dataset{
 			return
 		}
 		cfgMu.Lock()
-		cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.AI, cfg.Omada = s.InstKey, s.InstPw, s.TsOID, s.TsOSec, s.Line, s.Watch, s.AI, s.Omada
+		// ค่าว่างจากเครื่องอื่นต้องไม่ไปทับของที่ตั้งไว้แล้ว — เครื่องที่ยังไม่ได้ตั้ง
+		// จะได้ไม่ลบรหัส/การเชื่อมต่อของเครื่องที่ตั้งไว้ (เคยทำ Omada หายมาแล้ว)
+		cfg.InstKey = keepSet(s.InstKey, cfg.InstKey)
+		cfg.InstPw = keepSet(s.InstPw, cfg.InstPw)
+		cfg.TsOID = keepSet(s.TsOID, cfg.TsOID)
+		cfg.TsOSecret = keepSet(s.TsOSec, cfg.TsOSecret)
+		if s.Line.Token != "" || cfg.Line.Token == "" {
+			cfg.Line = s.Line
+		}
+		if len(s.Watch) > 0 || len(cfg.Watch) == 0 {
+			cfg.Watch = s.Watch
+		}
+		if s.AI.Key != "" || cfg.AI.Key == "" {
+			cfg.AI = s.AI
+		}
+		if s.Omada.Email != "" || cfg.Omada.Email == "" {
+			cfg.Omada = s.Omada
+		}
 		if s.Ruijie.AppID != "" || cfg.Ruijie.AppID == "" {
 			cfg.Ruijie = s.Ruijie
 		}
