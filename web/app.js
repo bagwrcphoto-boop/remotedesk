@@ -147,7 +147,7 @@ const T = {
     s_sec: "ความปลอดภัย", s_av: "แอนตี้ไวรัส", s_patch: "อัปเดตล่าสุด", s_disk_h: "สุขภาพดิสก์", s_apps: "โปรแกรมที่ติดตั้ง", s_chg: "เปลี่ยนแปลงล่าสุด", s_err: "error 24 ชม.",
     upd_btn: (v) => `มีเวอร์ชันใหม่ v${v} — อัปเดต`, upd_confirm: (v) => `กดอีกครั้ง อัปเดต v${v}`, upd_doing: "กำลังดาวน์โหลดและตรวจไฟล์…",
     upd_done: "อัปเดตแล้ว — หน้าต่างเวอร์ชันใหม่จะเปิดเองในไม่กี่วินาที ปิดหน้าต่างนี้ได้เลย",
-    tools: "เครื่องมือ", lang: "ภาษา", quit: "ปิดโปรแกรม", quit2: "กดอีกครั้งเพื่อปิด", bye: "ปิดโปรแกรมแล้ว — ปิดหน้าต่างนี้ได้เลย",
+    tools: "เครื่องมือ", tools_lead: "ทุกอย่างกางให้เห็นหมด ไม่ต้องกดเปิดเมนูแล้วไล่หา", set_lead: "แยกเป็นหมวดด้านซ้าย เนื้อหาเต็มความกว้าง", lang: "ภาษา", quit: "ปิดโปรแกรม", quit2: "กดอีกครั้งเพื่อปิด", bye: "ปิดโปรแกรมแล้ว — ปิดหน้าต่างนี้ได้เลย",
     exp_assets: "ส่งออกรายการเครื่อง (Excel)", exp_done: (n) => `ส่งออก ${n} เครื่องแล้ว (โฟลเดอร์ดาวน์โหลด)`, e_upd: "ข้อมูลระบบ ณ",
     inbox_help: "ไฟล์ที่เครื่องอื่นส่งมาผ่าน VPN จะรออยู่ที่นี่ กดรับแล้วไฟล์จะไปอยู่ใน Downloads\\RemoteDesk",
     wl_title: (n) => `บันทึกงานซ่อม · ${n}`, wl_ph: "แก้อะไรไปบ้าง เช่น ลบ ohook ที่ทำ Office เด้ง, อัปเดตไดรเวอร์ปริ้นเตอร์", wl_help: "เก็บไว้ในประวัติรีโมทของเครื่องนี้ · Ctrl+Enter บันทึก", wl_saved: "บันทึกงานแล้ว", wl_col: "บันทึกงาน",
@@ -311,7 +311,7 @@ const T = {
     s_sec: "Security", s_av: "Antivirus", s_patch: "Last update", s_disk_h: "Disk health", s_apps: "Installed programs", s_chg: "Recent changes", s_err: "Errors (24 h)",
     upd_btn: (v) => `New version v${v} — update`, upd_confirm: (v) => `Click again to update to v${v}`, upd_doing: "Downloading and verifying…",
     upd_done: "Updated — the new version opens in a few seconds; you can close this window",
-    tools: "Tools", lang: "Language", quit: "Quit RemoteDesk", quit2: "Click again to quit", bye: "RemoteDesk has quit — you can close this window",
+    tools: "Tools", tools_lead: "Everything laid out — no menu to open", set_lead: "Grouped on the left, full width on the right", lang: "Language", quit: "Quit RemoteDesk", quit2: "Click again to quit", bye: "RemoteDesk has quit — you can close this window",
     exp_assets: "Export device list (Excel)", exp_done: (n) => `Exported ${n} devices (Downloads)`, e_upd: "System info as of",
     inbox_help: "Files sent to this computer over the VPN wait here; Receive saves them to Downloads\\RemoteDesk",
     wl_title: (n) => `Work log · ${n}`, wl_ph: "What did you fix? e.g. removed ohook crack, updated printer driver", wl_help: "Saved in this device's session history · Ctrl+Enter to save", wl_saved: "Work log saved", wl_col: "Work log",
@@ -2281,10 +2281,9 @@ function openSettings() {
   $("#instKey").value = settings.instKey || ""; $("#instPw").value = settings.instPw || "";
   $("#instSaved").hidden = !settings.instKey;
   paintTsOA(); loadPair();
-  $("#setDlg").showModal();
   loadMobile(); loadAI().then(paintAI);
+  paintSetTabs();
 }
-$("#setBtn").addEventListener("click", openSettings);
 // ---------- ดูบนมือถือ ----------
 let mobUrl = "", mobArm = false;
 function paintMobile(r) {
@@ -2316,7 +2315,7 @@ $("#themeBtn").addEventListener("click", () => {
   paintTheme();
 });
 paintTheme();
-$("#setForm").addEventListener("submit", (e) => { e.preventDefault(); $("#setDlg").close(); });
+$("#setForm").addEventListener("submit", (e) => e.preventDefault());
 $("#lineSave").addEventListener("click", async () => {
   try { settings = await api("/api/settings", { token: $("#lineToken").value.trim(), to: $("#lineTo").value.trim() }); $("#lineToken").value = settings.lineToken || ""; toast(t("saved")); }
   catch (e) { toast(e.message, true); }
@@ -2328,7 +2327,7 @@ $("#lineTest").addEventListener("click", async () => {
 function paintTsOA() {
   const on = !!settings.tsOset; $("#tsOid").value = settings.tsOid || ""; $("#tsOsec").value = on ? "••••••••" : "";
   $("#tsoaSt").className = "wchip " + (on ? "ok" : ""); $("#tsoaSt").textContent = on ? "ใช้งานอยู่" : "ยังไม่ได้ตั้ง";
-  $("#tsoClear").hidden = !on; $("#instKeyFld").classList.toggle("dim", on); $("#instKey").disabled = on; $$('#setDlg [data-open="ts-keys"]').forEach((x) => (x.hidden = on));
+  $("#tsoClear").hidden = !on; $("#instKeyFld").classList.toggle("dim", on); $("#instKey").disabled = on; $$('#vSet [data-open="ts-keys"]').forEach((x) => (x.hidden = on));
   $("#instKey").placeholder = on ? "ไม่ต้องใส่ — แอปสร้างให้เอง" : "tskey-auth-…";
 }
 $("#tsoSave").addEventListener("click", async () => {
@@ -2438,14 +2437,14 @@ $("#updBtn").addEventListener("click", async () => {
 let curView = ls("rd.view2", "today"), tks = [], tkSel = "";
 if (curView === "tickets") curView = "today";
 function setView(v) {
-  if (v !== "today" && v !== "fleet" && v !== "net" && v !== "mk") v = "today";
+  if (!["today", "fleet", "net", "mk", "tools", "set"].includes(v)) v = "today";
   if (v !== curView) netAnimated = false;
   curView = v; lsSet("rd.view2", v);
   $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet"; $("#vNet").hidden = v !== "net";
-  $("#vMk").hidden = v !== "mk";
+  $("#vMk").hidden = v !== "mk"; $("#vTools").hidden = v !== "tools"; $("#vSet").hidden = v !== "set";
   $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v && !(v === "fleet" && sel)));
   renderTree();
-  if (v === "today") renderToday(); else if (v === "net") renderNet(); else if (v === "mk") mkRender(); else renderPeers();
+  if (v === "today") renderToday(); else if (v === "net") renderNet(); else if (v === "mk") mkRender(); else if (v === "tools") paintTools(); else if (v === "set") openSettings(); else renderPeers();
 }
 $("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "fleet") { sel = ""; lsSet("rd.sel", sel); } setView(b.dataset.v); });
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
@@ -2897,17 +2896,17 @@ new MutationObserver(() => { if (curView === "net") netA11y(); }).observe(docume
 let setTabI = 0;
 function paintSetTabs() {
   const form = $("#setForm"); if (!form) return;
-  const secs = [...form.querySelectorAll(":scope > section.sect")].filter((s) => !s.hidden);
+  const secs = [...form.querySelectorAll(".setbody > section.sect")].filter((s) => !s.hidden);
   if (!secs.length) return;
   if (setTabI >= secs.length) setTabI = 0;
-  let nav = $("#setTabs");
-  if (!nav) { nav = document.createElement("nav"); nav.id = "setTabs"; nav.className = "tabs settabs"; nav.setAttribute("role", "tablist"); form.querySelector(".dlg-head").after(nav); }
+  const nav = $("#setTabs");
+  if (!nav) return;
   const short = (s) => { const k = ((s.querySelector("h3 [data-t], h3[data-t]") || {}).dataset || {}).t; const m = t("set_tabs"); return (m && m[k]) || (s.querySelector("h3") || {}).textContent || ""; };
-  nav.innerHTML = secs.map((s, i) => `<button type="button" role="tab" aria-selected="${i === setTabI}" class="${i === setTabI ? "on" : ""}" data-settab="${i}" title="${esc((s.querySelector("h3") || {}).textContent || "")}">${esc(short(s))}</button>`).join("");
-  [...form.querySelectorAll(":scope > section.sect")].forEach((s) => s.classList.toggle("stoff", secs.indexOf(s) !== setTabI));
+  nav.innerHTML = secs.map((s, i) => `<button type="button" role="tab" aria-selected="${i === setTabI}" class="setnav-i${i === setTabI ? " on" : ""}" data-settab="${i}">${esc(short(s))}</button>`).join("");
+  [...form.querySelectorAll(".setbody > section.sect")].forEach((s) => s.classList.toggle("stoff", secs.indexOf(s) !== setTabI));
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-settab]"); if (b) { setTabI = +b.dataset.settab; paintSetTabs(); } });
-new MutationObserver(() => { if ($("#setDlg").open) paintSetTabs(); }).observe($("#setDlg"), { attributes: true, attributeFilter: ["open"] });
+$("#setForm").addEventListener("submit", (e) => e.preventDefault()); // เป็นหน้าแล้ว ไม่ใช่ dialog
 
 // ---------- Ruijie Cloud ----------
 async function loadRuijie() {
@@ -3382,7 +3381,7 @@ function renderOvNet() {
 }
 document.addEventListener("click", (e) => {
   const f = e.target.closest("[data-ovnf]"); if (f) { ovNetF = f.dataset.ovnf; return renderOvNet(); }
-  if (e.target.closest("[data-ovnetset]")) { const b = $("#setBtn"); if (b) b.click(); return; }
+  if (e.target.closest("[data-ovnetset]")) { setView("set"); return; }
   const g = e.target.closest("[data-ovgo]"); if (!g) return; const [b, sid, id] = g.dataset.ovgo.split("|");
   if (netBrand !== b) { netBrand = b; lsSet("rd.netbrand", b); netAnimated = false; $("#netBody").innerHTML = ""; }
   if (b === "om") { netBrand = "om"; netSite = sid; lsSet("rd.netsite", netSite); netSel = id ? "dev:" + id : ""; netSelPort = ""; setView("net"); if (id) requestAnimationFrame(() => { netPaintPanel(); const d = $("#ndetail"); if (d && !d.hidden) d.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
@@ -3423,7 +3422,7 @@ $("#pairNew").addEventListener("click", () => loadPair("code"));
 $("#pairCancel").addEventListener("click", () => loadPair("cancel"));
 $("#pairCopy").addEventListener("click", () => { const u = $("#pairUrl").textContent; if (u.startsWith("https://")) navigator.clipboard.writeText(u).then(() => toast("คัดลอกลิงก์แล้ว")); });
 $("#pairQrBtn").addEventListener("click", () => { const q = $("#pairQr"); q.hidden = !q.hidden; $("#pairQrBtn").setAttribute("aria-expanded", String(!q.hidden)); });
-setInterval(() => { if ($("#setDlg").open && pairS.code) loadPair(); }, 8000);
+setInterval(() => { if (curView === "set" && pairS.code) loadPair(); }, 8000);
 
 /* v1.28: เครื่องที่เพิ่งเข้าวง (24 ชม. หรือจนกว่าจะกดดู/รีโมท) */
 const NEW_MS = 24 * 3600 * 1000;
@@ -3803,3 +3802,43 @@ $("#mkGo").addEventListener("click", async () => {
   } catch (e) { msg.hidden = false; msg.textContent = e.message; }
   btn.disabled = false; btn.textContent = "สร้างไฟล์";
 });
+
+// ---------- หน้าเครื่องมือ: กางเครื่องมือทั้งหมดเป็นการ์ด แทนเมนูที่ต้องกดเปิด ----------
+const TOOL_CARDS = [
+  ["mManual", "link", "manual", "พิมพ์ IP หรือ RustDesk ID เพื่อรีโมทเครื่องที่ยังไม่อยู่ในรายการ"],
+  ["mInbox", "inbox", "inbox", "ไฟล์ที่เครื่องลูกส่งมารอรับอยู่ที่นี่"],
+  ["mDevs", "search", "dv_find", "ค้นจากชื่อ รุ่น SN IP หรือ MAC ของอุปกรณ์ทุกเครื่องในวง"],
+  ["mAppFind", "search", "af_title", "ดูว่าโปรแกรมตัวไหนลงอยู่ที่เครื่องไหนบ้าง เทียบเวอร์ชันได้"],
+  ["mScripts", "term", "sc_title", "ยิงคำสั่งไปหลายเครื่องพร้อมกัน ดูผลรายเครื่อง"],
+  ["mExport", "table", "exp_assets", "ออกเป็นไฟล์ Excel ทั้งฟลีต"],
+];
+function paintTools() {
+  const box = $("#toolGrid");
+  if (!box) return;
+  box.innerHTML = TOOL_CARDS.filter(([id]) => $("#" + id)).map(([id, icon, key, desc]) =>
+    `<button class="toolcard" type="button" data-tool="${id}"><span class="tc-i">${ic(icon)}</span>
+      <span class="tc-t"><b>${esc(t(key))}</b><span>${esc(desc)}</span></span></button>`).join("");
+}
+$("#toolGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tool]");
+  if (b) $("#" + b.dataset.tool).click(); // ใช้ปุ่มเดิม ตัวจัดการเหตุการณ์เดิมทั้งหมด
+});
+
+// ย้ายความปลอดภัย ธีม ภาษา ออกจากระบบ ปิดโปรแกรม เข้าหมวด "ทั่วไป" ของหน้าตั้งค่า
+// ย้ายทั้ง element จึงไม่ต้องต่อสายเหตุการณ์ใหม่
+(function moveGeneral() {
+  const rows = $("#genRows");
+  if (!rows) return;
+  const grab = (sel) => { const el = $(sel); if (el) rows.append(el); };
+  ["#secBtn", "#themeBtn"].forEach(grab);
+  const lang = $("#langSeg");
+  if (lang) { const w = document.createElement("div"); w.className = "genrow"; w.append(lang); rows.append(w); }
+  const hr = document.createElement("div"); hr.className = "gensep"; rows.append(hr);
+  ["#mLogout", "#mQuit"].forEach(grab);
+})();
+
+// จุดเตือนความปลอดภัยย้ายมาอยู่ที่เมนูตั้งค่าในแถบข้าง
+new MutationObserver(() => {
+  const src = $("#secDot2") || $("#secDot"), dot = $("#secDotNav");
+  if (src && dot) dot.hidden = src.hidden;
+}).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });

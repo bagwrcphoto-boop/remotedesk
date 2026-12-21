@@ -57,11 +57,15 @@
       <button type="button" data-v="fleet"><i data-i="monitor"></i><span data-t="nav_fleet"></span><b class="nb n0" id="nbFleet"></b></button>
       <button type="button" data-v="net"><i data-i="wifi"></i><span data-t="nav_net"></span><b class="nb" id="nbNet"></b></button>
       <button type="button" data-v="mk"><i data-i="download"></i><span>ตัวติดตั้ง</span><b class="nb n0" id="nbMk"></b></button>
+      <button type="button" data-v="tools"><i data-i="wrench"></i><span data-t="tools"></span></button>
+      <button type="button" data-v="set"><i data-i="settings"></i><span data-t="settings"></span><span class="dotw" id="secDotNav" hidden></span></button>
     </nav>
 
     <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
     <nav class="tree" id="groupTree" aria-label="groups"></nav>
     <button class="ghost add-grp" id="grpAdd2" type="button"><i data-i="plus"></i><span data-t="new_group"></span></button>
+  </aside>
+<div id="legacyTools" hidden>
     <div class="side-foot">
       <div class="menu-wrap side-menu">
         <button class="sidebtn" id="toolBtn" aria-haspopup="true" aria-expanded="false"><i data-i="wrench"></i><span data-t="tools"></span><span class="dotw" id="secDot"></span><i data-i="chev"></i></button>
@@ -83,7 +87,7 @@
     </div>
     <button class="sidebtn" id="setBtn" aria-label="settings"><i data-i="settings"></i><span data-t="settings"></span></button>
     </div>
-  </aside>
+</div>
 
   <!-- ภาพรวม + แดชบอร์ด -->
   <main class="fleet view" id="vToday" hidden>
@@ -160,6 +164,12 @@
     <p class="sc-warn">⚠ ไฟล์พวกนี้มีกุญแจเข้าวง VPN อยู่ข้างใน ส่งให้ลูกค้าโดยตรงเท่านั้น ห้ามโพสต์ที่สาธารณะ — ถ้าหลุด กดเพิกถอนได้ทันที</p>
   </main>
 
+  <!-- เครื่องมือ -->
+  <main class="fleet view" id="vTools" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1 data-t="tools"></h1><div class="count" style="display:block" data-t="tools_lead"></div></div></div>
+    <div class="toolgrid" id="toolGrid"></div>
+  </main>
+
   <!-- เครือข่าย (Omada) -->
   <div id="lcTip" class="lctip" hidden></div>
   <main class="fleet view" id="vNet" hidden>
@@ -190,6 +200,122 @@
 
     <div id="peerList"></div>
 
+  </main>
+
+  <main class="fleet view" id="vSet" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1 data-t="settings"></h1><div class="count" style="display:block" data-t="set_lead"></div></div></div>
+    <form class="setpage" id="setForm">
+      <nav class="setnav" id="setTabs" role="tablist" aria-label="หมวดตั้งค่า"></nav>
+      <div class="setbody">
+      <section class="sect" hidden>
+        <h3 data-t="line_title"></h3>
+        <p class="fine" data-t="line_help"></p>
+        <label class="fld"><span>Channel access token</span><input id="lineToken" autocomplete="off" spellcheck="false"></label>
+        <label class="fld"><span data-t="line_to"></span><input id="lineTo" autocomplete="off" spellcheck="false" placeholder="U1234…"></label>
+        <div class="line end"><button class="ghost" type="button" id="lineTest" data-t="line_test"></button><button class="primary" type="button" id="lineSave" data-t="save"></button></div>
+        <p class="fine" data-t="line_bg"></p>
+      </section>
+      <section class="sect">
+        <h3 data-t="inst_title"></h3>
+        <p class="fine" data-t="inst_help"></p>
+        <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
+        <div class="pairk" id="onceK">
+          <div class="pairk-h"><b>ตัวติดตั้งพร้อมใช้ (ไม่ต้องใส่รหัส)</b><span class="wchip ok">แนะนำ</span></div>
+          <p class="fine">สร้างไฟล์ติดตั้งสำหรับงานหนึ่งงาน ลูกค้าเปิดแล้วลงได้เลย ไม่ต้องใส่รหัสจับคู่ และไม่ต้องให้คอมนี้เปิดอยู่ — ใช้เมื่อลิงก์ Funnel ช้าหรือเข้าไม่ได้</p>
+          <div class="once-row"><input id="onceName" maxlength="40" placeholder="ชื่องาน เช่น รร.บ้านไร่ ห้องธุรการ" autocomplete="off"><button class="primary" type="button" id="onceGo">สร้างไฟล์</button></div>
+          <p class="sc-warn" id="onceWarn" hidden></p>
+          <p class="fine" id="onceOut" hidden></p>
+          <p class="fine">ในไฟล์มีกุญแจเข้าวง VPN ที่ <b>ใช้ได้เครื่องเดียวและหมดอายุใน 2 ชั่วโมง</b> พร้อมรหัส RustDesk ของเครื่องลูก — ส่งให้ลูกค้าโดยตรงเท่านั้น ห้ามโพสต์ที่สาธารณะ</p>
+        </div>
+
+        <div class="pairk" id="pairK">
+          <div class="pairk-h"><b>ลิงก์ดาวน์โหลดเครื่องลูก</b><span class="wchip" id="pairSt"></span><span class="sp" style="flex:1"></span><button class="ghost" type="button" id="pairSw"></button></div>
+          <p class="fine">ลิงก์เดียวใช้ได้ทุกเครื่อง · ในไฟล์ไม่มีกุญแจหรือรหัส · ลูกค้าต้องใส่รหัสจับคู่ 6 หลักจากคุณ (เปิดผ่าน Tailscale Funnel · คอมนี้ต้องเปิดอยู่ตอนลูกค้าติดตั้ง)</p>
+          <div id="pairBody" hidden>
+            <div class="pairk-l"><code id="pairUrl">—</code><button class="ghost" type="button" id="pairCopy">คัดลอก</button><button class="ghost" type="button" id="pairQrBtn" aria-expanded="false">QR</button></div>
+            <div class="pairk-qr" id="pairQr" hidden></div>
+            <div class="pairk-c" id="pairCodeBox" hidden><div><small>รหัสจับคู่ (บอกลูกค้าทางโทรศัพท์)</small><b id="pairCode">——— ———</b></div><div class="pairk-t"><small>หมดอายุใน</small><b id="pairLeft">15:00</b></div></div>
+            <div class="line end"><button class="ghost" type="button" id="pairCancel" hidden>ยกเลิกรหัส</button><button class="primary" type="button" id="pairNew">สร้างรหัสจับคู่</button></div>
+            <ol class="pairk-o"><li>ส่งลิงก์ให้ลูกค้า (LINE / SMS ได้ ไม่มีความลับในลิงก์)</li><li>ลูกค้าเปิดไฟล์ → ใส่รหัส 6 หลัก → โปรแกรมติดตั้ง Tailscale + RustDesk ให้เอง</li><li>เครื่องโผล่ในรายการ "เครื่องทั้งหมด" เอง</li></ol>
+            <p class="fine" id="pairLog"></p>
+          </div>
+          <p class="fine bad-t" id="pairErr" hidden></p>
+        </div>
+        <div class="tsoa" id="tsoa">
+          <div class="tsoa-h"><b>สร้างกุญแจ Tailscale ให้อัตโนมัติ</b><span class="wchip" id="tsoaSt"></span></div>
+          <p class="fine">ใส่ OAuth client (Tailscale → Settings → Trust credentials · สิทธิ์ Auth Keys: Write · tag:remotedesk) แอปจะสร้างกุญแจใหม่ทุกครั้งที่สร้างตัวติดตั้ง ไม่ต้องคอยต่ออายุ และเครื่องลูกไม่หลุดตอนครบ 180 วัน</p>
+          <div class="tsoa-f"><label class="fld"><span>Client ID</span><input id="tsOid" autocomplete="off" spellcheck="false" placeholder="k…CNTRL"></label><label class="fld"><span>Client secret</span><input id="tsOsec" type="password" autocomplete="new-password" spellcheck="false" placeholder="tskey-client-…"></label></div>
+          <div class="line end"><button class="ghost" type="button" id="tsoClear" hidden>เลิกใช้</button><button class="primary" type="button" id="tsoSave">ตรวจแล้วบันทึก</button></div>
+        </div>
+        <label class="fld" id="instKeyFld"><span>Tailscale auth key <small class="fine">(ใส่เองเฉพาะกรณีไม่ใช้ OAuth)</small></span><input id="instKey" autocomplete="off" spellcheck="false" placeholder="tskey-auth-…"></label>
+        <label class="fld"><span data-t="inst_pw"></span><input id="instPw" type="password" autocomplete="new-password" spellcheck="false"></label>
+        <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
+        <div class="result" id="instResult" hidden></div>
+      </section>
+      <section class="sect" id="omSect">
+        <h3 style="margin:0" data-t="om_title"></h3>
+        <p class="fine" data-t="om_help"></p>
+        <label class="fld"><span data-t="om_email"></span><input id="omEmail" type="email" autocomplete="off" spellcheck="false"></label>
+        <label class="fld"><span data-t="om_pw"></span><input id="omPw" type="password" autocomplete="new-password" spellcheck="false"></label>
+        <label class="fld"><span data-t="om_ctrl"></span><input id="omCtrl" autocomplete="off" spellcheck="false" placeholder="https://aps1-api-omada-essential-controller.tplinkcloud.com/…"></label>
+        <p class="fine" id="omStat"></p>
+        <div class="line end"><button class="ghost" type="button" id="omClear" data-t="om_clear"></button><button class="primary" type="button" id="omSave" data-t="om_save"></button></div>
+        <div class="omnot"><b>แจ้งเตือนเครือข่ายทาง LINE</b>
+          <label class="chk"><input type="checkbox" data-nns="down"> อุปกรณ์หลุดเกิน 3 นาที และตอนกลับมา</label>
+          <label class="chk"><input type="checkbox" data-nns="net"> เน็ต/ไฟที่โรงเรียนหลุดเกิน 2 นาที</label>
+          <label class="chk"><input type="checkbox" data-nns="new"> มีเครื่องใหม่เข้าวง</label>
+          <label class="chk"><input type="checkbox" data-nns="morn"> สรุปทุกเช้า 08:00</label>
+          <p class="fine">ส่งผ่าน LINE ที่ตั้งไว้ด้านบน · ส่งจากเครื่องผู้ดูแลเครื่องเดียว ไม่ซ้ำ</p></div>
+      </section>
+      <section class="sect" id="rjSect">
+        <h3 style="margin:0" data-t="rj_title"></h3>
+        <p class="fine">ใช้ Open API ทางการของ Ruijie (อ่านอย่างเดียว) · สร้าง App ID / Secret ที่ Ruijie Cloud ISP → การบริการ → การยืนยันตัวตน API · Secret เก็บเฉพาะในเครื่องผู้ดูแลของคุณ · ดึงข้อมูลทุก 3 นาที (โควตา 5,000 ครั้ง/วัน)</p>
+        <label class="fld"><span>ที่อยู่ Ruijie Cloud</span><input id="rjUrl" autocomplete="off" spellcheck="false" placeholder="https://cloud-as.ruijienetworks.com"></label>
+        <div class="tsoa-f"><label class="fld"><span>App ID</span><input id="rjApp" autocomplete="off" spellcheck="false"></label><label class="fld"><span>Secret</span><input id="rjSec" type="password" autocomplete="new-password" spellcheck="false"></label></div>
+        <p class="fine" id="rjStat"></p>
+        <p class="fine" id="rjProbeOut" hidden></p>
+        <div class="line end"><button class="ghost" type="button" id="rjProbe">ทดสอบ API รายละเอียดอุปกรณ์</button><button class="ghost" type="button" id="rjClear">เลิกใช้</button><button class="primary" type="button" id="rjSave">ตรวจแล้วบันทึก</button></div>
+      </section>
+      <section class="sect" id="aiSect">
+        <div class="line"><h3 style="flex:1;margin:0"><span data-t="ai_title"></span></h3><label class="tog"><input type="checkbox" id="aiOn"><i></i></label></div>
+        <p class="fine" data-t="ai_help"></p>
+        <div id="aiBox">
+          <label class="fld"><span>Anthropic API key</span><input id="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-ant-…"></label>
+          <label class="fld"><span data-t="ai_model"></span><select id="aiModel"><option value="claude-sonnet-5-5" data-t="ai_m_sonnet"></option><option value="claude-opus-5-5" data-t="ai_m_opus"></option><option value="claude-haiku-5-5" data-t="ai_m_haiku"></option></select></label>
+          <label class="chk"><input type="checkbox" id="aiAuto"><span data-t="ai_auto"></span></label>
+          <label class="chk"><input type="checkbox" id="aiShot"><span data-t="ai_shot"></span></label>
+          <p class="fine" id="aiUse"></p>
+          <p class="fine" data-t="ai_privacy"></p>
+          <div class="line end"><button class="ghost" type="button" data-open="ai-keys" data-t="ai_getkey"></button><button class="ghost" type="button" id="aiTest" data-t="ai_test"></button><button class="primary" type="button" id="aiSave" data-t="save"></button></div>
+        </div>
+      </section>
+      <section class="sect">
+        <div class="line"><h3 data-t="mob_title" style="flex:1;margin:0"></h3><label class="tog"><input type="checkbox" id="mobSw"><i></i></label></div>
+        <p class="fine" data-t="mob_help"></p>
+        <div class="mob" id="mobBox" hidden>
+          <div class="mob-qr" id="mobQr"></div>
+          <div class="mob-txt">
+            <ol class="fine mob-steps"><li data-t="mob_s1"></li><li data-t="mob_s2"></li><li data-t="mob_s3"></li></ol>
+            <div class="line"><button class="ghost sm" type="button" id="mobCopy" data-t="mob_copy"></button><button class="ghost sm" type="button" id="mobRotate" data-t="mob_rotate"></button></div>
+            <p class="fine" data-t="mob_note"></p>
+          </div>
+        </div>
+        <div class="result warn" id="mobWarn" hidden></div>
+      </section>
+      <section class="sect">
+        <h3 data-t="bk_title"></h3>
+        <p class="fine" data-t="bk_help"></p>
+        <div class="line end"><button class="ghost" type="button" id="bkImport" data-t="bk_import"></button><button class="primary" type="button" id="bkExport" data-t="bk_export"></button></div>
+        <input type="file" id="bkFile" accept=".json,application/json" hidden>
+        <div class="result warn" id="bkConfirm" hidden></div>
+      </section>
+        <section class="sect" id="genSect">
+          <h3>ทั่วไป</h3>
+          <p class="fine">ค่าทั่วไปของโปรแกรมบนเครื่องนี้</p>
+          <div class="genrows" id="genRows"></div>
+        </section>
+      </div>
+    </form>
   </main>
 </div>
 
@@ -256,113 +382,6 @@
 </dialog>
 
 <!-- ตั้งค่า: LINE + ตัวติดตั้งลูกค้า -->
-<dialog id="setDlg">
-  <form method="dialog" class="dlg wide" id="setForm">
-    <div class="dlg-head"><h2 data-t="settings"></h2><button class="ic" value="cancel" formnovalidate aria-label="close"><i data-i="x"></i></button></div>
-    <section class="sect" hidden>
-      <h3 data-t="line_title"></h3>
-      <p class="fine" data-t="line_help"></p>
-      <label class="fld"><span>Channel access token</span><input id="lineToken" autocomplete="off" spellcheck="false"></label>
-      <label class="fld"><span data-t="line_to"></span><input id="lineTo" autocomplete="off" spellcheck="false" placeholder="U1234…"></label>
-      <div class="line end"><button class="ghost" type="button" id="lineTest" data-t="line_test"></button><button class="primary" type="button" id="lineSave" data-t="save"></button></div>
-      <p class="fine" data-t="line_bg"></p>
-    </section>
-    <section class="sect">
-      <h3 data-t="inst_title"></h3>
-      <p class="fine" data-t="inst_help"></p>
-      <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
-      <div class="pairk" id="onceK">
-        <div class="pairk-h"><b>ตัวติดตั้งพร้อมใช้ (ไม่ต้องใส่รหัส)</b><span class="wchip ok">แนะนำ</span></div>
-        <p class="fine">สร้างไฟล์ติดตั้งสำหรับงานหนึ่งงาน ลูกค้าเปิดแล้วลงได้เลย ไม่ต้องใส่รหัสจับคู่ และไม่ต้องให้คอมนี้เปิดอยู่ — ใช้เมื่อลิงก์ Funnel ช้าหรือเข้าไม่ได้</p>
-        <div class="once-row"><input id="onceName" maxlength="40" placeholder="ชื่องาน เช่น รร.บ้านไร่ ห้องธุรการ" autocomplete="off"><button class="primary" type="button" id="onceGo">สร้างไฟล์</button></div>
-        <p class="sc-warn" id="onceWarn" hidden></p>
-        <p class="fine" id="onceOut" hidden></p>
-        <p class="fine">ในไฟล์มีกุญแจเข้าวง VPN ที่ <b>ใช้ได้เครื่องเดียวและหมดอายุใน 2 ชั่วโมง</b> พร้อมรหัส RustDesk ของเครื่องลูก — ส่งให้ลูกค้าโดยตรงเท่านั้น ห้ามโพสต์ที่สาธารณะ</p>
-      </div>
-
-      <div class="pairk" id="pairK">
-        <div class="pairk-h"><b>ลิงก์ดาวน์โหลดเครื่องลูก</b><span class="wchip" id="pairSt"></span><span class="sp" style="flex:1"></span><button class="ghost" type="button" id="pairSw"></button></div>
-        <p class="fine">ลิงก์เดียวใช้ได้ทุกเครื่อง · ในไฟล์ไม่มีกุญแจหรือรหัส · ลูกค้าต้องใส่รหัสจับคู่ 6 หลักจากคุณ (เปิดผ่าน Tailscale Funnel · คอมนี้ต้องเปิดอยู่ตอนลูกค้าติดตั้ง)</p>
-        <div id="pairBody" hidden>
-          <div class="pairk-l"><code id="pairUrl">—</code><button class="ghost" type="button" id="pairCopy">คัดลอก</button><button class="ghost" type="button" id="pairQrBtn" aria-expanded="false">QR</button></div>
-          <div class="pairk-qr" id="pairQr" hidden></div>
-          <div class="pairk-c" id="pairCodeBox" hidden><div><small>รหัสจับคู่ (บอกลูกค้าทางโทรศัพท์)</small><b id="pairCode">——— ———</b></div><div class="pairk-t"><small>หมดอายุใน</small><b id="pairLeft">15:00</b></div></div>
-          <div class="line end"><button class="ghost" type="button" id="pairCancel" hidden>ยกเลิกรหัส</button><button class="primary" type="button" id="pairNew">สร้างรหัสจับคู่</button></div>
-          <ol class="pairk-o"><li>ส่งลิงก์ให้ลูกค้า (LINE / SMS ได้ ไม่มีความลับในลิงก์)</li><li>ลูกค้าเปิดไฟล์ → ใส่รหัส 6 หลัก → โปรแกรมติดตั้ง Tailscale + RustDesk ให้เอง</li><li>เครื่องโผล่ในรายการ "เครื่องทั้งหมด" เอง</li></ol>
-          <p class="fine" id="pairLog"></p>
-        </div>
-        <p class="fine bad-t" id="pairErr" hidden></p>
-      </div>
-      <div class="tsoa" id="tsoa">
-        <div class="tsoa-h"><b>สร้างกุญแจ Tailscale ให้อัตโนมัติ</b><span class="wchip" id="tsoaSt"></span></div>
-        <p class="fine">ใส่ OAuth client (Tailscale → Settings → Trust credentials · สิทธิ์ Auth Keys: Write · tag:remotedesk) แอปจะสร้างกุญแจใหม่ทุกครั้งที่สร้างตัวติดตั้ง ไม่ต้องคอยต่ออายุ และเครื่องลูกไม่หลุดตอนครบ 180 วัน</p>
-        <div class="tsoa-f"><label class="fld"><span>Client ID</span><input id="tsOid" autocomplete="off" spellcheck="false" placeholder="k…CNTRL"></label><label class="fld"><span>Client secret</span><input id="tsOsec" type="password" autocomplete="new-password" spellcheck="false" placeholder="tskey-client-…"></label></div>
-        <div class="line end"><button class="ghost" type="button" id="tsoClear" hidden>เลิกใช้</button><button class="primary" type="button" id="tsoSave">ตรวจแล้วบันทึก</button></div>
-      </div>
-      <label class="fld" id="instKeyFld"><span>Tailscale auth key <small class="fine">(ใส่เองเฉพาะกรณีไม่ใช้ OAuth)</small></span><input id="instKey" autocomplete="off" spellcheck="false" placeholder="tskey-auth-…"></label>
-      <label class="fld"><span data-t="inst_pw"></span><input id="instPw" type="password" autocomplete="new-password" spellcheck="false"></label>
-      <div class="line end"><button class="ghost" type="button" data-open="ts-keys" data-t="inst_getkey"></button><button class="primary" type="button" id="instMake" data-t="inst_make"></button></div>
-      <div class="result" id="instResult" hidden></div>
-    </section>
-    <section class="sect" id="omSect">
-      <h3 style="margin:0" data-t="om_title"></h3>
-      <p class="fine" data-t="om_help"></p>
-      <label class="fld"><span data-t="om_email"></span><input id="omEmail" type="email" autocomplete="off" spellcheck="false"></label>
-      <label class="fld"><span data-t="om_pw"></span><input id="omPw" type="password" autocomplete="new-password" spellcheck="false"></label>
-      <label class="fld"><span data-t="om_ctrl"></span><input id="omCtrl" autocomplete="off" spellcheck="false" placeholder="https://aps1-api-omada-essential-controller.tplinkcloud.com/…"></label>
-      <p class="fine" id="omStat"></p>
-      <div class="line end"><button class="ghost" type="button" id="omClear" data-t="om_clear"></button><button class="primary" type="button" id="omSave" data-t="om_save"></button></div>
-      <div class="omnot"><b>แจ้งเตือนเครือข่ายทาง LINE</b>
-        <label class="chk"><input type="checkbox" data-nns="down"> อุปกรณ์หลุดเกิน 3 นาที และตอนกลับมา</label>
-        <label class="chk"><input type="checkbox" data-nns="net"> เน็ต/ไฟที่โรงเรียนหลุดเกิน 2 นาที</label>
-        <label class="chk"><input type="checkbox" data-nns="new"> มีเครื่องใหม่เข้าวง</label>
-        <label class="chk"><input type="checkbox" data-nns="morn"> สรุปทุกเช้า 08:00</label>
-        <p class="fine">ส่งผ่าน LINE ที่ตั้งไว้ด้านบน · ส่งจากเครื่องผู้ดูแลเครื่องเดียว ไม่ซ้ำ</p></div>
-    </section>
-    <section class="sect" id="rjSect">
-      <h3 style="margin:0" data-t="rj_title"></h3>
-      <p class="fine">ใช้ Open API ทางการของ Ruijie (อ่านอย่างเดียว) · สร้าง App ID / Secret ที่ Ruijie Cloud ISP → การบริการ → การยืนยันตัวตน API · Secret เก็บเฉพาะในเครื่องผู้ดูแลของคุณ · ดึงข้อมูลทุก 3 นาที (โควตา 5,000 ครั้ง/วัน)</p>
-      <label class="fld"><span>ที่อยู่ Ruijie Cloud</span><input id="rjUrl" autocomplete="off" spellcheck="false" placeholder="https://cloud-as.ruijienetworks.com"></label>
-      <div class="tsoa-f"><label class="fld"><span>App ID</span><input id="rjApp" autocomplete="off" spellcheck="false"></label><label class="fld"><span>Secret</span><input id="rjSec" type="password" autocomplete="new-password" spellcheck="false"></label></div>
-      <p class="fine" id="rjStat"></p>
-      <p class="fine" id="rjProbeOut" hidden></p>
-      <div class="line end"><button class="ghost" type="button" id="rjProbe">ทดสอบ API รายละเอียดอุปกรณ์</button><button class="ghost" type="button" id="rjClear">เลิกใช้</button><button class="primary" type="button" id="rjSave">ตรวจแล้วบันทึก</button></div>
-    </section>
-    <section class="sect" id="aiSect">
-      <div class="line"><h3 style="flex:1;margin:0"><span data-t="ai_title"></span></h3><label class="tog"><input type="checkbox" id="aiOn"><i></i></label></div>
-      <p class="fine" data-t="ai_help"></p>
-      <div id="aiBox">
-        <label class="fld"><span>Anthropic API key</span><input id="aiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-ant-…"></label>
-        <label class="fld"><span data-t="ai_model"></span><select id="aiModel"><option value="claude-sonnet-5-5" data-t="ai_m_sonnet"></option><option value="claude-opus-5-5" data-t="ai_m_opus"></option><option value="claude-haiku-5-5" data-t="ai_m_haiku"></option></select></label>
-        <label class="chk"><input type="checkbox" id="aiAuto"><span data-t="ai_auto"></span></label>
-        <label class="chk"><input type="checkbox" id="aiShot"><span data-t="ai_shot"></span></label>
-        <p class="fine" id="aiUse"></p>
-        <p class="fine" data-t="ai_privacy"></p>
-        <div class="line end"><button class="ghost" type="button" data-open="ai-keys" data-t="ai_getkey"></button><button class="ghost" type="button" id="aiTest" data-t="ai_test"></button><button class="primary" type="button" id="aiSave" data-t="save"></button></div>
-      </div>
-    </section>
-    <section class="sect">
-      <div class="line"><h3 data-t="mob_title" style="flex:1;margin:0"></h3><label class="tog"><input type="checkbox" id="mobSw"><i></i></label></div>
-      <p class="fine" data-t="mob_help"></p>
-      <div class="mob" id="mobBox" hidden>
-        <div class="mob-qr" id="mobQr"></div>
-        <div class="mob-txt">
-          <ol class="fine mob-steps"><li data-t="mob_s1"></li><li data-t="mob_s2"></li><li data-t="mob_s3"></li></ol>
-          <div class="line"><button class="ghost sm" type="button" id="mobCopy" data-t="mob_copy"></button><button class="ghost sm" type="button" id="mobRotate" data-t="mob_rotate"></button></div>
-          <p class="fine" data-t="mob_note"></p>
-        </div>
-      </div>
-      <div class="result warn" id="mobWarn" hidden></div>
-    </section>
-    <section class="sect">
-      <h3 data-t="bk_title"></h3>
-      <p class="fine" data-t="bk_help"></p>
-      <div class="line end"><button class="ghost" type="button" id="bkImport" data-t="bk_import"></button><button class="primary" type="button" id="bkExport" data-t="bk_export"></button></div>
-      <input type="file" id="bkFile" accept=".json,application/json" hidden>
-      <div class="result warn" id="bkConfirm" hidden></div>
-    </section>
-  </form>
-</dialog>
 
 <!-- เปิดใบงานใหม่ -->
 <dialog id="tkDlg">

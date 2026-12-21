@@ -2323,19 +2323,35 @@ button.link.sm{font-size:12.5px}
 @media(max-width:760px){.mk-r{grid-template-columns:1fr;gap:6px}.mk-two{grid-template-columns:1fr}}
 
 
-/* ---------- เครื่องมือ + ตั้งค่า ย้ายมาอยู่ท้ายแถบข้าง ---------- */
-.side-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.side-menu{position:relative}
-.sidebtn{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 8px;border-radius:var(--r2);
-color:var(--t2);text-align:left;border:1px solid transparent;background:none;font:inherit;font-size:14px;cursor:pointer}
-.sidebtn:hover{background:var(--s2)}
-.sidebtn .i{width:17px;height:17px;color:var(--t3);flex:none}
-.sidebtn .dotw{margin-left:auto}
-/* ลูกศรท้ายปุ่ม: ปิดอยู่ชี้ขึ้นเพราะเมนูจะเด้งขึ้น เปิดแล้วพลิกลง */
-#toolBtn .i:last-of-type{width:13px;height:13px;margin-left:6px;transform:rotate(180deg);transition:transform .16s var(--ease)}
-#toolBtn[aria-expanded=true]{background:var(--s2);color:var(--t1)}
-#toolBtn[aria-expanded=true] .i:last-of-type{transform:rotate(0deg)}
-/* เมนูเด้งขึ้นจากปุ่ม ไม่ใช่ลงล่างแบบตอนอยู่แถบหัว */
-.side-menu .menu{right:auto;left:0;top:auto;bottom:calc(100% + 6px);min-width:0;width:max(260px,100%);
-transform-origin:bottom left;animation:menuUp .16s var(--ease)}
-@keyframes menuUp{from{opacity:0;transform:scale(.97) translateY(4px)}}
+
+
+
+/* ---------- หน้าเครื่องมือ ---------- */
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px;max-width:1080px}
+.toolcard{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--s1);border:1px solid var(--line);
+border-radius:var(--r2);padding:16px;font:inherit;color:var(--t1);cursor:pointer;box-shadow:var(--shadow);
+transition:border-color .15s var(--ease),transform .15s var(--ease)}
+.toolcard:hover{border-color:var(--acc-b);transform:translateY(-1px)}
+.toolcard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tc-i{width:34px;height:34px;border-radius:9px;background:var(--acc-d);color:var(--acc);display:grid;place-items:center;flex:none}
+.tc-i .i{width:18px;height:18px}
+.tc-t{min-width:0}
+.tc-t b{display:block;font-size:14px;margin-bottom:2px}
+.tc-t span{display:block;color:var(--t2);font-size:12.5px}
+
+/* ---------- หน้าตั้งค่า: หมวดซ้าย เนื้อหาขวา ---------- */
+.setpage{display:grid;grid-template-columns:212px minmax(0,1fr);gap:22px;max-width:1080px;align-items:start}
+.setnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
+.setnav-i{display:flex;align-items:center;min-height:36px;padding:0 11px;border-radius:var(--r2);color:var(--t2);
+border:1px solid transparent;background:none;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.setnav-i:hover{background:var(--s2)}
+.setnav-i.on{background:var(--acc-d);color:var(--acc);font-weight:600}
+:root:not([data-theme=dark]) .setnav-i.on{color:#2449c9}
+.setbody{background:var(--s1);border:1px solid var(--line);border-radius:var(--r2);padding:20px;box-shadow:var(--shadow);min-width:0}
+.setbody>section.sect{margin:0}
+.setbody>section.sect.stoff{display:none}
+.genrows{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.genrows>button{justify-content:flex-start}
+.genrow{display:flex;align-items:center;gap:10px}
+.gensep{height:1px;background:var(--line);align-self:stretch;margin:8px 0}
+@media(max-width:860px){.setpage{grid-template-columns:1fr}.setnav{flex-direction:row;flex-wrap:wrap;position:static}}
