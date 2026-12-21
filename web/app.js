@@ -3675,3 +3675,19 @@ $("#afList").addEventListener("click", (e) => {
   const h = e.target.closest("[data-af]"); if (h) { afOpen = afOpen === h.dataset.af ? "" : h.dataset.af; return afRender(); }
   const pc = e.target.closest("[data-afpc]"); if (pc) { $("#afDlg").close(); openInfo(pc.dataset.afpc); }
 });
+
+// ---------- ตัวติดตั้งพร้อมใช้ (ฝังกุญแจใช้ครั้งเดียว) ----------
+$("#onceGo").addEventListener("click", async () => {
+  const b = $("#onceGo"), warn = $("#onceWarn"), out = $("#onceOut");
+  b.disabled = true; warn.hidden = true; out.hidden = true; b.textContent = "กำลังสร้าง…";
+  try {
+    const r = await api("/api/setuponce", { name: $("#onceName").value });
+    out.hidden = false;
+    out.innerHTML = `สร้างแล้ว: <code>${esc(r.file)}</code> ในโฟลเดอร์ <code>${esc(r.dir)}</code>`;
+    warn.hidden = false;
+    warn.textContent = `กุญแจในไฟล์หมดอายุ ${fmtWhen(r.exp)} — ส่งให้ลูกค้าและให้ติดตั้งภายในเวลานี้`;
+  } catch (e) {
+    warn.hidden = false; warn.textContent = e.message;
+  }
+  b.disabled = false; b.textContent = "สร้างไฟล์";
+});

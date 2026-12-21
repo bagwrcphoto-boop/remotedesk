@@ -319,6 +319,10 @@ func adminAddrs() (string, error) {
 
 // buildSetup สร้าง RemoteDesk-Setup.exe = ตัวโปรแกรมนี้ + ค่าตั้ง (key, รหัส, ที่อยู่เครื่องผู้ดูแล) ต่อท้าย
 func buildSetup(key, pw string) (string, error) {
+	return buildSetupNamed(key, pw, "RemoteDesk-Setup.exe")
+}
+
+func buildSetupNamed(key, pw, name string) (string, error) {
 	if runtime.GOOS != "windows" && os.Getenv("REMOTEDESK_ALLOW_SETUP_BUILD") == "" {
 		return "", fmt.Errorf("สร้างตัวติดตั้งได้จาก RemoteDesk บน Windows เท่านั้น (ตัวติดตั้งเป็นไฟล์ .exe)")
 	}
@@ -336,7 +340,7 @@ func buildSetup(key, pw string) (string, error) {
 	}
 	dir := recvDir()
 	os.MkdirAll(dir, 0o755)
-	out := filepath.Join(dir, "RemoteDesk-Setup.exe")
+	out := filepath.Join(dir, name)
 	admin, err := adminAddrs()
 	if err != nil {
 		return "", err
@@ -444,4 +448,58 @@ func serveSetupOnce(file string) (string, error) {
 	go http.Serve(ln, mux)
 	go func() { time.Sleep(15 * time.Minute); stop() }()
 	return "http://" + net.JoinHostPort(ip, dlPort) + "/" + tok, nil
+}
+
+// apiSetupOnce: สร้างตัวติดตั้งพร้อมใช้สำหรับงานหนึ่งงาน — ฝังกุญแจใช้ได้ครั้งเดียว อายุ 2 ชม.
+// ไม่ต้องให้เครื่องลูกโทรกลับมาขอรหัส จึงไม่ต้องพึ่ง Tailscale Funnel
+func apiSetupOnce(w http.ResponseWriter, r *http.Request) {
+	var b struct{ Name string }
+	readBody(r, &b)
+	if !tsOAuthSet() {
+		fail(w, "ต้องใส่ OAuth client ของ Tailscale ก่อน (ตั้งค่า → สร้างกุญแจ Tailscale ให้อัตโนมัติ) เพราะตัวติดตั้งแบบนี้ต้องสร้างกุญแจใหม่ทุกครั้ง")
+		return
+	}
+	cfgMu.Lock()
+	pw := cfg.InstPw
+	cfgMu.Unlock()
+	if len(pw) < 8 {
+		fail(w, "ยังไม่ได้ตั้งรหัสผ่าน RustDesk สำหรับเครื่องลูก — ตั้งที่ตั้งค่า → ตัวติดตั้งเครื่องลูก")
+		return
+	}
+	key, exp, err := tsMintKeyOpt(false, 2*time.Hour) // ใช้ได้เครื่องเดียว หมดอายุใน 2 ชม.
+	if err != nil {
+		fail(w, err.Error())
+		return
+	}
+	out, err := buildSetupNamed(key, pw, "RemoteDesk-Setup-"+setupSlug(b.Name)+".exe")
+	if err != nil {
+		fail(w, err.Error())
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true, "dir": filepath.Dir(out), "file": filepath.Base(out), "exp": exp.Format(time.RFC3339)})
+}
+
+// ชื่องาน → ชื่อไฟล์ที่ปลอดภัย
+func setupSlug(name string) string {
+	name = strings.TrimSpace(name)
+	var b strings.Builder
+	n := 0
+	for _, r := range name {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
+			b.WriteRune(r)
+		case r >= 0x0E00 && r <= 0x0E7F: // ไทย
+			b.WriteRune(r)
+		case r == ' ':
+			b.WriteRune('-')
+		}
+		n++
+		if n >= 40 {
+			break
+		}
+	}
+	if b.Len() == 0 {
+		return time.Now().Format("20060102-1504")
+	}
+	return b.String()
 }

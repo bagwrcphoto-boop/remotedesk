@@ -212,6 +212,15 @@
       <h3 data-t="inst_title"></h3>
       <p class="fine" data-t="inst_help"></p>
       <p class="fine ok-note" id="instSaved" data-t="inst_saved" hidden></p>
+      <div class="pairk" id="onceK">
+        <div class="pairk-h"><b>ตัวติดตั้งพร้อมใช้ (ไม่ต้องใส่รหัส)</b><span class="wchip ok">แนะนำ</span></div>
+        <p class="fine">สร้างไฟล์ติดตั้งสำหรับงานหนึ่งงาน ลูกค้าเปิดแล้วลงได้เลย ไม่ต้องใส่รหัสจับคู่ และไม่ต้องให้คอมนี้เปิดอยู่ — ใช้เมื่อลิงก์ Funnel ช้าหรือเข้าไม่ได้</p>
+        <div class="once-row"><input id="onceName" maxlength="40" placeholder="ชื่องาน เช่น รร.บ้านไร่ ห้องธุรการ" autocomplete="off"><button class="primary" type="button" id="onceGo">สร้างไฟล์</button></div>
+        <p class="sc-warn" id="onceWarn" hidden></p>
+        <p class="fine" id="onceOut" hidden></p>
+        <p class="fine">ในไฟล์มีกุญแจเข้าวง VPN ที่ <b>ใช้ได้เครื่องเดียวและหมดอายุใน 2 ชั่วโมง</b> พร้อมรหัส RustDesk ของเครื่องลูก — ส่งให้ลูกค้าโดยตรงเท่านั้น ห้ามโพสต์ที่สาธารณะ</p>
+      </div>
+
       <div class="pairk" id="pairK">
         <div class="pairk-h"><b>ลิงก์ดาวน์โหลดเครื่องลูก</b><span class="wchip" id="pairSt"></span><span class="sp" style="flex:1"></span><button class="ghost" type="button" id="pairSw"></button></div>
         <p class="fine">ลิงก์เดียวใช้ได้ทุกเครื่อง · ในไฟล์ไม่มีกุญแจหรือรหัส · ลูกค้าต้องใส่รหัสจับคู่ 6 หลักจากคุณ (เปิดผ่าน Tailscale Funnel · คอมนี้ต้องเปิดอยู่ตอนลูกค้าติดตั้ง)</p>
