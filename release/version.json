@@ -1,6 +1,6 @@
 {
-  "version": "1.37.0",
-  "sha256": "e6896c7389707649d3c786aea3af2e6bd16fb41df32932ce87297bfa6bdf45db",
+  "version": "1.37.1",
+  "sha256": "c3cbda80beeaedf5144804c91e9dd2dde6b793a5be36e18ae097825360fbdd65",
   "size": 9273344,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
   "notes": "เข้าวงไม่ได้เพราะสถานะ Tailscale เดิมค้าง: กู้เอง 3 ชั้น ล้างสถานะ ลองแบบไม่มี unattended และถอนแล้วติดตั้ง Tailscale ใหม่ให้อัตโนมัติ"
