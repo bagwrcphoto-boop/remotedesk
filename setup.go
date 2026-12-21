@@ -218,6 +218,11 @@ func stepTailscaleInstall(tmp string) error {
 }
 
 func stepTailscaleJoin(key string) (string, error) {
+	// นาฬิกาเพี้ยนทำให้ TLS ใช้ไม่ได้ Tailscale จะเข้าวงไม่ได้แบบไม่มีข้อความให้ดูเลย
+	// บอกตั้งแต่ตรงนี้ ดีกว่าปล่อยให้ลองซ้ำ 6 นาทีแล้วค่อยบอกว่าไม่รู้สาเหตุ
+	if e := fixClock(); e != nil {
+		return "", e
+	}
 	ss.progress(-1, "รอเซอร์วิส Tailscale พร้อม…", "ts_join")
 	// รอให้ tailscaled ตอบก่อน ไม่ใช่นับเวลาเดาเอา — ไม่งั้น up จะค้างจนหมดเวลาแบบไม่มีข้อความ
 	ready := waitFor(func() bool { _, e := tailscaleStatus(); return e == nil }, 90*time.Second)
@@ -267,6 +272,73 @@ func stepTailscaleJoin(key string) (string, error) {
 	}
 	ss.set("ts_join", "ok", "IP VPN "+ip)
 	return ip, nil
+}
+
+// clockSkew: นาฬิกาเครื่องนี้ต่างจากเวลาจริงเท่าไร (บวก = เครื่องช้ากว่าจริง)
+// ใช้ HTTP ธรรมดาอ่านหัว Date เพราะถ้านาฬิกาเพี้ยนมาก HTTPS จะใช้ไม่ได้เสียเอง
+func clockSkew() (time.Duration, error) {
+	return clockSkewAt("http://www.msftconnecttest.com/connecttest.txt")
+}
+
+func clockSkewAt(url string) (time.Duration, error) {
+	req, err := http.NewRequest("HEAD", url, nil)
+	if err != nil {
+		return 0, err
+	}
+	res, err := (&http.Client{Timeout: 15 * time.Second}).Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer res.Body.Close()
+	d := res.Header.Get("Date")
+	if d == "" {
+		return 0, fmt.Errorf("คำตอบไม่มีเวลา")
+	}
+	t, err := http.ParseTime(d)
+	if err != nil {
+		return 0, err
+	}
+	return t.Sub(time.Now()), nil
+}
+
+func absDur(d time.Duration) time.Duration {
+	if d < 0 {
+		return -d
+	}
+	return d
+}
+
+// fixClock: เช็กนาฬิกาก่อนเข้าวง ถ้าเพี้ยนเกิน 5 นาทีก็สั่งซิงก์ใหม่ให้เลย
+// คืน error เฉพาะตอนที่แก้ไม่ได้จริงๆ เพื่อให้ขั้นเข้าวงบอกสาเหตุได้ถูก
+func fixClock() error {
+	skew, err := clockSkew()
+	if err != nil {
+		setupLog("เช็กนาฬิกา", "", err) // เช็กไม่ได้ก็อย่าขวางการติดตั้ง
+		return nil
+	}
+	setupLog("เช็กนาฬิกา", "ต่างจากเวลาจริง "+skew.Round(time.Second).String(), nil)
+	if absDur(skew) < 5*time.Minute {
+		return nil
+	}
+	if runtime.GOOS != "windows" {
+		return fmt.Errorf("นาฬิกาเครื่องนี้เพี้ยนไป %s ต้องตั้งเวลาให้ตรงก่อน", skew.Round(time.Minute))
+	}
+	ss.progress(-1, "นาฬิกาเครื่องเพี้ยน กำลังตั้งเวลาใหม่…", "ts_join")
+	o1, e1 := run(60*time.Second, "net", "start", "w32time")
+	setupLog("เปิดบริการเวลา", o1, e1)
+	o2, e2 := run(90*time.Second, "w32tm", "/resync", "/force")
+	setupLog("ซิงก์เวลา", o2, e2)
+	time.Sleep(3 * time.Second)
+	skew2, err2 := clockSkew()
+	if err2 == nil {
+		setupLog("เช็กนาฬิกาอีกครั้ง", "ต่างจากเวลาจริง "+skew2.Round(time.Second).String(), nil)
+		if absDur(skew2) < 5*time.Minute {
+			return nil
+		}
+		skew = skew2
+	}
+	return fmt.Errorf("นาฬิกาเครื่องนี้ผิดไป %s (ตอนนี้เครื่องคิดว่าเป็น %s) — Tailscale จะเข้าเครือข่ายไม่ได้จนกว่าเวลาจะตรง ให้เปิด ตั้งค่า → เวลาและภาษา → วันที่และเวลา แล้วกด \"ซิงค์ทันที\" หรือตั้งเวลาเอง แล้วเปิดไฟล์ติดตั้งนี้ใหม่",
+		skew.Round(time.Minute), time.Now().Format("2/1/2006 15:04"))
 }
 
 // tsReinstall ถอน Tailscale ออกแล้วลงใหม่ ใช้เมื่อสถานะเดิมค้างจนเข้าวงไม่ได้
