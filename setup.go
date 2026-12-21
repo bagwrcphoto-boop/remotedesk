@@ -226,13 +226,30 @@ func stepTailscaleJoin(key string) (string, error) {
 	setupLog("up", out, err)
 	if err != nil {
 		// เครื่องที่เคยลง Tailscale มาก่อนมักค้างสถานะเดิมไว้ ทำให้ up เงียบแล้วจบด้วย exit 1
-		// ล้างสถานะเดิมแล้วเข้าใหม่ ครอบคลุมทั้งกรณีล็อกอินค้างกับบัญชีอื่นและค่าตั้งเก่าชนกัน
+		// ชั้นที่ 1: ล้างสถานะเดิมแล้วเข้าใหม่
 		ss.progress(-1, "ล้างสถานะเดิมแล้วลองใหม่…", "ts_join")
 		o2, e2 := ts(30*time.Second, "logout")
 		setupLog("logout", o2, e2)
 		time.Sleep(2 * time.Second)
 		out, err = ts(3*time.Minute, "up", "--authkey="+key, "--unattended", "--reset", "--force-reauth")
 		setupLog("up --reset --force-reauth", out, err)
+	}
+	if err != nil {
+		// ชั้นที่ 2: ไม่ใส่ --unattended (บางเครื่องปฏิเสธแฟล็กนี้เงียบๆ)
+		ss.progress(-1, "ลองอีกแบบ…", "ts_join")
+		out, err = ts(3*time.Minute, "up", "--authkey="+key, "--reset", "--force-reauth")
+		setupLog("up --reset --force-reauth (ไม่มี --unattended)", out, err)
+	}
+	if err != nil && runtime.GOOS == "windows" {
+		// ชั้นที่ 3: ถอน Tailscale แล้วลงใหม่ให้เอง — เป็นสิ่งที่ช่างต้องไปนั่งทำมืออยู่ดี
+		ss.progress(-1, "ถอน Tailscale แล้วติดตั้งใหม่… (2–3 นาที)", "ts_join")
+		if e := tsReinstall(); e != nil {
+			setupLog("reinstall", "", e)
+		} else {
+			waitFor(func() bool { _, e := tailscaleStatus(); return e == nil }, 90*time.Second)
+			out, err = ts(3*time.Minute, "up", "--authkey="+key, "--unattended")
+			setupLog("up หลังติดตั้งใหม่", out, err)
+		}
 	}
 	if err != nil {
 		return "", joinErr(out, err, ready)
@@ -250,6 +267,42 @@ func stepTailscaleJoin(key string) (string, error) {
 	}
 	ss.set("ts_join", "ok", "IP VPN "+ip)
 	return ip, nil
+}
+
+// tsReinstall ถอน Tailscale ออกแล้วลงใหม่ ใช้เมื่อสถานะเดิมค้างจนเข้าวงไม่ได้
+func tsReinstall() error {
+	bin := tailscaleBin()
+	if bin == "" {
+		return fmt.Errorf("หาโปรแกรม Tailscale ไม่เจอ")
+	}
+	// ถอนด้วย msiexec ผ่านรหัสผลิตภัณฑ์ที่หาจากรีจิสทรี ไม่ต้องรู้เวอร์ชันล่วงหน้า
+	ps := `Get-ChildItem HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall -EA 0 |
+	  ForEach-Object { $p=Get-ItemProperty $_.PSPath -EA 0; if ($p.DisplayName -like 'Tailscale*') { $_.PSChildName } }`
+	out, err := run(60*time.Second, "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps)
+	setupLog("หารหัสถอน Tailscale", out, err)
+	for _, code := range strings.Fields(out) {
+		if !strings.HasPrefix(code, "{") {
+			continue
+		}
+		o, e := run(10*time.Minute, "msiexec.exe", "/x", code, "/quiet", "/norestart")
+		setupLog("ถอน "+code, o, e)
+	}
+	waitFor(func() bool { return tailscaleBin() == "" }, 90*time.Second)
+	tmp, _ := os.MkdirTemp("", "remotedesk-ts-")
+	defer os.RemoveAll(tmp)
+	msi := filepath.Join(tmp, "tailscale.msi")
+	if err := download("https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi", msi, "ts_join", "ดาวน์โหลด Tailscale ใหม่"); err != nil {
+		return err
+	}
+	o, e := run(10*time.Minute, "msiexec.exe", "/i", msi, "/quiet", "/norestart", "TS_UNATTENDEDMODE=always", "TS_NOLAUNCH=yes")
+	setupLog("ติดตั้ง Tailscale ใหม่", o, e)
+	if e != nil && !strings.Contains(e.Error(), "3010") {
+		return fmt.Errorf("ติดตั้ง Tailscale ใหม่ไม่สำเร็จ: %v %s", e, o)
+	}
+	if !waitFor(func() bool { return tailscaleBin() != "" }, 90*time.Second) {
+		return fmt.Errorf("ติดตั้งใหม่แล้วแต่หาโปรแกรมไม่เจอ")
+	}
+	return nil
 }
 
 // setupLog เก็บทุกคำสั่งกับผลลัพธ์ไว้ในไฟล์ เผื่อหน้าจอบอกไม่พอ จะได้ตามเก็บทีหลังได้
@@ -316,7 +369,7 @@ func joinErr(out string, err error, ready bool) error {
 		if d != "" {
 			d = " · " + d
 		}
-		return fmt.Errorf("Tailscale ปฏิเสธคำสั่งโดยไม่แจ้งสาเหตุ (%v)%s — ให้ถอนโปรแกรม Tailscale ออกจากเครื่องนี้ (Settings → Apps → Tailscale → Uninstall) แล้วเปิดไฟล์ติดตั้งนี้ใหม่", err, d)
+		return fmt.Errorf("Tailscale ปฏิเสธคำสั่งโดยไม่แจ้งสาเหตุ (%v)%s — ลองถอนและติดตั้ง Tailscale ใหม่ให้แล้วแต่ยังไม่ผ่าน ให้รีสตาร์ตเครื่องนี้แล้วเปิดไฟล์ติดตั้งอีกครั้ง ถ้ายังไม่ได้ส่งไฟล์ C:\\ProgramData\\RemoteDesk\\setup.log ให้ช่าง", err, d)
 	}
 	return fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ: %s", msg)
 }
