@@ -530,9 +530,6 @@ button.sm{height:32px;padding:0 12px;font-size:13px}
 .tkd h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--t3)}
 .tkd .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tkd .line .i{width:15px;height:15px}
-.steps{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.steps button{flex:1;height:36px;border:0;border-right:1px solid var(--line);background:var(--s1);font:inherit;font-size:13px;color:var(--t2);cursor:pointer}
-.steps button:last-child{border-right:0}.steps button.on{background:var(--acc);color:#fff}
 .diag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--t3)}
 .dg b{display:block;font-size:14px;color:var(--t1)}.dg.bad{border-color:var(--bad-b);background:var(--bad-d)}.dg.bad b{color:var(--bad)}
