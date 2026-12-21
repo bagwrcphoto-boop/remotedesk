@@ -506,37 +506,65 @@ func pairAdminList(base string) []string {
 
 // ฝั่งเครื่องลูก: ส่งรหัสไปทุกคอมแอดมิน เครื่องที่สร้างรหัสจะตอบรับ
 func pairRedeemAny(base, code string) (*setupCfg, error) {
-	var best, generic, netErr error
-	for _, u := range pairAdminList(base) {
-		c, err := pairRedeem(u, code)
-		if err == nil {
-			return c, nil
+	list := pairAdminList(base)
+	type res struct {
+		u   string
+		cfg *setupCfg
+		err error
+	}
+	ch := make(chan res, len(list))
+	for _, u := range list {
+		go func(u string) {
+			c, err := pairRedeem(u, code)
+			ch <- res{u, c, err}
+		}(u)
+	}
+	var best, generic error
+	var down []string
+	for range list {
+		r := <-ch
+		if r.err == nil {
+			return r.cfg, nil
 		}
-		m := err.Error()
+		m := r.err.Error()
 		switch {
 		case strings.HasPrefix(m, "ต่อเครื่องช่างไม่ได้"):
-			netErr = err
+			down = append(down, pairHostOf(r.u))
 		case strings.Contains(m, "หรือหมดอายุแล้ว"):
-			generic = err
+			generic = r.err
 		default: // เครื่องที่มีรหัสอยู่จริง (ผิด/เกินครั้ง/ไม่พร้อม)
 			if best == nil {
-				best = err
+				best = r.err
 			}
 		}
 	}
-	for _, e := range []error{best, generic, netErr} {
-		if e != nil {
-			return nil, e
-		}
+	if best != nil {
+		return nil, best
+	}
+	// ติดต่อบางเครื่องไม่ได้ สำคัญกว่าคำตอบ "ไม่รู้จักรหัสนี้" จากเครื่องอื่น
+	if len(down) > 0 {
+		return nil, fmt.Errorf("ติดต่อเครื่องช่างไม่ได้ (%s) — ถ้ารหัสถูกสร้างจากเครื่องนั้น ให้ช่างสร้างรหัสใหม่จากเครื่องที่เปิดลิงก์อยู่", strings.Join(down, ", "))
+	}
+	if generic != nil {
+		return nil, generic
 	}
 	return nil, fmt.Errorf("ต่อเครื่องช่างไม่ได้ ตรวจเน็ต หรือให้ช่างเช็กว่าเปิดคอมและเปิดลิงก์ไว้")
+}
+
+// ชื่อเครื่องจากลิงก์ ไว้บอกผู้ใช้ว่าติดต่อเครื่องไหนไม่ได้
+func pairHostOf(u string) string {
+	h := strings.TrimPrefix(strings.TrimPrefix(u, "https://"), "http://")
+	if i := strings.Index(h, "."); i > 0 {
+		h = h[:i]
+	}
+	return h
 }
 
 // แลกรหัสกับคอมแอดมิน 1 เครื่อง
 func pairRedeem(base, code string) (*setupCfg, error) {
 	host, _ := os.Hostname()
 	bb, _ := json.Marshal(map[string]string{"code": code, "host": host})
-	cl := &http.Client{Timeout: 30 * time.Second}
+	cl := &http.Client{Timeout: 60 * time.Second}
 	res, err := cl.Post(strings.TrimSuffix(base, "/")+"/pair", "application/json", bytes.NewReader(bb))
 	if err != nil {
 		return nil, fmt.Errorf("ต่อเครื่องช่างไม่ได้ ตรวจเน็ต หรือให้ช่างเช็กว่าเปิดคอมและเปิดลิงก์ไว้")
