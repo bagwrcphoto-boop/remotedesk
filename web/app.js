@@ -3665,7 +3665,7 @@ function mkPaint() {
 }
 async function mkRender() {
   mkFillGroups(); mkPaintForm();
-  try { const r = await api("/api/scripts", {}); mkScripts = r.lib || []; } catch {}
+  try { const r = await api("/api/scripts"); mkScripts = r.lib || []; } catch (e) { mkScripts = []; console.error("โหลดคลังสคริปต์ไม่ได้:", e.message); }
   mkFillScripts();
   try { const r = await api("/api/installers", {}); mkList = r.items || []; mkPaint(); } catch (e) { $("#mkMsg").hidden = false; $("#mkMsg").textContent = e.message; }
 }
@@ -3710,7 +3710,7 @@ const TOOL_CARDS = [
   ["mDevs", "search", "dv_find", "ค้นจากชื่อ รุ่น SN IP หรือ MAC ของอุปกรณ์ทุกเครื่องในวง"],
   ["mAppFind", "search", "af_title", "ดูว่าโปรแกรมตัวไหนลงอยู่ที่เครื่องไหนบ้าง เทียบเวอร์ชันได้"],
   ["mScripts", "term", "sc_title", "ยิงคำสั่งไปหลายเครื่องพร้อมกัน ดูผลรายเครื่อง"],
-  ["mExport", "table", "exp_assets", "ออกเป็นไฟล์ Excel ทั้งฟลีต"],
+  ["mExport", "table", "exp_assets", "ออกเป็นไฟล์ CSV ทั้งฟลีต เปิดด้วย Excel ได้"],
 ];
 function paintTools() {
   const box = $("#toolGrid");

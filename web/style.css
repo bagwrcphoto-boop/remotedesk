@@ -17,7 +17,7 @@
   --acc:#3b6cff; --acc-d:#edf2ff; --acc-b:#c9d7ff; --on-acc:#ffffff;
   --ok:#15803d; --ok-d:#e8f6ed; --ok-b:#b5e2c3;
   --warn:#b45309; --warn-d:#fdf3e4; --warn-b:#f3d29e;
-  --bad:#c62828; --bad-d:#fdecec; --bad-b:#f3bcbc;
+  --bad:#c62828; --bad-d:#fdecec; --bad-b:#f3bcbc; --acc-ink:#2449c9; --bad-ink:#a81f1f;
   --grid:transparent; --shadow:0 1px 2px rgba(20,30,60,.04),0 8px 24px rgba(20,30,60,.06); --shadow-h:0 2px 4px rgba(20,30,60,.05),0 14px 32px rgba(20,30,60,.10);
   --mono:"JB Mono","Plex Thai","Cascadia Mono",Consolas,ui-monospace,monospace;
   --r1:8px; --r2:12px; --r3:20px;
@@ -32,7 +32,7 @@
   --acc:#6ea8fe; --acc-d:#22314a; --acc-b:#3b5a8c; --on-acc:#0b1220;
   --ok:#4ade80; --ok-d:#1d3326; --ok-b:#2f5a3c;
   --warn:#fbbf24; --warn-d:#3a301a; --warn-b:#6b5420;
-  --bad:#f87171; --bad-d:#3d2224; --bad-b:#6e3236;
+  --bad:#f87171; --bad-d:#3d2224; --bad-b:#6e3236; --acc-ink:#9cc3ff; --bad-ink:#ffa9a9;
   --shadow:0 1px 2px rgba(0,0,0,.25); --shadow-h:0 6px 20px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
@@ -55,7 +55,7 @@ a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:8px;color:var(--acc)}
 .theme-btn{width:34px;padding:0;justify-content:center}
 .brand b{color:var(--t1);font-weight:600}
-.ver{font:11px var(--mono);color:var(--t4)}
+.ver{font:11px var(--mono);color:var(--t3)}
 .bar-mid{flex:1;display:flex;justify-content:center}
 .bar-right{display:flex;align-items:center;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font:12px var(--mono);color:var(--t2)}
@@ -105,7 +105,7 @@ input::placeholder{color:var(--t4)}
 .node-state{font-size:13px;color:var(--t3)}
 .node-state.ok{color:var(--ok)}
 .callout{font-size:12px;color:var(--warn);background:var(--warn-d);border:1px solid var(--warn-b);border-radius:var(--r2);padding:10px 12px}
-.callout button{color:var(--acc);font-weight:600;padding:0;margin-left:4px}
+.callout button{color:var(--acc-ink);font-weight:600;padding:0;margin-left:4px;text-decoration:underline}
 .kv{box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r3);background:var(--s1)}
 .kv-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line);min-height:44px}
 .kv-row:last-child{border-bottom:0}
@@ -473,8 +473,8 @@ button.sm{height:32px;padding:0 12px;font-size:13px}
 .mainnav button:hover{background:var(--s2)}
 .mainnav button.on{background:var(--acc-d);color:var(--acc);font-weight:500}
 .mainnav .i{width:16px;height:16px}
-.nb{margin-left:auto;font:500 11px var(--mono);padding:1px 7px;border-radius:99px;background:var(--s3);color:var(--t3)}
-.nb:empty{display:none}.nb.bad{background:var(--bad-d);color:var(--bad)}
+.nb{margin-left:auto;font:500 11px var(--mono);padding:1px 7px;border-radius:99px;background:var(--s3);color:var(--t2)}
+.nb:empty{display:none}.nb.bad{background:var(--bad-d);color:var(--bad-ink)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 18px}
 .kpi{padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--s1);border-radius:16px;box-shadow:var(--shadow);font:inherit;color:inherit;cursor:pointer;transition:border-color .15s var(--ease)}
 .kpi:hover{border-color:var(--line2)}
@@ -1291,7 +1291,7 @@ body.npg-open #netDrawer{display:none}
 .ovchips .chip b{font:500 11.5px var(--mono);color:var(--t3)}
 .ovchips .chip:hover{border-color:var(--t4)}
 .ovchips .chip.on{background:var(--t1);border-color:var(--t1);color:var(--bg)}
-.ovchips .chip.on b{color:var(--t4)}
+.ovchips .chip.on b{color:var(--bg);opacity:.78}
 #ovTodo .trow{position:relative;display:grid;grid-template-columns:36px minmax(140px,1.1fr) minmax(0,2fr) 96px auto;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s;outline-offset:-2px}
 #ovTodo .trow:last-child{border-bottom:0}
 #ovTodo .trow::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--sev)}
@@ -2374,3 +2374,7 @@ border:1px solid transparent;background:none;font:inherit;font-size:13.5px;text-
 .ins::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .rootdrop{margin:6px 8px 0;padding:9px 10px;border:1px dashed var(--bd);border-radius:10px;font-size:12px;color:var(--t3);text-align:center}
 .rootdrop.into{border-color:var(--acc);color:var(--acc);background:var(--acc-d)}
+
+/* คอนทราสต์: ข้อความรองและลิงก์ที่เคยจางเกินเกณฑ์ */
+#scDlg small{color:var(--t2)}
+#secDlg a[data-open]{color:var(--acc-ink);text-decoration:underline}
