@@ -5,8 +5,10 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -216,19 +218,24 @@ func stepTailscaleInstall(tmp string) error {
 }
 
 func stepTailscaleJoin(key string) (string, error) {
+	ss.progress(-1, "รอเซอร์วิส Tailscale พร้อม…", "ts_join")
+	// รอให้ tailscaled ตอบก่อน ไม่ใช่นับเวลาเดาเอา — ไม่งั้น up จะค้างจนหมดเวลาแบบไม่มีข้อความ
+	ready := waitFor(func() bool { _, e := tailscaleStatus(); return e == nil }, 90*time.Second)
 	ss.progress(-1, "กำลังเชื่อมต่อ…", "ts_join")
-	time.Sleep(3 * time.Second) // ให้เซอร์วิสเริ่มก่อน
-	out, err := ts(2*time.Minute, "up", "--authkey="+key, "--unattended")
+	out, err := ts(3*time.Minute, "up", "--authkey="+key, "--unattended")
 	if err != nil {
-		msg := strings.TrimSpace(out)
-		if len(msg) > 300 {
-			msg = msg[:300] + "…"
+		if e2 := joinErr(out, err, ready); e2 != nil {
+			// ลองซ้ำอีกรอบก่อนยอมแพ้ เผื่อเซอร์วิสพึ่งพร้อม
+			time.Sleep(5 * time.Second)
+			ss.progress(-1, "ลองเชื่อมต่ออีกครั้ง…", "ts_join")
+			out2, err2 := ts(3*time.Minute, "up", "--authkey="+key, "--unattended")
+			if err2 != nil {
+				return "", joinErr(out2, err2, ready)
+			}
+			out, err = out2, err2
 		}
-		if strings.Contains(strings.ToLower(out), "invalid key") || strings.Contains(strings.ToLower(out), "expired") {
-			return "", fmt.Errorf("Auth key ใช้ไม่ได้ (ถูกใช้ไปแล้ว ถูกยกเลิก หรือหมดอายุ) — สร้าง key แบบ Reusable แล้วสร้างไฟล์ติดตั้งใหม่ · Tailscale: %s", msg)
-		}
-		return "", fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ: %s", msg)
 	}
+	_ = out
 	var ip string
 	waitFor(func() bool {
 		st, e := tailscaleStatus()
@@ -238,10 +245,36 @@ func stepTailscaleJoin(key string) (string, error) {
 		return ip != ""
 	}, 60*time.Second)
 	if ip == "" {
-		return "", fmt.Errorf("เชื่อมต่อแล้วแต่ยังไม่ได้ IP — ลองใหม่อีกครั้ง")
+		return "", fmt.Errorf("เชื่อมต่อแล้วแต่ยังไม่ได้ IP จาก Tailscale — เช็กว่าเน็ตเครื่องนี้ออกอินเทอร์เน็ตได้ แล้วกดลองอีกครั้ง")
 	}
 	ss.set("ts_join", "ok", "IP VPN "+ip)
 	return ip, nil
+}
+
+// joinErr: แปลงความผิดพลาดของ tailscale up เป็นข้อความที่อ่านรู้เรื่องเสมอ
+// ห้ามคืนข้อความว่าง เพราะหน้าจอจะขึ้นแค่ "เข้าร่วมเครือข่ายไม่สำเร็จ:" แล้วไม่มีใครรู้ว่าต้องทำอะไร
+func joinErr(out string, err error, ready bool) error {
+	msg := strings.TrimSpace(out)
+	if len(msg) > 300 {
+		msg = msg[:300] + "…"
+	}
+	low := strings.ToLower(msg)
+	switch {
+	case strings.Contains(low, "invalid key"), strings.Contains(low, "expired"), strings.Contains(low, "unauthorized"):
+		return fmt.Errorf("กุญแจในไฟล์ติดตั้งนี้ใช้ไม่ได้แล้ว (ถูกใช้ครบจำนวนเครื่อง ถูกเพิกถอน หรือหมดอายุ) — ขอไฟล์ติดตั้งใหม่จากช่าง · Tailscale: %s", msg)
+	case strings.Contains(low, "requires sign-in"), strings.Contains(low, "logged out"), strings.Contains(low, "needs login"):
+		return fmt.Errorf("กุญแจไม่ถูกรับ ต้องล็อกอินเอง — ขอไฟล์ติดตั้งใหม่จากช่าง · Tailscale: %s", msg)
+	}
+	if msg == "" { // คำสั่งไม่พูดอะไรเลย ต้องบอกสาเหตุที่เป็นไปได้แทน
+		if errors.Is(err, context.DeadlineExceeded) {
+			if !ready {
+				return errors.New("เซอร์วิส Tailscale ไม่ยอมเริ่มทำงาน — รีสตาร์ตเครื่องนี้แล้วเปิดไฟล์ติดตั้งอีกครั้ง ถ้ายังไม่ได้ให้ปิดโปรแกรมแอนตี้ไวรัสชั่วคราวแล้วลองใหม่")
+			}
+			return errors.New("เชื่อมต่อนานเกิน 3 นาทีแล้วยังไม่สำเร็จ — เน็ตเครื่องนี้น่าจะถูกบล็อก (ไฟร์วอลล์บริษัท หรือเน็ตมือถือสัญญาณอ่อน) ลองเปลี่ยนเน็ตแล้วกดลองอีกครั้ง")
+		}
+		return fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ และ Tailscale ไม่แจ้งสาเหตุ (%v) — รีสตาร์ตเครื่องแล้วลองใหม่ ถ้ายังไม่ได้ให้ส่งภาพนี้ให้ช่าง", err)
+	}
+	return fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ: %s", msg)
 }
 
 var rdAssetRe = regexp.MustCompile(`^rustdesk-[\d.]+-x86_64\.exe$`)
