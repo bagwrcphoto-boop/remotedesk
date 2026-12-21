@@ -213,7 +213,7 @@ textarea:focus{border-color:var(--acc)}
 .self-mini>svg.i{color:var(--t4)}
 .tree-head{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0;font-size:12px;font-weight:600;color:var(--t3);text-transform:none}
 .tree{display:flex;flex-direction:column;gap:1px}
-.tnode{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 8px;border-radius:var(--r2);color:var(--t2);text-align:left;border:1px solid transparent;position:relative}
+.tnode{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 8px;border-radius:var(--r2);color:var(--t2);text-align:left;border:1px solid transparent;position:relative;cursor:default;user-select:none;-webkit-user-select:none}
 .tnode:hover{background:var(--s2)}
 .tnode.sel{background:var(--acc-d);color:var(--t1);font-weight:600}
 .tnode.drop{border-color:var(--acc);background:var(--acc-d)}
@@ -2361,6 +2361,7 @@ border:1px solid transparent;background:none;font:inherit;font-size:13.5px;text-
 .tnode .thdl{width:13px;flex:none;display:grid;place-items:center;color:var(--t4);opacity:0;transition:opacity .12s}
 .tnode .thdl svg.i{width:13px;height:13px;stroke-width:2.4}
 .tnode:hover .thdl[draggable],.tnode.sel .thdl[draggable]{opacity:1}
+.tnode .tm,.tnode .tw[data-tw]{cursor:pointer}
 .thdl[draggable]{cursor:grab}
 .thdl[draggable]:active{cursor:grabbing}
 .tnode.dragging{opacity:.45}
