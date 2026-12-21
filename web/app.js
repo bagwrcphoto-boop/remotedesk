@@ -617,20 +617,26 @@ async function pingAll() {
 
 function renderTree() {
   if (sel && sel !== "__none__" && !gById(sel)) sel = "";
-  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${isGroup ? (a > 0 && o < a ? "goff" : a === 0 ? "gempty" : "gok") : ""} ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+  const row = (id, label, depth, hasKids, [o, a], isGroup) => `<div class="tnode ${depth ? "sub" : "d0"} ${sel === id && curView === "fleet" ? "sel" : ""}"${isGroup ? ` data-depth="${depth}"` : ""} role="button" tabindex="0" data-sel="${esc(id)}"${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${10 + depth * 16}px">
       ${isGroup ? `<span class="thdl" draggable="true" aria-hidden="true" title="${esc(t("g_drag"))}">${ic("grip")}</span>` : `<span class="thdl"></span>`}
       ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
-      ${isGroup ? `<span class="gstat" aria-hidden="true"></span>` : ic(id ? "inbox" : "grid")}
-      <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
+      ${isGroup ? "" : ic(id ? "inbox" : "grid")}
+      <span class="tn">${esc(label)}</span><span class="tc">${o}<i>/${a}</i></span>
       ${isGroup ? `<span class="tm" data-gmenu="${esc(id)}" title="${esc(t("g_edit"))}">${ic("dots")}</span>` : ""}</div>`;
-  let html = "";
-  const walk = (pid, d) => kids(pid).forEach((g) => {
+  const walk = (pid, d) => kids(pid).map((g) => {
     const k = kids(g.id).length > 0;
-    html += row(g.id, g.name, d, gColor(g.id), k, countIn((p) => subtree(g.id).has(grpOf(p))), true);
-    if (k && !tclosed.has(g.id)) walk(g.id, d + 1);
-  });
-  walk("", 0);
-  if (peers.some((p) => !grpOf(p)) && groups.length) html += row("__none__", t("ungrouped"), 0, "", false, countIn((p) => !grpOf(p)), false);
+    return row(g.id, g.name, d, k, countIn((p) => subtree(g.id).has(grpOf(p))), true) +
+      (k && !tclosed.has(g.id) ? walk(g.id, d + 1) : "");
+  }).join("");
+  // กรอบสีประจำกลุ่มครอบกลุ่มใหญ่พร้อมลูกทั้งก้อน
+  let html = kids("").map((g) => {
+    const k = kids(g.id).length > 0;
+    const c = gColor(g.id) || "var(--t4)";
+    return `<div class="gblk" style="--gc:${esc(c)}">` +
+      row(g.id, g.name, 0, k, countIn((p) => subtree(g.id).has(grpOf(p))), true) +
+      (k && !tclosed.has(g.id) ? walk(g.id, 1) : "") + "</div>";
+  }).join("");
+  if (peers.some((p) => !grpOf(p)) && groups.length) html += `<div class="gblk none">${row("__none__", t("ungrouped"), 0, false, countIn((p) => !grpOf(p)), false)}</div>`;
   $("#groupTree").innerHTML = html;
 }
 
