@@ -5,6 +5,7 @@ package main
 import (
 	"net/http"
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -88,9 +89,34 @@ func apiGroups(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Group  *group
 			Delete string
+			Move   *struct {
+				ID     string
+				Parent string
+				Before string // วางไว้หน้ากลุ่มนี้ — ว่าง = ต่อท้าย
+			}
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "bad request")
+			return
+		}
+		if m := b.Move; m != nil {
+			i := findGroup(m.ID)
+			if i < 0 {
+				fail(w, "ไม่พบกลุ่ม")
+				return
+			}
+			if m.Parent != "" && findGroup(m.Parent) < 0 {
+				fail(w, "ไม่พบกลุ่มปลายทาง")
+				return
+			}
+			if m.Parent != "" && isDescendant(m.Parent, m.ID) {
+				fail(w, "ย้ายกลุ่มไปไว้ใต้ตัวเองไม่ได้")
+				return
+			}
+			cfg.Groups[i].Parent = m.Parent
+			reorderIn(m.Parent, m.ID, m.Before)
+			saveCfg()
+			writeJSON(w, map[string]any{"ok": true, "groups": nonNilGroups()})
 			return
 		}
 		if b.Delete != "" {
@@ -144,6 +170,44 @@ func apiGroups(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, map[string]any{"ok": true, "groups": nonNilGroups()})
+}
+
+// reorderIn เรียงลำดับกลุ่มลูกของ parent ใหม่ โดยเอา id ไปวางไว้หน้า before (ว่าง = ต่อท้าย)
+func reorderIn(parent, id, before string) {
+	var sib []int // ตำแหน่งใน cfg.Groups ของลูกทั้งหมด เรียงตามลำดับปัจจุบัน
+	for i := range cfg.Groups {
+		if cfg.Groups[i].Parent == parent {
+			sib = append(sib, i)
+		}
+	}
+	sort.SliceStable(sib, func(a, b int) bool {
+		ga, gb := cfg.Groups[sib[a]], cfg.Groups[sib[b]]
+		if ga.Order != gb.Order {
+			return ga.Order < gb.Order
+		}
+		return ga.Name < gb.Name
+	})
+	ord := make([]string, 0, len(sib))
+	for _, i := range sib {
+		if cfg.Groups[i].ID != id {
+			ord = append(ord, cfg.Groups[i].ID)
+		}
+	}
+	at := len(ord)
+	if before != "" {
+		for k, v := range ord {
+			if v == before {
+				at = k
+				break
+			}
+		}
+	}
+	ord = append(ord[:at], append([]string{id}, ord[at:]...)...)
+	for k, v := range ord {
+		if i := findGroup(v); i >= 0 {
+			cfg.Groups[i].Order = k
+		}
+	}
 }
 
 func nonNilGroups() []group {

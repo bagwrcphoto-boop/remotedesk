@@ -62,7 +62,7 @@ const T = {
     theme_dark: "เปลี่ยนเป็นธีมมืด", theme_light: "เปลี่ยนเป็นธีมสว่าง",
     groups: "กลุ่ม / ไซต์งาน", new_group: "สร้างกลุ่มใหม่", g_name: "ชื่อกลุ่ม", g_parent: "อยู่ภายใต้", g_noparent: "— กลุ่มหลัก —", g_color: "สี",
     g_address: "ที่อยู่ไซต์", g_contact: "ผู้ติดต่อ", g_phone: "เบอร์โทร", g_delete: "ลบกลุ่ม", g_delete_confirm: "กดอีกครั้งเพื่อลบ",
-    g_edit: "แก้ไขกลุ่ม", g_addsub: "กลุ่มย่อย", g_noinfo: "ยังไม่มีที่อยู่/ผู้ติดต่อ — กดแก้ไขกลุ่มเพื่อเพิ่ม", moved_to: (n) => `ย้ายไป ${n} แล้ว`,
+    g_edit: "แก้ไขกลุ่ม", g_addsub: "กลุ่มย่อย", g_noinfo: "ยังไม่มีที่อยู่/ผู้ติดต่อ — กดแก้ไขกลุ่มเพื่อเพิ่ม", moved_to: (n) => `ย้ายไป ${n} แล้ว`, g_moved: (n) => `ย้าย ${n} แล้ว`, drop_root: "ลากมาที่นี่ = ออกมาเป็นกลุ่มใหญ่สุด",
     none_group: "— ไม่จัดกลุ่ม —", g_deleted: "ลบกลุ่มแล้ว (เครื่องในกลุ่มย้ายไปกลุ่มแม่)", drag_hint: "ลากการ์ดเครื่องไปวางที่กลุ่มทางซ้ายเพื่อย้ายได้",
     inst_saved: "จำ key และรหัสไว้แล้ว — กดสร้างไฟล์ได้เลย ถ้าจะเปลี่ยนค่อยพิมพ์ทับ",
     history: "ประวัติ", hist_search: "ค้นหาเครื่อง / กลุ่ม / งานที่ทำ", h_when: "เวลา", h_device: "เครื่อง", h_group: "กลุ่ม", h_via: "ต่อผ่าน", h_dur: "นานประมาณ",
@@ -226,7 +226,7 @@ const T = {
     theme_dark: "Switch to dark theme", theme_light: "Switch to light theme",
     groups: "Groups / sites", new_group: "New group", g_name: "Group name", g_parent: "Inside", g_noparent: "— Top level —", g_color: "Color",
     g_address: "Site address", g_contact: "Contact", g_phone: "Phone", g_delete: "Delete group", g_delete_confirm: "Click again to delete",
-    g_edit: "Edit group", g_addsub: "Subgroup", g_noinfo: "No address/contact yet — edit the group to add", moved_to: (n) => `Moved to ${n}`,
+    g_edit: "Edit group", g_addsub: "Subgroup", g_noinfo: "No address/contact yet — edit the group to add", moved_to: (n) => `Moved to ${n}`, g_moved: (n) => `Moved ${n}`, drop_root: "Drop here to make it a top-level group",
     none_group: "— No group —", g_deleted: "Group deleted (its devices moved to the parent)", drag_hint: "Drag a device card onto a group on the left to move it",
     inst_saved: "Key and password are remembered — just build. Type over them to change",
     history: "History", hist_search: "Search device / group", h_when: "When", h_device: "Device", h_group: "Group", h_via: "Via", h_dur: "About",
@@ -650,7 +650,7 @@ async function pingAll() {
 
 function renderTree() {
   if (sel && sel !== "__none__" && !gById(sel)) sel = "";
-  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` draggable="true" data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
       ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
       ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
       <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
@@ -2193,10 +2193,72 @@ $("#grpInfo").addEventListener("click", onNav);
 // ลากการ์ดเครื่องไปวางที่กลุ่ม
 $("#peerList").addEventListener("dragstart", (e) => { const c = e.target.closest(".peer"); if (!c) return; e.dataTransfer.setData("text/plain", c.dataset.ip); e.dataTransfer.effectAllowed = "move"; c.classList.add("dragging"); });
 $("#peerList").addEventListener("dragend", () => $$(".peer.dragging").forEach((x) => x.classList.remove("dragging")));
-$("#groupTree").addEventListener("dragover", (e) => { const n = e.target.closest("[data-drop]"); if (!n) return; e.preventDefault(); $$(".tnode.drop").forEach((x) => x !== n && x.classList.remove("drop")); n.classList.add("drop"); });
+// ลากกลุ่มในแถบข้าง — สลับลำดับ / ซ้อนเข้ากลุ่มอื่น / ออกมาเป็นกลุ่มใหญ่
+let gDrag = null, gPlan = null;
+const gIsDesc = (a, b) => { for (let i = 0; a && i < 100; i++) { if (a === b) return true; a = (gById(a) || {}).parent || ""; } return false; };
+function gClear() {
+  $$(".tnode.into,.tnode.no").forEach((x) => x.classList.remove("into", "no"));
+  $("#rootDrop").classList.remove("into");
+  const l = $(".ins"); if (l) l.remove();
+}
+function gLine(row, below) {
+  const t = $("#groupTree"), r = row.getBoundingClientRect(), b = t.getBoundingClientRect();
+  const el = document.createElement("div"); el.className = "ins";
+  el.style.left = (8 + (+row.dataset.depth || 0) * 16) + "px"; el.style.right = "8px";
+  el.style.top = ((below ? r.bottom : r.top) - b.top + t.scrollTop - 1) + "px";
+  t.appendChild(el);
+}
+$("#groupTree").addEventListener("dragstart", (e) => {
+  const n = e.target.closest(".tnode[draggable]"); if (!n) return;
+  gDrag = n.dataset.sel; n.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "");
+  $("#rootDrop").hidden = false;
+});
+$("#groupTree").addEventListener("dragend", () => {
+  $$(".tnode.dragging").forEach((x) => x.classList.remove("dragging"));
+  gClear(); gDrag = null; gPlan = null; $("#rootDrop").hidden = true;
+});
+$("#groupTree").addEventListener("dragover", (e) => {
+  if (!gDrag) return;
+  const n = e.target.closest(".tnode[draggable]"); gClear(); gPlan = null;
+  if (!n) return;
+  e.preventDefault();
+  const id = n.dataset.sel;
+  if (id === gDrag || gIsDesc(id, gDrag)) { n.classList.add("no"); gPlan = { bad: true }; return; }
+  const r = n.getBoundingClientRect(), y = e.clientY - r.top, h = r.height;
+  if (y < h * 0.3) { gLine(n, false); gPlan = { type: "before", target: id }; }
+  else if (y > h * 0.7) { gLine(n, true); gPlan = { type: "after", target: id }; }
+  else { n.classList.add("into"); gPlan = { type: "into", target: id }; }
+}, true);
+["dragover", "dragenter"].forEach((ev) => $("#rootDrop").addEventListener(ev, (e) => {
+  if (!gDrag) return; e.preventDefault(); gClear(); $("#rootDrop").classList.add("into"); gPlan = { type: "root" };
+}));
+async function gApply(e) {
+  e.preventDefault();
+  if (!gDrag || !gPlan || gPlan.bad) { gClear(); return; }
+  const id = gDrag, plan = gPlan;
+  gClear(); gDrag = null; gPlan = null; $("#rootDrop").hidden = true;
+  let parent = "", before = "";
+  if (plan.type === "into") parent = plan.target;
+  else if (plan.type !== "root") {
+    const tg = gById(plan.target); if (!tg) return;
+    parent = tg.parent || "";
+    if (plan.type === "before") before = tg.id;
+    else { const sib = kids(parent).filter((g) => g.id !== id); const k = sib.findIndex((g) => g.id === tg.id); before = k >= 0 && sib[k + 1] ? sib[k + 1].id : ""; }
+  }
+  try {
+    const r = await api("/api/groups", { move: { id, parent, before } });
+    groups = r.groups || groups; renderPeers(); drawTopo();
+    toast(t("g_moved", (gById(id) || {}).name || ""));
+  } catch (err) { toast(err.message, true); }
+}
+$("#groupTree").addEventListener("drop", gApply, true);
+$("#rootDrop").addEventListener("drop", gApply);
+
+$("#groupTree").addEventListener("dragover", (e) => { const n = e.target.closest("[data-drop]"); if (!n || gDrag) return; e.preventDefault(); $$(".tnode.drop").forEach((x) => x !== n && x.classList.remove("drop")); n.classList.add("drop"); });
 $("#groupTree").addEventListener("dragleave", (e) => { const n = e.target.closest("[data-drop]"); if (n && !n.contains(e.relatedTarget)) n.classList.remove("drop"); });
 $("#groupTree").addEventListener("drop", async (e) => {
-  const n = e.target.closest("[data-drop]"); if (!n) return;
+  const n = e.target.closest("[data-drop]"); if (!n || gDrag) return;
   e.preventDefault(); n.classList.remove("drop");
   const ip = e.dataTransfer.getData("text/plain"), gid = n.dataset.drop || "";
   if (!ip) return;
