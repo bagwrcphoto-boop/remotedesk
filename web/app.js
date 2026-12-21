@@ -617,10 +617,10 @@ async function pingAll() {
 
 function renderTree() {
   if (sel && sel !== "__none__" && !gById(sel)) sel = "";
-  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${isGroup ? (a > 0 && o < a ? "goff" : a === 0 ? "gempty" : "gok") : ""} ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
       ${isGroup ? `<span class="thdl" draggable="true" aria-hidden="true" title="${esc(t("g_drag"))}">${ic("grip")}</span>` : `<span class="thdl"></span>`}
       ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
-      ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
+      ${isGroup ? `<span class="gstat" aria-hidden="true"></span>` : ic(id ? "inbox" : "grid")}
       <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
       ${isGroup ? `<span class="tm" data-gmenu="${esc(id)}" title="${esc(t("g_edit"))}">${ic("dots")}</span>` : ""}</div>`;
   let html = "";
