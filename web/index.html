@@ -75,6 +75,7 @@
       <button type="button" data-v="today"><i data-i="grid"></i><span data-t="nav_overview"></span><b class="nb" id="nbToday"></b></button>
       <button type="button" data-v="fleet"><i data-i="monitor"></i><span data-t="nav_fleet"></span><b class="nb n0" id="nbFleet"></b></button>
       <button type="button" data-v="net"><i data-i="wifi"></i><span data-t="nav_net"></span><b class="nb" id="nbNet"></b></button>
+      <button type="button" data-v="mk"><i data-i="download"></i><span>ตัวติดตั้ง</span><b class="nb n0" id="nbMk"></b></button>
     </nav>
 
     <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
@@ -99,6 +100,62 @@
     </div>
     <section class="pcard ovhealth" id="dash2"></section>
     <section class="pcard ovall"><div class="pc-h"><h3><span data-t="ov_all"></span><span class="cnt" id="ovAllN"></span></h3><span class="fine" data-t="ov_all_h"></span></div><div id="ovTable"></div></section>
+  </main>
+
+  <!-- ตัวสร้างไฟล์ติดตั้ง -->
+  <main class="fleet view" id="vMk" hidden>
+    <div class="fleet-head"><div class="fh-main"><h1>ตัวติดตั้ง</h1><div class="count" style="display:block" id="mkCounts"></div></div>
+      <div class="tools"><button class="reload" id="mkReload" type="button" aria-label="refresh" title="ดึงข้อมูลใหม่"><i data-i="refresh"></i></button></div></div>
+
+    <div class="card mkcard">
+      <div class="mk-sec">
+        <div class="mk-h"><b>งาน</b><span>ใช้ตั้งชื่อไฟล์ และติดไปกับเครื่องที่ลงจากไฟล์นี้</span></div>
+        <div class="mk-r"><label for="mkName">ชื่องาน</label><input id="mkName" type="text" maxlength="60" placeholder="เช่น รร.บ้านไร่ ห้องธุรการ" autocomplete="off"></div>
+        <div class="mk-r"><label for="mkCust">ลูกค้า / ผู้ติดต่อ</label><div class="mk-two"><input id="mkCust" type="text" maxlength="60" placeholder="ชื่อผู้ติดต่อ" autocomplete="off"><input id="mkPhone" type="text" maxlength="30" placeholder="เบอร์โทร" autocomplete="off"></div></div>
+        <div class="mk-r"><label for="mkNote">หมายเหตุ</label><input id="mkNote" type="text" maxlength="120" placeholder="เช่น ห้องธุรการชั้น 2" autocomplete="off"></div>
+      </div>
+
+      <div class="mk-sec">
+        <div class="mk-h"><b>กุญแจและไฟล์</b><span>คุมว่าไฟล์นี้ใช้ได้นานแค่ไหน กี่เครื่อง</span></div>
+        <div class="mk-r"><label>กุญแจหมดอายุใน</label>
+          <div class="seg" id="mkLife" role="group" aria-label="อายุกุญแจ">
+            <button type="button" data-h="2">2 ชม.</button><button type="button" data-h="24" aria-pressed="true">24 ชม.</button>
+            <button type="button" data-h="168">7 วัน</button><button type="button" data-h="720">30 วัน</button></div></div>
+        <div class="mk-r"><label for="mkQuota">ใช้ลงได้กี่เครื่อง</label>
+          <div class="mk-in"><input id="mkQuota" type="number" min="0" max="999" value="1" inputmode="numeric">
+            <span class="fine">ครบแล้วกุญแจถูกเพิกถอนทันที · 0 = ไม่จำกัด</span></div></div>
+        <div class="mk-r"><label for="mkFx">ตัวไฟล์หมดอายุใน</label>
+          <div class="mk-in"><input id="mkFx" type="number" min="0" max="365" value="0" inputmode="numeric"><span class="fine">วัน · 0 = ไม่หมดอายุ · แยกจากอายุกุญแจ</span></div></div>
+        <div class="mk-r"><label for="mkCount">จำนวนไฟล์</label>
+          <div class="mk-in"><input id="mkCount" type="number" min="1" max="20" value="1" inputmode="numeric"><span class="fine">แต่ละไฟล์มีกุญแจของตัวเอง เพิกถอนแยกกันได้</span></div></div>
+      </div>
+
+      <div class="mk-sec">
+        <div class="mk-h"><b>เครื่องลูกเมื่อลงเสร็จ</b><span>สั่งไว้ล่วงหน้า ไม่ต้องมาตามทำทีหลัง</span></div>
+        <div class="mk-r"><label for="mkGrp">เข้ากลุ่ม</label><div class="mk-in"><select id="mkGrp"></select><span class="fine">ลงเสร็จโผล่ในกลุ่มนี้เลย</span></div></div>
+        <div class="mk-r"><label for="mkPre">ชื่อเครื่องนำหน้า</label><div class="mk-in"><input id="mkPre" type="text" maxlength="20" placeholder="เช่น BANRAI-" autocomplete="off"><span class="fine" id="mkPreEx"></span></div></div>
+        <div class="mk-r"><label>รหัส RustDesk</label>
+          <div class="mk-in"><div class="seg" id="mkPwM" role="group" aria-label="รหัส RustDesk">
+            <button type="button" data-m="shared" aria-pressed="true">ใช้รหัสกลาง</button><button type="button" data-m="random">สุ่มใหม่</button><button type="button" data-m="manual">พิมพ์เอง</button></div>
+            <input id="mkPw" type="text" maxlength="60" placeholder="รหัสที่จะตั้งให้" autocomplete="off" hidden></div></div>
+        <div class="mk-r"><label for="mkUpd">อัปเดตอัตโนมัติ</label>
+          <div class="mk-in"><label class="mk-sw"><input id="mkUpd" type="checkbox" checked><span>ให้เครื่องลูกอัปเดต RemoteDesk เองทุกชั่วโมง</span></label></div></div>
+        <div class="mk-r"><label>รันสคริปต์หลังลง</label><div class="mk-in" id="mkScr"></div></div>
+      </div>
+
+      <div class="mk-act"><span class="mk-sum" id="mkSum"></span>
+        <button class="ghost" type="button" id="mkDef">บันทึกเป็นค่าตั้งต้น</button>
+        <button class="primary" type="button" id="mkGo">สร้างไฟล์</button></div>
+      <p class="sc-warn" id="mkMsg" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="mk-h" style="margin-bottom:10px"><b>ไฟล์ที่สร้างไว้</b></div>
+      <p class="fine">กดเพิกถอนแล้วกุญแจนั้นใช้ลงเครื่องใหม่ไม่ได้ทันที เครื่องที่ลงไปแล้วไม่กระทบ</p>
+      <div class="sc-scroll"><table class="mk-t"><thead><tr><th>ชื่องาน / ไฟล์</th><th>สร้างเมื่อ</th><th>หมดอายุ</th><th>ใช้ไป</th><th>สถานะ</th><th></th></tr></thead><tbody id="mkRows"></tbody></table></div>
+    </div>
+
+    <p class="sc-warn">⚠ ไฟล์พวกนี้มีกุญแจเข้าวง VPN อยู่ข้างใน ส่งให้ลูกค้าโดยตรงเท่านั้น ห้ามโพสต์ที่สาธารณะ — ถ้าหลุด กดเพิกถอนได้ทันที</p>
   </main>
 
   <!-- เครือข่าย (Omada) -->

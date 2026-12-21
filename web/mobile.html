@@ -98,11 +98,32 @@ h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--t3)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,#toast{transition:none}}
 svg.logo{width:26px;height:26px;flex:none;stroke:none}
+/* สีเน้นเฉพาะส่วนนี้ ให้ผ่านเกณฑ์ความคมชัดทั้งธีมสว่างและมืด */
+:root{--mkacc:#2449c9;--mkbtn:#2449c9;--mkbtnT:#fff}
+@media (prefers-color-scheme:dark){:root{--mkacc:#7aa2ff;--mkbtn:#7aa2ff;--mkbtnT:#0b1220}}
+.mkf{padding:14px 14px 28px}
+.mkf label.l{display:block;color:var(--t2);font-size:13px;margin:14px 0 6px}
+.mkf input[type=text],.mkf input[type=number],.mkf select{width:100%;background:var(--s2);border:1px solid var(--line2);color:var(--t1);border-radius:10px;padding:11px 12px;font:inherit;min-height:46px}
+.mkseg{display:flex;gap:6px;background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:4px}
+.mkseg button{flex:1;background:none;border:0;color:var(--t2);padding:10px 4px;border-radius:7px;font:inherit;font-size:13px;min-height:44px}
+.mkseg button[aria-pressed=true]{background:var(--acc-d);color:var(--mkacc);font-weight:600;box-shadow:inset 0 0 0 1px var(--mkacc)}
+.mkmore{background:none;border:0;color:var(--mkacc);font:inherit;font-size:13.5px;padding:14px 0;min-height:44px;text-decoration:underline}
+.mkgo{width:100%;background:var(--mkbtn);color:var(--mkbtnT);border:0;border-radius:10px;padding:14px;font:inherit;font-weight:700;font-size:15px;margin-top:16px;min-height:50px}
+.mkgo:disabled{opacity:.55}
+.mkchk{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13.5px;min-height:44px;color:var(--t2)}
+.mkchk input{width:20px;height:20px}
+.mkscr{display:flex;flex-wrap:wrap;gap:7px}
+.mkscr label{display:inline-flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--line2);border-radius:9px;padding:10px 12px;font-size:13px;min-height:44px;color:var(--t2)}
+.mkok{background:var(--ok-d);border:1px solid var(--ok);border-radius:10px;padding:16px;text-align:center;margin-top:14px;color:var(--t1)}
+.mkok b{display:block;color:var(--ok);margin-bottom:8px;font-size:15px}
+.mkok a{display:block;word-break:break-all;color:var(--mkacc);font-size:13px;margin-top:10px;min-height:44px}
+.mkerr{background:var(--bad-d);border:1px solid var(--bad);color:var(--bad);border-radius:10px;padding:12px;margin-top:14px;font-size:13px}
+.mkhint{color:var(--t2);font-size:12.5px;margin:6px 0 0}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="tr"><svg class="logo " viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0f172a"/><rect x="9" y="13" width="22" height="16" rx="3" fill="none" stroke="#93b4ff" stroke-width="3"/><rect x="33" y="35" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 29v6a6 6 0 0 0 6 6h7" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M30 37l4 4-4 4" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="20" r="6" fill="#3b6cff"/><path d="M41.5 20h5M44 17.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><h1>RemoteDesk</h1><span class="cnt mono" id="cnt"></span><button class="ib" id="reload" aria-label="รีเฟรช"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+  <div class="tr"><svg class="logo " viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0f172a"/><rect x="9" y="13" width="22" height="16" rx="3" fill="none" stroke="#93b4ff" stroke-width="3"/><rect x="33" y="35" width="22" height="16" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 29v6a6 6 0 0 0 6 6h7" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M30 37l4 4-4 4" fill="none" stroke="#3b6cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="20" r="6" fill="#3b6cff"/><path d="M41.5 20h5M44 17.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><h1>RemoteDesk</h1><span class="cnt mono" id="cnt"></span><button class="ib" id="mkOpen" aria-label="สร้างตัวติดตั้ง" title="สร้างตัวติดตั้ง"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button><button class="ib" id="reload" aria-label="รีเฟรช"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
   <input type="search" id="q" placeholder="ค้นหาเครื่อง / IP / กลุ่ม / ผู้ใช้">
   <div class="chips" id="chips"></div>
 </header>
@@ -111,6 +132,10 @@ svg.logo{width:26px;height:26px;flex:none;stroke:none}
 <section class="sheet" id="sheet" aria-hidden="true">
   <div class="sh-top"><button class="ib" id="back" aria-label="กลับ"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h2 id="shT"></h2></div>
   <div class="sh-body" id="shB"></div>
+</section>
+<section class="sheet" id="mkSheet" aria-hidden="true">
+  <div class="sh-top"><button class="ib" id="mkBack" aria-label="กลับ"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h2>สร้างตัวติดตั้ง</h2></div>
+  <div class="sh-body mkf" id="mkBody"></div>
 </section>
 <div id="toast" role="status"></div>
 
@@ -238,6 +263,94 @@ svg.logo{width:26px;height:26px;flex:none;stroke:none}
       const t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("คัดลอกแล้ว"); } catch {} t.remove();
     });
   });
+  // ---------- สร้างตัวติดตั้งจากมือถือ ----------
+  let MK = null, mkAdv = false, mkBusy = false;
+  const mkSeg = (box, btn) => box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+  const mkSel = (box) => box.querySelector('[aria-pressed="true"]');
+
+  function mkForm() {
+    return {
+      name: $("#mkName").value.trim(),
+      keyHours: +mkSel($("#mkLifeS")).dataset.h,
+      quota: +mkSel($("#mkQS")).dataset.q,
+      count: 1,
+      groupId: mkAdv ? $("#mkGrpS").value : (MK.def.groupId || ""),
+      prefix: mkAdv ? $("#mkPreS").value.trim() : (MK.def.prefix || ""),
+      pwMode: mkAdv ? mkSel($("#mkPwS")).dataset.m : (MK.def.pwMode || "random"),
+      noUpd: mkAdv ? !$("#mkUpdS").checked : !!MK.def.noUpd,
+      fileDays: MK.def.fileDays || 0,
+      scripts: mkAdv ? [...document.querySelectorAll("#mkScrS input:checked")].map((c) => +c.value) : (MK.def.scripts || []),
+    };
+  }
+  function mkPaint() {
+    const g = MK.groups.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+    const scr = MK.scripts.length
+      ? MK.scripts.map((l) => `<label><input type="checkbox" value="${l.id}"><span>${esc(l.name)}</span></label>`).join("")
+      : '<p class="mkhint">ยังไม่มีสคริปต์ในคลัง</p>';
+    const adv = !mkAdv ? "" : `
+      <label class="l" for="mkGrpS">เข้ากลุ่ม</label><select id="mkGrpS"><option value="">— ไม่เข้ากลุ่ม —</option>${g}</select>
+      <label class="l" for="mkPreS">ชื่อเครื่องนำหน้า</label><input id="mkPreS" type="text" maxlength="20" placeholder="เช่น BANRAI-" autocomplete="off">
+      <label class="l">รหัส RustDesk</label>
+      <div class="mkseg" id="mkPwS"><button type="button" data-m="random" aria-pressed="true">สุ่ม</button><button type="button" data-m="shared">กลาง</button></div>
+      <label class="mkchk"><input id="mkUpdS" type="checkbox" checked><span>ให้เครื่องลูกอัปเดตเอง</span></label>
+      <label class="l">รันสคริปต์หลังลงเสร็จ</label><div class="mkscr" id="mkScrS">${scr}</div>`;
+    $("#mkBody").innerHTML = `
+      <label class="l" for="mkName">ชื่องาน</label><input id="mkName" type="text" maxlength="60" placeholder="เช่น คลินิกหมอเก่ง" autocomplete="off">
+      <label class="l">กุญแจหมดอายุใน</label>
+      <div class="mkseg" id="mkLifeS"><button type="button" data-h="2">2 ชม.</button><button type="button" data-h="24" aria-pressed="true">24 ชม.</button><button type="button" data-h="168">7 วัน</button></div>
+      <label class="l">ใช้ลงได้กี่เครื่อง</label>
+      <div class="mkseg" id="mkQS"><button type="button" data-q="1" aria-pressed="true">1</button><button type="button" data-q="3">3</button><button type="button" data-q="5">5</button><button type="button" data-q="0">∞</button></div>
+      <button class="mkmore" type="button" id="mkMore">${mkAdv ? "▾ ซ่อนค่าตั้งเพิ่ม" : "▸ ตั้งค่าเพิ่ม (กลุ่ม, สคริปต์, ชื่อนำหน้า…)"}</button>
+      ${adv}
+      <button class="mkgo" type="button" id="mkGoS">สร้างไฟล์</button>
+      <p class="mkhint" id="mkWho">สร้างที่ ${esc(MK.by || "")}</p>
+      <div id="mkOut"></div>`;
+    if (!MK.ready) {
+      $("#mkGoS").disabled = true;
+      $("#mkOut").innerHTML = `<div class="mkerr">${MK.oauth ? "" : "ยังไม่ได้ใส่ OAuth client ของ Tailscale · "}${MK.pw ? "" : "ยังไม่ได้ตั้งรหัสกลางของ RustDesk · "}ตั้งที่หน้าตั้งค่าบนคอมก่อน</div>`;
+    }
+  }
+  async function mkOpen() {
+    history.pushState({ mk: 1 }, "");
+    $("#mkSheet").classList.add("open"); $("#mkSheet").setAttribute("aria-hidden", "false");
+    $("#mkBody").innerHTML = '<p class="mkhint">กำลังโหลด…</p>';
+    try {
+      const r = await fetch("/m/mk", { headers: { "X-Key": KEY }, cache: "no-store" });
+      MK = await r.json(); MK.def = {};
+      try { MK.def = JSON.parse(localStorage.getItem("rd.mkdef") || "{}"); } catch {}
+      mkAdv = false; mkPaint();
+    } catch { $("#mkBody").innerHTML = '<div class="mkerr">โหลดไม่สำเร็จ</div>'; }
+  }
+  function mkClose() { $("#mkSheet").classList.remove("open"); $("#mkSheet").setAttribute("aria-hidden", "true"); }
+  async function mkGo() {
+    if (mkBusy) return;
+    const f = mkForm();
+    if (!f.name) { $("#mkOut").innerHTML = '<div class="mkerr">ใส่ชื่องานก่อน</div>'; return; }
+    mkBusy = true; $("#mkGoS").disabled = true; $("#mkGoS").textContent = "กำลังสร้าง…";
+    try {
+      const r = await fetch("/m/mk", { method: "POST", headers: { "X-Key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const j = await r.json();
+      if (!j.ok) { $("#mkOut").innerHTML = `<div class="mkerr">${esc(j.error || "สร้างไม่สำเร็จ")}</div>`; }
+      else if (j.url) {
+        $("#mkOut").innerHTML = `<div class="mkok"><b>สร้างเสร็จแล้ว</b><span>${esc(j.file)}</span>
+          <a href="${esc(j.url)}" download>แตะเพื่อดาวน์โหลด</a></div>
+          <p class="mkhint">ลิงก์นี้ใช้ได้ครั้งเดียว ${j.mins} นาที · ส่งต่อให้ลูกค้าได้เลย</p>`;
+      } else {
+        $("#mkOut").innerHTML = `<div class="mkok"><b>สร้างเสร็จแล้ว</b><span>${esc(j.file)}</span></div><p class="mkhint">${esc(j.note || "")}</p>`;
+      }
+    } catch { $("#mkOut").innerHTML = '<div class="mkerr">ต่อเครื่องช่างไม่ได้</div>'; }
+    mkBusy = false; const b = $("#mkGoS"); if (b) { b.disabled = false; b.textContent = "สร้างไฟล์"; }
+  }
+  $("#mkOpen").addEventListener("click", mkOpen);
+  $("#mkBack").addEventListener("click", () => history.back());
+  window.addEventListener("popstate", mkClose);
+  $("#mkBody").addEventListener("click", (e) => {
+    if (e.target.closest("#mkMore")) { mkAdv = !mkAdv; const n = $("#mkName").value; mkPaint(); $("#mkName").value = n; return; }
+    if (e.target.closest("#mkGoS")) { mkGo(); return; }
+    const seg = e.target.closest(".mkseg"); const btn = e.target.closest(".mkseg button");
+    if (seg && btn) mkSeg(seg, btn);
+  });
+
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
   load(); setInterval(load, 60000);
 }

@@ -90,6 +90,7 @@ func mobileMux() http.Handler {
 	})
 	mux.Handle("/fonts/", http.FileServer(http.FS(sub)))
 	mux.HandleFunc("/m/data", mobileData)
+	mux.HandleFunc("/m/mk", mobileMk)
 	return mux
 }
 

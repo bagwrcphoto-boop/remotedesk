@@ -2438,13 +2438,14 @@ $("#updBtn").addEventListener("click", async () => {
 let curView = ls("rd.view2", "today"), tks = [], tkSel = "";
 if (curView === "tickets") curView = "today";
 function setView(v) {
-  if (v !== "today" && v !== "fleet" && v !== "net") v = "today";
+  if (v !== "today" && v !== "fleet" && v !== "net" && v !== "mk") v = "today";
   if (v !== curView) netAnimated = false;
   curView = v; lsSet("rd.view2", v);
   $("#vToday").hidden = v !== "today"; $("#vFleet").hidden = v !== "fleet"; $("#vNet").hidden = v !== "net";
+  $("#vMk").hidden = v !== "mk";
   $$("#mainNav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === v && !(v === "fleet" && sel)));
   renderTree();
-  if (v === "today") renderToday(); else if (v === "net") renderNet(); else renderPeers();
+  if (v === "today") renderToday(); else if (v === "net") renderNet(); else if (v === "mk") mkRender(); else renderPeers();
 }
 $("#mainNav").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; if (b.dataset.v === "fleet") { sel = ""; lsSet("rd.sel", sel); } setView(b.dataset.v); });
 const peerBy = (ip) => peers.find((p) => p.ip === ip);
@@ -3690,4 +3691,115 @@ $("#onceGo").addEventListener("click", async () => {
     warn.hidden = false; warn.textContent = e.message;
   }
   b.disabled = false; b.textContent = "สร้างไฟล์";
+});
+
+// ---------- ตัวสร้างไฟล์ติดตั้ง ----------
+let mkList = [], mkScripts = [];
+const MK_ST = { wait: "ยังไม่ใช้", part: "ใช้บางส่วน", done: "ลงครบแล้ว", expired: "หมดอายุ", revoked: "เพิกถอนแล้ว" };
+const MK_CLS = { wait: "act", part: "mid", done: "ok", expired: "", revoked: "bad" };
+const mkPick = (box) => box.querySelector('[aria-pressed="true"]');
+function mkSeg(box, btn) { box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false")); }
+
+function mkDefs() { try { return JSON.parse(ls("rd.mkdef", "") || "{}"); } catch { return {}; } }
+function mkForm() {
+  return {
+    keyHours: +mkPick($("#mkLife")).dataset.h,
+    quota: Math.max(0, +$("#mkQuota").value || 0),
+    fileDays: Math.max(0, +$("#mkFx").value || 0),
+    count: Math.min(20, Math.max(1, +$("#mkCount").value || 1)),
+    groupId: $("#mkGrp").value, prefix: $("#mkPre").value.trim(),
+    pwMode: mkPick($("#mkPwM")).dataset.m, pw: $("#mkPw").value,
+    noUpd: !$("#mkUpd").checked,
+    scripts: [...$$("#mkScr input:checked")].map((c) => +c.value),
+  };
+}
+function mkSumTxt() {
+  const f = mkForm(), h = f.keyHours, g = (groups.find((x) => x.id === f.groupId) || {}).name;
+  const life = h >= 24 ? h / 24 + " วัน" : h + " ชม.";
+  const q = f.quota === 0 ? "ไม่จำกัดเครื่อง" : f.quota + " เครื่อง";
+  let t = `${f.count} ไฟล์ · กุญแจละ ${q} · หมดอายุใน ${life}`;
+  if (f.fileDays) t += ` · ตัวไฟล์หมด ${f.fileDays} วัน`;
+  if (g) t += ` · เข้ากลุ่ม ${g}`;
+  if (f.scripts.length) t += ` · รัน ${f.scripts.length} สคริปต์`;
+  if (f.noUpd) t += " · ปิดอัปเดตอัตโนมัติ";
+  return t;
+}
+function mkPaintForm() {
+  $("#mkSum").textContent = mkSumTxt();
+  $("#mkPw").hidden = mkPick($("#mkPwM")).dataset.m !== "manual";
+  const p = $("#mkPre").value.trim();
+  $("#mkPreEx").textContent = p ? `จะได้ ${p}DESKTOP-K2P9` : "เห็นแล้วรู้เลยว่าเครื่องของที่ไหน";
+}
+function mkFillGroups() {
+  const sel = $("#mkGrp"), cur = sel.value;
+  sel.innerHTML = '<option value="">— ไม่เข้ากลุ่ม —</option>' + groups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  sel.value = cur;
+}
+function mkFillScripts() {
+  const box = $("#mkScr");
+  if (!mkScripts.length) { box.innerHTML = '<span class="fine">ยังไม่มีสคริปต์ในคลัง — เพิ่มได้ที่หน้าเครื่องทั้งหมด → Run Script</span>'; return; }
+  const on = new Set([...$$("#mkScr input:checked")].map((c) => c.value));
+  box.innerHTML = '<div class="mk-scr">' + mkScripts.map((l) =>
+    `<label class="mk-chk"><input type="checkbox" value="${l.id}"${on.has(String(l.id)) ? " checked" : ""}><span>${esc(l.name)}</span></label>`).join("") + "</div>";
+}
+function mkRows() {
+  const tb = $("#mkRows");
+  if (!mkList.length) { tb.innerHTML = '<tr><td colspan="6" class="fine">ยังไม่ได้สร้างไฟล์ไหน</td></tr>'; return; }
+  tb.innerHTML = mkList.map((b) => {
+    const exp = b.fileExp && new Date(b.fileExp) < new Date(b.keyExp) ? b.fileExp : b.keyExp;
+    const quota = b.quota === 0 ? "∞" : b.quota;
+    const acts = b.st === "revoked" || b.st === "expired"
+      ? `<button class="ghost sm" data-mk="again" data-id="${b.id}">สร้างซ้ำ</button> <button class="ghost sm mk-dg" data-mk="del" data-id="${b.id}">ลบรายการ</button>`
+      : `<button class="ghost sm" data-mk="dir" data-id="${b.id}">เปิดโฟลเดอร์</button> <button class="ghost sm mk-dg" data-mk="revoke" data-id="${b.id}">เพิกถอน</button>`;
+    const sub = [b.cust, b.phone].filter(Boolean).join(" · ");
+    return `<tr><td class="nm">${esc(b.name)}${sub ? `<br><span class="fine">${esc(sub)}</span>` : ""}<br><code>${esc(b.file || "—")}</code></td>
+      <td class="num">${fmtWhen(b.created)}</td><td class="num">${fmtWhen(exp)}</td>
+      <td class="num">${b.used} / ${quota}</td>
+      <td><span class="wchip ${MK_CLS[b.st]}">${MK_ST[b.st]}</span></td><td>${acts}</td></tr>`;
+  }).join("");
+}
+function mkPaint() {
+  const n = (st) => mkList.filter((b) => b.st === st).length;
+  $("#mkCounts").textContent = `ยังไม่ใช้ ${n("wait")} · ใช้บางส่วน ${n("part")} · ลงครบแล้ว ${n("done")}`;
+  $("#nbMk").textContent = mkList.filter((b) => b.st === "wait" || b.st === "part").length || "";
+  mkRows();
+}
+async function mkRender() {
+  mkFillGroups(); mkPaintForm();
+  try { const r = await api("/api/scripts", {}); mkScripts = r.lib || []; } catch {}
+  mkFillScripts();
+  try { const r = await api("/api/installers", {}); mkList = r.items || []; mkPaint(); } catch (e) { $("#mkMsg").hidden = false; $("#mkMsg").textContent = e.message; }
+}
+async function mkAct(action, id) {
+  try { const r = await api("/api/installers", { action, id }); mkList = r.items || []; mkPaint(); }
+  catch (e) { $("#mkMsg").hidden = false; $("#mkMsg").textContent = e.message; }
+}
+$("#mkLife").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { mkSeg($("#mkLife"), b); mkPaintForm(); } });
+$("#mkPwM").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { mkSeg($("#mkPwM"), b); mkPaintForm(); } });
+["#mkQuota", "#mkFx", "#mkCount", "#mkPre"].forEach((q) => $(q).addEventListener("input", mkPaintForm));
+$("#mkUpd").addEventListener("change", mkPaintForm);
+$("#mkScr").addEventListener("change", mkPaintForm);
+$("#mkReload").addEventListener("click", mkRender);
+$("#mkDef").addEventListener("click", () => { lsSet("rd.mkdef", JSON.stringify(mkForm())); $("#mkMsg").hidden = false; $("#mkMsg").textContent = "บันทึกเป็นค่าตั้งต้นแล้ว — หน้ามือถือจะใช้ชุดนี้"; });
+$("#mkRows").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mk]"); if (!b) return;
+  const it = mkList.find((x) => x.id === b.dataset.id);
+  if (b.dataset.mk === "dir") { api("/api/opendir", { id: it.id }).catch(() => {}); return; }
+  if (b.dataset.mk === "again") { $("#mkName").value = it.name; $("#mkCust").value = it.cust || ""; $("#mkPhone").value = it.phone || ""; $("#mkNote").value = it.note || ""; $("#mkPre").value = it.prefix || ""; $("#mkGrp").value = it.groupId || ""; mkPaintForm(); $("#mkName").focus(); return; }
+  if (b.dataset.mk === "revoke" && !confirm(`เพิกถอน "${it.name}" ?\n\nไฟล์นี้จะใช้ลงเครื่องใหม่ไม่ได้อีก เครื่องที่ลงไปแล้วไม่กระทบ`)) return;
+  if (b.dataset.mk === "del" && !confirm(`ลบรายการ "${it.name}" และไฟล์ทิ้ง ?`)) return;
+  mkAct(b.dataset.mk, b.dataset.id);
+});
+$("#mkGo").addEventListener("click", async () => {
+  const btn = $("#mkGo"), msg = $("#mkMsg");
+  const req = Object.assign(mkForm(), { name: $("#mkName").value, cust: $("#mkCust").value, phone: $("#mkPhone").value, note: $("#mkNote").value });
+  btn.disabled = true; btn.textContent = "กำลังสร้าง…"; msg.hidden = true;
+  try {
+    const r = await api("/api/installers", { action: "create", req });
+    const made = r.made || [];
+    msg.hidden = false;
+    msg.textContent = (r.warn ? r.warn + " · " : "") + `สร้างแล้ว ${made.length} ไฟล์ ใน ${made[0] ? made[0].dir : ""}`;
+    await mkRender();
+  } catch (e) { msg.hidden = false; msg.textContent = e.message; }
+  btn.disabled = false; btn.textContent = "สร้างไฟล์";
 });

@@ -13,9 +13,11 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -26,6 +28,9 @@ type setupCfg struct {
 	Password string `json:"p"`
 	Admin    string `json:"a,omitempty"`  // Tailscale IP ของเครื่องผู้ดูแล (รับข้อมูลระบบ)
 	Pair     string `json:"pu,omitempty"` // ตัวติดตั้งกลาง: ที่อยู่ https ของคอมแอดมิน (Funnel) ไว้แลกรหัสจับคู่เป็นกุญแจ
+	Job      string `json:"j,omitempty"`  // รหัสงานที่สร้างไฟล์นี้ (เครื่องลูกส่งกลับมา แอดมินจะได้ตั้งกลุ่ม/ชื่อ/สคริปต์ให้)
+	NoUpd    bool   `json:"nu,omitempty"` // ปิดอัปเดตอัตโนมัติบนเครื่องลูก
+	FileExp  int64  `json:"fx,omitempty"` // ตัวไฟล์นี้หมดอายุเมื่อไร (unix) — เลยแล้วเปิดไม่ขึ้น
 }
 
 const (
@@ -44,7 +49,7 @@ func readOverlay() *setupCfg {
 	}
 	defer f.Close()
 	st, _ := f.Stat()
-	n := int64(4096)
+	n := int64(16384)
 	if st.Size() < n {
 		n = st.Size()
 	}
@@ -404,6 +409,14 @@ func runSetup(c *setupCfg) {
 		return
 	}
 	ss.set("inv", "run", "")
+	if c.Job != "" { // บอกแอดมินว่าเครื่องนี้มาจากงานไหน จะได้ตั้งกลุ่ม/ชื่อ/สคริปต์ให้
+		os.MkdirAll(invDir, 0o755)
+		os.WriteFile(filepath.Join(invDir, "job"), []byte(c.Job), 0o644)
+	}
+	if c.NoUpd { // ไม่ให้เครื่องนี้อัปเดตเอง
+		os.MkdirAll(invDir, 0o755)
+		os.WriteFile(filepath.Join(invDir, "noautoupdate"), []byte("1"), 0o644)
+	}
 	stepInventory(c.Admin) // ไม่สำเร็จก็ไม่ถือว่าติดตั้งล้มเหลว
 	removeHelpAgent()      // ไม่ใช้ปุ่มแจ้งปัญหาแล้ว: ลบของรุ่นก่อนออก (ถ้ามี)
 	host, _ := os.Hostname()
@@ -417,6 +430,10 @@ func runSetup(c *setupCfg) {
 // ---------- หน้าต่างตัวติดตั้ง ----------
 
 func setupMain(c *setupCfg) {
+	if c.FileExp > 0 && time.Now().Unix() > c.FileExp {
+		setupExpired(time.Unix(c.FileExp, 0))
+		return
+	}
 	args := os.Args[1:]
 	var port, tok string
 	for i := 0; i+1 < len(args); i++ {
@@ -553,4 +570,14 @@ func selfDeleteIfDone() {
 	if exe, err := os.Executable(); err == nil {
 		deleteLater(exe)
 	}
+}
+
+// setupExpired: ไฟล์ติดตั้งเลยวันหมดอายุที่ช่างกำหนดไว้ — ไม่ให้ลงต่อ
+func setupExpired(at time.Time) {
+	msg := "ไฟล์ติดตั้งนี้หมดอายุแล้ว (" + at.Format("2/1/2006 15:04") + ")\n\nติดต่อช่างเพื่อขอไฟล์ใหม่"
+	if runtime.GOOS == "windows" {
+		exec.Command("mshta", "javascript:alert("+strconv.Quote(msg)+");close()").Run()
+		return
+	}
+	fmt.Fprintln(os.Stderr, msg)
 }

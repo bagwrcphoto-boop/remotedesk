@@ -60,15 +60,21 @@ func tsMintKey() (string, time.Time, error) { return tsMintKeyOpt(true, tsKeyLif
 
 // tsMintKeyOpt: reusable=false = ใช้ได้เครื่องเดียว (ใช้กับรหัสจับคู่)
 func tsMintKeyOpt(reusable bool, life time.Duration) (string, time.Time, error) {
+	k, _, exp, err := tsMintKeyFull(reusable, life)
+	return k, exp, err
+}
+
+// tsMintKeyFull: เหมือน tsMintKeyOpt แต่คืน id ของกุญแจด้วย (ไว้เพิกถอนทีหลัง)
+func tsMintKeyFull(reusable bool, life time.Duration) (string, string, time.Time, error) {
 	cfgMu.Lock()
 	id, sec := cfg.TsOID, cfg.TsOSecret
 	cfgMu.Unlock()
 	if id == "" || sec == "" {
-		return "", time.Time{}, fmt.Errorf("ยังไม่ได้ใส่ OAuth client")
+		return "", "", time.Time{}, fmt.Errorf("ยังไม่ได้ใส่ OAuth client")
 	}
 	tok, err := tsToken(id, sec)
 	if err != nil {
-		return "", time.Time{}, err
+		return "", "", time.Time{}, err
 	}
 	body := map[string]any{
 		"capabilities": map[string]any{"devices": map[string]any{"create": map[string]any{
@@ -82,11 +88,12 @@ func tsMintKeyOpt(reusable bool, life time.Duration) (string, time.Time, error) 
 	req.Header.Set("Content-Type", "application/json")
 	res, err := tsHTTP().Do(req)
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("ต่อ Tailscale ไม่ได้: %v", err)
+		return "", "", time.Time{}, fmt.Errorf("ต่อ Tailscale ไม่ได้: %v", err)
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<16))
 	var k struct {
+		ID      string    `json:"id"`
 		Key     string    `json:"key"`
 		Expires time.Time `json:"expires"`
 		Message string    `json:"message"`
@@ -100,12 +107,12 @@ func tsMintKeyOpt(reusable bool, life time.Duration) (string, time.Time, error) 
 		if res.StatusCode == 403 {
 			m += " · OAuth client ต้องมีสิทธิ์ Auth Keys: Write"
 		}
-		return "", time.Time{}, fmt.Errorf("สร้างกุญแจไม่สำเร็จ (HTTP %d) %s", res.StatusCode, m)
+		return "", "", time.Time{}, fmt.Errorf("สร้างกุญแจไม่สำเร็จ (HTTP %d) %s", res.StatusCode, m)
 	}
 	if k.Expires.IsZero() {
 		k.Expires = time.Now().Add(tsKeyLife)
 	}
-	return k.Key, k.Expires, nil
+	return k.Key, k.ID, k.Expires, nil
 }
 
 // installKey: กุญแจสำหรับตัวติดตั้ง — ใช้ OAuth สร้างใหม่ถ้าตั้งไว้ ไม่งั้นใช้กุญแจที่ใส่เอง
@@ -115,4 +122,30 @@ func installKey(manual string) (key string, exp time.Time, minted bool, err erro
 		return key, exp, true, err
 	}
 	return manual, time.Time{}, false, nil
+}
+
+// tsDeleteKey: เพิกถอนกุญแจทันที — เครื่องที่ลงไปแล้วไม่กระทบ ลงใหม่ไม่ได้
+func tsDeleteKey(id string) error {
+	if id == "" {
+		return fmt.Errorf("ไม่มี id ของกุญแจ (ไฟล์นี้สร้างจากรุ่นก่อน)")
+	}
+	cfgMu.Lock()
+	cid, sec := cfg.TsOID, cfg.TsOSecret
+	cfgMu.Unlock()
+	tok, err := tsToken(cid, sec)
+	if err != nil {
+		return err
+	}
+	req, _ := http.NewRequest("DELETE", tsAPI+"/api/v2/tailnet/-/keys/"+url.PathEscape(id), nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	res, err := tsHTTP().Do(req)
+	if err != nil {
+		return fmt.Errorf("ต่อ Tailscale ไม่ได้: %v", err)
+	}
+	defer res.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(res.Body, 1<<16))
+	if res.StatusCode != 200 && res.StatusCode != 204 && res.StatusCode != 404 {
+		return fmt.Errorf("เพิกถอนกุญแจไม่สำเร็จ (HTTP %d)", res.StatusCode)
+	}
+	return nil
 }

@@ -177,6 +177,7 @@ $o = [ordered]@{
   lastPatch = $(if ($hf) { $hf.InstalledOn.ToString('o') } else { '' })
   pupd = $pupd
   ver = 'RDVER'
+  job = $(try { (Get-Content "$env:ProgramData\RemoteDesk\job" -Raw -ErrorAction Stop).Trim() } catch { '' })
   updErr = $(try { (Get-Content "$env:ProgramData\RemoteDesk\update-error" -Raw -ErrorAction Stop).Trim() } catch { '' })
 }
 $d = 'C:\ProgramData\RemoteDesk'
@@ -286,6 +287,10 @@ func invReceive(w http.ResponseWriter, r *http.Request) {
 	}
 	rec["tsip"] = host // เชื่อ IP ผู้ส่งจริง ไม่เชื่อค่าในไฟล์
 	rec["received"] = time.Now().Format(time.RFC3339)
+	if j, _ := rec["job"].(string); j != "" {
+		hn, _ := rec["name"].(string)
+		go mkOnReport(j, host, hn)
+	}
 	invMu.Lock()
 	inv := invLoad()
 	invDiff(inv[host], rec)

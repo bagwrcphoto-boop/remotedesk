@@ -2281,3 +2281,43 @@ button.link.sm{font-size:12.5px}
 .once-row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .once-row input{flex:1;min-width:0}
 #onceOut code{font-size:12px;background:var(--inset);padding:2px 6px;border-radius:5px}
+
+/* ---------- ตัวสร้างไฟล์ติดตั้ง ---------- */
+.mkcard{padding:18px}
+.mk-sec{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.mk-sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.mk-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.mk-h b{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);font-weight:600}
+.mk-h span{color:var(--t3);font-size:12.5px}
+.mk-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:11px}
+.mk-r>label{color:var(--t2);font-size:13px}
+.mk-r input[type=text],.mk-r input[type=number],.mk-r select{background:var(--inset);border:1px solid var(--line2);color:var(--t1);border-radius:var(--r1);padding:8px 11px;font:inherit;min-height:38px}
+.mk-r input[type=text]{width:100%}
+.mk-r input[type=number]{width:90px}
+.mk-r select{min-width:200px}
+.mk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mk-in .fine{margin:0}
+.mk-sw{display:flex;align-items:center;gap:9px;color:var(--t2);font-size:13px;cursor:pointer}
+/* ปุ่มเลือกในฟอร์มนี้สูงเท่าช่องกรอก และไฮไลต์ตัวที่เลือกไว้ชัด */
+.mk-r .seg{padding:3px;border-radius:var(--r1);border-color:var(--line2);flex-wrap:wrap}
+.mk-r .seg button{height:32px;padding:0 14px;font-size:13px;color:var(--t2);cursor:pointer;border:0;background:none;border-radius:7px;font-family:inherit}
+.mk-r .seg button[aria-pressed=true]{background:var(--acc-d);color:var(--acc);font-weight:600;box-shadow:inset 0 0 0 1px var(--acc-b)}
+:root:not([data-theme=dark]) .mk-r .seg button[aria-pressed=true]{color:#2449c9;box-shadow:inset 0 0 0 1px #2449c9}
+.mk-scr{display:flex;gap:8px;flex-wrap:wrap}
+.mk-chk{display:inline-flex;align-items:center;gap:7px;background:var(--inset);border:1px solid var(--line2);border-radius:var(--r1);padding:7px 12px;font-size:13px;color:var(--t2);cursor:pointer;min-height:38px}
+.mk-chk:has(input:checked){background:var(--acc-d);color:var(--acc);border-color:var(--acc-b);font-weight:500}
+.mk-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.mk-sum{color:var(--t3);font-size:12.5px;flex:1;min-width:240px}
+.mk-t{width:100%;border-collapse:collapse;font-size:13px}
+.mk-t th{text-align:left;color:var(--t3);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;padding:0 10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mk-t td{padding:11px 10px;border-bottom:1px solid var(--line);color:var(--t2);vertical-align:middle}
+.mk-t tr:last-child td{border-bottom:0}
+.mk-t td.nm{color:var(--t1);font-weight:500}
+.mk-t td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.mk-t code{font-family:var(--mono);font-size:12px;background:var(--inset);padding:2px 6px;border-radius:5px;color:var(--t3)}
+.mk-t .fine{margin:0}
+.mk-t .ghost.sm{white-space:nowrap}
+.mk-dg{color:var(--bad);border-color:var(--bad-b)}
+.mk-dg:hover{border-color:var(--bad)}
+@media(max-width:760px){.mk-r{grid-template-columns:1fr;gap:6px}.mk-two{grid-template-columns:1fr}}

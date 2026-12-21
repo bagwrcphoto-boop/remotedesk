@@ -301,6 +301,7 @@ func pairMux() http.Handler {
 	})
 	mux.HandleFunc("/dl", pairDownload)
 	mux.HandleFunc("/pair", pairExchange)
+	mux.HandleFunc("/g", mkGrab) // ลิงก์ดาวน์โหลดไฟล์ติดตั้งใช้ครั้งเดียว
 	return secHeaders(mux)
 }
 

@@ -365,6 +365,9 @@ func agentMain() {
 // เช็กทุก 6 ชม. · หลังสลับไฟล์ รอบถัดไป (1 นาที) ตัวใหม่จะเขียนสคริปต์เก็บข้อมูลใหม่ให้เอง
 func agentSelfUpdate() {
 	agentCleanOld()
+	if _, err := os.Stat(filepath.Join(invDir, "noautoupdate")); err == nil {
+		return // งานนี้สั่งปิดอัปเดตอัตโนมัติไว้
+	}
 	verFile := filepath.Join(invDir, "agent-ver")
 	if b, _ := os.ReadFile(verFile); strings.TrimSpace(string(b)) != appVersion {
 		var c struct{ Admin string }

@@ -323,6 +323,11 @@ func buildSetup(key, pw string) (string, error) {
 }
 
 func buildSetupNamed(key, pw, name string) (string, error) {
+	return buildSetupFull(key, pw, name, "", false, 0)
+}
+
+// buildSetupFull: ตัวติดตั้งที่ถือรหัสงาน ปิดอัปเดตอัตโนมัติ และวันหมดอายุของตัวไฟล์ไปด้วย
+func buildSetupFull(key, pw, name, job string, noUpd bool, fileExp int64) (string, error) {
 	if runtime.GOOS != "windows" && os.Getenv("REMOTEDESK_ALLOW_SETUP_BUILD") == "" {
 		return "", fmt.Errorf("สร้างตัวติดตั้งได้จาก RemoteDesk บน Windows เท่านั้น (ตัวติดตั้งเป็นไฟล์ .exe)")
 	}
@@ -345,7 +350,7 @@ func buildSetupNamed(key, pw, name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	data := append(append([]byte{}, self...), overlayBytes(setupCfg{AuthKey: key, Password: pw, Admin: admin})...)
+	data := append(append([]byte{}, self...), overlayBytes(setupCfg{AuthKey: key, Password: pw, Admin: admin, Job: job, NoUpd: noUpd, FileExp: fileExp})...)
 	if err := os.WriteFile(out, data, 0o700); err != nil {
 		return "", fmt.Errorf("บันทึกไฟล์ไม่ได้: %v", err)
 	}
