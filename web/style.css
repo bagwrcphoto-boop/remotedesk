@@ -2321,3 +2321,21 @@ button.link.sm{font-size:12.5px}
 .mk-dg{color:var(--bad);border-color:var(--bad-b)}
 .mk-dg:hover{border-color:var(--bad)}
 @media(max-width:760px){.mk-r{grid-template-columns:1fr;gap:6px}.mk-two{grid-template-columns:1fr}}
+
+
+/* ---------- เครื่องมือ + ตั้งค่า ย้ายมาอยู่ท้ายแถบข้าง ---------- */
+.side-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.side-menu{position:relative}
+.sidebtn{display:flex;align-items:center;gap:6px;width:100%;min-height:36px;padding:0 8px;border-radius:var(--r2);
+color:var(--t2);text-align:left;border:1px solid transparent;background:none;font:inherit;font-size:14px;cursor:pointer}
+.sidebtn:hover{background:var(--s2)}
+.sidebtn .i{width:17px;height:17px;color:var(--t3);flex:none}
+.sidebtn .dotw{margin-left:auto}
+.sidebtn .caret{width:13px;height:13px;margin-left:auto;transition:transform .16s var(--ease)}
+.sidebtn .dotw+.caret{margin-left:6px}
+.sidebtn[aria-expanded=true]{background:var(--s2);color:var(--t1)}
+.sidebtn[aria-expanded=true] .caret{transform:rotate(180deg)}
+/* เมนูเด้งขึ้นจากปุ่ม ไม่ใช่ลงล่างแบบตอนอยู่แถบหัว */
+.side-menu .menu{right:auto;left:0;top:auto;bottom:calc(100% + 6px);min-width:0;width:max(260px,100%);
+transform-origin:bottom left;animation:menuUp .16s var(--ease)}
+@keyframes menuUp{from{opacity:0;transform:scale(.97) translateY(4px)}}

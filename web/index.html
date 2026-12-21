@@ -39,25 +39,6 @@
     <span class="syncchip" id="syncChip" hidden><span class="vdot"></span><span id="syncTxt"></span></span>
     <label class="tog vpn" id="vpnLbl" title="VPN"><span class="vdot" id="vpnDot"></span><span data-t="vpn"></span><input type="checkbox" id="vpnSw"><i></i></label>
     <button class="ghost" id="histBtn" aria-label="history"><i data-i="clock"></i><span data-t="history"></span></button>
-    <div class="menu-wrap">
-      <button class="ghost" id="toolBtn" aria-haspopup="true" aria-expanded="false"><span class="dotw" id="secDot"></span><span data-t="tools"></span><i data-i="chev"></i></button>
-      <div class="menu" id="toolMenu" hidden role="menu">
-        <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
-        <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
-        <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
-        <button type="button" role="menuitem" id="mAppFind"><i data-i="search"></i><span data-t="af_title"></span></button>
-        <button type="button" role="menuitem" id="mScripts"><i data-i="term"></i><span data-t="sc_title"></span></button>
-        <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
-        <hr role="separator">
-        <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
-        <button type="button" role="menuitem" id="themeBtn"><i data-i="moon"></i><span id="themeTxt"></span></button>
-        <div class="menu-row" role="group" aria-label="ภาษา / Language"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button type="button" role="menuitem" data-lang="th">TH</button><button type="button" role="menuitem" data-lang="en">EN</button></div></div>
-        <hr role="separator">
-        <button type="button" role="menuitem" id="mLogout"><i data-i="power"></i><span>ออกจากระบบ (root)</span></button>
-        <button type="button" role="menuitem" id="mQuit" class="danger-txt"><i data-i="power"></i><span data-t="quit"></span></button>
-      </div>
-    </div>
-    <button class="ghost" id="setBtn" aria-label="settings"><i data-i="settings"></i><span data-t="settings"></span></button>
   </div>
 </header>
 
@@ -81,6 +62,27 @@
     <div class="tree-head"><span data-t="groups"></span><button class="ic" id="grpAdd" title="+" aria-label="new group"><i data-i="plus"></i></button></div>
     <nav class="tree" id="groupTree" aria-label="groups"></nav>
     <button class="ghost add-grp" id="grpAdd2" type="button"><i data-i="plus"></i><span data-t="new_group"></span></button>
+    <div class="side-foot">
+      <div class="menu-wrap side-menu">
+        <button class="sidebtn" id="toolBtn" aria-haspopup="true" aria-expanded="false"><i data-i="wrench"></i><span data-t="tools"></span><span class="dotw" id="secDot"></span><i class="caret" data-i="chev"></i></button>
+        <div class="menu" id="toolMenu" hidden role="menu">
+        <button type="button" role="menuitem" id="mManual"><i data-i="link"></i><span data-t="manual"></span></button>
+        <button type="button" role="menuitem" id="mInbox"><i data-i="inbox"></i><span data-t="inbox"></span></button>
+        <button type="button" role="menuitem" id="mDevs"><i data-i="search"></i><span data-t="dv_find"></span></button>
+        <button type="button" role="menuitem" id="mAppFind"><i data-i="search"></i><span data-t="af_title"></span></button>
+        <button type="button" role="menuitem" id="mScripts"><i data-i="term"></i><span data-t="sc_title"></span></button>
+        <button type="button" role="menuitem" id="mExport"><i data-i="table"></i><span data-t="exp_assets"></span></button>
+        <hr role="separator">
+        <button type="button" role="menuitem" id="secBtn"><i data-i="shield"></i><span data-t="security"></span><span class="dotw" id="secDot2"></span></button>
+        <button type="button" role="menuitem" id="themeBtn"><i data-i="moon"></i><span id="themeTxt"></span></button>
+        <div class="menu-row" role="group" aria-label="ภาษา / Language"><i data-i="globe"></i><span data-t="lang"></span><div class="seg sm" id="langSeg"><button type="button" role="menuitem" data-lang="th">TH</button><button type="button" role="menuitem" data-lang="en">EN</button></div></div>
+        <hr role="separator">
+        <button type="button" role="menuitem" id="mLogout"><i data-i="power"></i><span>ออกจากระบบ (root)</span></button>
+        <button type="button" role="menuitem" id="mQuit" class="danger-txt"><i data-i="power"></i><span data-t="quit"></span></button>
+      </div>
+    </div>
+    <button class="sidebtn" id="setBtn" aria-label="settings"><i data-i="settings"></i><span data-t="settings"></span></button>
+    </div>
   </aside>
 
   <!-- ภาพรวม + แดชบอร์ด -->

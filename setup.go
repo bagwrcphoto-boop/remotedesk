@@ -223,19 +223,20 @@ func stepTailscaleJoin(key string) (string, error) {
 	ready := waitFor(func() bool { _, e := tailscaleStatus(); return e == nil }, 90*time.Second)
 	ss.progress(-1, "กำลังเชื่อมต่อ…", "ts_join")
 	out, err := ts(3*time.Minute, "up", "--authkey="+key, "--unattended")
+	setupLog("up", out, err)
 	if err != nil {
-		if e2 := joinErr(out, err, ready); e2 != nil {
-			// ลองซ้ำอีกรอบก่อนยอมแพ้ เผื่อเซอร์วิสพึ่งพร้อม
-			time.Sleep(5 * time.Second)
-			ss.progress(-1, "ลองเชื่อมต่ออีกครั้ง…", "ts_join")
-			out2, err2 := ts(3*time.Minute, "up", "--authkey="+key, "--unattended")
-			if err2 != nil {
-				return "", joinErr(out2, err2, ready)
-			}
-			out, err = out2, err2
-		}
+		// เครื่องที่เคยลง Tailscale มาก่อนมักค้างสถานะเดิมไว้ ทำให้ up เงียบแล้วจบด้วย exit 1
+		// ล้างสถานะเดิมแล้วเข้าใหม่ ครอบคลุมทั้งกรณีล็อกอินค้างกับบัญชีอื่นและค่าตั้งเก่าชนกัน
+		ss.progress(-1, "ล้างสถานะเดิมแล้วลองใหม่…", "ts_join")
+		o2, e2 := ts(30*time.Second, "logout")
+		setupLog("logout", o2, e2)
+		time.Sleep(2 * time.Second)
+		out, err = ts(3*time.Minute, "up", "--authkey="+key, "--unattended", "--reset", "--force-reauth")
+		setupLog("up --reset --force-reauth", out, err)
 	}
-	_ = out
+	if err != nil {
+		return "", joinErr(out, err, ready)
+	}
 	var ip string
 	waitFor(func() bool {
 		st, e := tailscaleStatus()
@@ -249,6 +250,45 @@ func stepTailscaleJoin(key string) (string, error) {
 	}
 	ss.set("ts_join", "ok", "IP VPN "+ip)
 	return ip, nil
+}
+
+// setupLog เก็บทุกคำสั่งกับผลลัพธ์ไว้ในไฟล์ เผื่อหน้าจอบอกไม่พอ จะได้ตามเก็บทีหลังได้
+func setupLog(what, out string, err error) {
+	d := invDir
+	if runtime.GOOS != "windows" {
+		d = os.TempDir()
+	}
+	os.MkdirAll(d, 0o755)
+	f, e := os.OpenFile(filepath.Join(d, "setup.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if e != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s | %s | err=%v | out=%q\n", time.Now().Format("2006-01-02 15:04:05"), what, err, out)
+}
+
+// tsDiag อ่านสถานะ Tailscale มาประกอบข้อความ ตอนที่ตัวคำสั่งเองไม่ยอมบอกอะไร
+func tsDiag() string {
+	var p []string
+	if v, _ := ts(10*time.Second, "version"); v != "" {
+		p = append(p, "เวอร์ชัน "+strings.SplitN(strings.TrimSpace(v), "\n", 2)[0])
+	}
+	st, err := tailscaleStatus()
+	switch {
+	case err != nil:
+		p = append(p, "อ่านสถานะไม่ได้")
+	case st == nil:
+		p = append(p, "ไม่มีสถานะ")
+	default:
+		p = append(p, "สถานะ "+st.BackendState)
+		if st.Self != nil && st.Self.HostName != "" {
+			p = append(p, "ชื่อโหนด "+st.Self.HostName)
+		}
+	}
+	if len(p) == 0 {
+		return ""
+	}
+	return strings.Join(p, " · ")
 }
 
 // joinErr: แปลงความผิดพลาดของ tailscale up เป็นข้อความที่อ่านรู้เรื่องเสมอ
@@ -272,7 +312,11 @@ func joinErr(out string, err error, ready bool) error {
 			}
 			return errors.New("เชื่อมต่อนานเกิน 3 นาทีแล้วยังไม่สำเร็จ — เน็ตเครื่องนี้น่าจะถูกบล็อก (ไฟร์วอลล์บริษัท หรือเน็ตมือถือสัญญาณอ่อน) ลองเปลี่ยนเน็ตแล้วกดลองอีกครั้ง")
 		}
-		return fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ และ Tailscale ไม่แจ้งสาเหตุ (%v) — รีสตาร์ตเครื่องแล้วลองใหม่ ถ้ายังไม่ได้ให้ส่งภาพนี้ให้ช่าง", err)
+		d := tsDiag()
+		if d != "" {
+			d = " · " + d
+		}
+		return fmt.Errorf("Tailscale ปฏิเสธคำสั่งโดยไม่แจ้งสาเหตุ (%v)%s — ให้ถอนโปรแกรม Tailscale ออกจากเครื่องนี้ (Settings → Apps → Tailscale → Uninstall) แล้วเปิดไฟล์ติดตั้งนี้ใหม่", err, d)
 	}
 	return fmt.Errorf("เข้าร่วมเครือข่ายไม่สำเร็จ: %s", msg)
 }
