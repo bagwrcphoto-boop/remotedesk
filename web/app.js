@@ -62,7 +62,7 @@ const T = {
     theme_dark: "เปลี่ยนเป็นธีมมืด", theme_light: "เปลี่ยนเป็นธีมสว่าง",
     groups: "กลุ่ม / ไซต์งาน", new_group: "สร้างกลุ่มใหม่", g_name: "ชื่อกลุ่ม", g_parent: "อยู่ภายใต้", g_noparent: "— กลุ่มหลัก —", g_color: "สี",
     g_address: "ที่อยู่ไซต์", g_contact: "ผู้ติดต่อ", g_phone: "เบอร์โทร", g_delete: "ลบกลุ่ม", g_delete_confirm: "กดอีกครั้งเพื่อลบ",
-    g_edit: "แก้ไขกลุ่ม", g_addsub: "กลุ่มย่อย", g_noinfo: "ยังไม่มีที่อยู่/ผู้ติดต่อ — กดแก้ไขกลุ่มเพื่อเพิ่ม", moved_to: (n) => `ย้ายไป ${n} แล้ว`, g_moved: (n) => `ย้าย ${n} แล้ว`, drop_root: "ลากมาที่นี่ = ออกมาเป็นกลุ่มใหญ่สุด",
+    g_edit: "แก้ไขกลุ่ม", g_addsub: "กลุ่มย่อย", g_noinfo: "ยังไม่มีที่อยู่/ผู้ติดต่อ — กดแก้ไขกลุ่มเพื่อเพิ่ม", moved_to: (n) => `ย้ายไป ${n} แล้ว`, g_moved: (n) => `ย้าย ${n} แล้ว`, g_drag: "ลากเพื่อย้ายกลุ่ม", drop_root: "ลากมาที่นี่ = ออกมาเป็นกลุ่มใหญ่สุด",
     none_group: "— ไม่จัดกลุ่ม —", g_deleted: "ลบกลุ่มแล้ว (เครื่องในกลุ่มย้ายไปกลุ่มแม่)", drag_hint: "ลากการ์ดเครื่องไปวางที่กลุ่มทางซ้ายเพื่อย้ายได้",
     inst_saved: "จำ key และรหัสไว้แล้ว — กดสร้างไฟล์ได้เลย ถ้าจะเปลี่ยนค่อยพิมพ์ทับ",
     history: "ประวัติ", hist_search: "ค้นหาเครื่อง / กลุ่ม / งานที่ทำ", h_when: "เวลา", h_device: "เครื่อง", h_group: "กลุ่ม", h_via: "ต่อผ่าน", h_dur: "นานประมาณ",
@@ -226,7 +226,7 @@ const T = {
     theme_dark: "Switch to dark theme", theme_light: "Switch to light theme",
     groups: "Groups / sites", new_group: "New group", g_name: "Group name", g_parent: "Inside", g_noparent: "— Top level —", g_color: "Color",
     g_address: "Site address", g_contact: "Contact", g_phone: "Phone", g_delete: "Delete group", g_delete_confirm: "Click again to delete",
-    g_edit: "Edit group", g_addsub: "Subgroup", g_noinfo: "No address/contact yet — edit the group to add", moved_to: (n) => `Moved to ${n}`, g_moved: (n) => `Moved ${n}`, drop_root: "Drop here to make it a top-level group",
+    g_edit: "Edit group", g_addsub: "Subgroup", g_noinfo: "No address/contact yet — edit the group to add", moved_to: (n) => `Moved to ${n}`, g_moved: (n) => `Moved ${n}`, g_drag: "Drag to move group", drop_root: "Drop here to make it a top-level group",
     none_group: "— No group —", g_deleted: "Group deleted (its devices moved to the parent)", drag_hint: "Drag a device card onto a group on the left to move it",
     inst_saved: "Key and password are remembered — just build. Type over them to change",
     history: "History", hist_search: "Search device / group", h_when: "When", h_device: "Device", h_group: "Group", h_via: "Via", h_dur: "About",
@@ -348,6 +348,7 @@ const ICONS = {
   chevr: '<path d="m9 6 6 6-6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
+  grip: '<circle cx="9" cy="5" r="1.1"/><circle cx="15" cy="5" r="1.1"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="12" r="1.1"/><circle cx="9" cy="19" r="1.1"/><circle cx="15" cy="19" r="1.1"/>',
   dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -650,7 +651,8 @@ async function pingAll() {
 
 function renderTree() {
   if (sel && sel !== "__none__" && !gById(sel)) sel = "";
-  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` draggable="true" data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+  const row = (id, label, depth, color, hasKids, [o, a], isGroup) => `<div class="tnode ${sel === id && curView === "fleet" ? "sel" : ""}" role="button" tabindex="0" data-sel="${esc(id)}"${isGroup ? ` data-depth="${depth}"` : ""}${isGroup || id === "__none__" ? ` data-drop="${esc(id === "__none__" ? "" : id)}"` : ""} style="padding-left:${6 + depth * 16}px">
+      ${isGroup ? `<span class="thdl" draggable="true" aria-hidden="true" title="${esc(t("g_drag"))}">${ic("grip")}</span>` : `<span class="thdl"></span>`}
       ${hasKids ? `<span class="tw ${tclosed.has(id) ? "closed" : ""}" data-tw="${esc(id)}">${ic("chev")}</span>` : `<span class="tw"></span>`}
       ${isGroup ? `<span class="gdot" style="background:${esc(color || "var(--t4)")}"></span>` : ic(id ? "inbox" : "grid")}
       <span class="tn">${esc(label)}</span><span class="tc"><b>${o}</b>/${a}</span>
@@ -2209,9 +2211,11 @@ function gLine(row, below) {
   t.appendChild(el);
 }
 $("#groupTree").addEventListener("dragstart", (e) => {
-  const n = e.target.closest(".tnode[draggable]"); if (!n) return;
+  const h = e.target.closest(".thdl[draggable]"); if (!h) return;
+  const n = h.closest(".tnode"); if (!n) return;
   gDrag = n.dataset.sel; n.classList.add("dragging");
   e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "");
+  try { e.dataTransfer.setDragImage(n, 24, n.offsetHeight / 2); } catch {}
   $("#rootDrop").hidden = false;
 });
 $("#groupTree").addEventListener("dragend", () => {
@@ -2220,7 +2224,7 @@ $("#groupTree").addEventListener("dragend", () => {
 });
 $("#groupTree").addEventListener("dragover", (e) => {
   if (!gDrag) return;
-  const n = e.target.closest(".tnode[draggable]"); gClear(); gPlan = null;
+  const n = e.target.closest(".tnode[data-depth]"); gClear(); gPlan = null;
   if (!n) return;
   e.preventDefault();
   const id = n.dataset.sel;
