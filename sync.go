@@ -165,6 +165,9 @@ var datasets = []dataset{
 			cfg.Line = s.Line
 		}
 		if s.TG.Token != "" || cfg.Telegram.Token == "" {
+			if s.TG.Token == cfg.Telegram.Token { // เครื่องที่ยังไม่รู้ Chat ID ต้องไม่ลบของเรา
+				s.TG.ChatID = keepSet(s.TG.ChatID, cfg.Telegram.ChatID)
+			}
 			cfg.Telegram = s.TG
 		}
 		if len(s.Notify) > 0 || len(cfg.Notify) == 0 {

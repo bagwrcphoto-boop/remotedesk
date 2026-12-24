@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,7 +22,8 @@ type tgUpdate struct {
 			FirstName string `json:"first_name"`
 		} `json:"from"`
 		Chat struct {
-			ID int64 `json:"id"`
+			ID   int64  `json:"id"`
+			Type string `json:"type"`
 		} `json:"chat"`
 	} `json:"message"`
 }
@@ -42,8 +44,14 @@ func tgPollLoop() {
 		cfgMu.Lock()
 		tok, chat := cfg.Telegram.Token, cfg.Telegram.ChatID
 		cfgMu.Unlock()
-		if tok == "" || chat == "" {
+		if tok == "" {
 			time.Sleep(30 * time.Second)
+			continue
+		}
+		if chat == "" { // มี token แล้วแต่ยังไม่รู้จะส่งหาใคร — หาให้เอง
+			if !tgAutoChat(tok) {
+				time.Sleep(30 * time.Second)
+			}
 			continue
 		}
 		select {
@@ -74,6 +82,54 @@ func tgPollLoop() {
 			time.Sleep(3 * time.Second)
 		}
 	}
+}
+
+// tgAutoChat ผูกกับแชตส่วนตัวที่ทักบอทมาให้เอง ไม่ต้องกดหา Chat ID
+// ผูกเฉพาะตอนมีคนทักมาคนเดียว ถ้ามีหลายคนต้องให้เจ้าของเลือกเองในหน้าตั้งค่า
+func tgAutoChat(tok string) bool {
+	select {
+	case tgPause <- struct{}{}:
+		defer func() { <-tgPause }()
+	default:
+		return false // กำลังกดหาจากหน้าตั้งค่าอยู่
+	}
+	res, err := (&http.Client{Timeout: 20 * time.Second}).Get(tgAPI + "/bot" + tok + "/getUpdates?limit=100")
+	if err != nil {
+		return false
+	}
+	defer res.Body.Close()
+	var out struct {
+		OK     bool       `json:"ok"`
+		Result []tgUpdate `json:"result"`
+	}
+	if json.NewDecoder(res.Body).Decode(&out) != nil || !out.OK {
+		return false
+	}
+	var id int64
+	for _, u := range out.Result {
+		c := u.Message.Chat
+		if c.Type != "private" || c.ID == id {
+			continue
+		}
+		if id != 0 {
+			return false
+		}
+		id = c.ID
+	}
+	if id == 0 {
+		return false
+	}
+	cfgMu.Lock()
+	if cfg.Telegram.Token != tok || cfg.Telegram.ChatID != "" { // ถูกแก้ระหว่างรอ
+		cfgMu.Unlock()
+		return false
+	}
+	cfg.Telegram.ChatID = fmt.Sprint(id)
+	saveCfg()
+	cfgMu.Unlock()
+	host, _ := os.Hostname()
+	go tgPush("✅ <b>RemoteDesk</b> ต่อแล้ว\nตั้งค่าให้อัตโนมัติจาก " + esc(host) + "\nพิมพ์ /status เพื่อดูสถานะ")
+	return true
 }
 
 func tgGetUpdates(tok string, offset int64) ([]tgUpdate, error) {

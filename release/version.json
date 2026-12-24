@@ -1,7 +1,7 @@
 {
-  "version": "1.51.1",
-  "sha256": "140ffcdf5df42541f004dfc8f9011fdab0c9553c5f07ac668be54b1147ceb900",
-  "size": 9285632,
+  "version": "1.51.2",
+  "sha256": "6f303e2228186fb0788ab4c3126ee61158901ef6279b983183d851ba8d3f6a4c",
+  "size": 9289728,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "กันตัวรับคำสั่งชนกับปุ่มหา Chat ID (Telegram ตอบ 409 Conflict)"
+  "notes": "บอท Telegram หา Chat ID และผูกแชตให้เองอัตโนมัติ"
 }
