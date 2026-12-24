@@ -26,6 +26,16 @@ type tgUpdate struct {
 			Type string `json:"type"`
 		} `json:"chat"`
 	} `json:"message"`
+	Callback struct {
+		ID      string `json:"id"`
+		Data    string `json:"data"`
+		Message struct {
+			ID   int64 `json:"message_id"`
+			Chat struct {
+				ID int64 `json:"id"`
+			} `json:"chat"`
+		} `json:"message"`
+	} `json:"callback_query"`
 }
 
 // ระหว่างกดหา Chat ID ต้องหยุด long-poll ก่อน ไม่งั้น Telegram ตอบ 409 Conflict
@@ -68,6 +78,12 @@ func tgPollLoop() {
 		}
 		for _, u := range ups {
 			offset = u.UpdateID + 1
+			if cb := u.Callback; cb.ID != "" {
+				if fmt.Sprint(cb.Message.Chat.ID) == chat {
+					go tgButton(cb.ID, cb.Data, cb.Message.ID)
+				}
+				continue
+			}
 			txt := strings.TrimSpace(u.Message.Text)
 			if txt == "" || !strings.HasPrefix(txt, "/") {
 				continue
@@ -76,7 +92,7 @@ func tgPollLoop() {
 			if fmt.Sprint(u.Message.Chat.ID) != chat {
 				continue
 			}
-			go tgPush(tgCommand(txt))
+			go func() { tgSend(tgCommand(txt)) }()
 		}
 		if len(ups) == 0 {
 			time.Sleep(3 * time.Second)
@@ -152,42 +168,111 @@ func tgGetUpdates(tok string, offset int64) ([]tgUpdate, error) {
 	return out.Result, nil
 }
 
+// ---------- ปุ่มใต้ข้อความ ----------
+
+type tgBtn struct{ Text, Data string }
+type tgKb [][]tgBtn
+
+func (k tgKb) markup() map[string]any {
+	rows := [][]map[string]string{}
+	for _, r := range k {
+		row := []map[string]string{}
+		for _, b := range r {
+			row = append(row, map[string]string{"text": b.Text, "callback_data": b.Data})
+		}
+		rows = append(rows, row)
+	}
+	return map[string]any{"inline_keyboard": rows}
+}
+
+var kbAlert = tgKb{{{"ดูรายละเอียด", "d:new"}}, {{"ปิดเสียง 2 ชม.", "m:alert"}, {"รับทราบ", "ack"}}}
+
+func kbStatus() tgKb {
+	m := tgBtn{"ปิดเสียง 2 ชม.", "m"}
+	if muted() {
+		m = tgBtn{"เปิดเสียง", "u"}
+	}
+	return tgKb{{{"ดูรายละเอียด", "d"}}, {{"รีเฟรช", "s"}, m}}
+}
+
+var kbDetail = tgKb{{{"กลับ", "s"}, {"รีเฟรช", "d"}}}
+
+// tgButton ตอบการกดปุ่ม: แก้ข้อความเดิมแทนการส่งใหม่ ยกเว้นปุ่มบนข้อความเตือนที่ต้องเก็บไว้
+func tgButton(id, data string, msg int64) {
+	toast := ""
+	edit := func(text string, kb tgKb) {
+		tgCall("editMessageText", map[string]any{"message_id": msg, "text": text, "parse_mode": "HTML",
+			"disable_web_page_preview": true, "reply_markup": kb.markup()})
+	}
+	keys := func(kb tgKb) {
+		tgCall("editMessageReplyMarkup", map[string]any{"message_id": msg, "reply_markup": kb.markup()})
+	}
+	mute := func() {
+		until := time.Now().Add(2 * time.Hour)
+		setMute(until)
+		toast = "ปิดเสียงถึง " + until.Format("15:04") + " น."
+	}
+	switch data {
+	case "s":
+		edit(tgStatus(), kbStatus())
+		toast = "อัปเดตแล้ว"
+	case "s:new":
+		tgSend(tgStatus(), kbStatus())
+	case "d":
+		edit(tgDetail(), kbDetail)
+	case "d:new":
+		tgSend(tgDetail(), kbDetail)
+	case "m":
+		mute()
+		edit(tgStatus(), kbStatus())
+	case "m:alert":
+		mute()
+		keys(tgKb{{{"ดูรายละเอียด", "d:new"}}, {{"เปิดเสียง", "u:alert"}, {"รับทราบ", "ack"}}})
+	case "u":
+		setMute(time.Time{})
+		toast = "เปิดเสียงแล้ว"
+		edit(tgStatus(), kbStatus())
+	case "u:alert":
+		setMute(time.Time{})
+		toast = "เปิดเสียงแล้ว"
+		keys(kbAlert)
+	case "ack":
+		toast = "รับทราบแล้ว"
+		keys(tgKb{{{"✓ รับทราบแล้ว " + time.Now().Format("15:04") + " น.", "noop"}}, {{"ดูรายละเอียด", "d:new"}}})
+	}
+	tgCall("answerCallbackQuery", map[string]any{"callback_query_id": id, "text": toast})
+}
+
 // tgCommand ตอบคำสั่งที่พิมพ์มาจาก Telegram
-func tgCommand(txt string) string {
+func tgCommand(txt string) (string, tgKb) {
 	f := strings.Fields(strings.TrimPrefix(txt, "/"))
 	if len(f) == 0 {
-		return tgHelp()
+		return tgHelp(), kbStatus()
 	}
-	cmd := strings.ToLower(strings.SplitN(f[0], "@", 2)[0])
-	switch cmd {
+	switch strings.ToLower(strings.SplitN(f[0], "@", 2)[0]) {
 	case "status", "start":
-		return tgStatus()
+		return tgStatus(), kbStatus()
 	case "net":
-		return tgNetStatus()
+		return tgDetail(), kbDetail
 	case "mute":
+		d := 2 * time.Hour
 		if len(f) > 1 {
-			if d, ok := parseSpan(f[1]); ok {
-				setMute(time.Now().Add(d))
-				return fmt.Sprintf("🔕 ปิดเสียงแจ้งเตือน %s (ถึง %s น.)", humanDur(d), time.Now().Add(d).Format("15:04"))
+			var ok bool
+			if d, ok = parseSpan(f[1]); !ok {
+				return "บอกช่วงเวลาแบบ <code>/mute 2h</code> หรือ <code>/mute 30m</code>", nil
 			}
-			return "บอกช่วงเวลาแบบ <code>/mute 2h</code> หรือ <code>/mute 30m</code>"
 		}
-		setMute(time.Now().Add(2 * time.Hour))
-		return "🔕 ปิดเสียงแจ้งเตือน 2 ชม."
+		setMute(time.Now().Add(d))
+		return "🔕 <b>ปิดเสียงแล้ว</b>\nถึง " + sinceText(time.Now().Add(d).UnixMilli()), kbStatus()
 	case "unmute":
 		setMute(time.Time{})
-		return "🔔 เปิดเสียงแจ้งเตือนแล้ว"
-	default:
-		return tgHelp()
+		return "🔔 <b>เปิดเสียงแล้ว</b>", kbStatus()
 	}
+	return tgHelp(), kbStatus()
 }
 
 func tgHelp() string {
-	return "<b>คำสั่งที่ใช้ได้</b>\n" +
-		"/status — สรุปเครื่องและเครือข่ายตอนนี้\n" +
-		"/net — อุปกรณ์เครือข่ายที่หลุดอยู่\n" +
-		"/mute 2h — ปิดเสียงชั่วคราว (30m, 2h, 1d)\n" +
-		"/unmute — เปิดเสียงกลับ"
+	return "<b>กดปุ่มข้างล่างได้เลย</b>\nหรือพิมพ์ /status ดูสถานะ · /net ดูรายละเอียด · /mute 2h ปิดเสียง · /unmute เปิดเสียง"
 }
 
 func parseSpan(s string) (time.Duration, bool) {
@@ -228,75 +313,159 @@ func muted() bool {
 	return cfg.NotifyMute > time.Now().Unix()
 }
 
-func tgStatus() string {
-	invMu.Lock()
-	inv := invLoad()
-	invMu.Unlock()
-	on, off := 0, 0
-	if st, err := tailscaleStatus(); err == nil {
-		for _, p := range st.Peer {
-			if p.Online {
-				on++
+type botView struct {
+	Issues, Old []netIssue // เรื่องที่ต้องดู / หลุดค้างมานาน
+	APIErr      []string
+	Sites, Devs int
+	PCOn, PCAll int
+	Late        []string // คอมที่ค้างอัปเดต
+}
+
+func botLook() botView {
+	v := botView{}
+	add := func(site string, devs []omadaDev) {
+		v.Sites++
+		v.Devs += len(devs)
+		for _, is := range netIssues(site, devs) {
+			if is.old() {
+				v.Old = append(v.Old, is)
 			} else {
-				off++
+				v.Issues = append(v.Issues, is)
 			}
 		}
 	}
-	care := 0
-	for _, r := range inv {
-		if d, ok := daysSince(str(r, "lastPatch")); ok && d >= ntNum("patchDays") {
-			care++
+	om, rj := omSnapshot(), rjSnapshot()
+	for _, s := range om.Sites {
+		add(s.Name, s.Devices)
+	}
+	for _, s := range rj.Sites {
+		add(s.Name, rjDevs(s))
+	}
+	if om.Err != "" {
+		v.APIErr = append(v.APIErr, "Omada")
+	}
+	if rj.Err != "" {
+		v.APIErr = append(v.APIErr, "Ruijie")
+	}
+	sort.SliceStable(v.Issues, func(a, b int) bool { return len(v.Issues[a].Devs) > len(v.Issues[b].Devs) })
+	if st, err := tailscaleStatus(); err == nil {
+		for _, p := range st.Peer {
+			v.PCAll++
+			if p.Online {
+				v.PCOn++
+			}
 		}
 	}
-	netOff := len(netDown())
-	s := fmt.Sprintf("📊 <b>สถานะตอนนี้</b> · %s น.\nเครื่อง: ออนไลน์ %d · ออฟไลน์ %d · ในระบบ %d\nค้างอัปเดต: %d เครื่อง\n",
-		time.Now().Format("15:04"), on, off, len(inv), care)
-	if netOff == 0 {
-		s += "เครือข่าย: ปกติทุกไซต์"
-	} else {
-		s += fmt.Sprintf("เครือข่าย: อุปกรณ์หลุด %d ตัว — พิมพ์ /net ดูรายตัว", netOff)
+	invMu.Lock()
+	inv := invLoad()
+	invMu.Unlock()
+	for _, r := range inv {
+		if d, ok := daysSince(str(r, "lastPatch")); ok && d >= ntNum("patchDays") {
+			v.Late = append(v.Late, fmt.Sprintf("%s · %d วัน", str(r, "host"), d))
+		}
+	}
+	sort.Strings(v.Late)
+	return v
+}
+
+func tgStatus() string { return statusText(botLook()) }
+func tgDetail() string { return detailText(botLook()) }
+
+// statusText บรรทัดแรกต้องตอบได้เลยว่ามีเรื่องหรือไม่มี
+func statusText(v botView) string {
+	n := len(v.Issues) + len(v.APIErr)
+	s := ""
+	switch {
+	case n > 0:
+		s = fmt.Sprintf("🔴 <b>มีเรื่องต้องดู %d จุด</b>", n)
+		for _, a := range v.APIErr {
+			s += "\nดึงข้อมูลจาก " + a + " ไม่ได้"
+		}
+		for i, is := range v.Issues {
+			if i == 3 {
+				s += fmt.Sprintf("\nและอีก %d จุด", len(v.Issues)-3)
+				break
+			}
+			s += "\n" + esc(is.title())
+			if is.Since > 0 {
+				sep := " · "
+				if n == 1 {
+					sep = "\n"
+				}
+				s += sep + "ตั้งแต่ " + sinceText(is.Since)
+			}
+		}
+	case v.Sites == 0:
+		s = "⚪ <b>ยังไม่มีข้อมูลเครือข่าย</b>"
+	case len(v.Old) > 0:
+		s = "🟢 <b>ไม่มีเรื่องใหม่</b>"
+	default:
+		s = fmt.Sprintf("🟢 <b>ปกติทุกอย่าง</b>\nเน็ต %d ไซต์ · อุปกรณ์ครบ %d ตัว", v.Sites, v.Devs)
+	}
+	s += "\n"
+	if len(v.Old) > 0 {
+		s += fmt.Sprintf("\nหลุดค้างมานาน %d ตัว", len(v.Old))
+	}
+	s += fmt.Sprintf("\nคอมเปิดอยู่ %d จาก %d", v.PCOn, v.PCAll)
+	if len(v.Late) > 0 {
+		s += fmt.Sprintf(" · ค้างอัปเดต %d", len(v.Late))
 	}
 	if muted() {
 		cfgMu.Lock()
 		u := time.Unix(cfg.NotifyMute, 0)
 		cfgMu.Unlock()
-		s += "\n🔕 ปิดเสียงอยู่ถึง " + u.Format("15:04") + " น."
+		s += "\n🔕 ปิดเสียงถึง " + sinceText(u.UnixMilli())
 	}
-	return s
+	return s + "\nเช็คเมื่อ " + time.Now().Format("15:04") + " น."
 }
 
-func netDown() []string {
-	out := []string{}
-	for _, s := range omSnapshot().Sites {
-		for _, d := range s.Devices {
-			if !d.Online {
-				out = append(out, s.Name+" · "+d.Name)
-			}
-		}
-	}
-	for _, s := range rjSnapshot().Sites {
-		for _, d := range s.Devices {
-			if !d.Online {
-				out = append(out, s.Name+" · "+d.Name)
-			}
-		}
-	}
-	sort.Strings(out)
-	return out
-}
-
-func tgNetStatus() string {
-	d := netDown()
-	if len(d) == 0 {
-		return "✅ <b>เครือข่ายปกติ</b>\nอุปกรณ์ออนไลน์ครบทุกตัว"
-	}
-	s := fmt.Sprintf("🔴 <b>อุปกรณ์หลุด %d ตัว</b>\n", len(d))
-	for i, x := range d {
-		if i == 20 {
-			s += fmt.Sprintf("และอีก %d", len(d)-20)
+func detailText(v botView) string {
+	s := ""
+	for i, is := range v.Issues {
+		if i == 8 {
+			s += fmt.Sprintf("และอีก %d จุด\n\n", len(v.Issues)-8)
 			break
 		}
-		s += "· " + esc(x) + "\n"
+		s += issueAlert(is)
+		if len(is.Devs) > 1 {
+			d := is.Devs
+			more := ""
+			if len(d) > 20 {
+				d, more = d[:20], fmt.Sprintf(" และอีก %d", len(d)-20)
+			}
+			s += "\n" + esc(strings.Join(d, ", ")) + more
+		}
+		s += "\n\n"
 	}
-	return s
+	for _, a := range v.APIErr {
+		s += "🔴 <b>ดึงข้อมูลจาก " + a + " ไม่ได้</b>\nข้อมูลเน็ตที่เห็นอาจเก่า\n\n"
+	}
+	list := func(head string, l []string) {
+		if len(l) == 0 {
+			return
+		}
+		s += "<b>" + head + "</b>\n"
+		for i, x := range l {
+			if i == 10 {
+				s += fmt.Sprintf("และอีก %d\n", len(l)-10)
+				break
+			}
+			s += esc(x) + "\n"
+		}
+		s += "\n"
+	}
+	old := []string{}
+	for _, is := range v.Old {
+		old = append(old, fmt.Sprintf("%s %s · %d วัน", is.Site, is.Devs[0], int(time.Since(time.UnixMilli(is.Since)).Hours()/24)))
+	}
+	list("หลุดค้างมานาน", old)
+	list("คอมค้างอัปเดต", v.Late)
+	if s == "" {
+		if v.Sites == 0 {
+			s = "⚪ <b>ยังไม่มีข้อมูลเครือข่าย</b>\n\n"
+		} else {
+			s = "🟢 <b>ปกติทุกอย่าง</b>\nไม่มีอุปกรณ์หลุด ไม่มีคอมค้างอัปเดต\n\n"
+		}
+	}
+	return s + "เช็คเมื่อ " + time.Now().Format("15:04") + " น."
 }

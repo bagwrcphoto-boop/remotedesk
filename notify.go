@@ -36,29 +36,42 @@ func notifyOn(ev string) bool {
 }
 
 // notify ส่งเข้าทุกช่องทางที่ตั้งค่าไว้ ไม่บล็อกผู้เรียก
-func notify(ev, text string) {
+func notify(ev, text string) { notifyKb(ev, text, nil) }
+
+func notifyKb(ev, text string, kb tgKb) {
 	if !notifyOn(ev) || muted() {
 		return
 	}
-	go tgPush(text)
+	go tgSend(text, kb)
 	go linePush(text) // เงียบไว้ถ้ายังไม่ได้ตั้ง LINE
 }
 
 var tgAPI = "https://api.telegram.org" // แยกไว้ให้เทสต์ชี้ไปที่เซิร์ฟเวอร์จำลองได้
 
-func tgPush(text string) error {
+func tgPush(text string) error { return tgSend(text, nil) }
+
+func tgSend(text string, kb tgKb) error {
+	m := map[string]any{"text": text, "parse_mode": "HTML", "disable_web_page_preview": true}
+	if kb != nil {
+		m["reply_markup"] = kb.markup()
+	}
+	return tgCall("sendMessage", m)
+}
+
+// tgCall เรียก Telegram โดยเติมแชตที่ตั้งไว้ให้เสมอ
+func tgCall(method string, m map[string]any) error {
 	cfgMu.Lock()
 	tc := cfg.Telegram
 	cfgMu.Unlock()
 	if tc.Token == "" || tc.ChatID == "" {
 		return fmt.Errorf("ยังไม่ได้ใส่ bot token หรือ Chat ID")
 	}
-	body, _ := json.Marshal(map[string]any{
-		"chat_id": tc.ChatID, "text": text,
-		"parse_mode": "HTML", "disable_web_page_preview": true,
-	})
+	if method != "answerCallbackQuery" {
+		m["chat_id"] = tc.ChatID
+	}
+	body, _ := json.Marshal(m)
 	res, err := (&http.Client{Timeout: 15 * time.Second}).Post(
-		tgAPI+"/bot"+tc.Token+"/sendMessage",
+		tgAPI+"/bot"+tc.Token+"/"+method,
 		"application/json", bytes.NewReader(body))
 	if err != nil {
 		return fmt.Errorf("ส่งไม่ออก: %v", err)
