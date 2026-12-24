@@ -37,7 +37,7 @@ func notifyOn(ev string) bool {
 
 // notify ส่งเข้าทุกช่องทางที่ตั้งค่าไว้ ไม่บล็อกผู้เรียก
 func notify(ev, text string) {
-	if !notifyOn(ev) {
+	if !notifyOn(ev) || muted() {
 		return
 	}
 	go tgPush(text)

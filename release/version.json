@@ -1,7 +1,7 @@
 {
-  "version": "1.50.1",
-  "sha256": "1bd85a69fee888dc1c7bb2612481cf2741733458c5b23031fef0e3851699c340",
-  "size": 9269248,
+  "version": "1.51.0",
+  "sha256": "2e22ad05a5959b8bee6ced931711f7885af7fa149e865ba51939962d36d20409",
+  "size": 9284608,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "ตั้ง Telegram เหลือขั้นตอนเดียว: วาง token แล้วกดบันทึก แอปหา Chat ID และยิงทดสอบให้เอง"
+  "notes": "บอทรับคำสั่งกลับได้: /status /net /mute /unmute"
 }

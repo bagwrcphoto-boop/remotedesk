@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.50.1"
+const appVersion = "1.51.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -61,6 +61,7 @@ type config struct {
 	Notify     map[string]bool     `json:"notify,omitempty"`     // เรื่องที่เปิดแจ้งเตือน (ว่าง = ค่าเริ่มต้น)
 	NotifyNum  map[string]int      `json:"notifyNum,omitempty"`  // เกณฑ์ตัวเลขที่ปรับเอง
 	NotifyDeny []string            `json:"notifyDeny,omitempty"` // ชื่อโปรแกรมที่ห้ามมีบนเครื่องลูก
+	NotifyMute int64               `json:"notifyMute,omitempty"` // ปิดเสียงแจ้งเตือนถึงเวลานี้ (unix)
 	Watch      map[string]bool     `json:"watch,omitempty"`      // เครื่องที่ให้แจ้งเตือนเวลาหลุด
 	Groups     []group             `json:"groups,omitempty"`
 	InstKey    string              `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
@@ -918,6 +919,7 @@ func main() {
 
 	go watcher()
 	go ntLoop()
+	go tgPollLoop()
 	go mobileLoop()
 	go pairLoop()
 	go syncLoop()
