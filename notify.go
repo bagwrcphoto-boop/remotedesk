@@ -91,6 +91,7 @@ func apiNotify(w http.ResponseWriter, r *http.Request) {
 			ChatID *string         `json:"chatId"`
 			Events map[string]bool `json:"events"`
 			Nums   map[string]int  `json:"nums"`
+			Deny   *string         `json:"deny"`
 		}
 		if readBody(r, &b) != nil {
 			fail(w, "ข้อมูลไม่ถูกต้อง")
@@ -127,6 +128,15 @@ func apiNotify(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		if b.Deny != nil {
+			list := []string{}
+			for _, x := range strings.Split(*b.Deny, ",") {
+				if x = strings.TrimSpace(x); x != "" {
+					list = append(list, x)
+				}
+			}
+			cfg.NotifyDeny = list
+		}
 		saveCfg()
 		cfgMu.Unlock()
 	}
@@ -144,18 +154,24 @@ func apiNotify(w http.ResponseWriter, r *http.Request) {
 		if v, ok := cfg.Notify[d.Key]; ok {
 			on = v
 		}
-		ev = append(ev, map[string]any{"key": d.Key, "grp": d.Grp, "title": d.Title, "lv": d.Lv, "dig": d.Dig, "on": on})
+		e := map[string]any{"key": d.Key, "grp": d.Grp, "title": d.Title, "lv": d.Lv, "dig": d.Dig, "on": on}
+		if ns, ok := evNums[d.Key]; ok {
+			e["nums"] = ns
+		}
+		ev = append(ev, e)
 	}
 	chat, line := cfg.Telegram.ChatID, cfg.Line.Token != "" && cfg.Line.To != ""
-	nums := map[string]int{}
+	nums := map[string]any{}
 	for k, d := range ntNumDefault {
-		nums[k] = d
-		if v, ok := cfg.NotifyNum[k]; ok && v > 0 {
-			nums[k] = v
+		v := d
+		if x, ok := cfg.NotifyNum[k]; ok && x > 0 {
+			v = x
 		}
+		nums[k] = map[string]any{"v": v, "label": ntNumLabel[k][0], "unit": ntNumLabel[k][1]}
 	}
+	deny := strings.Join(cfg.NotifyDeny, ", ")
 	cfgMu.Unlock()
-	writeJSON(w, map[string]any{"token": masked, "chatId": chat, "events": ev, "nums": nums,
+	writeJSON(w, map[string]any{"token": masked, "chatId": chat, "events": ev, "nums": nums, "deny": deny,
 		"lineOn": line, "graceMin": int(offlineGrace / time.Minute),
 		"from": offlineFrom, "to": offlineTo})
 }

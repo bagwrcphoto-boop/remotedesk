@@ -2391,6 +2391,7 @@ border:1px solid transparent;background:none;font:inherit;font-size:13.5px;text-
 .nt-pre{display:inline-flex;background:var(--s3);border-radius:9px;padding:2px;gap:2px;margin-bottom:12px}
 .nt-pre button{border:0;background:transparent;font:inherit;font-size:13px;padding:5px 13px;border-radius:7px;color:var(--t2);cursor:pointer}
 .nt-pre button:hover{color:var(--t1)}
+.nt-pre button.on{background:var(--s1);color:var(--t1);font-weight:600}
 .nt-g{margin-bottom:14px}
 .nt-g h4{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:8px}
 .nt-g h4 span{font-weight:400;font-size:11.5px;color:var(--t3)}
@@ -2403,3 +2404,14 @@ border:1px solid transparent;background:none;font:inherit;font-size:13.5px;text-
 .nt-t{font-size:13.5px;font-weight:500;color:var(--t3);line-height:1.4}
 .nt-ev.on .nt-t{color:var(--t1)}
 .nt-t s{text-decoration:none;font-size:11.5px;font-weight:400;color:var(--t3);margin-left:7px}
+.nt-row+.nt-row{border-top:1px solid var(--line)}
+.nt-row.on{background:var(--s2)}
+.nt-row .nt-ev{padding-bottom:9px}
+.nt-row.on .nt-ev+.nt-num{padding:0 14px 11px 43px}
+.nt-num{display:flex;gap:14px;flex-wrap:wrap}
+.nt-num label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t3)}
+.nt-num label.wide{flex:1;min-width:260px}
+.nt-num input{width:84px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--s1);padding:0 9px;font:inherit;font-size:13px;color:var(--t1)}
+.nt-num label.wide input{width:100%;flex:1}
+.nt-num i{font-style:normal;font-size:12px;color:var(--t3)}
+.nt-evs .nt-ev+.nt-ev::before{display:none}

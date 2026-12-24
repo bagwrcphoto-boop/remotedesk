@@ -3744,12 +3744,14 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
 
 // ---------- แจ้งเตือน Telegram ----------
-let nt = { events: [], nums: {} };
+let nt = { events: [], nums: {} }, ntPre = "";
 async function loadNotify() {
   if (!$("#ntTok")) return;
   try { nt = await api("/api/notify"); } catch (e) { return; }
   if (document.activeElement !== $("#ntTok")) $("#ntTok").value = nt.token || "";
   if (document.activeElement !== $("#ntChat")) $("#ntChat").value = nt.chatId || "";
+  const match = (p) => nt.events.every((x) => x.on === (p === "a" ? true : p === "n" ? false : p === "q" ? x.lv === "q" : (x.lv === "q" || x.lv === "r")));
+  ntPre = ["q", "r", "a", "n"].find(match) || "";
   paintNtEvs();
   const ln = $("#ntLine");
   ln.hidden = false;
@@ -3768,10 +3770,19 @@ function paintNtEvs() {
     const on = g.items.filter((i) => i.on).length;
     return `<div class="nt-g"><h4>${esc(g.name)}<span><b>${on}</b>/${g.items.length}</span>
       <button type="button" class="nt-all" data-ntall="${esc(g.name)}">${on === g.items.length ? "ปิดทั้งกลุ่ม" : "เปิดทั้งกลุ่ม"}</button></h4>
-      <div class="nt-evs">` + g.items.map((e) => `<label class="nt-ev${e.on ? " on" : ""}">
+      <div class="nt-evs">` + g.items.map((e) => {
+        let extra = "";
+        if (e.on && e.nums) extra = `<div class="nt-num">` + e.nums.map((k) => {
+          const n = nt.nums[k] || {};
+          return `<label>${esc(n.label || k)}<input type="number" min="1" data-ntnum="${esc(k)}" value="${n.v || ""}"><i>${esc(n.unit || "")}</i></label>`;
+        }).join("") + `</div>`;
+        if (e.on && e.key === "app.deny") extra = `<div class="nt-num"><label class="wide">รายชื่อโปรแกรมที่ห้ามมี คั่นด้วยจุลภาค<input type="text" id="ntDeny" placeholder="เช่น utorrent, anydesk, teamviewer" value="${esc(nt.deny || "")}"></label></div>`;
+        return `<div class="nt-row${e.on ? " on" : ""}"><label class="nt-ev">
         <input type="checkbox" data-ntev="${esc(e.key)}"${e.on ? " checked" : ""}>
-        <span class="nt-t">${esc(e.title)}${e.dig ? `<s>${NT_DIG[e.dig]}</s>` : ""}</span></label>`).join("") + `</div></div>`;
+        <span class="nt-t">${esc(e.title)}${e.dig ? `<s>${NT_DIG[e.dig]}</s>` : ""}</span></label>${extra}</div>`;
+      }).join("") + `</div></div>`;
   }).join("");
+  $$("[data-ntpre]").forEach((b) => b.classList.toggle("on", b.dataset.ntpre === ntPre));
   $("#ntCnt").textContent = nt.events.filter((e) => e.on).length;
   $("#ntTot").textContent = nt.events.length;
 }
@@ -3782,21 +3793,30 @@ function ntMsg(text, bad) {
 }
 async function ntSave() {
   const tok = $("#ntTok").value.trim();
-  const body = { chatId: $("#ntChat").value.trim(), events: {} };
+  const body = { chatId: $("#ntChat").value.trim(), events: {}, nums: {} };
+  $$("[data-ntnum]").forEach((i) => { const v = +i.value; if (v > 0) body.nums[i.dataset.ntnum] = v; });
+  if ($("#ntDeny")) body.deny = $("#ntDeny").value;
   if (!tok.includes("\u2022")) body.token = tok;
   $$("[data-ntev]").forEach((c) => { body.events[c.dataset.ntev] = c.checked; });
   nt = await api("/api/notify", body);
   paintNtEvs();
 }
+document.addEventListener("input", (e) => {
+  const n = e.target.closest("[data-ntnum]");
+  if (n) { const k = n.dataset.ntnum; if (nt.nums[k]) nt.nums[k].v = +n.value; return; }
+  if (e.target.id === "ntDeny") nt.deny = e.target.value;
+});
 document.addEventListener("change", (e) => {
   const c = e.target.closest("[data-ntev]"); if (!c) return;
   const it = nt.events.find((x) => x.key === c.dataset.ntev); if (it) it.on = c.checked;
+  ntPre = "";
   c.closest(".nt-ev").classList.toggle("on", c.checked);
   paintNtEvs();
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ntall]"); if (!b) return;
   e.preventDefault();
+  ntPre = "";
   const g = b.dataset.ntall, items = nt.events.filter((x) => x.grp === g);
   const all = items.every((x) => x.on);
   items.forEach((x) => { x.on = !all; });
@@ -3806,6 +3826,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-ntpre]"); if (!b) return;
   e.preventDefault();
   const p = b.dataset.ntpre;
+  ntPre = p;
   nt.events.forEach((x) => {
     x.on = p === "a" ? true : p === "n" ? false : p === "q" ? x.lv === "q" : (x.lv === "q" || x.lv === "r");
   });

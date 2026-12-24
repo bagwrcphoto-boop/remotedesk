@@ -95,6 +95,39 @@ var evByKey = func() map[string]evDef {
 	return m
 }()
 
+// หัวข้อไหนมีเกณฑ์ให้ปรับบ้าง — หน้าตั้งค่าใช้สร้างช่องกรอก
+var evNums = map[string][]string{
+	"net.load":   {"devcpu", "devmem"},
+	"port.poe":   {"poeW"},
+	"wifi.util":  {"chutil"},
+	"wifi.spike": {"spike"},
+	"pc.disk":    {"diskGB"},
+	"pc.gone":    {"goneDays"},
+	"pc.stale":   {"staleHours"},
+	"sec.sig":    {"sigDays"},
+	"win.grace":  {"graceDays"},
+	"win.patch":  {"patchDays"},
+	"win.boot":   {"bootDays"},
+	"win.err":    {"err24"},
+}
+
+// ป้ายและหน่วยของเกณฑ์แต่ละตัว
+var ntNumLabel = map[string][2]string{
+	"devcpu":     {"CPU เกิน", "%"},
+	"devmem":     {"RAM เกิน", "%"},
+	"poeW":       {"PoE เกิน", "W"},
+	"chutil":     {"ChUtil เกิน", "%"},
+	"spike":      {"ผู้ใช้เกินปกติ", "%"},
+	"diskGB":     {"เหลือน้อยกว่า", "GB"},
+	"goneDays":   {"หายเกิน", "วัน"},
+	"staleHours": {"เงียบเกิน", "ชม."},
+	"sigDays":    {"ฐานไวรัสเก่าเกิน", "วัน"},
+	"graceDays":  {"เหลือน้อยกว่า", "วัน"},
+	"patchDays":  {"ไม่แพตช์เกิน", "วัน"},
+	"bootDays":   {"ไม่รีบูตเกิน", "วัน"},
+	"err24":      {"error เกิน", "ครั้ง/24ชม."},
+}
+
 // เกณฑ์ที่ปรับได้ (cfg.NotifyNum ทับค่าเหล่านี้)
 var ntNumDefault = map[string]int{
 	"devcpu": 85, "devmem": 85, "poeW": 150, "chutil": 70, "spike": 200,
