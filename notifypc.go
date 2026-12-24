@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -37,6 +38,13 @@ func daysSince(s string) (int, bool) {
 }
 
 // ---------- เครื่องลูกข่าย ----------
+
+var reAppVer = regexp.MustCompile(`\bv?\d+(\.\d+)+\b`)
+
+// appBase ชื่อโปรแกรมที่ตัดเลขเวอร์ชันออก
+func appBase(s string) string {
+	return strings.Join(strings.Fields(strings.ToLower(reAppVer.ReplaceAllString(s, ""))), " ")
+}
 
 func ntPC() {
 	invMu.Lock()
@@ -271,15 +279,31 @@ func ntPC() {
 			}
 		}
 		// โปรแกรมเข้า-ออก
+		have := map[string]bool{} // โปรแกรมที่มีอยู่ตอนนี้ ไม่สนเวอร์ชัน
+		for _, x := range arr(r, "apps") {
+			have[appBase(fmt.Sprint(x))] = true
+		}
 		for _, e := range arr(r, "applog") {
 			m, _ := e.(map[string]any)
 			at := fmt.Sprint(m["at"])
+			when, err := time.Parse(time.RFC3339, at)
+			old := err == nil && time.Since(when) > 48*time.Hour
+			was := map[string]bool{}
+			for _, x := range arr(m, "removed") {
+				was[appBase(fmt.Sprint(x))] = true
+			}
 			for _, k := range []string{"added", "removed"} {
 				names := []string{} // เข้าหรือออกพร้อมกันหลายตัว รวมเป็นข้อความเดียว
 				for _, x := range arr(m, k) {
 					v, _ := x.(string)
 					if v == "" || !ntFirst("app.seen", id+"/"+at+"/"+k+"/"+v) || !fresh {
 						continue // ของเก่าก่อนเปิดใช้ หรือเคยเตือนไปแล้ว
+					}
+					if old || (k == "removed") == have[appBase(v)] {
+						continue // อัปเดตเวอร์ชัน หรือถอดแล้วลงกลับ: ตอนนี้ยังอยู่ = ไม่ได้ถอด, ไม่อยู่แล้ว = ไม่ใช่ของใหม่
+					}
+					if k == "added" && was[appBase(v)] {
+						continue // ชื่อเดิมคนละเวอร์ชัน = อัปเดต
 					}
 					names = append(names, esc(v))
 					for _, bad := range deny {
