@@ -3832,8 +3832,26 @@ document.addEventListener("click", (e) => {
   });
   paintNtEvs();
 });
-$("#ntSave")?.addEventListener("click", async () => {
-  try { await ntSave(); ntMsg("บันทึกแล้ว"); } catch (e) { ntMsg(e.message, true); }
+// ปุ่มเดียวจบ: บันทึก → หา Chat ID ให้ถ้ายังไม่มี → ยิงทดสอบ
+$("#ntSave")?.addEventListener("click", async (ev) => {
+  const b = ev.currentTarget; b.disabled = true;
+  try {
+    await ntSave();
+    if (!$("#ntTok").value.trim()) { ntMsg("บันทึกแล้ว"); return; }
+    if (!$("#ntChat").value.trim()) {
+      ntMsg("กำลังหา Chat ID…");
+      const r = await api("/api/notifychat");
+      if (!r.chats.length) {
+        ntMsg("บันทึก token แล้ว — เปิด Telegram ทักบอทหนึ่งครั้ง (พิมพ์อะไรก็ได้) แล้วกดบันทึกอีกที", true);
+        return;
+      }
+      $("#ntChat").value = r.chats[0].id;
+      await ntSave();
+      if (r.chats.length > 1) ntMsg(`ใส่ให้อันแรก: ${r.chats[0].name} · ตัวอื่น: ` + r.chats.slice(1).map((c) => `${c.name}=${c.id}`).join(" · "));
+    }
+    await api("/api/notifytest", {});
+    ntMsg("เรียบร้อย ส่งข้อความทดสอบไปแล้ว ลองเช็คใน Telegram");
+  } catch (e) { ntMsg(e.message, true); } finally { b.disabled = false; }
 });
 $("#ntTest")?.addEventListener("click", async (e) => {
   const b = e.currentTarget; b.disabled = true;
