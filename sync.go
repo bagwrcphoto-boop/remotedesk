@@ -618,6 +618,9 @@ func peerPost(ip, path, key string, in, out any) error {
 		req.Header.Set("X-RD-Key", key)
 	}
 	req.Header.Set("X-RD-Name", hostName())
+	if tgReady() {
+		req.Header.Set(leadHeader, "1")
+	}
 	res, err := syncClient.Do(req)
 	if err != nil {
 		return err
@@ -652,10 +655,12 @@ func syncWith(ip string) error {
 	var chk struct {
 		Same bool   `json:"same"`
 		Name string `json:"name"`
+		Bot  bool   `json:"bot"`
 	}
 	if err := peerPost(ip, "/s/check", key, map[string]string{"root": root}, &chk); err != nil {
 		return err
 	}
+	leadNote(ip, chk.Bot)
 	if !chk.Same {
 		syncMu.Lock()
 		dg := syncDigest()
@@ -785,6 +790,7 @@ func syncMux() http.Handler {
 	mux.HandleFunc("/s/check", authed(func(w http.ResponseWriter, r *http.Request) {
 		var b struct{ Root string }
 		read(r, &b)
+		leadFromRequest(r)
 		syncMu.Lock()
 		syncScan(nowMs())
 		same := syncRoot() == b.Root
@@ -804,7 +810,7 @@ func syncMux() http.Handler {
 			}
 			syncLnMu.Unlock()
 		}
-		writeJSON(w, map[string]any{"same": same, "name": hostName()})
+		writeJSON(w, map[string]any{"same": same, "name": hostName(), "bot": tgReady()})
 	}))
 	mux.HandleFunc("/s/digest", authed(func(w http.ResponseWriter, r *http.Request) {
 		var b struct{ D digest }

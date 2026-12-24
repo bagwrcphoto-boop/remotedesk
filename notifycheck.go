@@ -115,7 +115,7 @@ func ntNet() {
 			}
 			// รีบูตเอง
 			if u, ok := ntUptime(d.Uptime); ok {
-				if old, had := ntPrevNum("net.uptime", id); had && u < old {
+				if old, had := ntPrevNum("net.uptime", id); had && u+10*time.Minute < old { // เผื่อค่าแกว่งเล็กน้อย
 					ntFire("net.reboot", id+"/"+strconv.FormatInt(time.Now().Unix()/600, 10),
 						"🔄 <b>อุปกรณ์รีบูตเอง</b>\n"+nm+" · เพิ่งเปิดมา "+humanDur(u))
 				}
@@ -160,21 +160,7 @@ func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64) 
 		}
 	}
 	ntNetIssues(site, devs)
-	// ผู้ใช้
-	if work() {
-		if clients == 0 {
-			if old, had := ntPrevNum("wifi.base", site); had && old > 0 {
-				ntFire("wifi.empty", site, "👥 <b>ไซต์ไม่มีผู้ใช้เลย</b>\n"+esc(site)+" · ปกติมีประมาณ "+fmt.Sprint(old))
-			}
-		} else {
-			ntOff("wifi.empty", site)
-			if old, had := ntPrevNum("wifi.base", site); had && old > 0 && pct(clients, int(old)) > ntNum("spike") {
-				ntFire("wifi.spike", site+"/"+time.Now().Format("2006-01-02"),
-					fmt.Sprintf("👥 <b>ผู้ใช้พุ่งผิดปกติ</b>\n%s · %d คน (ปกติ ~%d)", esc(site), clients, old))
-			}
-			ntSetNum("wifi.base", site, time.Duration(clients))
-		}
-	}
+	ntUsers(site, clients, time.Now())
 	if chUtil > 0 && chUtil >= ntNum("chutil") {
 		ntFire("wifi.util", site, fmt.Sprintf("📶 <b>ช่องสัญญาณแออัด</b>\n%s · ChUtil %d%%", esc(site), chUtil))
 	} else if chUtil > 0 {
@@ -184,6 +170,50 @@ func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64) 
 		ntFire("port.poe", site, fmt.Sprintf("⚡ <b>PoE ใกล้เต็ม</b>\n%s · %.0f W", esc(site), poeW))
 	} else if poeW > 0 {
 		ntOff("port.poe", site)
+	}
+}
+
+// ntUsers เทียบกับไซต์นั้นเอง ไม่ใช่เลขรอบก่อน
+// ว่างเปล่า = วันนี้เคยมีคนใช้แล้วหายหมดติดกัน 3 รอบ ก่อนบ่ายสี่ (วันหยุดและหลังเลิกเรียนไม่เข้า)
+// พุ่ง = เกินจำนวนสูงสุดของวันก่อนๆ ชัดเจน (คนเข้ามาตอนเช้าไม่เข้า)
+func ntUsers(site string, n int, now time.Time) {
+	day := now.Format("2006-01-02")
+	ntMu.Lock()
+	peak, _ := strconv.Atoi(ntSt.Val["wifi.peak|"+site])
+	max, zero := 0, 0
+	if f := strings.Split(ntSt.Val["wifi.day|"+site], "|"); len(f) == 3 {
+		max, _ = strconv.Atoi(f[1])
+		zero, _ = strconv.Atoi(f[2])
+		if f[0] != day {
+			if peak == 0 {
+				peak = max
+			} else if max > peak/3 { // วันหยุดไม่เอามาถ่วงค่าปกติ
+				peak = (peak*3 + max) / 4
+			}
+			max, zero = 0, 0
+		}
+	}
+	if n > 0 {
+		zero = 0
+	} else {
+		zero++
+	}
+	if n > max {
+		max = n
+	}
+	ntSt.Val["wifi.peak|"+site] = strconv.Itoa(peak)
+	ntSt.Val["wifi.day|"+site] = fmt.Sprintf("%s|%d|%d", day, max, zero)
+	ntSave()
+	ntMu.Unlock()
+
+	name := esc(siteNice(site))
+	if n > 0 {
+		ntOff("wifi.empty", site)
+	} else if zero >= 3 && max >= 5 && now.Hour() >= offlineFrom && now.Hour() < 16 {
+		ntFire("wifi.empty", site, fmt.Sprintf("👥 <b>%s ไม่มีคนใช้เน็ตเลย</b>\nวันนี้เคยมี %d เครื่อง", name, max))
+	}
+	if peak > 0 && n >= peak+20 && pct(n, peak) >= ntNum("spike") {
+		ntFire("wifi.spike", site+"/"+day, fmt.Sprintf("👥 <b>%s คนใช้เยอะผิดปกติ</b>\n%d เครื่อง · ปกติสูงสุด %d", name, n, peak))
 	}
 }
 

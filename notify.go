@@ -38,8 +38,11 @@ func notifyOn(ev string) bool {
 // notify ส่งเข้าทุกช่องทางที่ตั้งค่าไว้ ไม่บล็อกผู้เรียก
 func notify(ev, text string) { notifyKb(ev, text, nil) }
 
+// เรื่องที่รู้เฉพาะเครื่องที่ทำ ส่งจากเครื่องนั้นเลย ไม่ต้องรอเครื่องหลัก
+var notifyLocal = map[string]bool{"sys.script": true, "pc.new": true}
+
 func notifyKb(ev, text string, kb tgKb) {
-	if !notifyOn(ev) || muted() {
+	if !notifyOn(ev) || muted() || (!notifyLocal[ev] && !isLeader()) {
 		return
 	}
 	go tgSend(text, kb)

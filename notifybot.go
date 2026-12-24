@@ -50,7 +50,12 @@ func tgHold(f func()) {
 
 func tgPollLoop() {
 	var offset int64
+	time.Sleep(40 * time.Second) // รอรู้ก่อนว่ามีเครื่องผู้ดูแลอื่นรับคำสั่งอยู่ไหม
 	for {
+		if !isLeader() {
+			time.Sleep(10 * time.Second)
+			continue
+		}
 		cfgMu.Lock()
 		tok, chat := cfg.Telegram.Token, cfg.Telegram.ChatID
 		cfgMu.Unlock()
@@ -373,6 +378,10 @@ func tgDetail() string { return detailText(botLook()) }
 
 // statusText บรรทัดแรกต้องตอบได้เลยว่ามีเรื่องหรือไม่มี
 func statusText(v botView) string {
+	return statusBody(v) + "\nเช็คเมื่อ " + time.Now().Format("15:04") + " น."
+}
+
+func statusBody(v botView) string {
 	n := len(v.Issues) + len(v.APIErr)
 	s := ""
 	switch {
@@ -416,7 +425,7 @@ func statusText(v botView) string {
 		cfgMu.Unlock()
 		s += "\n🔕 ปิดเสียงถึง " + sinceText(u.UnixMilli())
 	}
-	return s + "\nเช็คเมื่อ " + time.Now().Format("15:04") + " น."
+	return s
 }
 
 func detailText(v botView) string {

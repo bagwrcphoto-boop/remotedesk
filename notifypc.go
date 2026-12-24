@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 )
@@ -168,38 +167,57 @@ func ntPC() {
 				}
 			}
 		}
-		if c := str(r, "crack"); c != "" && c != "0" && !strings.EqualFold(c, "false") {
-			ntFire("sec.crack", id+"/"+c, "🏴 <b>เจอตัวแคร็ก</b>\n"+nm+" · "+esc(c))
-		}
-		if o := str(r, "ohook"); o != "" && o != "0" && !strings.EqualFold(o, "false") {
-			ntFire("sec.crack", id+"/ohook", "🏴 <b>เจอ ohook</b>\n"+nm)
+		for _, x := range arr(r, "crack") {
+			// ไม่นับ ohook ให้ตรงกับหน้าโปรแกรมที่เลิกแจ้งไปแล้ว
+			if c, _ := x.(string); c != "" && !strings.Contains(strings.ToLower(c), "ohook") {
+				ntFire("sec.crack", id+"/"+c, "🏴 <b>เจอตัวแคร็ก</b>\n"+nm+" · "+esc(c))
+			}
 		}
 		if us := sub(r, "usbSeen"); us != nil {
+			known := !ntFirst("sec.usbfirst", id) // เห็นเครื่องนี้ครั้งแรก จำ USB ทุกตัวไว้เฉยๆ
 			for k := range us {
-				if ntFirst("sec.usbv", id+"/"+k) && !ntFirst("sec.usbfirst", id) {
+				if ntFirst("sec.usbv", id+"/"+k) && known {
 					ntFire("sec.usb", id+"/"+k, "🔌 <b>USB แปลกหน้าถูกเสียบ</b>\n"+nm+" · "+esc(k))
 				}
 			}
 		}
 		// ไลเซนส์
+		licState := map[string]int{} // ต่อแอป: 1 = มีตัวที่ Activate แล้วอย่างน้อยหนึ่ง
+		licDays := map[string]int{}
 		for _, l := range arr(r, "lic") {
 			m, _ := l.(map[string]any)
-			st, _ := m["st"].(string)
 			app, _ := m["app"].(string)
-			if app == "" {
-				app, _ = m["name"].(string)
+			st, _ := m["st"].(float64)
+			g, _ := m["grace"].(float64) // นาที
+			d := int(g) / 1440
+			if st == 1 && g == 0 {
+				d = -1 // ถาวร
 			}
-			g := 0
-			if gv, ok := m["grace"].(float64); ok {
-				g = int(gv)
+			// ตัวที่ Activate แล้วชนะตัวที่ยัง
+			if _, had := licState[app]; !had || st == 1 {
+				licState[app], licDays[app] = int(st), d
 			}
-			switch {
-			case strings.Contains(strings.ToLower(st), "notif") || strings.Contains(st, "หมดอายุ"):
-				ntFire("win.lic", id+"/"+app, nm+" · "+esc(app)+" "+esc(st))
-			case g > 0 && g <= ntNum("graceDays"):
-				ntFire("win.grace", id+"/"+app, fmt.Sprintf("%s · %s เหลือ %d วัน", nm, esc(app), g))
-			default:
+		}
+		officeOK := num(r, "officeSeen") == 1 || r["ohook"] == true || strings.Contains(strings.ToLower(fmt.Sprint(r["crack"])), "ohook")
+		for app, st := range licState {
+			nmApp := map[string]string{"win": "Windows", "office": "Office"}[app]
+			if nmApp == "" {
+				nmApp = app
+			}
+			d := licDays[app]
+			lapsed := st == 5
+			soon := !lapsed && d >= 0 && d <= ntNum("graceDays")
+			if app == "office" && officeOK {
+				lapsed, soon = false, false // ตัว Office แสดงว่า Activate แล้ว
+			}
+			if lapsed {
+				ntFire("win.lic", id+"/"+app, nm+" · "+esc(nmApp)+" ยังไม่ Activate")
+			} else {
 				ntOff("win.lic", id+"/"+app)
+			}
+			if soon {
+				ntFire("win.grace", id+"/"+app, fmt.Sprintf("%s · %s เหลือ %d วัน", nm, esc(nmApp), d))
+			} else {
 				ntOff("win.grace", id+"/"+app)
 			}
 		}
@@ -257,23 +275,31 @@ func ntPC() {
 			m, _ := e.(map[string]any)
 			at := fmt.Sprint(m["at"])
 			for _, k := range []string{"added", "removed"} {
-				v, _ := m[k].(string)
-				if v == "" {
-					continue
-				}
-				if !ntFirst("app.seen", id+"/"+at+"/"+k+"/"+v) || !fresh {
-					continue // ของเก่าก่อนเปิดใช้ หรือเคยเตือนไปแล้ว
-				}
-				if k == "added" {
-					ntFire("app.add", id+"/"+at+"/"+v, "📦 <b>ติดตั้งโปรแกรมใหม่</b>\n"+nm+" · "+esc(v))
+				names := []string{} // เข้าหรือออกพร้อมกันหลายตัว รวมเป็นข้อความเดียว
+				for _, x := range arr(m, k) {
+					v, _ := x.(string)
+					if v == "" || !ntFirst("app.seen", id+"/"+at+"/"+k+"/"+v) || !fresh {
+						continue // ของเก่าก่อนเปิดใช้ หรือเคยเตือนไปแล้ว
+					}
+					names = append(names, esc(v))
 					for _, bad := range deny {
-						if bad != "" && strings.Contains(strings.ToLower(v), strings.ToLower(bad)) {
+						if k == "added" && bad != "" && strings.Contains(strings.ToLower(v), strings.ToLower(bad)) {
 							ntFire("app.deny", id+"/"+at+"/"+v, "🚫 <b>เจอโปรแกรมต้องห้าม</b>\n"+nm+" · "+esc(v))
 						}
 					}
-				} else {
-					ntFire("app.del", id+"/"+at+"/"+v, "🗑 <b>โปรแกรมถูกถอดออก</b>\n"+nm+" · "+esc(v))
 				}
+				if len(names) == 0 {
+					continue
+				}
+				n := len(names)
+				if n > 5 {
+					names = append(names[:5], fmt.Sprintf("และอีก %d", n-5))
+				}
+				ev, head := "app.add", "📦 <b>"+nm+" ลงโปรแกรมใหม่"
+				if k == "removed" {
+					ev, head = "app.del", "🗑 <b>"+nm+" ถอดโปรแกรม"
+				}
+				ntFire(ev, id+"/"+at, fmt.Sprintf("%s %d ตัว</b>\n%s", head, n, strings.Join(names, "\n")))
 			}
 		}
 	}
@@ -325,45 +351,5 @@ func ntDaySummary(now time.Time) {
 	ntSave()
 	ntMu.Unlock()
 
-	invMu.Lock()
-	inv := invLoad()
-	invMu.Unlock()
-	on, off := 0, 0
-	if st, err := tailscaleStatus(); err == nil {
-		for _, p := range st.Peer {
-			if p.Online {
-				on++
-			} else {
-				off++
-			}
-		}
-	}
-	netOff := []string{}
-	for _, s := range omSnapshot().Sites {
-		for _, d := range s.Devices {
-			if !d.Online {
-				netOff = append(netOff, s.Name+"/"+d.Name)
-			}
-		}
-	}
-	for _, s := range rjSnapshot().Sites {
-		for _, d := range s.Devices {
-			if !d.Online {
-				netOff = append(netOff, s.Name+"/"+d.Name)
-			}
-		}
-	}
-	sort.Strings(netOff)
-	msg := fmt.Sprintf("☀️ <b>สรุปเช้า</b> · %s\nเครื่อง: ออนไลน์ %d · ออฟไลน์ %d · ในระบบ %d",
-		now.Format("2 Jan 2006"), on, off, len(inv))
-	if len(netOff) == 0 {
-		msg += "\nเครือข่าย: ปกติทุกไซต์"
-	} else {
-		show := netOff
-		if len(show) > 6 {
-			show = show[:6]
-		}
-		msg += fmt.Sprintf("\nเครือข่าย: หลุด %d ตัว · %s", len(netOff), esc(strings.Join(show, ", ")))
-	}
-	notify("sum.day", msg)
+	notifyKb("sum.day", "☀️ <b>สรุปเช้า "+now.Format("02/01")+"</b>\n"+statusBody(botLook()), tgKb{{{"ดูรายละเอียด", "d:new"}}})
 }
