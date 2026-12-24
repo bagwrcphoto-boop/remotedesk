@@ -147,11 +147,14 @@ func background() bool {
 	}
 	cfgMu.Lock()
 	defer cfgMu.Unlock()
-	return cfg.Line.Token != "" && cfg.Line.To != "" && len(cfg.Watch) > 0
+	tg := cfg.Telegram.Token != "" && cfg.Telegram.ChatID != ""
+	line := cfg.Line.Token != "" && cfg.Line.To != ""
+	return (tg || line) && len(cfg.Watch) > 0
 }
 
 var (
-	lastState   = map[string]bool{}
+	offSince    = map[string]time.Time{} // เห็นว่าหลุดครั้งแรกเมื่อไร
+	alerted     = map[string]bool{}      // เตือนว่าหลุดไปแล้ว (กันเตือนซ้ำรอบละครั้ง)
 	lastStateMu sync.Mutex
 )
 
@@ -184,27 +187,50 @@ func checkWatch() {
 	cfgMu.Unlock()
 	lastStateMu.Lock()
 	defer lastStateMu.Unlock()
-	now := time.Now().Format("15:04")
+	now := time.Now()
+	work := now.Hour() >= offlineFrom && now.Hour() < offlineTo
 	for _, p := range st.Peer {
 		ip := ipv4(p.TailscaleIPs)
 		if !watch[ip] {
-			continue
-		}
-		prev, known := lastState[ip]
-		lastState[ip] = p.Online
-		if !known || prev == p.Online {
 			continue
 		}
 		name := names[ip]
 		if name == "" {
 			name = p.HostName
 		}
-		msg := fmt.Sprintf("🔴 %s (%s) ออฟไลน์ — %s น.", name, ip, now)
 		if p.Online {
-			msg = fmt.Sprintf("🟢 %s (%s) กลับมาออนไลน์ — %s น.", name, ip, now)
+			// เตือนกลับมาเฉพาะกรณีที่เคยเตือนว่าหลุดไปแล้ว ไม่งั้นเงียบ
+			if alerted[ip] {
+				gone := now.Sub(offSince[ip]).Round(time.Minute)
+				notify("pc.offline", fmt.Sprintf("🟢 <b>%s</b> กลับมาออนไลน์\nหายไป %s · %s",
+					esc(name), humanDur(gone), ip))
+			}
+			delete(offSince, ip)
+			delete(alerted, ip)
+			continue
 		}
-		go linePush(msg)
+		if offSince[ip].IsZero() {
+			offSince[ip] = now // เพิ่งเห็นว่าหลุด เริ่มจับเวลา
+			continue
+		}
+		// หลุดนานเกินกำหนดและอยู่ในเวลาทำงานเท่านั้น ปิดเครื่องตอนเย็นจะไม่เข้าเงื่อนไข
+		if !alerted[ip] && work && now.Sub(offSince[ip]) >= offlineGrace {
+			alerted[ip] = true
+			notify("pc.offline", fmt.Sprintf("🔴 <b>%s</b> หลุดเกิน %s\n%s · ตั้งแต่ %s น.",
+				esc(name), humanDur(offlineGrace), ip, offSince[ip].Format("15:04")))
+		}
 	}
+}
+
+func humanDur(d time.Duration) string {
+	m := int(d.Minutes())
+	if m < 60 {
+		return fmt.Sprintf("%d นาที", m)
+	}
+	if m%60 == 0 {
+		return fmt.Sprintf("%d ชม.", m/60)
+	}
+	return fmt.Sprintf("%d ชม. %d นาที", m/60, m%60)
 }
 
 // ---------- ตัวติดตั้งเครื่องลูกค้า ----------

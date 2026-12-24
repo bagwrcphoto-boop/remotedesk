@@ -38,7 +38,7 @@ const T = {
     note: "โน้ต (ผู้ติดต่อ, ปัญหาที่เคยแก้)", note_ph: "เช่น คุณเอ 08x-xxx-xxxx · เปลี่ยนไดรเวอร์ปริ้นเตอร์แล้ว 12/12",
     test: "ทดสอบ", direct: "ตรง", relay: "relay", no_reply: "ไม่ตอบ", seen: "ออนไลน์ล่าสุด", ago_m: (n) => `${n} นาทีที่แล้ว`, ago_h: (n) => `${n} ชม.ที่แล้ว`, ago_d: (n) => `${n} วันที่แล้ว`,
     bell_on: "แจ้งเตือน LINE เมื่อหลุด/กลับมา: เปิด", bell_off: "แจ้งเตือน LINE เมื่อหลุด/กลับมา: ปิด", need_line: "ใส่ LINE token ในหน้าตั้งค่าก่อน",
-    settings: "ตั้งค่า", line_title: "แจ้งเตือนทาง LINE",
+    settings: "ตั้งค่า", nt_title: "แจ้งเตือน", line_title: "แจ้งเตือนทาง LINE",
     line_help: "ใช้บอท LINE Official Account (Messaging API) ใส่ Channel access token และ ID ผู้รับ แล้วกดกระดิ่งบนการ์ดเครื่องที่ต้องการเฝ้า",
     line_to: "ID ผู้รับ (userId หรือ groupId)", line_test: "ส่งข้อความทดสอบ", line_ok: "ส่งข้อความทดสอบแล้ว เช็กใน LINE",
     line_bg: "เมื่อเปิดแจ้งเตือนอย่างน้อย 1 เครื่อง โปรแกรมจะทำงานต่อเบื้องหลังแม้ปิดหน้าต่าง (เช็กทุก 1 นาที)",
@@ -121,7 +121,7 @@ const T = {
     apps_s_name: "ชื่อ", apps_s_new: "ลงล่าสุด", apps_s_size: "ขนาด", apps_csv: "ส่งออก CSV", apps_note: "รายการจาก Windows (โปรแกรมที่ลงให้ทุกผู้ใช้) · เวอร์ชัน/ผู้ผลิต/วันที่ จะมาเมื่อเครื่องลูกลงตัวติดตั้งรุ่นใหม่",
     nav_today: "งานวันนี้", nav_tickets: "ใบงาน", nav_fleet: "เครื่องทั้งหมด", hi_m: "สวัสดีตอนเช้า", hi_a: "สวัสดีตอนบ่าย", hi_e: "สวัสดีตอนเย็น",
     today_sub: (d, n) => n ? `${d} · มี ${n} เรื่องที่ควรดูก่อนลูกค้าโทรมา` : `${d} · ไม่มีเรื่องค้าง`, k_tk: "ใบงานค้าง", k_tk_s: (n) => `${n} เรื่องใหม่ยังไม่รับ`, k_dev_s: "เครื่องมีป้ายเตือน", k_work: "งานวันนี้", k_work_s: (m) => `รวม ${m} นาที`,
-    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", pupd: "ค้างอัปเดต", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
+    q_title: "ต้องดูแล", q_sort: "ใบงานก่อน แล้วเรียงตามความเร่งด่วน", q_empty: "ไม่มีอะไรค้าง เยี่ยม!", sites_t: "ลูกค้า / ไซต์", sites_h: "สุขภาพเครื่อง", recent_t: "รีโมทล่าสุด", ov_todo: "ต้องดูแล", ov_todo_h: "เรียงจากเรื่องหนักก่อน · กดแถวดูข้อมูลเครื่อง", ov_all_c: "ทั้งหมด", ov_none: "ไม่มีเครื่องที่ต้องดูแล", ov_online: "ออนไลน์", set_tabs: { nt_title: "แจ้งเตือน", inst_title: "ตัวติดตั้ง", om_title: "เครือข่าย Omada", rj_title: "Ruijie", mob_title: "ดูบนมือถือ", bk_title: "สำรองค่า", line_title: "LINE" }, w_more: (n) => `+${n} ดูทั้งหมด`, w_less: "ย่อ", ov_todo_sub: (on, off) => `ออนไลน์ ${on} · ออฟไลน์ ${off} · หนักก่อน · กดแถวดูข้อมูลเครื่อง`, ov_none_f: "ไม่มีเครื่องที่มีปัญหานี้", ov_open: "ดูข้อมูลเครื่อง", ov_more: (n) => `+${n}`, ovc: { eos: "Windows หมดอายุ", actwin: "Windows ไม่ Activate", actoff: "Office ไม่ Activate", actexp: "Activate ใกล้หมด", crack: "ตัวแคร็ก", patch: "ไม่อัปเดต 45+ วัน", pupd: "ค้างอัปเดต", av: "แอนตี้ไวรัสปิด", disk: "ดิสก์", off: "ขาดการเชื่อมต่อ", printer: "ปริ้นเตอร์", rtool: "รีโมทใหม่" }, st_usable: "ใช้งานได้ตอนนี้", st_of: (n) => `/${n} เครื่อง`, st_warn: "ออนไลน์ ต้องดูแล", st_off: "ออฟไลน์", st_off30: (n) => n ? `${n} เครื่องหายเกิน 30 วัน` : "ไม่มีเครื่องหายเกิน 30 วัน", st_net: "เครือข่ายหลุด", st_net_ok: "เครือข่ายปกติ", st_net_none: "ยังไม่ได้ตั้งค่า Omada", st_rm: "รีโมทวันนี้", st_rm_d: (m, n) => `รวม ${m} นาที` + (n ? ` · ยังไม่บันทึก ${n} งาน` : ""), st_none: "ไม่มี", ov_site: "ไซต์", ov_probs: "ปัญหาทั้งหมด", ov_n_probs: (n) => `${n} เรื่อง`, today_s: "วันนี้",
     no_contact: "ยังไม่ได้ใส่ผู้ติดต่อ", no_sites: "ยังไม่มีกลุ่ม/ไซต์", no_note: "ยังไม่ได้บันทึกงาน", no_work: "วันนี้ยังไม่ได้รีโมท", open: "เปิด", view: "ดู", to_tk: "สร้างใบงานจากป้ายนี้",
     st_new: "รับเรื่อง", st_doing: "กำลังทำ", st_wait: "รอลูกค้า", st_done: "เสร็จ", tf_open: "ยังไม่เสร็จ", tf_new: "รับเรื่อง", tf_doing: "กำลังทำ", tf_wait: "รอลูกค้า", tf_done: "เสร็จแล้ว", min: "นาที",
     free_pct: (n) => `ว่าง ${n}%`, ram_used: "RAM ใช้อยู่", net_t: "เน็ต / DNS", net_ok: "ปกติ", net_down: "ออกเน็ตไม่ได้", dns_down: "DNS ใช้ไม่ได้", n_times: (n) => `${n} ครั้ง`, crash_1h: "โปรแกรมพัง 1 ชม.",
@@ -185,7 +185,7 @@ const T = {
     note: "Note (contact, past fixes)", note_ph: "e.g. Khun A 08x-xxx-xxxx · printer driver replaced 12/12",
     test: "Test", direct: "direct", relay: "relay", no_reply: "no reply", seen: "Last seen", ago_m: (n) => `${n} min ago`, ago_h: (n) => `${n} h ago`, ago_d: (n) => `${n} d ago`,
     bell_on: "LINE alert on offline/online: on", bell_off: "LINE alert on offline/online: off", need_line: "Add your LINE token in Settings first",
-    settings: "Settings", line_title: "LINE alerts",
+    settings: "Settings", nt_title: "Alerts", line_title: "LINE alerts",
     line_help: "Uses a LINE Official Account bot (Messaging API). Enter its Channel access token and the recipient ID, then press the bell on devices to watch",
     line_to: "Recipient ID (userId or groupId)", line_test: "Send test", line_ok: "Test message sent — check LINE",
     line_bg: "With at least one device watched, the app keeps running in the background after the window closes (checks every minute)",
@@ -268,7 +268,7 @@ const T = {
     apps_s_name: "Name", apps_s_new: "Newest", apps_s_size: "Size", apps_csv: "Export CSV", apps_note: "From Windows (programs installed for all users) · version/publisher/date arrive once the PC runs the new installer",
     nav_today: "Today", nav_tickets: "Tickets", nav_fleet: "All devices", hi_m: "Good morning", hi_a: "Good afternoon", hi_e: "Good evening",
     today_sub: (d, n) => n ? `${d} · ${n} things to look at before customers call` : `${d} · nothing pending`, k_tk: "Open tickets", k_tk_s: (n) => `${n} new, not picked up`, k_dev_s: "Devices with warnings", k_work: "Today's work", k_work_s: (m) => `${m} min total`,
-    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", pupd: "Updates pending", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
+    q_title: "Needs attention", q_sort: "Tickets first, then by urgency", q_empty: "Nothing pending — nice!", sites_t: "Customers / sites", sites_h: "Device health", recent_t: "Recent remotes", ov_todo: "Needs attention", ov_todo_h: "Worst first · click a row to open the PC", ov_all_c: "All", ov_none: "Nothing needs action", ov_online: "online", set_tabs: { nt_title: "Alerts", inst_title: "Installer", om_title: "Omada", rj_title: "Ruijie", mob_title: "Mobile", bk_title: "Backup", line_title: "LINE" }, w_more: (n) => `+${n} show all`, w_less: "Less", ov_todo_sub: (on, off) => `${on} online · ${off} offline · worst first · click to open`, ov_none_f: "No PC has this issue", ov_open: "Open PC details", ov_more: (n) => `+${n}`, ovc: { eos: "Windows EOL", actwin: "Windows not activated", actoff: "Office not activated", actexp: "Activation expiring", crack: "Crack", patch: "No updates 45+ d", pupd: "Updates pending", av: "AV off", disk: "Disk", off: "Offline 7+ d", printer: "Printer", rtool: "New remote tool" }, st_usable: "Usable now", st_of: (n) => `/${n} PCs`, st_warn: "Online, needs care", st_off: "Offline", st_off30: (n) => n ? `${n} gone over 30 days` : "None gone over 30 days", st_net: "Network devices down", st_net_ok: "Network OK", st_net_none: "Omada not set up", st_rm: "Remotes today", st_rm_d: (m, n) => `${m} min total` + (n ? ` · ${n} not logged` : ""), st_none: "None", ov_site: "Site", ov_probs: "All issues", ov_n_probs: (n) => `${n} issues`, today_s: "Today",
     no_contact: "No contact yet", no_sites: "No groups/sites yet", no_note: "No work log yet", no_work: "No remote sessions today", open: "Open", view: "View", to_tk: "Create ticket from this warning",
     st_new: "New", st_doing: "In progress", st_wait: "Waiting on customer", st_done: "Done", tf_open: "Open", tf_new: "New", tf_doing: "In progress", tf_wait: "Waiting", tf_done: "Done", min: "min",
     free_pct: (n) => `${n}% free`, ram_used: "RAM in use", net_t: "Internet / DNS", net_ok: "OK", net_down: "No internet", dns_down: "DNS failing", n_times: (n) => `${n}×`, crash_1h: "App crashes (1 h)",
@@ -2758,7 +2758,7 @@ authGate().then(() => {
   api("/api/ping", {}).catch(() => {});
   applyLang(); refresh(); loadPeers().then(() => loadInv()).then(loadHist).then(loadLast); checkUpdate(); setView(curView); loadSync();
   setInterval(loadHist, 30000);
-  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 30000); loadRuijie(); setInterval(loadRuijie, 60000);
+  setInterval(refresh, 15000); setInterval(loadPeers, 30000); setInterval(loadSync, 15000); setInterval(loadLast, 30000); loadOmada(); setInterval(loadOmada, 30000); loadRuijie(); setInterval(loadRuijie, 60000); loadNotify();
 });
 
 // ↑ ↓ เลือกรายการ · ← → ย่อ/ขยาย (หน้าเครือข่าย)
@@ -3742,3 +3742,91 @@ new MutationObserver(() => {
   const src = $("#secDot2") || $("#secDot"), dot = $("#secDotNav");
   if (src && dot) dot.hidden = src.hidden;
 }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+
+// ---------- แจ้งเตือน Telegram ----------
+let nt = { events: [], nums: {} };
+async function loadNotify() {
+  if (!$("#ntTok")) return;
+  try { nt = await api("/api/notify"); } catch (e) { return; }
+  if (document.activeElement !== $("#ntTok")) $("#ntTok").value = nt.token || "";
+  if (document.activeElement !== $("#ntChat")) $("#ntChat").value = nt.chatId || "";
+  paintNtEvs();
+  const ln = $("#ntLine");
+  ln.hidden = false;
+  ln.textContent = nt.lineOn ? "LINE ตั้งไว้ด้วย จะส่งทั้งสองทาง" : "ยังไม่ได้ตั้ง LINE จะส่งเฉพาะ Telegram";
+}
+const NT_DIG = { d: "สรุปวันละครั้ง", w: "สรุปสัปดาห์", m: "สรุปเดือน" };
+function paintNtEvs() {
+  const box = $("#ntEvs"); if (!box) return;
+  const groups = [];
+  nt.events.forEach((e) => {
+    let g = groups.find((x) => x.name === e.grp);
+    if (!g) groups.push(g = { name: e.grp, items: [] });
+    g.items.push(e);
+  });
+  box.innerHTML = groups.map((g) => {
+    const on = g.items.filter((i) => i.on).length;
+    return `<div class="nt-g"><h4>${esc(g.name)}<span><b>${on}</b>/${g.items.length}</span>
+      <button type="button" class="nt-all" data-ntall="${esc(g.name)}">${on === g.items.length ? "ปิดทั้งกลุ่ม" : "เปิดทั้งกลุ่ม"}</button></h4>
+      <div class="nt-evs">` + g.items.map((e) => `<label class="nt-ev${e.on ? " on" : ""}">
+        <input type="checkbox" data-ntev="${esc(e.key)}"${e.on ? " checked" : ""}>
+        <span class="nt-t">${esc(e.title)}${e.dig ? `<s>${NT_DIG[e.dig]}</s>` : ""}</span></label>`).join("") + `</div></div>`;
+  }).join("");
+  $("#ntCnt").textContent = nt.events.filter((e) => e.on).length;
+  $("#ntTot").textContent = nt.events.length;
+}
+function ntMsg(text, bad) {
+  const el = $("#ntMsg"); if (!el) return;
+  el.hidden = !text; el.textContent = text || "";
+  el.classList.toggle("sc-warn", !!bad); el.classList.toggle("ok-note", !!text && !bad);
+}
+async function ntSave() {
+  const tok = $("#ntTok").value.trim();
+  const body = { chatId: $("#ntChat").value.trim(), events: {} };
+  if (!tok.includes("\u2022")) body.token = tok;
+  $$("[data-ntev]").forEach((c) => { body.events[c.dataset.ntev] = c.checked; });
+  nt = await api("/api/notify", body);
+  paintNtEvs();
+}
+document.addEventListener("change", (e) => {
+  const c = e.target.closest("[data-ntev]"); if (!c) return;
+  const it = nt.events.find((x) => x.key === c.dataset.ntev); if (it) it.on = c.checked;
+  c.closest(".nt-ev").classList.toggle("on", c.checked);
+  paintNtEvs();
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ntall]"); if (!b) return;
+  e.preventDefault();
+  const g = b.dataset.ntall, items = nt.events.filter((x) => x.grp === g);
+  const all = items.every((x) => x.on);
+  items.forEach((x) => { x.on = !all; });
+  paintNtEvs();
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ntpre]"); if (!b) return;
+  e.preventDefault();
+  const p = b.dataset.ntpre;
+  nt.events.forEach((x) => {
+    x.on = p === "a" ? true : p === "n" ? false : p === "q" ? x.lv === "q" : (x.lv === "q" || x.lv === "r");
+  });
+  paintNtEvs();
+});
+$("#ntSave")?.addEventListener("click", async () => {
+  try { await ntSave(); ntMsg("บันทึกแล้ว"); } catch (e) { ntMsg(e.message, true); }
+});
+$("#ntTest")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try { await ntSave(); await api("/api/notifytest", {}); ntMsg("ส่งแล้ว ลองเช็คใน Telegram"); }
+  catch (err) { ntMsg(err.message, true); } finally { b.disabled = false; }
+});
+$("#ntFind")?.addEventListener("click", async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    await ntSave();
+    const r = await api("/api/notifychat");
+    if (!r.chats.length) { ntMsg("ยังไม่เห็นข้อความ — ทักบอทใน Telegram หนึ่งครั้งแล้วกดใหม่", true); return; }
+    $("#ntChat").value = r.chats[0].id;
+    ntMsg(r.chats.length === 1 ? `เจอแล้ว · ${r.chats[0].name} · กดบันทึกเพื่อใช้`
+      : `เจอ ${r.chats.length} แชต ใส่ให้อันแรกแล้ว (${r.chats[0].name}) · ` + r.chats.slice(1).map((c) => `${c.name} = ${c.id}`).join(" · "));
+  } catch (err) { ntMsg(err.message, true); } finally { b.disabled = false; }
+});

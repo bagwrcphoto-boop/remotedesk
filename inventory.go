@@ -294,11 +294,34 @@ func invReceive(w http.ResponseWriter, r *http.Request) {
 	}
 	invMu.Lock()
 	inv := invLoad()
+	first := inv[host] == nil // ไม่เคยส่งข้อมูลเข้ามาก่อน = เครื่องใหม่
 	invDiff(inv[host], rec)
 	inv[host] = rec
 	out, _ := json.Marshal(inv)
 	os.WriteFile(invPath(), out, 0o600)
 	invMu.Unlock()
+	if first {
+		name, _ := rec["name"].(string)
+		if name == "" {
+			name = host
+		}
+		cfgMu.Lock()
+		grp := ""
+		if l, ok := cfg.Labels[host]; ok && l.GroupID != "" {
+			for _, g := range cfg.Groups {
+				if g.ID == l.GroupID {
+					grp = g.Name
+					break
+				}
+			}
+		}
+		cfgMu.Unlock()
+		line := esc(name)
+		if grp != "" {
+			line += " · " + esc(grp)
+		}
+		notify("pc.new", "🆕 <b>เครื่องใหม่เข้าระบบ</b>\n"+line+" · "+host)
+	}
 	w.Write([]byte("ok"))
 }
 

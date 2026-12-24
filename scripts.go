@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -52,6 +53,7 @@ type scJob struct {
 	Exp     int64             `json:"exp"`
 	Targets map[string]*scRes `json:"targets"` // key = IP VPN
 	Sigs    map[string]string `json:"sigs"`
+	Noted   bool              `json:"noted,omitempty"` // แจ้งเตือนตอนจบไปแล้ว
 }
 
 type scStore struct {
@@ -335,6 +337,7 @@ func scResHandler(w http.ResponseWriter, r *http.Request) {
 				t.St = "ok"
 			}
 			delete(j.Sigs, ip)
+			scNoteDone(j)
 			scSave()
 		}
 	}
@@ -567,6 +570,7 @@ func scPush(id string) {
 	}
 	wg.Wait()
 	scMu.Lock()
+	scNoteDone(j) // เครื่องที่ยิงไม่ติดก็นับว่าได้ผลแล้ว จะได้สรุปได้เลย
 	scSave()
 	scMu.Unlock()
 }
@@ -784,6 +788,7 @@ func scRunLocal(id, ip string) {
 			t.St = "ok"
 		}
 		delete(j.Sigs, ip)
+		scNoteDone(j)
 		scSave()
 	}
 	scMu.Unlock()
@@ -851,4 +856,34 @@ func adminPush(w http.ResponseWriter, r *http.Request) {
 		out, code := agentRunScript(b.Eng, b.ID, b.Script)
 		agentPostRes(&http.Client{Timeout: 30 * time.Second}, from, b.ID, code == 0, code, out)
 	}()
+}
+
+// scNoteDone แจ้งเตือนครั้งเดียวเมื่อทุกเครื่องในงานได้ผลแล้ว (เรียกขณะถือ scMu)
+func scNoteDone(j *scJob) {
+	if j.Noted || len(j.Targets) == 0 {
+		return
+	}
+	ok, bad := 0, []string{}
+	for ip, t := range j.Targets {
+		switch t.St {
+		case "wait", "run":
+			return // ยังไม่ครบ
+		case "ok":
+			ok++
+		default:
+			bad = append(bad, ip)
+		}
+	}
+	j.Noted = true
+	sort.Strings(bad)
+	msg := fmt.Sprintf("✅ <b>สคริปต์เสร็จ</b> · %s\nสำเร็จ %d", esc(j.Name), ok)
+	if len(bad) > 0 {
+		msg = fmt.Sprintf("⚠️ <b>สคริปต์เสร็จ</b> · %s\nสำเร็จ %d · ล้มเหลว %d", esc(j.Name), ok, len(bad))
+		if len(bad) > 6 {
+			msg += "\n" + strings.Join(bad[:6], ", ") + fmt.Sprintf(" และอีก %d", len(bad)-6)
+		} else {
+			msg += "\n" + strings.Join(bad, ", ")
+		}
+	}
+	go notify("sys.script", msg)
 }

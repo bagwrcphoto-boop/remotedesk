@@ -42,7 +42,7 @@ var (
 	pingMu   sync.Mutex
 )
 
-const appVersion = "1.48.0"
+const appVersion = "1.49.0"
 
 type label struct {
 	Name    string `json:"name,omitempty"`
@@ -52,23 +52,27 @@ type label struct {
 }
 
 type config struct {
-	Token     string              `json:"token"`
-	Password  string              `json:"password"`
-	Lang      string              `json:"lang"`
-	Labels    map[string]label    `json:"labels,omitempty"` // key = Tailscale IP ของเครื่อง
-	Line      lineCfg             `json:"line"`
-	Watch     map[string]bool     `json:"watch,omitempty"` // เครื่องที่ให้แจ้งเตือน LINE
-	Groups    []group             `json:"groups,omitempty"`
-	InstKey   string              `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
-	InstPw    string              `json:"instPw,omitempty"`
-	TsOID     string              `json:"tsOid,omitempty"`     // OAuth client สำหรับสร้างกุญแจเอง
-	TsOSecret string              `json:"tsOsecret,omitempty"` // อยู่ในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
-	MobileOn  bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
-	MobileKey string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
-	PairOn    bool                `json:"pairOn,omitempty"`    // ลิงก์ดาวน์โหลดเครื่องลูก (Tailscale Funnel) + รหัสจับคู่
-	Merged    map[string]mergeRec `json:"merged,omitempty"`
-	Omada     omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
-	Ruijie    ruijieCfg           `json:"ruijie,omitempty"`
+	Token      string              `json:"token"`
+	Password   string              `json:"password"`
+	Lang       string              `json:"lang"`
+	Labels     map[string]label    `json:"labels,omitempty"` // key = Tailscale IP ของเครื่อง
+	Line       lineCfg             `json:"line"`
+	Telegram   tgCfg               `json:"telegram"`
+	Notify     map[string]bool     `json:"notify,omitempty"`     // เรื่องที่เปิดแจ้งเตือน (ว่าง = ค่าเริ่มต้น)
+	NotifyNum  map[string]int      `json:"notifyNum,omitempty"`  // เกณฑ์ตัวเลขที่ปรับเอง
+	NotifyDeny []string            `json:"notifyDeny,omitempty"` // ชื่อโปรแกรมที่ห้ามมีบนเครื่องลูก
+	Watch      map[string]bool     `json:"watch,omitempty"`      // เครื่องที่ให้แจ้งเตือนเวลาหลุด
+	Groups     []group             `json:"groups,omitempty"`
+	InstKey    string              `json:"instKey,omitempty"` // จำไว้สร้างตัวติดตั้งครั้งต่อไป (ไฟล์นี้อ่านได้เฉพาะผู้ใช้)
+	InstPw     string              `json:"instPw,omitempty"`
+	TsOID      string              `json:"tsOid,omitempty"`     // OAuth client สำหรับสร้างกุญแจเอง
+	TsOSecret  string              `json:"tsOsecret,omitempty"` // อยู่ในไฟล์ตั้งค่าของผู้ใช้เท่านั้น ไม่ส่งกลับหน้าเว็บ
+	MobileOn   bool                `json:"mobileOn,omitempty"`  // เปิดให้ดูจากมือถือ (ผ่าน VPN)
+	MobileKey  string              `json:"mobileKey,omitempty"` // รหัสลับในลิงก์มือถือ
+	PairOn     bool                `json:"pairOn,omitempty"`    // ลิงก์ดาวน์โหลดเครื่องลูก (Tailscale Funnel) + รหัสจับคู่
+	Merged     map[string]mergeRec `json:"merged,omitempty"`
+	Omada      omadaCfg            `json:"omada"` // IP เก่า → เครื่องปัจจุบัน (ลง Tailscale ใหม่)
+	Ruijie     ruijieCfg           `json:"ruijie,omitempty"`
 }
 
 func cfgPath() string {
@@ -882,6 +886,9 @@ func main() {
 		"/api/settings":   apiSettings,
 		"/api/watch":      apiWatch,
 		"/api/linetest":   apiLineTest,
+		"/api/notify":     apiNotify,
+		"/api/notifytest": apiNotifyTest,
+		"/api/notifychat": apiNotifyChat,
 		"/api/installer":  apiInstaller,
 		"/api/setuponce":  apiSetupOnce,
 		"/api/installers": apiInstallers,
@@ -910,6 +917,7 @@ func main() {
 	}
 
 	go watcher()
+	go ntLoop()
 	go mobileLoop()
 	go pairLoop()
 	go syncLoop()

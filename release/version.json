@@ -1,7 +1,7 @@
 {
-  "version": "1.48.0",
-  "sha256": "a40907483f3c51c45d1fac96b6b93a21b2b2d439238fb943c92c0389bd096414",
-  "size": 9144832,
+  "version": "1.49.0",
+  "sha256": "ae1435780214fa9d8515281b73a924f27e8e3013eec71c514696d35bbcdeca06",
+  "size": 9256448,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "ธีมใหม่แนว macOS Settings: ฟอนต์ Anuphan, กล่องไร้กรอบไม่มีเงา, เมนูไอคอนสีเหลี่ยมมน"
+  "notes": "แจ้งเตือนผ่าน Telegram: 54 หัวข้อ เน้นเครือข่าย มีชุดสำเร็จและปุ่มหา Chat ID"
 }

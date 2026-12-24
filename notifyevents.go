@@ -1,0 +1,279 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+// ---------- ทะเบียนเรื่องที่เตือนได้ ----------
+// lv: q = ชุดเงียบที่สุด, r = เพิ่มในชุดแนะนำ, a = เปิดเองเท่านั้น
+// dig: ไม่ยิงทันที แต่เก็บไว้รวบส่ง — d วันละครั้ง, w สัปดาห์ละครั้ง, m เดือนละครั้ง
+
+type evDef struct {
+	Key, Grp, Title, Lv, Dig string
+}
+
+var evDefs = []evDef{
+	// เครือข่าย · อุปกรณ์
+	{"net.down", "เครือข่าย · อุปกรณ์", "อุปกรณ์เครือข่ายหลุด", "q", ""},
+	{"net.site", "เครือข่าย · อุปกรณ์", "ทั้งไซต์ล่ม", "q", ""},
+	{"net.up", "เครือข่าย · อุปกรณ์", "อุปกรณ์กลับมาออนไลน์", "q", ""},
+	{"net.reboot", "เครือข่าย · อุปกรณ์", "อุปกรณ์รีบูตเอง", "r", ""},
+	{"net.newdev", "เครือข่าย · อุปกรณ์", "อุปกรณ์แปลกหน้าโผล่", "r", ""},
+	{"net.load", "เครือข่าย · อุปกรณ์", "CPU หรือ RAM อุปกรณ์สูง", "a", ""},
+	{"net.fw", "เครือข่าย · อุปกรณ์", "มีเฟิร์มแวร์ใหม่", "a", "w"},
+	// เครือข่าย · พอร์ตและสาย
+	{"port.down", "เครือข่าย · พอร์ตและสาย", "พอร์ตสวิตช์ดับ", "r", ""},
+	{"port.slow", "เครือข่าย · พอร์ตและสาย", "ความเร็วพอร์ตตก", "r", ""},
+	{"port.uplink", "เครือข่าย · พอร์ตและสาย", "อัปลิงก์ไม่เต็มความเร็ว", "a", ""},
+	{"port.poe", "เครือข่าย · พอร์ตและสาย", "PoE ใกล้เต็ม", "a", ""},
+	{"port.new", "เครือข่าย · พอร์ตและสาย", "พอร์ตใหม่ถูกเสียบ", "a", ""},
+	// เครือข่าย · ไวไฟและผู้ใช้
+	{"wifi.off", "เครือข่าย · ไวไฟและผู้ใช้", "ไวไฟถูกปิด", "r", ""},
+	{"wifi.util", "เครือข่าย · ไวไฟและผู้ใช้", "ช่องสัญญาณแออัด", "a", ""},
+	{"wifi.ch", "เครือข่าย · ไวไฟและผู้ใช้", "ช่องสัญญาณเปลี่ยนเอง", "a", ""},
+	{"wifi.empty", "เครือข่าย · ไวไฟและผู้ใช้", "ไซต์ไม่มีผู้ใช้เลย", "r", ""},
+	{"wifi.spike", "เครือข่าย · ไวไฟและผู้ใช้", "ผู้ใช้พุ่งผิดปกติ", "a", ""},
+	// เครือข่าย · อินเทอร์เน็ต
+	{"wan.down", "เครือข่าย · อินเทอร์เน็ต", "เน็ตไซต์ล่ม", "q", ""},
+	{"wan.ip", "เครือข่าย · อินเทอร์เน็ต", "IP ขาออกเปลี่ยน", "r", ""},
+	{"wan.api", "เครือข่าย · อินเทอร์เน็ต", "ต่อ Omada หรือ Ruijie ไม่ได้", "q", ""},
+	// เครื่อง · ดิสก์และฮาร์ดแวร์
+	{"pc.disk", "เครื่อง · ดิสก์และฮาร์ดแวร์", "ดิสก์ใกล้เต็ม", "r", "d"},
+	{"pc.smart", "เครื่อง · ดิสก์และฮาร์ดแวร์", "ดิสก์สุขภาพแย่", "q", ""},
+	{"pc.hw", "เครื่อง · ดิสก์และฮาร์ดแวร์", "ฮาร์ดแวร์ถูกถอดหรือเพิ่ม", "r", ""},
+	{"pc.printer", "เครื่อง · ดิสก์และฮาร์ดแวร์", "ปริ้นเตอร์หายจากเครื่อง", "a", "d"},
+	{"pc.spec", "เครื่อง · ดิสก์และฮาร์ดแวร์", "สเปกเครื่องเปลี่ยน", "r", ""},
+	// เครื่อง · ความปลอดภัย
+	{"sec.av", "เครื่อง · ความปลอดภัย", "แอนตี้ไวรัสถูกปิด", "r", "d"},
+	{"sec.rt", "เครื่อง · ความปลอดภัย", "การป้องกันเรียลไทม์ปิด", "r", "d"},
+	{"sec.sig", "เครื่อง · ความปลอดภัย", "ฐานข้อมูลไวรัสเก่า", "a", "d"},
+	{"sec.crack", "เครื่อง · ความปลอดภัย", "เจอตัวแคร็กหรือ ohook", "q", ""},
+	{"sec.usb", "เครื่อง · ความปลอดภัย", "USB แปลกหน้าถูกเสียบ", "a", ""},
+	{"sec.domain", "เครื่อง · ความปลอดภัย", "เครื่องออกจากโดเมน", "r", ""},
+	// เครื่อง · Windows และอัปเดต
+	{"win.lic", "เครื่อง · Windows และอัปเดต", "Windows หรือ Office หมดอายุ", "a", "d"},
+	{"win.grace", "เครื่อง · Windows และอัปเดต", "Activate ใกล้หมดเวลาผ่อนผัน", "r", "d"},
+	{"win.patch", "เครื่อง · Windows และอัปเดต", "ค้างอัปเดตนาน", "r", "d"},
+	{"win.upderr", "เครื่อง · Windows และอัปเดต", "อัปเดตล้มเหลวซ้ำ", "r", "d"},
+	{"win.crit", "เครื่อง · Windows และอัปเดต", "มีแพตช์ความรุนแรงสูงค้าง", "r", "d"},
+	{"win.eol", "เครื่อง · Windows และอัปเดต", "Windows รุ่นหมดซัพพอร์ต", "a", "w"},
+	{"win.boot", "เครื่อง · Windows และอัปเดต", "ไม่รีบูตนานเกินไป", "a", "d"},
+	{"win.err", "เครื่อง · Windows และอัปเดต", "error ระบบเยอะผิดปกติ", "a", "d"},
+	// เครื่อง · การเชื่อมต่อ
+	{"pc.offline", "เครื่อง · การเชื่อมต่อ", "เครื่องติดดาวหลุดผิดปกติ", "q", ""},
+	{"pc.new", "เครื่อง · การเชื่อมต่อ", "เครื่องใหม่เข้าระบบ", "q", ""},
+	{"pc.stale", "เครื่อง · การเชื่อมต่อ", "เครื่องหยุดส่งข้อมูล", "q", ""},
+	{"pc.oldver", "เครื่อง · การเชื่อมต่อ", "เครื่องใช้เวอร์ชันเก่า", "r", "w"},
+	{"pc.gone", "เครื่อง · การเชื่อมต่อ", "เครื่องหายเกิน 30 วัน", "a", "d"},
+	{"pc.ipmac", "เครื่อง · การเชื่อมต่อ", "IP หรือ MAC เปลี่ยน", "a", ""},
+	// เครื่อง · ซอฟต์แวร์
+	{"app.add", "เครื่อง · ซอฟต์แวร์", "มีโปรแกรมใหม่ถูกติดตั้ง", "a", ""},
+	{"app.del", "เครื่อง · ซอฟต์แวร์", "โปรแกรมถูกถอดออก", "r", ""},
+	{"app.deny", "เครื่อง · ซอฟต์แวร์", "เจอโปรแกรมในบัญชีต้องห้าม", "r", ""},
+	// งานและตัวแอปเอง
+	{"sys.script", "งานและตัวแอปเอง", "สคริปต์เสร็จหรือล้มเหลว", "q", ""},
+	{"sys.funnel", "งานและตัวแอปเอง", "ลิงก์ดูบนมือถือล่ม", "a", ""},
+	{"sys.update", "งานและตัวแอปเอง", "RemoteDesk มีเวอร์ชันใหม่", "a", ""},
+	// สรุปรวม
+	{"sum.day", "สรุปรวม", "สรุปเช้า", "r", ""},
+	{"sum.week", "สรุปรวม", "สรุปสัปดาห์", "a", ""},
+	{"sum.month", "สรุปรวม", "สรุปเดือน", "a", ""},
+}
+
+var evByKey = func() map[string]evDef {
+	m := map[string]evDef{}
+	for _, d := range evDefs {
+		m[d.Key] = d
+	}
+	return m
+}()
+
+// เกณฑ์ที่ปรับได้ (cfg.NotifyNum ทับค่าเหล่านี้)
+var ntNumDefault = map[string]int{
+	"devcpu": 85, "devmem": 85, "poeW": 150, "chutil": 70, "spike": 200,
+	"diskGB": 10, "sigDays": 7, "patchDays": 45, "bootDays": 30,
+	"err24": 200, "graceDays": 7, "goneDays": 30, "staleHours": 48,
+}
+
+func ntNum(k string) int {
+	cfgMu.Lock()
+	defer cfgMu.Unlock()
+	if v, ok := cfg.NotifyNum[k]; ok && v > 0 {
+		return v
+	}
+	return ntNumDefault[k]
+}
+
+// ---------- สถานะที่จำข้ามรอบและข้ามการรีสตาร์ต ----------
+
+type ntStore struct {
+	On   map[string]bool   `json:"on"`   // เตือนไปแล้ว รอกลับเป็นปกติ
+	Val  map[string]string `json:"val"`  // ค่าที่จำไว้เทียบรอบหน้า
+	Seen map[string]bool   `json:"seen"` // เคยเห็นแล้ว
+	Dig  map[string]string `json:"-"`    // สะสมรอส่งรวบ (ไม่ต้องเก็บลงไฟล์)
+	Sent map[string]string `json:"sent"` // รอบสรุปล่าสุดที่ส่งไปแล้ว
+}
+
+var (
+	ntMu sync.Mutex
+	ntSt = ntStore{On: map[string]bool{}, Val: map[string]string{}, Seen: map[string]bool{},
+		Dig: map[string]string{}, Sent: map[string]string{}}
+)
+
+func ntPath() string { return filepath.Join(filepath.Dir(cfgPath()), "notify-state.json") }
+
+func ntLoad() {
+	b, err := os.ReadFile(ntPath())
+	if err != nil {
+		return
+	}
+	var s ntStore
+	if json.Unmarshal(b, &s) != nil {
+		return
+	}
+	ntMu.Lock()
+	defer ntMu.Unlock()
+	if s.On != nil {
+		ntSt.On = s.On
+	}
+	if s.Val != nil {
+		ntSt.Val = s.Val
+	}
+	if s.Seen != nil {
+		ntSt.Seen = s.Seen
+	}
+	if s.Sent != nil {
+		ntSt.Sent = s.Sent
+	}
+}
+
+func ntSave() { // เรียกขณะถือ ntMu
+	b, _ := json.Marshal(ntSt)
+	os.WriteFile(ntPath(), b, 0o600)
+}
+
+// ntFire เตือนตอนเงื่อนไขเพิ่งเป็นจริง ครั้งเดียวจนกว่าจะหายไป
+func ntFire(ev, id, msg string) {
+	k := ev + "|" + id
+	ntMu.Lock()
+	if ntSt.On[k] {
+		ntMu.Unlock()
+		return
+	}
+	ntSt.On[k] = true
+	ntSave()
+	ntMu.Unlock()
+	if d := evByKey[ev]; d.Dig != "" {
+		ntDigest(ev, msg)
+		return
+	}
+	notify(ev, msg)
+}
+
+// ntOff เคลียร์เมื่อกลับเป็นปกติ คืนค่า true ถ้าเคยเตือนไว้
+func ntOff(ev, id string) bool {
+	k := ev + "|" + id
+	ntMu.Lock()
+	defer ntMu.Unlock()
+	was := ntSt.On[k]
+	if was {
+		delete(ntSt.On, k)
+		ntSave()
+	}
+	return was
+}
+
+// ntChanged คืน true เมื่อค่าต่างจากรอบก่อน (รอบแรกที่เห็นไม่นับ)
+func ntChanged(ev, id, val string) bool {
+	k := ev + "|" + id
+	ntMu.Lock()
+	defer ntMu.Unlock()
+	old, had := ntSt.Val[k]
+	ntSt.Val[k] = val
+	ntSave()
+	return had && old != val
+}
+
+// ntFirst คืน true ครั้งแรกที่เห็นสิ่งนี้
+func ntFirst(ev, id string) bool {
+	k := ev + "|" + id
+	ntMu.Lock()
+	defer ntMu.Unlock()
+	if ntSt.Seen[k] {
+		return false
+	}
+	ntSt.Seen[k] = true
+	ntSave()
+	return true
+}
+
+// ntDigest เก็บบรรทัดไว้รวบส่งตามรอบของหัวข้อนั้น
+func ntDigest(ev, line string) {
+	if !notifyOn(ev) {
+		return
+	}
+	ntMu.Lock()
+	defer ntMu.Unlock()
+	ntSt.Dig[ev] += line + "\n"
+}
+
+// ntFlush รวบทุกหัวข้อที่ถึงรอบ ส่งเป็นข้อความเดียว
+func ntFlush(kind, stamp, head string) {
+	ntMu.Lock()
+	if ntSt.Sent[kind] == stamp {
+		ntMu.Unlock()
+		return
+	}
+	keys := []string{}
+	for ev, body := range ntSt.Dig {
+		if evByKey[ev].Dig == kind && strings.TrimSpace(body) != "" {
+			keys = append(keys, ev)
+		}
+	}
+	sort.Slice(keys, func(i, j int) bool { return evDefIdx(keys[i]) < evDefIdx(keys[j]) })
+	var sb strings.Builder
+	for _, ev := range keys {
+		lines := strings.Split(strings.TrimSpace(ntSt.Dig[ev]), "\n")
+		sb.WriteString("\n<b>" + esc(evByKey[ev].Title) + "</b> · " + fmt.Sprint(len(lines)) + "\n")
+		for i, l := range lines {
+			if i == 8 {
+				sb.WriteString(fmt.Sprintf("และอีก %d\n", len(lines)-8))
+				break
+			}
+			sb.WriteString("· " + l + "\n")
+		}
+		delete(ntSt.Dig, ev)
+	}
+	ntSt.Sent[kind] = stamp
+	ntSave()
+	ntMu.Unlock()
+	if sb.Len() == 0 {
+		return
+	}
+	go tgPush(head + "\n" + sb.String())
+	go linePush(head + "\n" + sb.String())
+}
+
+func evDefIdx(key string) int {
+	for i, d := range evDefs {
+		if d.Key == key {
+			return i
+		}
+	}
+	return 999
+}
+
+// ค่าเริ่มต้นของแต่ละหัวข้อ = ชุด "แนะนำ"
+func evDefaultOn(key string) bool {
+	d, ok := evByKey[key]
+	return ok && (d.Lv == "q" || d.Lv == "r")
+}
+
+var _ = time.Now

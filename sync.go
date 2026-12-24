@@ -111,6 +111,8 @@ type sharedSettings struct {
 	TsOID   string          `json:"tsOid,omitempty"`
 	TsOSec  string          `json:"tsOsec,omitempty"`
 	Line    lineCfg         `json:"line"`
+	TG      tgCfg           `json:"telegram"`
+	Notify  map[string]bool `json:"notify,omitempty"`
 	Watch   map[string]bool `json:"watch,omitempty"`
 	Omada   omadaCfg        `json:"omada"`
 	Ruijie  ruijieCfg       `json:"ruijie"`
@@ -142,7 +144,7 @@ var datasets = []dataset{
 	{"settings", func() map[string]json.RawMessage {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
-		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Watch, cfg.Omada, cfg.Ruijie})}
+		return map[string]json.RawMessage{"all": rawOf(sharedSettings{cfg.InstKey, cfg.InstPw, cfg.TsOID, cfg.TsOSecret, cfg.Line, cfg.Telegram, cfg.Notify, cfg.Watch, cfg.Omada, cfg.Ruijie})}
 	}, func(m map[string]json.RawMessage) {
 		v := m["all"]
 		if v == nil {
@@ -161,6 +163,12 @@ var datasets = []dataset{
 		cfg.TsOSecret = keepSet(s.TsOSec, cfg.TsOSecret)
 		if s.Line.Token != "" || cfg.Line.Token == "" {
 			cfg.Line = s.Line
+		}
+		if s.TG.Token != "" || cfg.Telegram.Token == "" {
+			cfg.Telegram = s.TG
+		}
+		if len(s.Notify) > 0 || len(cfg.Notify) == 0 {
+			cfg.Notify = s.Notify
 		}
 		if len(s.Watch) > 0 || len(cfg.Watch) == 0 {
 			cfg.Watch = s.Watch

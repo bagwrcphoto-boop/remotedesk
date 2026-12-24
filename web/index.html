@@ -208,6 +208,20 @@
     <form class="setpage" id="setForm">
       <nav class="setnav" id="setTabs" role="tablist" aria-label="หมวดตั้งค่า"></nav>
       <div class="setbody">
+      <section class="sect">
+        <h3 data-t="nt_title"></h3>
+        <p class="fine">สร้างบอทกับ <b>@BotFather</b> ใน Telegram แล้วเอา token มาวาง จากนั้นทักบอทหนึ่งครั้งแล้วกดหา Chat ID</p>
+        <label class="fld"><span>Bot token</span><input id="ntTok" autocomplete="off" spellcheck="false" placeholder="123456789:AAE…"></label>
+        <label class="fld"><span>Chat ID ผู้รับ</span><input id="ntChat" autocomplete="off" spellcheck="false" placeholder="ยังไม่ได้ใส่"></label>
+        <div class="line end"><button class="ghost" type="button" id="ntFind">หา Chat ID ให้</button><button class="ghost" type="button" id="ntTest">ส่งข้อความทดสอบ</button><button class="primary" type="button" id="ntSave" data-t="save"></button></div>
+        <p class="fine" id="ntMsg" hidden></p>
+        <h4 class="nt-h">เรื่องที่ให้เตือน <span class="nt-cnt">เลือก <b id="ntCnt">0</b>/<span id="ntTot">0</span></span></h4>
+        <div class="nt-pre">
+          <button type="button" data-ntpre="q">เงียบที่สุด</button><button type="button" data-ntpre="r">แนะนำ</button><button type="button" data-ntpre="a">เปิดหมด</button><button type="button" data-ntpre="n">ไม่เอาเลย</button>
+        </div>
+        <div id="ntEvs"></div>
+        <p class="fine" id="ntLine" hidden></p>
+      </section>
       <section class="sect" hidden>
         <h3 data-t="line_title"></h3>
         <p class="fine" data-t="line_help"></p>
