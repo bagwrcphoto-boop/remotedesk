@@ -59,8 +59,22 @@ func ntPC() {
 		if l, ok := labels[ip]; ok && l.Name != "" {
 			name = l.Name
 		}
-		nm := esc(name)
 		id := ip
+		nm := esc(name)
+		if dup := 0; true {
+			for _, o := range inv {
+				on := str(o, "name")
+				if on == "" {
+					on = str(o, "host")
+				}
+				if on == name {
+					dup++
+				}
+			}
+			if dup > 1 {
+				nm += " (" + esc(ip) + ")" // ชื่อซ้ำกันหลายเครื่อง ต้องบอก IP ด้วย
+			}
+		}
 
 		// หยุดส่งข้อมูล / หายไปนาน
 		if d, ok := daysSince(str(r, "received")); ok {
@@ -93,6 +107,8 @@ func ntPC() {
 				ntFire("pc.smart", id+"/"+n, "💽 <b>ดิสก์สุขภาพแย่</b>\n"+nm+" · "+esc(n)+" = "+esc(h)+"\nควรย้ายข้อมูลออกก่อนพัง")
 			}
 		}
+		// ล็อกย้อนหลังที่มีอยู่ก่อนเปิดใช้ฟีเจอร์ ไม่ต้องเล่าซ้ำ — จำไว้เฉยๆ รอบแรก
+		fresh := !ntFirst("pc.logbase", id)
 		// ฮาร์ดแวร์เข้า-ออก
 		for _, e := range arr(r, "devlog") {
 			m, _ := e.(map[string]any)
@@ -106,6 +122,9 @@ func ntPC() {
 			verb := "เพิ่ม"
 			if strings.Contains(strings.ToLower(act), "rem") || act == "-" {
 				verb = "ถูกถอด"
+			}
+			if !ntFirst("pc.hwseen", id+"/"+at+"/"+what) || !fresh {
+				continue // เคยเห็นแล้ว หรือเป็นของเก่าก่อนเปิดใช้
 			}
 			ntFire("pc.hw", id+"/"+at, "🧩 <b>ฮาร์ดแวร์"+verb+"</b>\n"+nm+" · "+esc(kind)+" "+esc(what))
 		}
@@ -241,6 +260,9 @@ func ntPC() {
 				v, _ := m[k].(string)
 				if v == "" {
 					continue
+				}
+				if !ntFirst("app.seen", id+"/"+at+"/"+k+"/"+v) || !fresh {
+					continue // ของเก่าก่อนเปิดใช้ หรือเคยเตือนไปแล้ว
 				}
 				if k == "added" {
 					ntFire("app.add", id+"/"+at+"/"+v, "📦 <b>ติดตั้งโปรแกรมใหม่</b>\n"+nm+" · "+esc(v))

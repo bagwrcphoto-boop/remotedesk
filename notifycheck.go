@@ -146,19 +146,19 @@ func ntNet() {
 					"🌐 <b>IP ขาออกเปลี่ยน</b>\n"+esc(st.Name)+" · "+esc(d.WanIP))
 			}
 		}
-		ntNetSite(st.Name, devs, len(st.Clients), 0, 0, 0)
+		ntNetSite(st.Name, devs, len(st.Clients), 0, 0, -1) // Ruijie ไม่มีข้อมูล WAN
 	}
 }
 
 // ntNetSite ตรวจเรื่องระดับไซต์ ใช้ร่วมกันทั้ง Omada และ Ruijie
 func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64, wan int64) {
+	// สแกนไซต์นี้ครั้งแรก = รู้จักทุกตัวที่เห็นตอนนี้ ไม่ใช่ของใหม่
+	siteKnown := !ntFirst("net.firstrun", site)
 	off := []string{}
 	for _, d := range devs {
 		id := site + "/" + d.MAC
 		nm := esc(site + " · " + d.Name)
-		if ntFirst("net.newdev", id) && !ntSt.Seen["net.firstrun|"+site] {
-			// รอบแรกของไซต์นี้ ถือว่ารู้จักหมด ไม่ต้องเตือน
-		} else if ntFirst("net.newdev.alert", id) {
+		if ntFirst("net.newdev", id) && siteKnown {
 			ntFire("net.newdev", id, "🆕 <b>อุปกรณ์แปลกหน้าโผล่</b>\n"+nm+" ("+esc(d.Model)+")")
 		}
 		if d.Online {
@@ -169,7 +169,6 @@ func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64, 
 			off = append(off, d.Name)
 		}
 	}
-	ntFirst("net.firstrun", site)
 	sort.Strings(off)
 	if len(off) >= 3 {
 		// ล่มทั้งไซต์ รวบเป็นข้อความเดียว ไม่ยิงทีละตัว
@@ -217,7 +216,7 @@ func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64, 
 	} else if poeW > 0 {
 		ntOff("port.poe", site)
 	}
-	if clients > 0 && wan == 0 {
+	if wan >= 0 && clients > 0 && wan == 0 {
 		ntFire("wan.down", site, "🌐 <b>เน็ตไซต์ล่ม</b>\n"+esc(site)+fmt.Sprintf(" · มีผู้ใช้ %d คน แต่ขาออกไม่มีทราฟฟิกเลย", clients))
 	} else if wan > 0 {
 		if ntOff("wan.down", site) {
