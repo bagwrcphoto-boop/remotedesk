@@ -1,7 +1,7 @@
 {
-  "version": "1.51.0",
-  "sha256": "2e22ad05a5959b8bee6ced931711f7885af7fa149e865ba51939962d36d20409",
-  "size": 9284608,
+  "version": "1.51.1",
+  "sha256": "140ffcdf5df42541f004dfc8f9011fdab0c9553c5f07ac668be54b1147ceb900",
+  "size": 9285632,
   "clientUrl": "https://desktop-hc4fo30.tail4c2658.ts.net",
-  "notes": "บอทรับคำสั่งกลับได้: /status /net /mute /unmute"
+  "notes": "กันตัวรับคำสั่งชนกับปุ่มหา Chat ID (Telegram ตอบ 409 Conflict)"
 }

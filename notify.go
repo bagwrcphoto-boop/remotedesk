@@ -194,8 +194,12 @@ func apiNotifyChat(w http.ResponseWriter, r *http.Request) {
 		fail(w, "ใส่ bot token แล้วกดบันทึกก่อน")
 		return
 	}
-	res, err := (&http.Client{Timeout: 20 * time.Second}).Get(
-		tgAPI + "/bot" + tok + "/getUpdates?limit=50")
+	var res *http.Response
+	var err error
+	tgHold(func() {
+		res, err = (&http.Client{Timeout: 20 * time.Second}).Get(
+			tgAPI + "/bot" + tok + "/getUpdates?limit=50&offset=-50")
+	})
 	if err != nil {
 		fail(w, "ติดต่อ Telegram ไม่ได้: "+err.Error())
 		return
@@ -218,6 +222,10 @@ func apiNotifyChat(w http.ResponseWriter, r *http.Request) {
 	}
 	json.NewDecoder(res.Body).Decode(&out)
 	if !out.OK {
+		if strings.Contains(out.Description, "Conflict") {
+			fail(w, "ตัวรับคำสั่งกำลังทำงานอยู่ รออีกสักครู่แล้วกดใหม่")
+			return
+		}
 		fail(w, "Telegram ตอบกลับ: "+out.Description)
 		return
 	}

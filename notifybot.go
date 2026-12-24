@@ -26,6 +26,16 @@ type tgUpdate struct {
 	} `json:"message"`
 }
 
+// ระหว่างกดหา Chat ID ต้องหยุด long-poll ก่อน ไม่งั้น Telegram ตอบ 409 Conflict
+var tgPause = make(chan struct{}, 1)
+
+func tgHold(f func()) {
+	tgPause <- struct{}{}
+	defer func() { <-tgPause }()
+	time.Sleep(300 * time.Millisecond) // ให้รอบที่ค้างอยู่จบก่อน
+	f()
+}
+
 func tgPollLoop() {
 	var offset int64
 	for {
@@ -34,6 +44,13 @@ func tgPollLoop() {
 		cfgMu.Unlock()
 		if tok == "" || chat == "" {
 			time.Sleep(30 * time.Second)
+			continue
+		}
+		select {
+		case tgPause <- struct{}{}:
+			<-tgPause
+		default:
+			time.Sleep(2 * time.Second) // มีคนกำลังหา Chat ID อยู่ รอก่อน
 			continue
 		}
 		ups, err := tgGetUpdates(tok, offset)
