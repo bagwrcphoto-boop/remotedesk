@@ -200,10 +200,12 @@ func checkWatch() {
 		}
 		if p.Online {
 			// เตือนกลับมาเฉพาะกรณีที่เคยเตือนว่าหลุดไปแล้ว ไม่งั้นเงียบ
-			if alerted[ip] {
-				gone := now.Sub(offSince[ip]).Round(time.Minute)
-				notify("pc.offline", fmt.Sprintf("🟢 <b>%s</b> กลับมาออนไลน์\nหายไป %s · %s",
-					esc(name), humanDur(gone), ip))
+			if alerted[ip] || thIsOpen("pc.offline|"+ip) {
+				var since int64
+				if t := offSince[ip]; !t.IsZero() {
+					since = t.UnixMilli()
+				}
+				go thClose("pc.offline|"+ip, "pc.offline", name, since, "")
 			}
 			delete(offSince, ip)
 			delete(alerted, ip)
@@ -216,8 +218,10 @@ func checkWatch() {
 		// หลุดนานเกินกำหนดและอยู่ในเวลาทำงานเท่านั้น ปิดเครื่องตอนเย็นจะไม่เข้าเงื่อนไข
 		if !alerted[ip] && work && now.Sub(offSince[ip]) >= offlineGrace {
 			alerted[ip] = true
-			notify("pc.offline", fmt.Sprintf("🔴 <b>%s</b> หลุดเกิน %s\n%s · ตั้งแต่ %s น.",
-				esc(name), humanDur(offlineGrace), ip, offSince[ip].Format("15:04")))
+			if !thIsOpen("pc.offline|" + ip) { // เตือนไว้แล้วก่อนรีสตาร์ต
+				go thOpen("pc.offline|"+ip, "pc.offline", tgThread{Title: name + " หลุดเกิน " + humanDur(offlineGrace),
+					Place: name, Cause: ip, Since: offSince[ip].UnixMilli()})
+			}
 		}
 	}
 }

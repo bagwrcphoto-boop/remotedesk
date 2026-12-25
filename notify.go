@@ -8,6 +8,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -45,8 +46,61 @@ func notifyKb(ev, text string, kb tgKb) {
 	if !notifyOn(ev) || muted() || (!notifyLocal[ev] && !isLeader()) {
 		return
 	}
-	go tgSend(text, kb)
-	go linePush(text) // เงียบไว้ถ้ายังไม่ได้ตั้ง LINE
+	if isNight() && !notifyLocal[ev] && !strings.HasPrefix(ev, "sum.") {
+		ntNight(text) // กลางคืนไม่กวน เก็บไว้ในสรุปเช้า
+		return
+	}
+	batMu.Lock()
+	defer batMu.Unlock()
+	batWait[ev] = append(batWait[ev], batItem{text, kb})
+	if len(batWait[ev]) == 1 {
+		time.AfterFunc(batDelay, func() { batFlush(ev) })
+	}
+}
+
+// เรื่องชนิดเดียวกันที่เกิดพร้อมกันหลายตัว (เช่นไฟกลับมาแล้วอุปกรณ์รีบูตทั้งตึก) รวมเป็นข้อความเดียว
+type batItem struct {
+	text string
+	kb   tgKb
+}
+
+var (
+	batMu    sync.Mutex
+	batWait  = map[string][]batItem{}
+	batDelay = 5 * time.Second
+)
+
+func batFlush(ev string) {
+	batMu.Lock()
+	l := batWait[ev]
+	delete(batWait, ev)
+	batMu.Unlock()
+	if len(l) == 0 {
+		return
+	}
+	text, kb := l[0].text, l[0].kb
+	if len(l) > 1 {
+		text, kb = batJoin(l), nil
+	}
+	tgSendMsg(text, kb, isNight())
+	linePush(text) // เงียบไว้ถ้ายังไม่ได้ตั้ง LINE
+}
+
+func batJoin(l []batItem) string {
+	head, _, _ := strings.Cut(l[0].text, "\n")
+	s := head + fmt.Sprintf(" · %d รายการ", len(l))
+	for i, x := range l {
+		if i == 10 {
+			s += fmt.Sprintf("\nและอีก %d", len(l)-10)
+			break
+		}
+		h, body, _ := strings.Cut(x.text, "\n")
+		if h != head || body == "" { // หัวไม่เหมือนกัน เก็บไว้ทั้งบรรทัด
+			body = reTag.ReplaceAllString(x.text, "")
+		}
+		s += "\n· " + strings.ReplaceAll(body, "\n", " · ")
+	}
+	return s
 }
 
 var tgAPI = "https://api.telegram.org" // แยกไว้ให้เทสต์ชี้ไปที่เซิร์ฟเวอร์จำลองได้
@@ -54,20 +108,22 @@ var tgAPI = "https://api.telegram.org" // แยกไว้ให้เทส�
 func tgPush(text string) error { return tgSend(text, nil) }
 
 func tgSend(text string, kb tgKb) error {
-	m := map[string]any{"text": text, "parse_mode": "HTML", "disable_web_page_preview": true}
-	if kb != nil {
-		m["reply_markup"] = kb.markup()
-	}
-	return tgCall("sendMessage", m)
+	_, err := tgSendMsg(text, kb, false)
+	return err
 }
 
-// tgCall เรียก Telegram โดยเติมแชตที่ตั้งไว้ให้เสมอ
 func tgCall(method string, m map[string]any) error {
+	_, err := tgCallRaw(method, m)
+	return err
+}
+
+// tgCallRaw เรียก Telegram โดยเติมแชตที่ตั้งไว้ให้เสมอ
+func tgCallRaw(method string, m map[string]any) (json.RawMessage, error) {
 	cfgMu.Lock()
 	tc := cfg.Telegram
 	cfgMu.Unlock()
 	if tc.Token == "" || tc.ChatID == "" {
-		return fmt.Errorf("ยังไม่ได้ใส่ bot token หรือ Chat ID")
+		return nil, fmt.Errorf("ยังไม่ได้ใส่ bot token หรือ Chat ID")
 	}
 	if method != "answerCallbackQuery" {
 		m["chat_id"] = tc.ChatID
@@ -77,21 +133,22 @@ func tgCall(method string, m map[string]any) error {
 		tgAPI+"/bot"+tc.Token+"/"+method,
 		"application/json", bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("ส่งไม่ออก: %v", err)
+		return nil, fmt.Errorf("ส่งไม่ออก: %v", err)
 	}
 	defer res.Body.Close()
 	var out struct {
-		OK          bool   `json:"ok"`
-		Description string `json:"description"`
+		OK          bool            `json:"ok"`
+		Description string          `json:"description"`
+		Result      json.RawMessage `json:"result"`
 	}
 	json.NewDecoder(res.Body).Decode(&out)
 	if !out.OK {
 		if out.Description == "" {
 			out.Description = fmt.Sprintf("HTTP %d", res.StatusCode)
 		}
-		return fmt.Errorf("Telegram ตอบกลับ: %s", out.Description)
+		return nil, fmt.Errorf("Telegram ตอบกลับ: %s", out.Description)
 	}
-	return nil
+	return out.Result, nil
 }
 
 func esc(s string) string {

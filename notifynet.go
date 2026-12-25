@@ -169,11 +169,13 @@ func ntNetIssues(site string, devs []omadaDev) {
 	}
 	quiet := muted()
 	type gone struct {
-		text, ev string
+		key, ev, place, left string
+		since                int64
 	}
 	var fire []netIssue
 	var back []gone
 	known := map[string]bool{}
+	merged := map[string]string{} // เรื่องเล็ก → เรื่องใหญ่ที่กลืนไป
 
 	ntMu.Lock()
 	for k := range ntSt.On { // ของเดิมก่อน 1.52 จำทีละตัว ล้างทิ้ง
@@ -196,24 +198,25 @@ func ntNetIssues(site string, devs []omadaDev) {
 		}
 		part := strings.TrimPrefix(k, pre)
 		if _, site := now[pre]; site || covered[part] != "" {
+			if merged[k] = covered[part]; site {
+				merged[k] = pre
+			}
 			continue // ลามไปรวมอยู่ในเรื่องที่ใหญ่กว่า ยังไม่ได้กลับมาจริง
 		}
 		// เรื่องใหญ่กลับมาแต่ยังเหลือบางตัว: บอกครั้งเดียวว่าเหลืออะไร แล้วไม่เตือนตัวนั้นซ้ำ
-		left := 0
+		left := []string{}
 		for nk, is := range now {
 			if !is.old() && (part == "" || floorOf(is.Devs[0]) == part) {
-				left += len(is.Devs)
+				left = append(left, is.Devs...)
 				known[nk] = true
 			}
 		}
-		t := "🟢 <b>" + esc(f[2]) + " กลับมาแล้ว</b>"
-		if ms, _ := strconv.ParseInt(f[0], 10, 64); ms > 0 {
-			t += "\nหลุดไป " + humanDur(time.Since(time.UnixMilli(ms)))
+		ms, _ := strconv.ParseInt(f[0], 10, 64)
+		if n := len(left); n > 4 {
+			left = append(left[:4], fmt.Sprintf("และอีก %d", n-4))
 		}
-		if left > 0 {
-			t += fmt.Sprintf("\nยังหลุดอยู่ %d ตัว", left)
-		}
-		back = append(back, gone{t, map[string]string{"site": "wan.down", "whole": "net.site", "many": "net.site", "one": "net.up"}[f[1]]})
+		back = append(back, gone{k, map[string]string{"site": "wan.down", "whole": "net.site", "many": "net.site", "one": "net.up"}[f[1]],
+			f[2], strings.Join(left, ", "), ms})
 	}
 	for k, is := range now {
 		size := "one"
@@ -245,10 +248,13 @@ func ntNetIssues(site string, devs []omadaDev) {
 	ntMu.Unlock()
 
 	for _, g := range back {
-		notifyKb(g.ev, g.text, tgKb{{{"ดูสถานะรวม", "s:new"}}})
+		thClose(g.key, g.ev, g.place, g.since, g.left)
 	}
 	for _, is := range fire {
-		notifyKb(is.ev(), issueAlert(is), kbAlert)
+		thOpen("net.issue|"+is.key(), is.ev(), tgThread{Title: is.title(), Place: is.place(), Cause: is.cause(), Since: is.Since})
+	}
+	for k, into := range merged {
+		thDrop(k, into)
 	}
 }
 

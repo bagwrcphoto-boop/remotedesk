@@ -32,6 +32,7 @@ func ntRun() {
 	ntNet()
 	ntPC()
 	ntSys()
+	thTick()
 	ntSched()
 }
 
@@ -54,9 +55,10 @@ func ntNet() {
 	// ต่อคลาวด์ไม่ได้ — สำคัญที่สุด ถ้าไม่รู้จะเข้าใจผิดว่าเครือข่ายปกติ
 	for name, e := range map[string]string{"Omada": om.Err, "Ruijie": rj.Err} {
 		if e != "" {
-			ntFire("wan.api", name, "⚠️ <b>ต่อ "+name+" ไม่ได้</b>\n"+esc(e)+"\nข้อมูลเครือข่ายที่เห็นอยู่จะไม่อัปเดตจนกว่าจะแก้")
-		} else if ntOff("wan.api", name) {
-			notify("wan.api", "✅ ต่อ "+name+" ได้แล้ว")
+			ntOpen("wan.api", name, tgThread{Title: "ต่อ " + name + " ไม่ได้", Place: "การเชื่อมต่อ " + name,
+				Cause: e + "\nข้อมูลเน็ตที่เห็นอยู่จะไม่อัปเดตจนกว่าจะแก้", Since: time.Now().UnixMilli()})
+		} else {
+			ntClose("wan.api", name, "การเชื่อมต่อ "+name)
 		}
 	}
 
@@ -72,10 +74,9 @@ func ntNet() {
 			for _, pt := range d.Ports {
 				pid := fmt.Sprintf("%s/p%d", id, pt.Port)
 				label := fmt.Sprintf("%s พอร์ต %d", nm, pt.Port)
+				plain := fmt.Sprintf("%s %s พอร์ต %d", siteNice(st.Name), d.Name, pt.Port)
 				if pt.Up {
-					if ntOff("port.down", pid) {
-						notify("port.down", "✅ "+label+" กลับมาแล้ว")
-					}
+					ntClose("port.down", pid, plain)
 					if ntFirst("port.new", pid) {
 						// ครั้งแรกที่เห็น ไม่ต้องเตือน แค่จำไว้
 					} else if ntChanged("port.up", pid, "up") {
@@ -91,7 +92,7 @@ func ntNet() {
 				} else {
 					ntChanged("port.up", pid, "down")
 					if pt.Peer != "" {
-						ntFire("port.down", pid, "🔌 <b>พอร์ตสวิตช์ดับ</b>\n"+label+" (เคยต่อ "+esc(pt.Peer)+")")
+						ntOpen("port.down", pid, tgThread{Title: plain + " ดับ", Place: plain, Cause: "เคยต่อ " + pt.Peer, Since: time.Now().UnixMilli()})
 					}
 				}
 			}
@@ -138,13 +139,26 @@ func ntNet() {
 	}
 	for _, st := range rj.Sites {
 		devs := rjDevs(st)
-		for _, d := range st.Devices {
-			if d.WanIP != "" && ntChanged("wan.ipv", st.Name+"/"+d.SN, d.WanIP) {
-				ntFire("wan.ip", st.Name+"/"+d.SN+"/"+d.WanIP,
-					"🌐 <b>IP ขาออกเปลี่ยน</b>\n"+esc(st.Name)+" · "+esc(d.WanIP))
-			}
-		}
+		ntWanIP(st)
 		ntNetSite(st.Name, devs, len(st.Clients), 0, 0)
+	}
+}
+
+// ntWanIP ทุกอุปกรณ์ในไซต์ออกเน็ตทางเดียวกัน จึงดูเป็นรายไซต์ ไม่ใช่รายตัว
+func ntWanIP(st rjSite) {
+	n, best := map[string]int{}, ""
+	for _, d := range st.Devices {
+		if d.Online && d.WanIP != "" {
+			n[d.WanIP]++
+		}
+	}
+	for ip, c := range n {
+		if best == "" || c > n[best] || c == n[best] && ip < best {
+			best = ip
+		}
+	}
+	if best != "" && ntChanged("wan.ipsite", st.Name, best) {
+		ntDigest("wan.ip", esc(siteNice(st.Name))+" · "+esc(best))
 	}
 }
 
@@ -179,13 +193,17 @@ func ntNetSite(site string, devs []omadaDev, clients, chUtil int, poeW float64) 
 func ntUsers(site string, n int, now time.Time) {
 	day := now.Format("2006-01-02")
 	ntMu.Lock()
-	peak, _ := strconv.Atoi(ntSt.Val["wifi.peak|"+site])
+	peak, _ := strconv.Atoi(ntSt.Val["wifi.top|"+site])
 	max, zero := 0, 0
-	if f := strings.Split(ntSt.Val["wifi.day|"+site], "|"); len(f) == 3 {
+	partial := "p" // วันแรกที่เริ่มเก็บ นับได้ไม่เต็มวัน ห้ามใช้เป็นค่าปกติ
+	if f := strings.Split(ntSt.Val["wifi.dayn|"+site], "|"); len(f) == 4 {
 		max, _ = strconv.Atoi(f[1])
 		zero, _ = strconv.Atoi(f[2])
+		partial = f[3]
 		if f[0] != day {
-			if peak == 0 {
+			if partial == "p" {
+				partial = ""
+			} else if peak == 0 {
 				peak = max
 			} else if max > peak/3 { // วันหยุดไม่เอามาถ่วงค่าปกติ
 				peak = (peak*3 + max) / 4
@@ -201,8 +219,8 @@ func ntUsers(site string, n int, now time.Time) {
 	if n > max {
 		max = n
 	}
-	ntSt.Val["wifi.peak|"+site] = strconv.Itoa(peak)
-	ntSt.Val["wifi.day|"+site] = fmt.Sprintf("%s|%d|%d", day, max, zero)
+	ntSt.Val["wifi.top|"+site] = strconv.Itoa(peak)
+	ntSt.Val["wifi.dayn|"+site] = fmt.Sprintf("%s|%d|%d|%s", day, max, zero, partial)
 	ntSave()
 	ntMu.Unlock()
 

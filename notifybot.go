@@ -218,6 +218,8 @@ func tgButton(id, data string, msg int64) {
 		toast = "ปิดเสียงถึง " + until.Format("15:04") + " น."
 	}
 	switch data {
+	case "t:ack", "t:mute", "t:unmute":
+		toast = thButton(msg, data)
 	case "s":
 		edit(tgStatus(), kbStatus())
 		toast = "อัปเดตแล้ว"

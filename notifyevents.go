@@ -42,7 +42,7 @@ var evDefs = []evDef{
 	{"wifi.spike", "เครือข่าย · ไวไฟและผู้ใช้", "ผู้ใช้พุ่งผิดปกติ", "a", ""},
 	// เครือข่าย · อินเทอร์เน็ต
 	{"wan.down", "เครือข่าย · อินเทอร์เน็ต", "เน็ตไซต์ล่ม", "q", ""},
-	{"wan.ip", "เครือข่าย · อินเทอร์เน็ต", "IP ขาออกเปลี่ยน", "r", ""},
+	{"wan.ip", "เครือข่าย · อินเทอร์เน็ต", "IP ขาออกเปลี่ยน", "r", "d"},
 	{"wan.api", "เครือข่าย · อินเทอร์เน็ต", "ต่อ Omada หรือ Ruijie ไม่ได้", "q", ""},
 	// เครื่อง · ดิสก์และฮาร์ดแวร์
 	{"pc.disk", "เครื่อง · ดิสก์และฮาร์ดแวร์", "ดิสก์ใกล้เต็ม", "r", "d"},
@@ -74,8 +74,8 @@ var evDefs = []evDef{
 	{"pc.gone", "เครื่อง · การเชื่อมต่อ", "เครื่องหายเกิน 30 วัน", "a", "d"},
 	{"pc.ipmac", "เครื่อง · การเชื่อมต่อ", "IP หรือ MAC เปลี่ยน", "a", ""},
 	// เครื่อง · ซอฟต์แวร์
-	{"app.add", "เครื่อง · ซอฟต์แวร์", "มีโปรแกรมใหม่ถูกติดตั้ง", "a", ""},
-	{"app.del", "เครื่อง · ซอฟต์แวร์", "โปรแกรมถูกถอดออก", "r", ""},
+	{"app.add", "เครื่อง · ซอฟต์แวร์", "มีโปรแกรมใหม่ถูกติดตั้ง", "a", "d"},
+	{"app.del", "เครื่อง · ซอฟต์แวร์", "โปรแกรมถูกถอดออก", "r", "d"},
 	{"app.deny", "เครื่อง · ซอฟต์แวร์", "เจอโปรแกรมในบัญชีต้องห้าม", "r", ""},
 	// งานและตัวแอปเอง
 	{"sys.script", "งานและตัวแอปเอง", "สคริปต์เสร็จหรือล้มเหลว", "q", ""},
@@ -147,11 +147,12 @@ func ntNum(k string) int {
 // ---------- สถานะที่จำข้ามรอบและข้ามการรีสตาร์ต ----------
 
 type ntStore struct {
-	On   map[string]bool   `json:"on"`   // เตือนไปแล้ว รอกลับเป็นปกติ
-	Val  map[string]string `json:"val"`  // ค่าที่จำไว้เทียบรอบหน้า
-	Seen map[string]bool   `json:"seen"` // เคยเห็นแล้ว
-	Dig  map[string]string `json:"-"`    // สะสมรอส่งรวบ (ไม่ต้องเก็บลงไฟล์)
-	Sent map[string]string `json:"sent"` // รอบสรุปล่าสุดที่ส่งไปแล้ว
+	On   map[string]bool     `json:"on"`            // เตือนไปแล้ว รอกลับเป็นปกติ
+	Val  map[string]string   `json:"val"`           // ค่าที่จำไว้เทียบรอบหน้า
+	Seen map[string]bool     `json:"seen"`          // เคยเห็นแล้ว
+	Dig  map[string]string   `json:"dig,omitempty"` // สะสมรอส่งรวบ
+	Msg  map[string]tgThread `json:"msg,omitempty"` // ข้อความของแต่ละเรื่อง ไว้แก้ทีหลัง
+	Sent map[string]string   `json:"sent"`          // รอบสรุปล่าสุดที่ส่งไปแล้ว
 }
 
 var (
@@ -185,6 +186,10 @@ func ntLoad() {
 	if s.Sent != nil {
 		ntSt.Sent = s.Sent
 	}
+	if s.Dig != nil {
+		ntSt.Dig = s.Dig
+	}
+	ntSt.Msg = s.Msg
 }
 
 func ntSave() { // เรียกขณะถือ ntMu
@@ -258,26 +263,33 @@ func ntDigest(ev, line string) {
 	ntMu.Lock()
 	defer ntMu.Unlock()
 	ntSt.Dig[ev] += line + "\n"
+	ntSave()
 }
 
-// ntFlush รวบทุกหัวข้อที่ถึงรอบ ส่งเป็นข้อความเดียว
-func ntFlush(kind, stamp, head string) {
+// ntCollect หยิบทุกหัวข้อที่ถึงรอบออกมาเป็นข้อความเดียว รอบละครั้ง
+func ntCollect(kind, stamp string) string {
 	ntMu.Lock()
 	if ntSt.Sent[kind] == stamp {
 		ntMu.Unlock()
-		return
+		return ""
 	}
 	keys := []string{}
 	for ev, body := range ntSt.Dig {
-		if evByKey[ev].Dig == kind && strings.TrimSpace(body) != "" {
+		if (evByKey[ev].Dig == kind || ev == "night" && kind == "d") && strings.TrimSpace(body) != "" {
 			keys = append(keys, ev)
 		}
 	}
-	sort.Slice(keys, func(i, j int) bool { return evDefIdx(keys[i]) < evDefIdx(keys[j]) })
+	sort.Slice(keys, func(i, j int) bool {
+		return keys[i] == "night" || keys[j] != "night" && evDefIdx(keys[i]) < evDefIdx(keys[j])
+	})
 	var sb strings.Builder
 	for _, ev := range keys {
 		lines := strings.Split(strings.TrimSpace(ntSt.Dig[ev]), "\n")
-		sb.WriteString("\n<b>" + esc(evByKey[ev].Title) + "</b> · " + fmt.Sprint(len(lines)) + "\n")
+		title := evByKey[ev].Title
+		if ev == "night" {
+			title = "เมื่อคืน"
+		}
+		sb.WriteString("\n<b>" + esc(title) + "</b> · " + fmt.Sprint(len(lines)) + "\n")
 		for i, l := range lines {
 			if i == 8 {
 				sb.WriteString(fmt.Sprintf("และอีก %d\n", len(lines)-8))
@@ -290,14 +302,7 @@ func ntFlush(kind, stamp, head string) {
 	ntSt.Sent[kind] = stamp
 	ntSave()
 	ntMu.Unlock()
-	if sb.Len() == 0 {
-		return
-	}
-	if !isLeader() {
-		return
-	}
-	go tgPush(head + "\n" + sb.String())
-	go linePush(head + "\n" + sb.String())
+	return sb.String()
 }
 
 func evDefIdx(key string) int {

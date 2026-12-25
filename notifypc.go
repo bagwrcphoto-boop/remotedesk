@@ -319,11 +319,11 @@ func ntPC() {
 				if n > 5 {
 					names = append(names[:5], fmt.Sprintf("และอีก %d", n-5))
 				}
-				ev, head := "app.add", "📦 <b>"+nm+" ลงโปรแกรมใหม่"
+				ev, verb := "app.add", "ลง"
 				if k == "removed" {
-					ev, head = "app.del", "🗑 <b>"+nm+" ถอดโปรแกรม"
+					ev, verb = "app.del", "ถอด"
 				}
-				ntFire(ev, id+"/"+at, fmt.Sprintf("%s %d ตัว</b>\n%s", head, n, strings.Join(names, "\n")))
+				ntFire(ev, id+"/"+at, nm+" "+verb+" "+strings.Join(names, ", "))
 			}
 		}
 	}
@@ -349,31 +349,45 @@ func ntSys() {
 
 func ntSched() {
 	now := time.Now()
-	if now.Hour() != 8 || now.Minute() >= 15 {
-		return // ส่งสรุปตอนเช้าแปดโมง
-	}
-	ntFlush("d", now.Format("2006-01-02"), "☀️ <b>สรุปเช้า</b> · "+now.Format("2 Jan 2006"))
-	if now.Weekday() == time.Monday {
-		y, w := now.ISOWeek()
-		ntFlush("w", fmt.Sprintf("%d-%d", y, w), "🗓 <b>สรุปสัปดาห์</b>")
-	}
-	if now.Day() == 1 {
-		ntFlush("m", now.Format("2006-01"), "📅 <b>สรุปเดือน</b>")
-	}
-	if notifyOn("sum.day") {
-		ntDaySummary(now)
-	}
-}
-
-func ntDaySummary(now time.Time) {
-	ntMu.Lock()
-	if ntSt.Sent["sum.day"] == now.Format("2006-01-02") {
-		ntMu.Unlock()
+	// ช่วงกว้างหน่อย เผื่อเพิ่งเปิดคอมหลังแปดโมง · ปิดเสียงอยู่ก็รอจนเปิด
+	if now.Hour() < 8 || now.Hour() >= 12 || muted() {
 		return
 	}
-	ntSt.Sent["sum.day"] = now.Format("2006-01-02")
-	ntSave()
-	ntMu.Unlock()
+	ntMorning(now)
+}
 
-	notifyKb("sum.day", "☀️ <b>สรุปเช้า "+now.Format("02/01")+"</b>\n"+statusBody(botLook()), tgKb{{{"ดูรายละเอียด", "d:new"}}})
+// ntMorning สรุปเช้าข้อความเดียว: สถานะตอนนี้ + เรื่องเมื่อคืน + เรื่องที่รอรวบ
+func ntMorning(now time.Time) {
+	day := now.Format("2006-01-02")
+	ntMu.Lock()
+	done := ntSt.Sent["d"] == day
+	ntMu.Unlock()
+	if !done {
+		body := strings.TrimSpace(ntCollect("d", day))
+		text := "☀️ <b>สรุปเช้า " + now.Format("02/01") + "</b>"
+		on := notifyOn("sum.day")
+		if on {
+			text += "\n" + statusBody(botLook())
+		}
+		if body != "" {
+			text += "\n\n" + body
+		}
+		if (on || body != "") && isLeader() {
+			tgSendLong(text, tgKb{{{"ดูรายละเอียด", "d:new"}}})
+			go linePush(text)
+		}
+	}
+	later := func(kind, stamp, head string) {
+		if body := ntCollect(kind, stamp); body != "" && isLeader() {
+			tgSendLong(head+"\n"+body, nil)
+			go linePush(head + "\n" + body)
+		}
+	}
+	if now.Weekday() == time.Monday {
+		y, w := now.ISOWeek()
+		later("w", fmt.Sprintf("%d-%d", y, w), "🗓 <b>สรุปสัปดาห์</b>")
+	}
+	if now.Day() == 1 {
+		later("m", now.Format("2006-01"), "📅 <b>สรุปเดือน</b>")
+	}
 }
