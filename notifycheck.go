@@ -11,6 +11,7 @@ import (
 
 func ntLoop() {
 	ntLoad()
+	ntToEssential()
 	time.Sleep(45 * time.Second) // รอให้ดึงข้อมูลรอบแรกเสร็จก่อน
 	for {
 		ntRun()

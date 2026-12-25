@@ -215,7 +215,7 @@ func ntNetIssues(site string, devs []omadaDev) {
 		if n := len(left); n > 4 {
 			left = append(left[:4], fmt.Sprintf("และอีก %d", n-4))
 		}
-		back = append(back, gone{k, map[string]string{"site": "wan.down", "whole": "net.site", "many": "net.site", "one": "net.up"}[f[1]],
+		back = append(back, gone{k, map[string]string{"site": "wan.down", "whole": "net.site", "many": "net.site", "one": "net.down"}[f[1]],
 			f[2], strings.Join(left, ", "), ms})
 	}
 	for k, is := range now {

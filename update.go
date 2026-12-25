@@ -210,6 +210,6 @@ func autoUpdateLoop() {
 				os.Exit(0)
 			}
 		}
-		time.Sleep(time.Hour)
+		time.Sleep(10 * time.Minute)
 	}
 }
